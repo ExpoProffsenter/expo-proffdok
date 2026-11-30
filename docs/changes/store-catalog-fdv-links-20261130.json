@@ -2,11 +2,23 @@
   "version": 1,
   "title": "FDV fra vareregisteret i Prissøk og boligpakker",
   "change": "Systemadmin kan registrere og fjerne FDV-lenker på aktive katalogvarer. Lenker fra Produktmaster gjenbrukes for samme leverandør og varenummer. Prissøk viser FDV, og varevalg i boligpakker kopierer lenken til varelinjen.",
-  "verification": "Kontroller leverandør og varenummer med ledende null, vanlig og smart Prissøk, systemadmin-lagring, profftilgang, Cordel-oppdatering og overføring til boligens tilvalg. Produksjon avventer Preview, CI og TEST OK.",
+  "verification": "Lokalt besto 118 Chromium-kontroller i Prissøk, 377 Chromium-kontroller i boligpakker inkludert automatisk FDV, 33 React-kontroller for katalogtilgang, SQL-kontroller for FDV og eksisterende prissøk, kritisk kontroll og Sandbox-build. Innloggingsprøven i Preview ble avbrutt. Produksjon avventer grønn CI, relevant Preview-prøve og TEST OK.",
   "documentation": {
-    "help": {"required": true, "reason": "Hjelp viser hvor FDV registreres og brukes."},
-    "architecture": {"required": true, "reason": "Katalogens modulbeskrivelse dokumenterer arv, overstyring, tilgang og import."},
-    "setup": {"required": false, "reason": "Den additive databasemigrasjonen krever ingen nye miljøvariabler."},
-    "module": {"required": true, "reason": "FDV følger nå varevalget i de eksisterende arbeidsflatene."}
+    "help": {
+      "required": true,
+      "reason": "Hjelp viser hvor FDV registreres og brukes."
+    },
+    "architecture": {
+      "required": true,
+      "reason": "Arkitekturnotatet beskriver arv, overstyring, tilgang og import."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Den additive databasemigrasjonen krever ingen nye miljøvariabler."
+    },
+    "module": {
+      "required": true,
+      "reason": "FDV følger nå varevalget i de eksisterende arbeidsflatene."
+    }
   }
 }
