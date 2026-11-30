@@ -20,7 +20,13 @@ const runtime=document.createElement('style');runtime.textContent=APP_RUNTIME_ST
 const context={user_id:'qa',company_id:'firm',enabled:true,role:'manager'};
 const line={key:'sink',name:'QA servant',sku:'QA-S1',quantity:1,unit:'stk',credit_cents:10000};
 const state={context,root_id:'root',revision:1,packages:[{id:'p1',name:'QA komplett bad',lines:[line],sections:[],revision:1,archived:false}],options:[{id:'o1',name:'QA speil',sku:'QA-M1',quantity:1,unit:'stk',price_cents:10000,replace_key:'',deduct_base:false,revision:1,archived:false}],history:[],selection:null};
-window.qa={calls:[]};window.qa.client={rpc:async(name,args)=>{window.qa.calls.push({name,args});if(name==='bolig_catalog'&&args.p_action==='state')return {data:state};return {error:{code:'42501',message:'Katalogoppslag ikke aktivert i isolert prøve'}};}};
+window.qa={calls:[]};window.qa.client={rpc:async(name,args)=>{window.qa.calls.push({name,args});if(name==='bolig_catalog'&&args.p_action==='state')return {data:state};
+if(name==='bolig_workspace'&&args.p_action==='context')return {data:context};
+if(name==='current_user_has_internal_store_catalog_access')return {data:true};
+if(name==='current_user_has_pro_store_catalog_access')return {data:false};
+if(name==='search_internal_store_catalog')return {data:[{id:'catalog-emma',description:'QA EMMA 60',supplier_name:'Baden Haus',supplier_product_number:'03052',customer_price_incl_vat:1000,purchase_net_ex_vat:999}]};
+if(name==='get_store_catalog_fdv_links'&&args.p_source==='internal'&&args.p_item_ids[0]==='catalog-emma')return {data:[{item_id:'catalog-emma',fdv_url:'https://example.invalid/emma.pdf'}]};
+return {error:{code:'42501',message:'Katalogoppslag ikke aktivert i isolert prøve'}};}};
 createRoot(document.getElementById('app')).render(<div data-expo-app-shell="true"><section className="bolig-dialog bolig-page"><Catalog context={context} root={{id:'root',archived:false}}/></section></div>);
 `);
 const built=await build({root,configFile:false,logLevel:'silent',plugins:[react({jsxRuntime:'classic'}),{name:'catalog-transport-only',enforce:'pre',resolveId(id){if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0qa';},load(id){if(id==='\0qa')return 'export const getAppSupabaseClient=()=>window.qa.client;';}}],define:{'process.env.NODE_ENV':'"production"'},build:{write:false,minify:false,target:'esnext',lib:{entry:path.join(temp,'entry.jsx'),formats:['es'],cssFileName:'qa'}}});
@@ -53,5 +59,13 @@ try{
   }
  }
  await page.setViewportSize({width:1363,height:936});await page.getByRole('button',{name:'Ny grunnpakke',exact:true}).click();let d=page.getByRole('dialog',{name:'Ny grunnpakke',exact:true});await d.getByLabel('Pakkenavn',{exact:true}).fill('QA bevart lokalt bad');await page.keyboard.press('Escape');await page.getByRole('button',{name:'Ny grunnpakke',exact:true}).click();d=page.getByRole('dialog',{name:'Ny grunnpakke',exact:true});eq(await d.getByLabel('Pakkenavn',{exact:true}).inputValue(),'QA bevart lokalt bad','close/reopen retains native unsent local draft');await d.getByRole('button',{name:'Lukk ny grunnpakke',exact:true}).click();await d.waitFor({state:'hidden'});
+ await page.getByRole('button',{name:'Tilvalgspakker',exact:true}).click();
+ await page.getByRole('button',{name:'Ny tilvalgspakke',exact:true}).click();
+ d=page.getByRole('dialog',{name:'Ny tilvalgspakke',exact:true});
+ await d.getByRole('searchbox',{name:'Søk vare'}).fill('03052');
+ await d.getByRole('button',{name:/QA EMMA 60/}).click();
+ await d.locator('.bolig-edit-line>summary').click();
+ eq(await d.getByLabel('FDV-lenke (valgfritt)').inputValue(),'https://example.invalid/emma.pdf','catalog FDV copied into selected option line');
+ await page.keyboard.press('Escape');await d.waitFor({state:'hidden'});
  eq(await page.evaluate(()=>window.qa.calls.filter(c=>c.name==='bolig_catalog'&&c.args.p_action!=='state')),[],'no catalog write');eq(errors,[],'no render errors');eq(outbound,[],'no live transport');console.log('Housing catalog editors: '+checks+' assertions PASS;24 native new/edit package/option views, expanded controls, replacement fields, scrolling/close/draft; synthetic reads only.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
