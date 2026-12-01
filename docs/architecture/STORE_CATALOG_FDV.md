@@ -46,6 +46,13 @@ Verifiserte produsentkilder dekker INR Core og Terra, Solid, Grip og Stow, Wave 
 - [INR produktoversikt for Wave og Flow](https://www.inr.no/design/baderomsmobler/servanter-og-benkeplater/)
 - [Tapwell FDV for ARM185](https://www.tapwell.no/storage/98A060FD5E4BEFDB622BE579A47D54D39C265EEE05384AAA09BF4F3E75750442/9bd690e41d5c4cb783ea3fdbf44b4d41/pdf/media/40beefb11df848998dda13aeeee3f562/P-ARM185_PS_NO.pdf)
 
+## Dansani, Svedbergs, VikingBad og Macro Design
+
+- Dansani Calidris på varelinjer med kodingen `SERV.SK … CG` kobles til [Dansanis vedlikeholdsveiledning for Calidris og Frame](https://mediabank.dansani.dk/cdn/xZcntj/m965.pdf). Kontrollen av den aktive katalogen viser at de aktuelle varelinjene bruker Calidris-varenummer.
+- Svedbergs Skoga, Langfoss og 180 kobles for aktuelle dusjer og skjermvegger til [Svedbergs FDV for dusj](https://www.svedbergs.no/globalassets/svedbergsimport/documents/104/104076.pdf). Tilknyttede produktgrupper i Poem, Epos, Stilla og Sarek får [FDV for baderomsmøbler](https://prosjekt.svedbergs.no/globalassets/svedbergsimport/documents/104/104075.pdf).
+- VikingBad servantskap i [Mie](https://info.vikingbad.no/filer/index/Baderomsmobler_FDV_MIE) og [Fay](https://media.vikingbad.no/documents/product/no/baderomsmobler/fay/FDV/FDV_Fay_generell.pdf) og [Sofia Basic, Pluss og Standard dusjkabinetter](https://info.vikingbad.no/filer/index/Dusjkabinett_VikingBad%20Sofia_FDV) får hver sin dokumentasjon.
+- Macro Design Spirit og Flow kobles for utvalgte dusjtyper til [FDV for dusj](https://www.macrodesign.no/globalassets/macro-design/om-oss/garantier/fdv-dusjer-no.pdf). Crown underskap, høyskap og speilskap får [FDV for møbler](https://www.macrodesign.no/globalassets/macro-design/om-oss/garantier/fdv-mobler-no.pdf).
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
