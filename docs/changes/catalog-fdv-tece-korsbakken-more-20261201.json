@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "1 245 nye FDV-treff for TECE og Korsbakken",
+  "change": "Utvider det eksakte FDV-oppslaget med 670 varenumre fra TECE og 621 produktvarianter fra Korsbakken. Produsentene leverer alle 676 PDF-lenkene.",
+  "verification": "Lesekontroll bekreftet 629 nye TECE-treff og 616 Korsbakken-treff i aktiv produksjonskatalog. Varenumre er bekreftet i TECEs norske FDV-dokumenter og på Korsbakkens aktuelle produktvarianter. SQL-regresjonen kontrollerer nye lenker, tidligere treff og eksisterende tilgang.",
+  "documentation": {
+    "help": {"required": false, "reason": "Eksisterende FDV-flyt åpner dokumentene."},
+    "architecture": {"required": false, "reason": "Eksakt kobling, TECE- og Korsbakken-kilder og tilbakeføring er dokumentert for samme oppslag."},
+    "setup": {"required": false, "reason": "Aktiv katalog og eksisterende konfigurasjon gjenbrukes."},
+    "module": {"required": false, "reason": "Eksisterende oppslagstabell, grensesnitt og tilgang gjenbrukes."}
+  }
+}
