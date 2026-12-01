@@ -63,7 +63,7 @@ export default function BoligPortalChoiceCards({
   });
   const sections = choiceSections(cards, shopOffers.length > 0);
   const namedSections = [...sections.keys()].some(Boolean);
-  const meeting = /\borvei\b/i.test(data.identity?.company ?? "") ? "med Orvei eller Expo" : "om tilvalgene";
+  const orveiProject = /\borvei\b/i.test(data.identity?.company ?? "");
 
   function renderCard({ offer, goods }) {
     const chosenIds = draft.offer_ids || [];
@@ -95,9 +95,15 @@ export default function BoligPortalChoiceCards({
       <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
       {showMeetingGuidance && <>
         <p><strong>Ta med beboerlenken til møtet</strong><br/>
-          Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {meeting}. Finner du ikke lenken? Vi hjelper deg.</p>
-        <p>Du trenger ikke å ha valgt noe på forhånd. Vi kan gå gjennom varer og priser sammen med deg.
-          {data.direct_confirmation && " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke."}</p>
+          Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {orveiProject ? "med Orvei eller Expo" : "om tilvalgene"}. Finner du ikke lenken? Vi hjelper deg.</p>
+        <p>Du trenger ikke å ha valgt noe på forhånd.
+          {orveiProject
+            ? " Hos Expo får du hjelp med varene under «Expo», også varer butikken legger til der for boligen din. Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene."
+            : " Vi kan gå gjennom varer og priser sammen med deg."}
+          {data.direct_confirmation && (orveiProject
+            ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."
+            : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
+        {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
       </>}
       <p>Huk av tilvalgene du ønsker. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
       <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation
