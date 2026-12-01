@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Fremgangsmåte før tilvalgene i beboerportalen",
+  "change": "En kort forklaring under Tilvalg viser hvordan beboeren velger, gjennomgår pris og går videre før Expo og de øvrige fagavsnittene.",
+  "verification": "Kontrollerer rekkefølgen grunnpakke, veiledning og Expo, begge innsendingsmåter og eksisterende varevalg.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser hvor beboeren finner veiledning og varebilder."},
+    "architecture": {"required": false, "reason": "Presentasjon i eksisterende beboerportal."},
+    "setup": {"required": false, "reason": "Brukes i eksisterende kombinerte beboervalg uten eget oppsett."},
+    "module": {"required": false, "reason": "Flyten, tilgangene og lagringen følger den eksisterende portalen."}
+  }
+}

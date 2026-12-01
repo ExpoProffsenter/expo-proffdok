@@ -30,6 +30,11 @@ try{
  w.__key="sections";
  await act(()=>w.__render());
  assert.deepEqual([...w.document.querySelectorAll(".bolig-choice-section")].map(section=>section.getAttribute("aria-label")),["Expo","Elektro","Øvrige tilvalg"]);
+ const intro=w.document.querySelector(".bolig-choice-intro");
+ assert.equal(intro.querySelector("h3").textContent, "Tilvalg");
+ assert.equal(intro.previousElementSibling.className, "bolig-choice-base");
+ assert.equal(intro.nextElementSibling.getAttribute("aria-label"), "Expo");
+ assert(intro.textContent.includes("Send valg til gjennomgang"));
  assert(w.document.querySelector('[aria-label="Expo"]').textContent.includes("Butikkforslag for H0101"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Tidligere butikkjøp"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Prosjektets endringsavtale"));
@@ -43,6 +48,8 @@ try{
  await act(()=>check("Elektro").click());
  assert.equal(check("Elektro").checked,!wasSelected,"Grouping preserves independent selection");
  state.direct_confirmation=true;
+ await act(()=>button("Hent siste status").click());
+ assert(w.document.querySelector(".bolig-choice-intro").textContent.includes("Bekreft bestilling"));
  state.choice_locked=true;
  await act(()=>button("Hent siste status").click());
  assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");
