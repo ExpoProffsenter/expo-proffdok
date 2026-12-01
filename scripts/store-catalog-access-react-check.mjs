@@ -64,6 +64,19 @@ window.unmount=()=>app.unmount();`);
    }
   }
   const permissionRpc=w.rpc;
+  w.rpc=async(name,args)=>{
+   if(name==='get_pending_internal_store_catalog_import') return {data:{id:'ready-test',status:'ready',accepted_rows:12}};
+   if(name==='get_internal_store_catalog_import_changes') {
+    eq(args.p_import_id,'ready-test','change report is loaded for the pending import');
+    return {data:{new_rows:2,changed_rows:0}};
+   }
+   return permissionRpc(name,args);
+  };
+  mode='allowed';
+  await render(true);
+  eq(text().includes('Nye varer 2'),true,'preview renders the new count');
+  eq(text().includes('Endrede varer 0'),true,'preview renders a zero changed count after reload');
+
   const saved=[];
   const fdvUrl='https://manufacturer.example.com/correct-fdv.pdf';
   const resellerUrl='https://reseller.example.com/product';

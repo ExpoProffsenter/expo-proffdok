@@ -120,6 +120,14 @@ export async function getPendingStoreCatalogImport(supabase) {
   return unwrap(data || null, error, "Kunne ikke hente uferdig vareimport.");
 }
 
+export async function getStoreCatalogImportChanges(supabase, importId) {
+  const { data, error } = await ensureClient(supabase).rpc(
+    "get_internal_store_catalog_import_changes",
+    { p_import_id: importId }
+  );
+  return unwrap(data, error, "Kunne ikke hente endringene i Cordel-importen.");
+}
+
 export async function prepareStoreCatalogActivation(
   supabase,
   importId,

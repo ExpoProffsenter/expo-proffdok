@@ -178,6 +178,38 @@ try {
   await actor("admin");
   assert.deepEqual(await cordel(id(1)), [null, null, null, null, null]);
   assert.deepEqual(await read([id(1)]), [{ item_id: id(1), fdv_url: fdv }]);
+  await db.exec(`
+    reset role;
+    alter table public.internal_store_catalog_imports add column activated_at timestamptz;
+    insert into public.internal_store_catalog_imports (id,status) values ('${id(13)}','loading'), ('${id(14)}','loading');
+  `);
+  await db.exec(await readFile("supabase/migrations/20261201143000_store_catalog_import_change_summary.sql", "utf8"));
+  const stagedBatch = (importId, items) => db.query("select public.import_internal_store_catalog_batch($1, $2)", [
+    importId, JSON.stringify(items),
+  ]);
+  const changes = async (importId) => (await db.query(
+    "select public.get_internal_store_catalog_import_changes($1) as changes", [importId],
+  )).rows[0].changes;
+  const start = {
+    ...batchItem, purchase_net_ex_vat: 100, price_date: "2026-12-01", cordel_urls: [null, null, null, null, null],
+  };
+  await actor("admin");
+  await stagedBatch(id(13), [{...start, purchase_net_ex_vat: 110}]);
+  assert.equal(await changes(id(13)), null, "loading import does not publish partial stats");
+  await db.exec(`reset role; update public.internal_store_catalog_imports set status='failed' where id='${id(13)}';`);
+  await actor("admin");
+  await stagedBatch(id(14), [
+    {...start, purchase_net_ex_vat: 110},
+    {...start, supplier_product_number: "NEW"},
+    {...start, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-foss", description: "SERVANTSK 60", cordel_urls: []},
+    {...start, supplier_name: "INR Norge", supplier_product_number: "qa-inr", description: "DUSJHJØRNE LINC 13", purchase_net_ex_vat: 105, cordel_urls: undefined},
+  ]);
+  await stagedBatch(id(14), [{...start, price_date: "2026-12-02"}, {...start, supplier_product_number: "NEW"}]);
+  await db.exec(`reset role; update public.internal_store_catalog_imports set status='ready' where id='${id(14)}';`);
+  await actor("admin");
+  assert.deepEqual(await changes(id(14)), {new_rows: 1, changed_rows: 2}, "counts are based on the activated version, not last attempted write");
+  await actor("internal");
+  await rejects(() => changes(id(14)), "42501");
   console.log("Store catalog FDV SQL PASS: master match, permissions, supplier scope, validation, edit conflict, removal, Cordel URL slots and ERP reimport.");
 } finally {
   await db.close();

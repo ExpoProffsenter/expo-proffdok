@@ -387,7 +387,7 @@ const INTERNAL_COMMERCE_SECTIONS = [
       "Vareregisteret bygger på siste aktiverte Cordel-eksport. Bruk Åpne FDV i Prissøk når varen har en vedlikeholdslenke.",
       "Systemadmin kan søke opp varen i Internt vareregister, velge Rediger FDV-lenke, lime inn en kontrollert lenke fra produsenten og trykke Lagre FDV. Når en vare med FDV hentes fra katalogen til en grunnpakke eller et tilvalg, fylles FDV-lenken på varelinjen automatisk.",
       "Valgfritt i Cordels eksportoppsett: Legg til URL 1, URL 2, URL 3, URL 4 og URL 5 rett etter Ean-kode. Behold de øvrige kolonnene i samme rekkefølge. Den vanlige eksporten uten URL-feltene kan fortsatt brukes.",
-      "I Systemadmin åpner du Internt vareregister → Oppdater vareregister. Velg Cordel-filen, trykk Kontroller og last opp, sjekk tallene og trykk Aktiver nytt vareregister.",
+      "I Systemadmin åpner du Internt vareregister → Oppdater vareregister. Velg Cordel-filen, trykk Kontroller og last opp og se Nye varer og Endrede varer sammenlignet med sist aktiverte katalog. Pris, varetekst, strekkode eller Cordel-lenke kan gi utslag. Trykk Aktiver nytt vareregister når tallene er som forventet.",
       "Etter aktivering vises FDV automatisk der leverandør, dokumentlenke og varetype samsvarer med en kontrollert kobling. Sjekk med Åpne FDV i Prissøk. Automatisk FDV lenker direkte til produsenten. Øvrige Cordel-lenker vises som oppslagskilder under Rediger FDV-lenke. Eksisterende FDV beholdes ved prisimport.",
       "Varer merket Utgått i Cordel, varer med 0-pris og gamle ÅVP-leverandører hoppes automatisk over ved import.",
       "Oppdatering og aktivering av selve vareregisteret er en systemadmin-oppgave."

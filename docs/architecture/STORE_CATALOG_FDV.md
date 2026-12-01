@@ -17,6 +17,12 @@ En kontrollert regel matcher normalisert leverandør, eksakt dokumentadresse i U
 Den automatiske koblingen bruker bare direkte dokumentlenker på produsentens eget nettsted eller dokumentportal. NOBB, grossister, forhandlere og konkurrenters nettsider brukes som oppslagskilder. Rå Cordel-lenker kan ses av systemadministrator og kan ikke velges direkte som FDV. Ved en eventuell manuell registrering kontrollerer administrator at adressen er fra produsenten og at dokumentet dekker varen. Prissøk og boligpakker leser FDV-lenken fra det eksisterende oppslaget.
 
 
+## Nye og endrede varer
+
+Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
+
+Et fingeravtrykk av den aktive varen bevares ved første endring, slik at avbrutt import og duplikater i varefilen ikke flytter sammenligningsgrunnlaget. Systemadministrator får aggregert resultat for en klargjort import. Telleren utføres i databasen og kontakter ingen eksterne kilder.
+
 ## Dekningskontroll før katalogimport
 
 Installer de låste QA-avhengighetene med `npm ci --prefix scripts/qa`. Kjør fra repoets rot:
