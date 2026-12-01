@@ -171,6 +171,10 @@ try {
         state.packages.push({ ...p, id: "p2", revision: 1, archived: false });
         state.revision++;
       }
+      if (args.p_action === "choice_package") {
+        state.choice_package = { name: "Tilvalg", unit_ids: p.unit_ids };
+        state.revision++;
+      }
       if (args.p_action === "option") {
         state.options.push({ ...p, id: "o3", revision: 1, archived: false });
         state.revision++;
@@ -595,6 +599,28 @@ try {
     !d.body.textContent.includes("Standard servant"),
     "Late old-company catalog cannot reappear",
   );
+  const sharedOption = (id, name, section) => ({
+    id, name, revision: 1, quantity: 1, unit: "stk", price_cents: 10000,
+    sections: [{id: "choice", name: section}],
+    lines: [{...line, key: id, name, section_name: section, section_id: "choice"}],
+  });
+  state.options = [
+    sharedOption("e", "Elektrovalg", "Elektro"),
+    sharedOption("x", "Expo-valg", "Expo"),
+    sharedOption("d", "Dusjvalg", "Dusjarmatur"),
+  ];
+  state.distribution_units = [{id: "unit-a", number: "H0101", block_id: "block", block_name: "Bygg A"}];
+  await act(() => w.dispatchEvent(new w.Event("focus")));
+  await act(() => button("Tilvalgspakker").click());
+  await act(() => button("Samle i én tilvalgspakke").click());
+  await act(() => button("Velg alle bygg").click());
+  await submit();
+  assert.deepEqual(calls.findLast(call => call.p_action === "choice_package").p_payload.unit_ids, ["unit-a"]);
+  assert(d.body.textContent.includes("3 tilvalg · 1 bolig"));
+  assert.deepEqual([...d.querySelectorAll(".bolig-shared-choice-section")].map(node => node.getAttribute("aria-label")), ["Expo", "Dusjarmatur", "Elektro"]);
+  await act(() => button("Legg til tilvalg i Expo").click());
+  assert(d.body.textContent.includes("Navn på tilvalg"));
+  assert([...d.querySelectorAll("input")].some(node => node.value === "Expo"), "New option begins in the chosen section");
   await act(() => w.__unmount());
   dom.window.close();
   console.log(

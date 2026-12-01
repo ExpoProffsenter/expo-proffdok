@@ -20,7 +20,8 @@ export const BOLIG_HELP_TOPICS = [
   )},
 
   {id:"commerce-resident-choice-sections",group:"packages",title:"Avsnitt under Mine valg",body:(
-    <p>Når beboeren kan kombinere tilvalg, vises pakker med ett vareavsnitt under avsnittets navn. Expo vises først. Et aktivt butikkforslag for boligen åpnes via «Se butikkforslaget». Beboeren tar stilling til forslaget under Avtaler.</p>
+    <><p>Prosjektleder kan velge «Samle i én tilvalgspakke» i pakkeoppsettet og fordele hele pakken til boliger i samme operasjon. Bruk «Legg til tilvalg i» i riktig avsnitt for å registrere varer og priser. Klargjør beboerportalen etter at grunnpakke og tilvalgspakke er fordelt.</p>
+    <p>Beboeren kan velge de enkelte tilvalgene under hvert vareavsnitt. Expo vises først. Et aktivt butikkforslag for boligen åpnes via «Se butikkforslaget». Beboeren tar stilling til forslaget under Avtaler.</p></>
   )},
 
 ];

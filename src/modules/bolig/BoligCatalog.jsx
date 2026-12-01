@@ -29,6 +29,19 @@ import {
   MODULE_ACCESS_EVENT,
 } from "../access/moduleAccessClient.js";
 const CATALOG_EVENT = "expo-proffdok-bolig-catalog";
+
+function choicePackageSections(options) {
+  const sections = new Map();
+  for (const option of options) {
+    const names = new Set(optionLines(option).map(line => line.section_name?.trim() || ""));
+    const name = (names.size === 1 ? [...names][0] : "") || "Øvrige tilvalg";
+    const section = name.toLowerCase() === "expo" ? "Expo" : name;
+    if (!sections.has(section)) sections.set(section, []);
+    sections.get(section).push(option);
+  }
+  return [...sections].sort(([a], [b]) => a === "Expo" ? -1 : b === "Expo" ? 1 :
+    a === "Øvrige tilvalg" ? 1 : b === "Øvrige tilvalg" ? -1 : a.localeCompare(b, "nb"));
+}
 function PackageEditor({
   context,
   rootId,
@@ -123,13 +136,16 @@ function OptionEditor({
   save,
   onCancel,
   audience,
+  sharedPackage = false,
+  sectionName = "",
 }) {
+  const section = sectionName ? {id: "category", name: sectionName, description: ""} : null;
   const initial = {
     id: entry?.id || "",
     unit_ids: audience?.selected || [],
     name: entry?.name || "",
-    sections: entry?.sections || [],
-    lines: entry ? optionLines(entry) : [newPackageLine()],
+    sections: entry?.sections || (section ? [section] : []),
+    lines: entry ? optionLines(entry) : [newPackageLine(section?.id)],
     price: String((entry?.price_cents || 0) / 100),
     replace_key: entry?.replace_key || "",
     deduct_base: entry?.deduct_base || false,
@@ -142,11 +158,11 @@ function OptionEditor({
       context={context}
       rootId={rootId}
       className="bolig-option-editor"
-      name={"option-" + (entry?.id || "new")}
+      name={"option-" + (entry?.id || sectionName || "new")}
       basis={{ catalog_revision: revision }}
       initial={initial}
       busy={busy}
-      submitLabel="Lagre tilvalgspakke"
+      submitLabel={sharedPackage ? "Lagre tilvalg" : "Lagre tilvalgspakke"}
       onSave={(raw, basis) => {
         const v = contentDraft(raw, true),
           goods = preparePackageLines(v),
@@ -177,7 +193,7 @@ function OptionEditor({
         return (
           <>
             <label>
-              Navn på tilvalgspakke
+              {sharedPackage ? "Navn på tilvalg" : "Navn på tilvalgspakke"}
               <input
                 required
                 maxLength={120}
@@ -453,7 +469,7 @@ export default function BoligCatalog({
     null,
   );
   const setEditing = (next) => {
-    setEditPointer(next ? { kind: next.kind, id: next.entry?.id || "" } : null);
+    setEditPointer(next ? { kind: next.kind, id: next.entry?.id || "", sectionName: next.sectionName || "" } : null);
   };
   const [state, setState] = useState(null),
     [error, setError] = useState(""),
@@ -537,7 +553,7 @@ export default function BoligCatalog({
     : null;
   const editing =
     editPointer && (!editPointer.id || editingEntry)
-      ? { kind: editPointer.kind, entry: editingEntry }
+      ? { kind: editPointer.kind, entry: editingEntry, sectionName: editPointer.sectionName }
       : null;
   const audience = Array.isArray(valid?.distribution_units)
     ? { units: valid.distribution_units, selected: valid.distribution?.[editingEntry?.id] || [] }
@@ -584,6 +600,104 @@ export default function BoligCatalog({
     }
   };
   const selected = valid?.selection;
+  const shared = valid?.choice_package;
+  const renderEntry = (entry) => (
+    <article key={entry.id}>
+      <h4>
+        {entry.name}
+        {entry.archived ? " · skjult" : ""}
+      </h4>
+      {valid.distribution && (!shared || tab === "packages") && (
+        <p>Gjelder for {valid.distribution[entry.id]?.length || 0} boliger</p>
+      )}
+      {tab === "packages" ? (
+        <details className="bolig-package-card-content">
+          <summary>
+            {entry.lines.length} varelinjer · Vis innhold
+          </summary>
+          <BoligPackageContents
+            sections={entry.sections}
+            lines={entry.lines}
+          >
+            {(l) => (
+              <>
+                Grunnsum{" "}
+                {l.credit_cents == null
+                  ? "ikke angitt"
+                  : money(l.credit_cents)}
+              </>
+            )}
+          </BoligPackageContents>
+        </details>
+      ) : (
+        <details className="bolig-option-card-content">
+          <summary>
+            {money(entry.price_cents)} inkl. mva. · Vis innhold
+          </summary>
+          {!entry.lines?.length && (
+            <ProductCard line={entry}>
+              {entry.replace_key
+                ? "Alternativ til standardvare"
+                : "Tillegg til grunnpakken"}{" "}
+              · {money(entry.price_cents)} inkl. mva.
+              {entry.deduct_base
+                ? " · grunnsummen trekkes fra"
+                : " · uten fratrekk"}
+            </ProductCard>
+          )}
+          {entry.lines?.length > 0 && (
+            <p>
+              {entry.replace_key
+                ? "Alternativ til standardvare"
+                : "Tillegg til grunnpakken"}
+              {entry.deduct_base
+                ? " · grunnsummen trekkes fra"
+                : " · uten fratrekk"}
+            </p>
+          )}
+          {entry.lines?.length > 0 && (
+            <BoligPackageContents
+              sections={entry.sections}
+              lines={optionLines(entry)}
+            />
+          )}
+        </details>
+      )}
+      <small>Versjon {entry.revision}</small>
+      {canWrite && (
+        <div className="bolig-toolbar">
+          <button
+            type="button"
+            className="bolig-edit-action"
+            disabled={busy || loading}
+            onClick={() => setEditing({ kind: tab, entry })}
+          >
+            <Pencil size={15} />
+            Rediger{" "}
+            {tab === "packages"
+              ? "grunnpakke"
+              : shared ? "tilvalg" : "tilvalgspakke"}: {entry.name}
+          </button>
+          <button
+            type="button"
+            disabled={busy || loading}
+            className="bolig-quiet-action"
+            onClick={() =>
+              save("archive", {
+                kind: tab === "packages" ? "package" : "option",
+                id: entry.id,
+                archived: !entry.archived,
+              })
+            }
+          >
+            <EyeOff size={15} />
+            {entry.archived ? "Gjenopprett" : "Skjul"}{" "}
+            {entry.name}
+          </button>
+        </div>
+      )}
+    </article>
+  );
   return (
     <section
       className="bolig-catalog"
@@ -657,14 +771,14 @@ export default function BoligCatalog({
                 setEditing(null);
               }}
             >
-              Tilvalgspakker
+              {shared ? "Tilvalgspakke" : "Tilvalgspakker"}
             </button>
           </nav>
           {canWrite && (
             <div className="bolig-catalog-create-actions">
               {[
                 { kind: "packages", label: "Ny grunnpakke" },
-                { kind: "options", label: "Ny tilvalgspakke" },
+                { kind: "options", label: shared ? "Nytt tilvalg" : "Ny tilvalgspakke" },
               ].map((action) => (
                 <button
                   key={action.kind}
@@ -691,6 +805,34 @@ export default function BoligCatalog({
             className="bolig-catalog-library"
             aria-label="Lagret innhold"
           >
+            {shared && tab === "options" ? (
+              <>
+                <h4>Tilvalgspakken</h4>
+                <p>
+                  {valid.options.filter(option => !option.archived).length} tilvalg
+                  {valid.distribution_units && ` · ${shared.unit_ids.length} bolig${shared.unit_ids.length === 1 ? "" : "er"}`}
+                </p>
+                {canWrite && valid.distribution_units && (
+                  <button type="button" disabled={busy || loading} onClick={() => setEditing({kind: "audience"})}>
+                    Velg boliger for tilvalgspakken
+                  </button>
+                )}
+                {choicePackageSections(valid.options).map(([name, entries]) => (
+                  <section key={name} aria-label={name} className="bolig-shared-choice-section">
+                    <details open={name === "Expo"}>
+                      <summary>{name} · {entries.filter(option => !option.archived).length}</summary>
+                      {canWrite && name !== "Øvrige tilvalg" && (
+                        <button type="button" disabled={busy || loading}
+                          onClick={() => setEditing({kind: "options", sectionName: name})}>
+                          Legg til tilvalg i {name}
+                        </button>
+                      )}
+                      <div className="bolig-catalog-cards">{entries.map(renderEntry)}</div>
+                    </details>
+                  </section>
+                ))}
+              </>
+            ) : <>
             <h4>
               {tab === "packages"
                 ? `${valid.packages.length} grunnpakker`
@@ -698,122 +840,41 @@ export default function BoligCatalog({
               i prosjektet
             </h4>
             <div className="bolig-catalog-cards">
-              {(tab === "packages" ? valid.packages : valid.options).map(
-                (entry) => (
-                  <article key={entry.id}>
-                    <h4>
-                      {entry.name}
-                      {entry.archived ? " · skjult" : ""}
-                    </h4>
-                    {valid.distribution && (
-                      <p>Gjelder for {valid.distribution[entry.id]?.length || 0} boliger</p>
-                    )}
-                    {tab === "packages" ? (
-                      <details className="bolig-package-card-content">
-                        <summary>
-                          {entry.lines.length} varelinjer · Vis innhold
-                        </summary>
-                        <BoligPackageContents
-                          sections={entry.sections}
-                          lines={entry.lines}
-                        >
-                          {(l) => (
-                            <>
-                              Grunnsum{" "}
-                              {l.credit_cents == null
-                                ? "ikke angitt"
-                                : money(l.credit_cents)}
-                            </>
-                          )}
-                        </BoligPackageContents>
-                      </details>
-                    ) : (
-                      <details className="bolig-option-card-content">
-                        <summary>
-                          {money(entry.price_cents)} inkl. mva. · Vis innhold
-                        </summary>
-                        {!entry.lines?.length && (
-                          <ProductCard line={entry}>
-                            {entry.replace_key
-                              ? "Alternativ til standardvare"
-                              : "Tillegg til grunnpakken"}{" "}
-                            · {money(entry.price_cents)} inkl. mva.
-                            {entry.deduct_base
-                              ? " · grunnsummen trekkes fra"
-                              : " · uten fratrekk"}
-                          </ProductCard>
-                        )}
-                        {entry.lines?.length > 0 && (
-                          <p>
-                            {entry.replace_key
-                              ? "Alternativ til standardvare"
-                              : "Tillegg til grunnpakken"}
-                            {entry.deduct_base
-                              ? " · grunnsummen trekkes fra"
-                              : " · uten fratrekk"}
-                          </p>
-                        )}
-                        {entry.lines?.length > 0 && (
-                          <BoligPackageContents
-                            sections={entry.sections}
-                            lines={optionLines(entry)}
-                          />
-                        )}
-                      </details>
-                    )}
-                    <small>Versjon {entry.revision}</small>
-                    {canWrite && (
-                      <div className="bolig-toolbar">
-                        <button
-                          type="button"
-                          className="bolig-edit-action"
-                          disabled={busy || loading}
-                          onClick={() => setEditing({ kind: tab, entry })}
-                        >
-                          <Pencil size={15} />
-                          Rediger{" "}
-                          {tab === "packages"
-                            ? "grunnpakke"
-                            : "tilvalgspakke"}: {entry.name}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy || loading}
-                          className="bolig-quiet-action"
-                          onClick={() =>
-                            save("archive", {
-                              kind: tab === "packages" ? "package" : "option",
-                              id: entry.id,
-                              archived: !entry.archived,
-                            })
-                          }
-                        >
-                          <EyeOff size={15} />
-                          {entry.archived ? "Gjenopprett" : "Skjul"}{" "}
-                          {entry.name}
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                ),
-              )}
+              {(tab === "packages" ? valid.packages : valid.options).map(renderEntry)}
             </div>
+            {tab === "options" && canWrite && valid.distribution_units && (
+              <button type="button" disabled={busy || loading} onClick={() => setEditing({kind: "audience"})}>
+                Samle i én tilvalgspakke
+              </button>
+            )}
+            </>}
           </section>
           {editing && canWrite && (
             <BoligEditorDialog
               title={
-                editing.kind === "packages"
+                editing.kind === "audience" ? "Tilvalgspakken" : editing.kind === "packages"
                   ? editing.entry
                     ? "Rediger grunnpakke"
                     : "Ny grunnpakke"
                   : editing.entry
-                    ? "Rediger tilvalgspakke"
-                    : "Ny tilvalgspakke"
+                    ? shared ? "Rediger tilvalg" : "Rediger tilvalgspakke"
+                    : shared ? "Nytt tilvalg" : "Ny tilvalgspakke"
               }
               busy={busy}
               onClose={() => setEditing(null)}
             >
-              {editing.kind === "packages" ? (
+              {editing.kind === "audience" ? (
+                <CatalogForm context={context} rootId={root.id} name="shared-choice-package"
+                  basis={{catalog_revision: valid.revision}} initial={{unit_ids: shared?.unit_ids || []}}
+                  busy={busy || loading} submitLabel="Lagre tilvalgspakken"
+                  onSave={(raw, basis) => save("choice_package", {unit_ids: raw.unit_ids}, basis.catalog_revision)}>
+                  {(raw, controls) => <>
+                    <p>Tilvalgspakken samler prosjektets varer og arbeid med egne priser og avsnitt.</p>
+                    <BoligPackageAudience units={valid.distribution_units} value={raw.unit_ids}
+                      onChange={ids => controls({unit_ids: ids})}/>
+                  </>}
+                </CatalogForm>
+              ) : editing.kind === "packages" ? (
                 <PackageEditor
                   key={editing.entry?.id || "new-package"}
                   context={context}
@@ -832,7 +893,9 @@ export default function BoligCatalog({
                   rootId={root.id}
                   revision={valid.revision}
                   entry={editing.entry}
-                  audience={audience}
+                  audience={shared ? null : audience}
+                  sharedPackage={!!shared}
+                  sectionName={editing.sectionName}
                   packages={valid.packages}
                   busy={busy || loading}
                   save={save}
