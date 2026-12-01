@@ -78,6 +78,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261130150719_store_catalog_fdv_links.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201105000_store_catalog_cordel_urls.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201123000_store_catalog_automatic_fdv.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201160000_cordel_additional_manufacturer_fdv.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -141,6 +142,22 @@ try {
   ]);
   const fossDoc = "https://fossbad.no/wp-content/uploads/2024/03/Fossbad_FDV_2024.pdf";
   const inrDoc = "https://www.inr.no/globalassets/pim/documents/fdv-inr-dusjlosninger-no-167809.pdf";
+  const inrFurniture = "https://www.inr.no/globalassets/pim/documents/fdv-inr-baderomsmobler-no-157976.pdf";
+  const inrWarmers = "https://www.inr.no/globalassets/pim/documents/fdv-inr-handkletorkere-no-167810.pdf";
+  const additionalFixtures = [
+    ["Foss Fabrikker", "qa-foss-cabinet", "UNDERSK 60", fossDoc, fossDoc],
+    ["Foss Fabrikker", "qa-foss-basin", "SERVANT CALICE HVIT", fossDoc, fossDoc],
+    ["Foss Fabrikker", "qa-foss-silestone", "SERVANT SILESTONE", fossDoc, ""],
+    ["INR Norge", "qa-inr-stage", "SPEILSKAP STAGE 50", inrFurniture, inrFurniture],
+    ["INR Norge", "qa-inr-twin", "HØYSKAP TWIN", inrFurniture, inrFurniture],
+    ["INR Norge", "qa-inr-level", "BENKEPLATE LEVEL", inrFurniture, ""],
+    ["INR Norge", "qa-inr-bow", "HÅNDKLETØRKER BOW", inrWarmers, inrWarmers],
+    ["INR Norge", "qa-inr-line", "HÅNDKLETØRKER LINE", inrWarmers, inrWarmers],
+    ["INR Norge", "qa-inr-hook", "KNAGG LINE", inrWarmers, ""],
+  ];
+  await batch(additionalFixtures.map(([supplier_name, supplier_product_number, description, url]) => ({
+    ...batchItem, supplier_name, supplier_product_number, description, cordel_urls: [url],
+  })));
   await batch([
     { ...batchItem, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-foss", description: "SERVANTSK 60", cordel_urls: [null, fossDoc] },
     { ...batchItem, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-foss-wrong", description: "FINÉRT VEGGFESTE", cordel_urls: [fossDoc] },
@@ -161,6 +178,7 @@ try {
   const autoLinks = Object.fromEntries((await read(Object.values(bySku), "prices")).map((link) => [link.item_id, link.fdv_url]));
   assert.deepEqual(Object.fromEntries(Object.entries(bySku).map(([sku, itemId]) => [sku, autoLinks[itemId]])), {
     "qa-foss": fossDoc, "qa-foss-wrong": "", "qa-inr": inrDoc, "qa-inr-wrong": "", "qa-other": "", "qa-forged": "",
+    ...Object.fromEntries(additionalFixtures.map(([, sku, , , expected]) => [sku, expected])),
   });
   await actor("admin");
   await save(bySku["qa-foss"], "", fossDoc);

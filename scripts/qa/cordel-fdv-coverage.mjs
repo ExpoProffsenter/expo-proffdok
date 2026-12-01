@@ -48,7 +48,7 @@ async function readCatalog(path) {
 async function automaticMatches(itemsWithLinks) {
   // Use the exact resolver shipped to Supabase rather than reimplementing its rules.
   const migration = await readFile(new URL(
-    "../../supabase/migrations/20261201123000_store_catalog_automatic_fdv.sql",
+    "../../supabase/migrations/20261201160000_cordel_additional_manufacturer_fdv.sql",
     import.meta.url,
   ), "utf8");
   await db.exec(migration.slice(0, migration.indexOf("revoke all on function")));

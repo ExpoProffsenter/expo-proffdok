@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "Flere produsentlenker fra Cordel",
+  "change": "Den aktive katalogen gjenbruker lagrede Cordel-adresser for flere Fossbad- og INR-varer. FDV vises i vareregisteret og Prissøk og følger varelinjen når den hentes til grunnpakker og tilvalg i Boligprosjekter.",
+  "verification": "Full Cordel-eksport: 256 flere automatiske treff, fra 2358 til 2614. En lesende produksjonskontroll gir samme økning: 147 Fossbad og 109 INR. Lokal SQL-test dekker produsent, dokument, varetype, manuelle overstyringer og tilgang. Chromium-kontrollen bekrefter at katalog-FDV lagres på både grunnpakke og tilvalg. Lokal build besto.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Brukerflyten i Hjelp dekker allerede URL 1–5 og automatisk FDV i boligpakker."
+    },
+    "architecture": {
+      "required": true,
+      "reason": "Dokumenterer nye produktgrupper, direkte produsentkilder og tilbakeføring av regelen."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Gjenbruker gjeldende Cordel-eksport, miljøoppsett og tilgang."
+    },
+    "module": {
+      "required": false,
+      "reason": "Samme katalogoppslag og samme kontrakt for varelinjer."
+    }
+  }
+}

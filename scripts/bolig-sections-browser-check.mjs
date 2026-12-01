@@ -31,7 +31,7 @@ createSignedUrl:async(path,seconds)=>({data:{signedUrl:files[path]}})
 if(name==='bolig_workspace'&&args.p_action==='context')return {data:ctx};
 if(name==='current_user_has_internal_store_catalog_access')return {data:true};
 if(name==='current_user_has_pro_store_catalog_access')return {data:false};
-if(name==='search_internal_store_catalog')return {data:[{id:'catalog-door',description:'Dusjdør',supplier_name:'QA leverandør',supplier_product_number:'DOOR',customer_price_incl_vat:900}]};
+if(name==='search_internal_store_catalog')return {data:[{id:'catalog-door',description:args.p_query==='D1'?'Dusjvegg':'Dusjdør',supplier_name:'QA leverandør',supplier_product_number:args.p_query==='D1'?'D1':'DOOR',customer_price_incl_vat:900}]};
 if(name==='get_store_catalog_fdv_links'&&args.p_source==='internal'&&args.p_item_ids[0]==='catalog-door')return {data:[{item_id:'catalog-door',fdv_url:'https://example.invalid/door-fdv.pdf'}]};
 if(name==='bolig_resident_batch'){
  const portals=(args.p_payload.units||[]).map((unit)=>({unit_id:unit.id,target_id:unit.id,revision:1}));
@@ -139,9 +139,10 @@ try {
     .selectOption({ label: "Baderomsinnredning" });
   await btn("Legg til avsnitt").click();
   await form.getByLabel("Avsnittsnavn 3", { exact: true }).fill("Dusjvegger");
-  await btn("Legg til vare i Dusjvegger").click();
-  await form.getByLabel("Varebeskrivelse 3", { exact: true }).fill("Dusjvegg");
-  await form.getByLabel("Varenummer 3", { exact: true }).fill("D1");
+  await form.getByRole("searchbox", { name: "Søk vare" }).fill("D1");
+  await form.getByRole("button", { name: /Dusjvegg.*D1/ }).click();
+  await form.locator(".bolig-edit-line > summary").filter({ hasText: "Dusjvegg" }).click();
+  eq(await form.getByLabel(/FDV-lenke/).last().inputValue(), "https://example.invalid/door-fdv.pdf", "FDV follows the base package line");
   await btn("Flytt avsnitt 2 opp").click();
   eq(
     await form.getByLabel("Avsnittsnavn 1", { exact: true }).inputValue(),
@@ -277,6 +278,7 @@ try {
     "Saving follows section order then unsectioned goods",
   );
   eq(saved.lines[1].quantity, 12.5);
+  eq(saved.lines[2].fdv_url, "https://example.invalid/door-fdv.pdf", "Base package saves FDV");
   eq(saved.lines[0].credit_cents, null, "Sections add no required base price");
   await page.locator(".bolig-package-card-content > summary").click();
   eq(
@@ -354,6 +356,7 @@ try {
     ["DOOR", "STAG"],
   );
   eq(saved.sections[0].name, "Dusjvegger");
+  eq(saved.lines[0].fdv_url, "https://example.invalid/door-fdv.pdf", "Option package saves FDV");
   eq(saved.price_cents, 230050);
   eq(saved.deduct_base, true);
   eq(saved.unit, "pakke");
