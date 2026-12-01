@@ -47,16 +47,11 @@ export default function CatalogFdvEditor({ client, item, onSaved }) {
       {cordelError ? <p role="status">Kunne ikke hente Cordel-lenkene.</p> : null}
       {cordelUrls?.some(Boolean) ? (
         <div>
-          <p>Kontroller at Cordel-lenken åpner riktig FDV for varen før du bruker den.</p>
+          <p>Cordel-lenkene vises som kilder for oppslag.</p>
           <ul>
             {cordelUrls.map((url, index) => url ? (
               <li key={index}>
                 <a href={url} target="_blank" rel="noreferrer">Åpne URL {index + 1} fra Cordel</a>
-                {" · "}
-                <button type="button" className="catalog-secondary" disabled={busy} onClick={() => {
-                  setDraft(url);
-                  setFeedback(null);
-                }}>Velg URL {index + 1} som FDV</button>
               </li>
             ) : null)}
           </ul>
@@ -64,7 +59,7 @@ export default function CatalogFdvEditor({ client, item, onSaved }) {
       ) : null}
       <form onSubmit={save}>
         <label>
-          FDV-lenke
+          FDV-lenke fra produsenten
           <input
             type="url"
             placeholder="https://…/fdv.pdf"

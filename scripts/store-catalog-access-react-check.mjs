@@ -65,15 +65,16 @@ window.unmount=()=>app.unmount();`);
   }
   const permissionRpc=w.rpc;
   const saved=[];
-  const fdvUrl='https://example.com/correct-fdv.pdf';
+  const fdvUrl='https://manufacturer.example.com/correct-fdv.pdf';
+  const resellerUrl='https://reseller.example.com/product';
   w.fdvSaved=(...args)=>saved.push(args);
   w.rpc=async(name,args)=>{
    if(name==='get_store_catalog_cordel_urls') {
     eq(args.p_item_id,'qa-item','only selected item is queried');
-    return {data:[null,fdvUrl,null,null,null]};
+    return {data:[null,resellerUrl,null,null,null]};
    }
    if(name==='save_store_catalog_fdv_link') {
-    eq(args.p_fdv_url,fdvUrl,'explicit save writes selected reference');
+    eq(args.p_fdv_url,fdvUrl,'explicit save writes manufacturer link');
     eq(args.p_expected_url,'','save retains optimistic conflict check');
     return {data:fdvUrl};
    }
@@ -82,11 +83,17 @@ window.unmount=()=>app.unmount();`);
   await w.act(async()=>w.renderEditor({id:'qa-item',fdv_url:''}));
   const details=w.document.querySelector('.catalog-fdv-editor');
   await w.act(async()=>{details.open=true;details.dispatchEvent(new w.Event('toggle'));});
-  eq(details.querySelector('a').href,fdvUrl,'Cordel reference opens the supplier URL');
+  eq(details.querySelector('a').href,resellerUrl,'Cordel address is shown as an admin-only reference');
   eq(details.querySelector('a').textContent,'Åpne URL 2 fra Cordel','original slot is visible');
-  await w.act(async()=>details.querySelector('button[type="button"]').click());
-  eq(details.querySelector('input').value,fdvUrl,'choosing a reference fills the editor draft');
-  eq(saved,[],'reference is not saved just by choosing it');
+  eq(details.querySelector('button[type="button"]'),null,'unverified Cordel URL cannot be copied directly into FDV');
+  const input=details.querySelector('input');
+  eq(input.value,'','reference does not fill the FDV field');
+  eq(saved,[],'opening the reference list does not save FDV');
+  await w.act(async()=>{
+   Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(input,fdvUrl);
+   input.dispatchEvent(new w.Event('input',{bubbles:true}));
+  });
+  eq(input.value,fdvUrl,'manual manufacturer link can still be entered');
   await w.act(async()=>details.querySelector('form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true})));
   eq(saved,[['qa-item',fdvUrl]],'explicit confirmation persists existing FDV field');
   w.rpc=permissionRpc;

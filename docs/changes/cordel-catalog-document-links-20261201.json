@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "Automatisk FDV fra Cordel URL 1–5",
-  "change": "Cordel-eksport med URL 1–5 kan importeres. FDV vises automatisk når dokumentet på varelinjen, leverandøren og varetypen passer en kontrollert regel. Eksisterende FDV har forrang. Uavklarte HTTPS-lenker vises kun for systemadministrator.",
+  "change": "Cordel-eksport med URL 1–5 kan importeres. FDV vises automatisk når dokumentet på varelinjen, leverandøren og varetypen passer en kontrollert regel. Automatisk FDV bruker direkte produsentlenker. Eksisterende FDV har forrang. Uavklarte HTTPS-lenker vises bare som oppslagskilder for systemadministrator.",
   "verification": "Hele den utvidede eksporten ble lest lokalt: 482080 linjer, 298426 gyldige etter eksisterende pris- og statusregler, 36650 gyldige linjer med minst én HTTPS-lenke, null strukturfeil. Fire verifiserte produsentdokumenter matcher 2358 unike varer i filen: 583 Foss Fabrikker, 1775 INR Norge. SQL-test dekker vare-, leverandør- og URL-avgrensning, tilgang, manuell overstyring, eksplisitt fjerning og prisimport uten URL-felt. Ingen katalogdata er importert i produksjon. Gjentakbar dekningskontroll identifiserer nye/fjernede varer og endrede URL-felt ved sammenligning av to eksporter. Kontrollen fant 222247 varer uten automatisk Cordel-treff med gyldig kontrollsiffer på GTIN, fordelt på 207041 GTIN-er. Retter datoavhengig fall i tilbudstesten ved å sette klokken i testnettleseren; testens forventninger og applikasjonen er uendret.",
   "documentation": {
     "help": {

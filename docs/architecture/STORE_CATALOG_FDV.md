@@ -14,7 +14,7 @@ Eksport med URL 1–5 legger feltene rett etter Ean-kode. Importen lagrer gyldig
 
 En kontrollert regel matcher normalisert leverandør, eksakt dokumentadresse i URL 1–5 og varebeskrivelsen mot produsentens dokumenterte produktfamilie. Ved ett dokumenttreff brukes denne FDV-en automatisk ved oppslag etter aktivering. En manuell overstyring, eksplisitt fjerning og FDV fra Produktmaster har forrang. Ny utvidet eksport som fjerner kildelenken, fjerner også den automatiske koblingen.
 
-Kildelenkene kan inneholde bilder, produktsider eller feil dokument. Systemadministrator kan ved behov åpne lenken under **Rediger FDV-lenke**, sjekker at den dekker riktig vare og bruker **Velg URL … som FDV** og **Lagre FDV**. Godkjenningen bruker eksisterende FDV-felt og tilgangskontroll. Prissøk og boligpakker leser den lagrede FDV-lenken som før.
+Den automatiske koblingen bruker bare direkte dokumentlenker på produsentens eget nettsted eller dokumentportal. NOBB, grossister, forhandlere og konkurrenters nettsider brukes som oppslagskilder. Rå Cordel-lenker kan ses av systemadministrator og kan ikke velges direkte som FDV. Ved en eventuell manuell registrering kontrollerer administrator at adressen er fra produsenten og at dokumentet dekker varen. Prissøk og boligpakker leser FDV-lenken fra det eksisterende oppslaget.
 
 
 ## Dekningskontroll før katalogimport
@@ -30,7 +30,7 @@ Oppgi bare den nye filen for å måle dekning uten historisk sammenligning. Rapp
 
 Rapporten viser kildefilens mulige dekning. Eksisterende manuelle FDV-lenker, lenkers tilgjengelighet og faktiske treff fra NOBB avklares separat. Bare aggregater vises. Kontrollkommandoen leser lokalt og oppdaterer ingen katalog, sender ingen varedata og kjøres ikke automatisk av appen.
 
-NOBB Export API kan slå opp lister med bekreftede GTIN-, NRF- og NOBB-numre. Før første masseoppslag må Ringsides NOBB-tilgang være avklart og tjenestekontoen konfigureres på serversiden. Varenummer uten bekreftet NRF-type behandles som leverandørens varenummer. Test først med en kjent NRF/GTIN-kombinasjon som Pipelife 2207003/9010459117038. Vurder bekreftet dokumenttype og variant før en NOBB-lenke brukes som FDV.
+NOBB Export API kan slå opp lister med bekreftede GTIN-, NRF- og NOBB-numre. Før første masseoppslag må Ringsides NOBB-tilgang være avklart og tjenestekontoen konfigureres på serversiden. Varenummer uten bekreftet NRF-type behandles som leverandørens varenummer. Test først med en kjent NRF/GTIN-kombinasjon som Pipelife 2207003/9010459117038. Bruk NOBB til å bekrefte dokumenttype og variant og finn en direkte produsentadresse før FDV legges inn.
 
 - [NOBB Export API – versjon 2](https://support.byggtjeneste.no/nea/v1/migration-to-version-2)
 - [NOBB Export API – autentisering](https://support.byggtjeneste.no/nea/v1/architecture-and-technical-information)
