@@ -38,6 +38,14 @@ Katalogen kobler standard servant- og høgskap i [Ingrid](https://www.linnbad.no
 
 Flere produsentsider er lagt til for [Hanna](https://www.linnbad.no/monteringsanvisningar-1/silje-s98ky), [Luna](https://www.linnbad.no/monteringsanvisningar-1/silje-s98ky-g36dw), [Hilde](https://www.linnbad.no/monteringsanvisningar-1/hilde), [Sogn](https://www.linnbad.no/monteringsanvisningar-1/sogn-speilskap), [Vikja](https://www.linnbad.no/monteringsanvisningar-1/vikja-speilskap), [speil](https://www.linnbad.no/monteringsanvisningar-1/speil), [servanter og Corian-topplater](https://www.linnbad.no/monteringsanvisningar-1/mari-9ss29-w5egz-8s7he-ed3rh-tf54d-jgwj6-7jgfw-6rywd-shctr) og [vaskerom](https://www.linnbad.no/monteringsanvisningar-1/mari-9ss29-w5egz-8s7he-ed3rh-tf54d-jgwj6-7jgfw-6rywd). Vaskerom kobles for skap med dokumenterte utførelser Ask, Klassisk kvit eller Lun beige. Automatisk treff krever at møbeltype og katalogbeskrivelse stemmer med produsentens dokumentasjon.
 
+## Supplerende treff for INR og Tapwell
+
+Verifiserte produsentkilder dekker INR Core og Terra, Solid, Grip og Stow, Wave og Flow, Stage og Twin, og nærmere avgrensede ARC-, LINC-, EDGE-, EPIC- og BRIC-varianter. Tapwell ARM185 får produsentens FDV for kjøkkenbatteriet. Regelen krever riktig leverandør, varetype og serie. Katalogen prøver denne koblingen etter manuell overstyring, Produktmaster og verifiserte Cordel-dokumenter.
+
+- [INR vedlikehold for baderomsmøbler](https://www.inr.no/support/vedlikehold-bad/vedlikehold-rengjoring-baderomsmobler/)
+- [INR produktoversikt for Wave og Flow](https://www.inr.no/design/baderomsmobler/servanter-og-benkeplater/)
+- [Tapwell FDV for ARM185](https://www.tapwell.no/storage/98A060FD5E4BEFDB622BE579A47D54D39C265EEE05384AAA09BF4F3E75750442/9bd690e41d5c4cb783ea3fdbf44b4d41/pdf/media/40beefb11df848998dda13aeeee3f562/P-ARM185_PS_NO.pdf)
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.

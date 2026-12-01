@@ -81,6 +81,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201160000_cordel_additional_manufacturer_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201161000_linn_bad_catalog_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201162000_extend_linn_bad_catalog_fdv.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201163000_catalog_fdv_inr_tapwell.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -156,6 +157,13 @@ try {
     ["INR Norge", "qa-inr-bow", "HÅNDKLETØRKER BOW", inrWarmers, inrWarmers],
     ["INR Norge", "qa-inr-line", "HÅNDKLETØRKER LINE", inrWarmers, inrWarmers],
     ["INR Norge", "qa-inr-hook", "KNAGG LINE", inrWarmers, ""],
+    ["INR Norge", "qa-inr-core", "SERVANTSKAP CORE AVANT 100, C.G", null, "https://www.inr.no/support/vedlikehold-bad/vedlikehold-rengjoring-baderomsmobler/"],
+    ["INR Norge", "qa-inr-wave", "BENKEPLATE WAVE 100, CH/M.B", null, "https://www.inr.no/globalassets/pim/documents/vedlikeholdsrad-for-benkeplater-no-160824.pdf"],
+    ["INR Norge", "qa-inr-arc", "DUSJVEGG ARC 3 ORIGINAL", null, inrDoc],
+    ["INR Norge", "qa-inr-bric", "DUSJKABINETT BRIC 3, 90X90", null, "https://www.inr.no/globalassets/pim/documents/fdv-bric-no-153850.pdf"],
+    ["INR Norge", "qa-inr-spare", "GLASS TIL DUSJVEGG ARC 3", null, ""],
+    ["Tapwell", "qa-tapwell-arm185", "ARM185 BLACK CHROME-KJØKKENBATTERI M. UTTREKK", null, "https://www.tapwell.no/storage/98A060FD5E4BEFDB622BE579A47D54D39C265EEE05384AAA09BF4F3E75750442/9bd690e41d5c4cb783ea3fdbf44b4d41/pdf/media/40beefb11df848998dda13aeeee3f562/P-ARM185_PS_NO.pdf"],
+    ["Tapwell", "qa-tapwell-spare", "KERAMISK INNSATS TIL ARM185 KJØKKENBATTERI", null, ""],
     ["Linn Bad", "qa-linn-ingrid", "HØGSKAP INGRID KVIT 40", null, "https://www.linnbad.no/monteringsanvisningar-1/ingrid"],
     ["Linn Bad", "qa-linn-smal", "SERVANTSKAP  INGRID SMAL KVIT 60", fossDoc, "https://www.linnbad.no/monteringsanvisningar-1/ingrid-smal"],
     ["Linn Bad", "qa-linn-mari-smal", "HØGSKAP MARI SMAL 60 2D", null, "https://www.linnbad.no/monteringsanvisningar-1/mari-h7jxe"],

@@ -57,6 +57,11 @@ async function automaticMatches(items) {
     import.meta.url,
   ), "utf8");
   await db.exec(manufacturer.slice(0, manufacturer.indexOf("revoke all on function")));
+  const additional = await readFile(new URL(
+    "../../supabase/migrations/20261201163000_catalog_fdv_inr_tapwell.sql",
+    import.meta.url,
+  ), "utf8");
+  await db.exec(additional.slice(0, additional.indexOf("revoke all on function")));
   const matches = new Map();
   const candidates = [...items];
   for (let start = 0; start < candidates.length; start += 1000) {
@@ -66,7 +71,8 @@ async function automaticMatches(items) {
     const {rows} = await db.query(`
       select key, case
         when public.internal_store_catalog_cordel_fdv(supplier, description, urls) is not null then 'cordel'
-        when public.internal_store_catalog_manufacturer_fdv(supplier, description) is not null then 'manufacturer'
+        when coalesce(public.internal_store_catalog_manufacturer_fdv(supplier, description),
+          public.internal_store_catalog_other_manufacturer_fdv(supplier, description)) is not null then 'manufacturer'
       end as source
       from jsonb_to_recordset($1::jsonb) as item(key text, supplier text, description text, urls jsonb)
     `, [JSON.stringify(batch)]);
