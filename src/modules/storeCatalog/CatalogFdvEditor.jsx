@@ -3,9 +3,22 @@ import { requestCatalogFdv } from "./storeCatalogFdv.js";
 
 export default function CatalogFdvEditor({ client, item, onSaved }) {
   const [draft, setDraft] = useState(null);
+  const [cordelUrls, setCordelUrls] = useState(null);
+  const [cordelError, setCordelError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const value = draft ?? item.fdv_url;
+
+  async function loadCordelUrls(event) {
+    if (!event.currentTarget.open || cordelUrls) return;
+    setCordelError(false);
+    try {
+      const urls = await requestCatalogFdv(client, "get_store_catalog_cordel_urls", { p_item_id: item.id });
+      setCordelUrls(urls || []);
+    } catch {
+      setCordelError(true);
+    }
+  }
 
   async function save(event) {
     event.preventDefault();
@@ -29,11 +42,24 @@ export default function CatalogFdvEditor({ client, item, onSaved }) {
   }
 
   return (
-    <details className="catalog-fdv-editor">
+    <details className="catalog-fdv-editor" onToggle={loadCordelUrls}>
       <summary>Rediger FDV-lenke</summary>
+      {cordelError ? <p role="status">Kunne ikke hente Cordel-lenkene.</p> : null}
+      {cordelUrls?.some(Boolean) ? (
+        <div>
+          <p>Cordel-lenkene vises som kilder for oppslag.</p>
+          <ul>
+            {cordelUrls.map((url, index) => url ? (
+              <li key={index}>
+                <a href={url} target="_blank" rel="noreferrer">Åpne URL {index + 1} fra Cordel</a>
+              </li>
+            ) : null)}
+          </ul>
+        </div>
+      ) : null}
       <form onSubmit={save}>
         <label>
-          FDV-lenke
+          FDV-lenke fra produsenten
           <input
             type="url"
             placeholder="https://…/fdv.pdf"

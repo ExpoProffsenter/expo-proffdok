@@ -57,7 +57,7 @@ Fast ERP-eksport behandles som:
 - Windows-1252
 - én fysisk vare per linje
 - semikolon som skilletegn
-- nøyaktig 18 felt
+- 18 felt i den opprinnelige priseksporten eller 23 felt med alle fem URL-kolonnene
 - ingen CSV-quote-tolkning
 
 Kartlegging:
@@ -78,7 +78,9 @@ Kartlegging:
 | 12–15 | ERP-flagg |
 | 16 | Varetekst |
 | 17 | GTIN/EAN |
-| 18 | Reservert/tomt |
+| 18 | Reservert/tomt i priseksporten, URL 1 i utvidet eksport |
+| 19–22 | URL 2–5 i utvidet eksport |
+| 23 | Tomt sluttfelt i utvidet eksport |
 
 Rader avvises dersom:
 

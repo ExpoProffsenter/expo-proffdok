@@ -14,6 +14,7 @@ import {
   canManageInternalStoreCatalog,
   finalizeStoreCatalogImport,
   getPendingStoreCatalogImport,
+  getStoreCatalogImportChanges,
   getStoreCatalogAlternatives,
   prepareStoreCatalogActivation,
   searchStoreCatalog,
@@ -90,6 +91,15 @@ function pendingSummary(pending = {}) {
   };
 }
 
+function withImportChanges(summary, changes) {
+  return {
+    ...summary,
+    changesUnavailable: changes == null,
+    newRows: changes?.new_rows ?? null,
+    changedRows: changes?.changed_rows ?? null,
+  };
+}
+
 function ImportSummary({ summary }) {
   if (!summary) return null;
   const uniqueRows = Number(summary.uniqueRows ?? summary.acceptedRows ?? 0);
@@ -98,6 +108,8 @@ function ImportSummary({ summary }) {
     <div className="catalog-summary">
       <span>Linjer <strong>{formatNumber(summary.totalRows)}</strong></span>
       <span>Gyldige/unike <strong>{formatNumber(uniqueRows)}</strong></span>
+      {summary.newRows != null ? <span>Nye varer <strong>{formatNumber(summary.newRows)}</strong></span> : null}
+      {summary.changedRows != null ? <span>Endrede varer <strong>{formatNumber(summary.changedRows)}</strong></span> : null}
       <span>Duplikater <strong>{formatNumber(duplicateRows)}</strong></span>
       <span>Utgått i Cordel <strong>{formatNumber(summary.skippedDiscontinuedRows)}</strong></span>
       <span>ÅVP hoppet over <strong>{formatNumber(summary.skippedAvpSupplierRows)}</strong></span>
@@ -120,13 +132,15 @@ function ImportPanel({ client, onActivated }) {
   useEffect(() => {
     let active = true;
     getPendingStoreCatalogImport(client)
-      .then((pending) => {
+      .then(async (pending) => {
         if (!active || !pending?.id) return;
         const status = String(pending.status || "loading");
         setSourceName(String(pending.source_filename || "ERP-import"));
         if (status === "ready") {
+          const changes = await getStoreCatalogImportChanges(client, pending.id).catch(() => null);
+          if (!active) return;
           setImportId(String(pending.id));
-          setSummary(pendingSummary(pending));
+          setSummary(withImportChanges(pendingSummary(pending), changes));
           setMessage("ERP-filen er ferdig kontrollert. Trykk Aktiver nytt vareregister.");
         } else {
           const processed = Number(pending.processed_rows || 0);
@@ -179,13 +193,14 @@ function ImportPanel({ client, onActivated }) {
       });
 
       const prepared = await prepareStoreCatalogActivation(client, nextImportId, parsed);
+      const changes = await getStoreCatalogImportChanges(client, nextImportId).catch(() => null);
       const nextSummary = {
         ...parsed,
         uniqueRows: Number(prepared?.accepted_rows || parsed.acceptedRows || 0),
         duplicateRows: Number(prepared?.duplicate_rows || 0),
       };
       setImportId(nextImportId);
-      setSummary(nextSummary);
+      setSummary(withImportChanges(nextSummary, changes));
       setMessage("Filen er ferdig kontrollert og klargjort. Kontroller tallene og aktiver vareregisteret.");
     } catch (error) {
       setImportId("");
@@ -220,7 +235,6 @@ function ImportPanel({ client, onActivated }) {
       const result = await finalizeStoreCatalogImport(client, importId, summary);
       setMessage(`✓ Nytt vareregister er aktivert med ${formatNumber(result?.accepted_rows || uniqueRows)} varer.`);
       setImportId("");
-      setSummary(null);
       setSourceName("");
       setFile(null);
       onActivated?.();
@@ -243,7 +257,8 @@ function ImportPanel({ client, onActivated }) {
       <summary><RefreshCw size={16} /> Oppdater vareregister</summary>
       <div className="catalog-import-body">
         <p>
-          Bruk Ringsides faste ERP-eksport (.txt). Filen leses som Windows-1252 med 18 semikolonseparerte felt.
+          Bruk Ringsides faste Cordel-eksport (.txt). Du kan legge URL 1–5 samlet etter Ean-kode.
+          Etter aktivering vises bekreftede FDV-treff automatisk. Øvrige Cordel-lenker finner du under Rediger FDV-lenke.
           Varer merket Utgått i Cordel, gamle ÅVP-leverandørfiler og varer med 0 i nettopris/utsalgspris blir automatisk hoppet over. Varesøk er midlertidig låst mens prisoppdateringen pågår.
         </p>
 
@@ -281,6 +296,7 @@ function ImportPanel({ client, onActivated }) {
         </div>
 
         <ImportSummary summary={summary} />
+        {summary?.changesUnavailable ? <small>Endringstall er ikke tilgjengelige for denne importen.</small> : null}
         {message ? <p className="catalog-message">{message}</p> : null}
       </div>
     </details>
