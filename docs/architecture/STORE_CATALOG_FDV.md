@@ -34,7 +34,17 @@ Etter publisering gjelder de nye reglene for den aktive katalogen med URL 1–5.
 
 ## Linn Bad
 
-Katalogen kobler standard servant- og høgskap i [Ingrid](https://www.linnbad.no/monteringsanvisningar-1/ingrid), [Mari](https://www.linnbad.no/monteringsanvisningar-1/mari), [Emma](https://www.linnbad.no/monteringsanvisningar-1/emma), [Selma](https://www.linnbad.no/monteringsanvisningar-1/selma) og [Silje](https://www.linnbad.no/monteringsanvisningar-1/silje) til seriens offisielle side med FDV-dokumentene. Leverandør, varetype og serie må stemme. Smal-variantene har separat dokumentasjon. Linn Bad-lenken brukes etter eventuell manuell overstyring, Produktmaster og verifisert Cordel-dokument. Reglene trenger ikke en ny vareimport.
+Katalogen kobler standard servant- og høgskap i [Ingrid](https://www.linnbad.no/monteringsanvisningar-1/ingrid), [Mari](https://www.linnbad.no/monteringsanvisningar-1/mari), [Emma](https://www.linnbad.no/monteringsanvisningar-1/emma), [Selma](https://www.linnbad.no/monteringsanvisningar-1/selma) og [Silje](https://www.linnbad.no/monteringsanvisningar-1/silje) til seriens offisielle side med FDV-dokumentene. Leverandør, varetype og serie må stemme. Ingrid Smal, Mari Smal og Emma Smal peker til hver sin dokumentasjonsside. Linn Bad-lenken brukes etter eventuell manuell overstyring, Produktmaster og verifisert Cordel-dokument. Reglene trenger ikke en ny vareimport.
+
+Flere produsentsider er lagt til for [Hanna](https://www.linnbad.no/monteringsanvisningar-1/silje-s98ky), [Luna](https://www.linnbad.no/monteringsanvisningar-1/silje-s98ky-g36dw), [Hilde](https://www.linnbad.no/monteringsanvisningar-1/hilde), [Sogn](https://www.linnbad.no/monteringsanvisningar-1/sogn-speilskap), [Vikja](https://www.linnbad.no/monteringsanvisningar-1/vikja-speilskap), [speil](https://www.linnbad.no/monteringsanvisningar-1/speil), [servanter og Corian-topplater](https://www.linnbad.no/monteringsanvisningar-1/mari-9ss29-w5egz-8s7he-ed3rh-tf54d-jgwj6-7jgfw-6rywd-shctr) og [vaskerom](https://www.linnbad.no/monteringsanvisningar-1/mari-9ss29-w5egz-8s7he-ed3rh-tf54d-jgwj6-7jgfw-6rywd). Vaskerom kobles for skap med dokumenterte utførelser Ask, Klassisk kvit eller Lun beige. Automatisk treff krever at møbeltype og katalogbeskrivelse stemmer med produsentens dokumentasjon.
+
+## Supplerende treff for INR og Tapwell
+
+Verifiserte produsentkilder dekker INR Core og Terra, Solid, Grip og Stow, Wave og Flow, Stage og Twin, og nærmere avgrensede ARC-, LINC-, EDGE-, EPIC- og BRIC-varianter. Tapwell ARM185 får produsentens FDV for kjøkkenbatteriet. Regelen krever riktig leverandør, varetype og serie. Katalogen prøver denne koblingen etter manuell overstyring, Produktmaster og verifiserte Cordel-dokumenter.
+
+- [INR vedlikehold for baderomsmøbler](https://www.inr.no/support/vedlikehold-bad/vedlikehold-rengjoring-baderomsmobler/)
+- [INR produktoversikt for Wave og Flow](https://www.inr.no/design/baderomsmobler/servanter-og-benkeplater/)
+- [Tapwell FDV for ARM185](https://www.tapwell.no/storage/98A060FD5E4BEFDB622BE579A47D54D39C265EEE05384AAA09BF4F3E75750442/9bd690e41d5c4cb783ea3fdbf44b4d41/pdf/media/40beefb11df848998dda13aeeee3f562/P-ARM185_PS_NO.pdf)
 
 ## Nye og endrede varer
 
