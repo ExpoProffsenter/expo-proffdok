@@ -35,6 +35,24 @@ assert(serialized.purchase_net_ex_vat === 750, "RPC-payload skal beholde intern 
 assert(serialized.customer_price_incl_vat === 1250, "RPC-payload skal beholde kundepris.");
 assert(serialized.source_line_no === 7, "kildelinje skal følge importen.");
 
+const expandedFields = acceptedLine.split(";").slice(0, 17);
+const cordelLinks = [
+  "https://example.com/produkt",
+  "http://example.com/usikret",
+  "P:\\FDV\\produkt.pdf",
+  "https://example.com/drift.pdf",
+  "https://other.example@example.com/dokument",
+];
+const expandedLine = [...expandedFields, ...cordelLinks, ""].join(";");
+const expanded = parseStoreCatalogLine(expandedLine, 8);
+assert(expanded.status === "accepted", "eksport med alle fem URL-feltene skal aksepteres.");
+assert(JSON.stringify(serializeStoreCatalogItem(expanded.item).cordel_urls) === JSON.stringify([
+  cordelLinks[0], null, null, cordelLinks[3], null,
+]), "HTTPS-lenker skal beholde URL-plasseringen. Usikre adresser og filstier skal hoppes over.");
+assert(!("cordel_urls" in serialized), "gammel priseksport skal ikke sende en tom URL-liste som overskriver tidligere import.");
+assert(parseStoreCatalogLine(expandedLine + "ekstra").status === "malformed", "siste felt i utvidet format skal være tomt.");
+assert(parseStoreCatalogLine(acceptedLine + ";").status === "malformed", "delvis utvidet format skal ikke aksepteres.");
+
 const zeroPriceFields = acceptedLine.split(";");
 zeroPriceFields[4] = "0,00";
 assert(parseStoreCatalogLine(zeroPriceFields.join(";"), 8).status === "skipped_zero_price", "vare med null nettopris skal droppes.");

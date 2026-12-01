@@ -386,6 +386,9 @@ const INTERNAL_COMMERCE_SECTIONS = [
       "Skriv ut plukkliste viser varer, antall og ordrenummer uten priser. På PC kan du også velge Skriv ut priser. Interne priser tas bare med i prisutskriften når du har egen tilgang og krysser av for Inkluder interne priser i prisutskrift.",
       "Vareregisteret bygger på siste aktiverte Cordel-eksport. Bruk Åpne FDV i Prissøk når varen har en vedlikeholdslenke.",
       "Systemadmin kan søke opp varen i Internt vareregister, velge Rediger FDV-lenke og trykke Lagre FDV. Når en vare med FDV hentes fra katalogen til en grunnpakke eller et tilvalg, fylles FDV-lenken på varelinjen automatisk.",
+      "Valgfritt i Cordels eksportoppsett: Legg til URL 1, URL 2, URL 3, URL 4 og URL 5 rett etter Ean-kode. Behold de øvrige kolonnene i samme rekkefølge. Den vanlige eksporten uten URL-feltene kan fortsatt brukes.",
+      "I Systemadmin åpner du Internt vareregister → Oppdater vareregister. Velg Cordel-filen, trykk Kontroller og last opp, sjekk tallene og trykk Aktiver nytt vareregister.",
+      "Etter aktivering finner du HTTPS-lenker fra Cordel under Rediger FDV-lenke på varen. Åpne lenken og kontroller dokumentet mot varenummer og variant. Trykk Velg URL … som FDV og deretter Lagre FDV. Eksisterende FDV beholdes ved prisimport.",
       "Varer merket Utgått i Cordel, varer med 0-pris og gamle ÅVP-leverandører hoppes automatisk over ved import.",
       "Oppdatering og aktivering av selve vareregisteret er en systemadmin-oppgave."
     ],

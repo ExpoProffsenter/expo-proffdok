@@ -7,3 +7,9 @@
 Boligpakker kopierer katalogens FDV-lenke til den valgte varelinjen. Denne lenken følger eksisterende lagring og FDV-flyt for boligen. Senere katalogendringer oppdaterer ikke tidligere lagrede prosjektlinjer.
 
 Sandbox har migrasjon `20261130150719` og ett testtreff på Baden Haus varenummer 02606. Produksjon kan gjenbruke de 23 eksisterende Baden Haus-lenkene i Produktmaster etter installasjon. Ved tilbakeføring kan kolonnen og lagrede lenker bli stående.
+
+## Cordel-lenker
+
+Eksport med URL 1–5 legger feltene rett etter Ean-kode. Importen lagrer gyldige HTTPS-adresser med opprinnelig kolonneplassering i `internal_store_catalog_cordel_urls` i samme transaksjon som varebatchen. Full URL-eksport oppdaterer kildelenkene og den gamle priseksporten lar dem stå. RLS og fravær av klientrettigheter beskytter kildetabellen. Bare systemadministrator kan hente lenkene og bare for en aktivert vare.
+
+Kildelenkene kan inneholde bilder, produktsider eller feil dokument. Systemadministrator åpner lenken under **Rediger FDV-lenke**, sjekker at den dekker riktig vare og bruker **Velg URL … som FDV** og **Lagre FDV**. Godkjenningen bruker eksisterende FDV-felt og tilgangskontroll. Prissøk og boligpakker leser den lagrede FDV-lenken som før.

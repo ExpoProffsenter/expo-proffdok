@@ -243,7 +243,8 @@ function ImportPanel({ client, onActivated }) {
       <summary><RefreshCw size={16} /> Oppdater vareregister</summary>
       <div className="catalog-import-body">
         <p>
-          Bruk Ringsides faste ERP-eksport (.txt). Filen leses som Windows-1252 med 18 semikolonseparerte felt.
+          Bruk Ringsides faste Cordel-eksport (.txt). Du kan legge URL 1–5 samlet etter Ean-kode.
+          Lenker fra Cordel blir tilgjengelige under Rediger FDV-lenke på varen etter aktivering.
           Varer merket Utgått i Cordel, gamle ÅVP-leverandørfiler og varer med 0 i nettopris/utsalgspris blir automatisk hoppet over. Varesøk er midlertidig låst mens prisoppdateringen pågår.
         </p>
 

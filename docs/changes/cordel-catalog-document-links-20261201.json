@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Cordel URL 1–5 i vareregisteret",
+  "change": "Cordel-eksport med URL 1–5 kan importeres. Systemadministrator kan åpne og kontrollere lenkene på varen før en lenke lagres som FDV. Eksisterende prisformat støttes.",
+  "verification": "Hele den utvidede eksporten ble lest lokalt. 482080 linjer, 298426 godkjent etter eksisterende pris- og statusregler, 36650 godkjente linjer med minst én HTTPS-lenke og null strukturfeil. SQL-prøven dekker import, aktivering, tilgang, duplikater, tom URL-liste, prisimport uten URL-felt og bevaring av lagret FDV. Ingen katalogdata er brukt i produksjon.",
+  "documentation": {
+    "help": { "required": true, "reason": "Beskriver eksportoppsett, import og kontroll av lenker." },
+    "architecture": { "required": true, "reason": "Beskriver utvidet filformat og tilgangsstyrt lagring av kildelenker." },
+    "setup": { "required": false, "reason": "Ingen endring i miljøvariabler eller lokalt oppsett." },
+    "module": { "required": true, "reason": "Beskriver administrasjon av importerte lenker." }
+  }
+}

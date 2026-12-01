@@ -15,6 +15,7 @@ try {
  fs.writeFileSync(entry,`import React,{act} from '${root}/node_modules/react/index.js';
 import {createRoot} from '${root}/node_modules/react-dom/client.js';
 import {StoreCatalogAdminOnlyPanel} from '${root}/src/modules/storeCatalog/StoreCatalogOfferTools.jsx';
+import Editor from '${root}/src/modules/storeCatalog/CatalogFdvEditor.jsx';
 import Panel from '${root}/src/modules/storeCatalog/StoreCatalogPanel.jsx';
 import {registerAppSupabaseClient} from '${root}/src/modules/access/appSupabaseClientRegistry.js';
 import {canAccessInternalStoreCatalog,canManageInternalStoreCatalog} from '${root}/src/modules/storeCatalog/storeCatalogClient.js';
@@ -22,6 +23,7 @@ registerAppSupabaseClient({rpc:(...args)=>window.rpc(...args)});
 window.act=act;window.checkAccess=canAccessInternalStoreCatalog;window.checkManage=canManageInternalStoreCatalog;
 const app=createRoot(document.getElementById('app'));let key=0;
 window.render=(inner=false)=>app.render(inner?<Panel key={++key}/>:<StoreCatalogAdminOnlyPanel key={++key}/>);
+window.renderEditor=(item)=>app.render(<Editor key={++key} client={{rpc:(...args)=>window.rpc(...args)}} item={item} onSaved={(...args)=>window.fdvSaved(...args)}/>);
 window.unmount=()=>app.unmount();`);
  const output=await build({root,configFile:false,logLevel:'silent',define:{'process.env.NODE_ENV':JSON.stringify('development')},resolve:{alias:{'react/jsx-runtime':root+'/node_modules/react/jsx-runtime.js'}},plugins:[react()],build:{write:false,minify:false,cssCodeSplit:false,lib:{entry,formats:['iife'],name:'CatalogAccessProof'}}});
  const dom=new JSDOM('<div id="app"></div>',{url:'https://example.invalid',runScripts:'outside-only',pretendToBeVisual:true});
@@ -61,6 +63,33 @@ window.unmount=()=>app.unmount();`);
     eq(w.document.querySelector('input[type="file"]')!==null,true,'authorized import UI preserved');
    }
   }
+  const permissionRpc=w.rpc;
+  const saved=[];
+  const fdvUrl='https://example.com/correct-fdv.pdf';
+  w.fdvSaved=(...args)=>saved.push(args);
+  w.rpc=async(name,args)=>{
+   if(name==='get_store_catalog_cordel_urls') {
+    eq(args.p_item_id,'qa-item','only selected item is queried');
+    return {data:[null,fdvUrl,null,null,null]};
+   }
+   if(name==='save_store_catalog_fdv_link') {
+    eq(args.p_fdv_url,fdvUrl,'explicit save writes selected reference');
+    eq(args.p_expected_url,'','save retains optimistic conflict check');
+    return {data:fdvUrl};
+   }
+   return {error:{message:'Synthetic RPC failure'}};
+  };
+  await w.act(async()=>w.renderEditor({id:'qa-item',fdv_url:''}));
+  const details=w.document.querySelector('.catalog-fdv-editor');
+  await w.act(async()=>{details.open=true;details.dispatchEvent(new w.Event('toggle'));});
+  eq(details.querySelector('a').href,fdvUrl,'Cordel reference opens the supplier URL');
+  eq(details.querySelector('a').textContent,'Åpne URL 2 fra Cordel','original slot is visible');
+  await w.act(async()=>details.querySelector('button[type="button"]').click());
+  eq(details.querySelector('input').value,fdvUrl,'choosing a reference fills the editor draft');
+  eq(saved,[],'reference is not saved just by choosing it');
+  await w.act(async()=>details.querySelector('form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true})));
+  eq(saved,[['qa-item',fdvUrl]],'explicit confirmation persists existing FDV field');
+  w.rpc=permissionRpc;
   mode='error';
   eq(await w.checkAccess({rpc:w.rpc}),false,'lookup callers retain default fail-closed behavior');
   eq(await w.checkManage({rpc:w.rpc}),false,'other manage callers retain default fail-closed behavior');

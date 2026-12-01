@@ -57,9 +57,33 @@ try {
     insert into public.store_catalog_company_supplier_access values
       ('${id(51)}','baden haus',true), ('${id(51)}','other',false), ('${id(52)}','baden haus',false);
   `);
+
+  const foundation = await readFile("supabase/migrations/20260908105500_fase39b1_internal_store_catalog.sql", "utf8");
+  const itemDefinition = foundation.slice(
+    foundation.indexOf("create table if not exists public.internal_store_catalog_items ("),
+    foundation.indexOf("create index", foundation.indexOf("create table if not exists public.internal_store_catalog_items (")),
+  ).split(";")[0];
+  await db.exec(`
+    alter table public.internal_store_catalog_items rename to fdv_fixture_items;
+    ${itemDefinition};
+    create function public.internal_store_catalog_normalize_sku(text) returns text language sql as $$ select upper(trim($1)) $$;
+    create function public.internal_store_catalog_normalize_gtin(text) returns text language sql as $$ select regexp_replace($1, '[^0-9]', '', 'g') $$;
+    insert into public.internal_store_catalog_items (
+      id, supplier_name, supplier_key, supplier_product_number, supplier_product_number_key,
+      last_import_id, is_active, purchase_net_ex_vat, customer_price_ex_vat, customer_price_incl_vat
+    ) select id, supplier_key, supplier_key, supplier_product_number, supplier_product_number,
+      last_import_id, is_active, 100, 200, 250 from public.fdv_fixture_items;
+    drop table public.fdv_fixture_items;
+  `);
   await db.exec(await readFile("supabase/migrations/20261130150719_store_catalog_fdv_links.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201105000_store_catalog_cordel_urls.sql", "utf8"));
+  const cordel = async (item) => (await db.query(
+    "select public.get_store_catalog_cordel_urls($1) as urls", [item],
+  )).rows[0].urls;
 
   await actor("internal");
+  await rejects(() => cordel(id(1)), "42501");
+  await rejects(() => db.query("select urls from public.internal_store_catalog_cordel_urls"), "42501");
   assert.deepEqual(await read([1, 2, 3, 4, 5].map(id)), [
     { item_id: id(1), fdv_url: inherited },
     { item_id: id(2), fdv_url: "" },
@@ -97,13 +121,39 @@ try {
   await db.exec(`
     reset role;
     update public.internal_store_catalog_imports set status='archived' where id='${id(10)}';
-    insert into public.internal_store_catalog_imports values ('${id(12)}','active');
-    insert into public.internal_store_catalog_items values ('${id(1)}','baden haus','03052','${id(12)}',true)
-      on conflict (supplier_key, supplier_product_number) do update set last_import_id=excluded.last_import_id;
+    insert into public.internal_store_catalog_imports values ('${id(12)}','loading');
   `);
+  await actor("admin");
+  const batchItem = {
+    supplier_name: "Baden Haus", supplier_product_number: "03052",
+    purchase_net_ex_vat: 100, customer_price_ex_vat: 200, customer_price_incl_vat: 250,
+  };
+  const batch = (items) => db.query("select public.import_internal_store_catalog_batch($1, $2)", [
+    id(12), JSON.stringify(items),
+  ]);
+  await batch([
+    { ...batchItem, source_line_no: 2, cordel_urls: ["https://example.com/older.pdf"] },
+    { ...batchItem, source_line_no: 3, cordel_urls: [
+      "javascript:alert(1)", "http://example.com/unsafe", inherited, "https://user@example.com/file", fdv,
+      "https://example.com/extra.pdf",
+    ] },
+  ]);
+  await batch([batchItem]);
+  assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
+  await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
+  await actor("admin");
+  assert.deepEqual(await cordel(id(1)), [null, null, inherited, null, fdv]);
   await actor("prices");
   assert.deepEqual(await read([id(1)], "prices"), [{ item_id: id(1), fdv_url: fdv }]);
-  console.log("Store catalog FDV SQL PASS: master match, permissions, supplier scope, validation, edit conflict, removal and ERP upsert.");
+  await rejects(() => cordel(id(1)), "42501");
+  await db.exec(`reset role; update public.internal_store_catalog_imports set status='loading' where id='${id(12)}';`);
+  await actor("admin");
+  await batch([{ ...batchItem, cordel_urls: [] }]);
+  await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
+  await actor("admin");
+  assert.deepEqual(await cordel(id(1)), [null, null, null, null, null]);
+  assert.deepEqual(await read([id(1)]), [{ item_id: id(1), fdv_url: fdv }]);
+  console.log("Store catalog FDV SQL PASS: master match, permissions, supplier scope, validation, edit conflict, removal, Cordel URL slots and ERP reimport.");
 } finally {
   await db.close();
 }
