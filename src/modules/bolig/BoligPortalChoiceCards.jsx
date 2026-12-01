@@ -98,7 +98,7 @@ export default function BoligPortalChoiceCards({
           Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {orveiProject ? "med Orvei eller Expo" : "om tilvalgene"}. Finner du ikke lenken? Vi hjelper deg.</p>
         <p>Du trenger ikke å ha valgt noe på forhånd.
           {orveiProject
-            ? " Hos Expo får du hjelp med varene under «Expo», også varer butikken legger til der for boligen din. Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene."
+            ? " Hos Bademiljø Expo, Norges største Bademiljø-butikk, hjelper vi deg med hele butikkens sortiment, inkludert fliser, tilbehør, kroker og knagger. Finner du noe du ønsker, kan vi legge varen til under «Expo» for boligen din. Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene."
             : " Vi kan gå gjennom varer og priser sammen med deg."}
           {data.direct_confirmation && (orveiProject
             ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."

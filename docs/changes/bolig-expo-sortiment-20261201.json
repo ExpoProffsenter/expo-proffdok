@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Forklar at hele butikkens sortiment kan bli tilvalg",
+  "change": "Møtebeskjeden forklarer at Bademiljø Expo hjelper med hele butikkens sortiment, og at varer kan legges til under Expo for valgt bolig.",
+  "verification": "Kontrollerer ordlyden for Orvei, nøytral tekst for øvrige prosjekter og eksisterende valgflyt.",
+  "documentation": {
+    "help": {"required": false, "reason": "Endrer beboerens møtebeskjed i selve portalen."},
+    "architecture": {"required": false, "reason": "Tekstendring i eksisterende visning."},
+    "setup": {"required": false, "reason": "Intet nytt oppsett."},
+    "module": {"required": false, "reason": "Samme valgflyt og ansattilgang."}
+  }
+}
