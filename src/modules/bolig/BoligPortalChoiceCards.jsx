@@ -95,7 +95,7 @@ export default function BoligPortalChoiceCards({
       <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
       {showMeetingGuidance && <>
         <p><strong>Ta med beboerlenken til møtet</strong><br/>
-          Ha beboerlenken du har fått klar, gjerne på mobilen, når du skal i møte {meeting}. Finner du ikke lenken? Vi hjelper deg.</p>
+          Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {meeting}. Finner du ikke lenken? Vi hjelper deg.</p>
         <p>Du trenger ikke å ha valgt noe på forhånd. Vi kan gå gjennom varer og priser sammen med deg.
           {data.direct_confirmation && " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke."}</p>
       </>}
