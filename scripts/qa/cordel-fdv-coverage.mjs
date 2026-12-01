@@ -53,7 +53,7 @@ async function automaticMatches(items) {
   ), "utf8");
   await db.exec(migration.slice(0, migration.indexOf("revoke all on function")));
   const manufacturer = await readFile(new URL(
-    "../../supabase/migrations/20261201161000_linn_bad_catalog_fdv.sql",
+    "../../supabase/migrations/20261201162000_extend_linn_bad_catalog_fdv.sql",
     import.meta.url,
   ), "utf8");
   await db.exec(manufacturer.slice(0, manufacturer.indexOf("revoke all on function")));

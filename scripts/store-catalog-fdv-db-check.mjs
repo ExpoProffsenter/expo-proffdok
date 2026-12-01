@@ -80,6 +80,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201123000_store_catalog_automatic_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201160000_cordel_additional_manufacturer_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201161000_linn_bad_catalog_fdv.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201162000_extend_linn_bad_catalog_fdv.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -156,7 +157,17 @@ try {
     ["INR Norge", "qa-inr-line", "HÅNDKLETØRKER LINE", inrWarmers, inrWarmers],
     ["INR Norge", "qa-inr-hook", "KNAGG LINE", inrWarmers, ""],
     ["Linn Bad", "qa-linn-ingrid", "HØGSKAP INGRID KVIT 40", null, "https://www.linnbad.no/monteringsanvisningar-1/ingrid"],
-    ["Linn Bad", "qa-linn-smal", "SERVANTSKAP INGRID SMAL KVIT 60", fossDoc, ""],
+    ["Linn Bad", "qa-linn-smal", "SERVANTSKAP  INGRID SMAL KVIT 60", fossDoc, "https://www.linnbad.no/monteringsanvisningar-1/ingrid-smal"],
+    ["Linn Bad", "qa-linn-mari-smal", "HØGSKAP MARI SMAL 60 2D", null, "https://www.linnbad.no/monteringsanvisningar-1/mari-h7jxe"],
+    ["Linn Bad", "qa-linn-emma-smal", "SERVANTSKAP EMMA SMAL EK 60", null, "https://www.linnbad.no/monteringsanvisningar-1/emma-smal"],
+    ["Linn Bad", "qa-linn-hanna", "SERVANTSKAP HANNA EIK 60 2SK", null, "https://www.linnbad.no/monteringsanvisningar-1/silje-s98ky"],
+    ["Linn Bad", "qa-linn-vikja", "SPEILSKAP VIKJA KVIT 60", null, "https://www.linnbad.no/monteringsanvisningar-1/vikja-speilskap"],
+    ["Linn Bad", "qa-linn-vange", "SPEIL VANGE KM 100", null, "https://www.linnbad.no/monteringsanvisningar-1/speil"],
+    ["Linn Bad", "qa-linn-washroom", "SKAP OVER VASK/TØRK ASK 40", null, "https://www.linnbad.no/monteringsanvisningar-1/mari-9ss29-w5egz-8s7he-ed3rh-tf54d-jgwj6-7jgfw-6rywd"],
+    ["Linn Bad", "qa-linn-cor", "TOPPLATE CORIAN 60", null, "https://www.linnbad.no/monteringsanvisningar-1/mari-9ss29-w5egz-8s7he-ed3rh-tf54d-jgwj6-7jgfw-6rywd-shctr"],
+    ["Linn Bad", "qa-linn-unknown-smal", "SERVANTSKAP SELMA SMAL KVIT 60", null, ""],
+    ["Linn Bad", "qa-linn-unknown-washroom", "UNDERSKAP GRÅ 40CM", null, ""],
+    ["Linn Bad", "qa-linn-implied-vikja", "SPEIL VIKJA KVIT 60", null, ""],
     ["Linn Bad", "qa-linn-grep", "GREP MARI KROM 100", fossDoc, ""],
     ["Annen leverandør", "qa-linn-wrong-supplier", "HØGSKAP INGRID KVIT 40", null, ""],
   ];
