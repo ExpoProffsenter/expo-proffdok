@@ -15,3 +15,23 @@ Eksport med URL 1–5 legger feltene rett etter Ean-kode. Importen lagrer gyldig
 En kontrollert regel matcher normalisert leverandør, eksakt dokumentadresse i URL 1–5 og varebeskrivelsen mot produsentens dokumenterte produktfamilie. Ved ett dokumenttreff brukes denne FDV-en automatisk ved oppslag etter aktivering. En manuell overstyring, eksplisitt fjerning og FDV fra Produktmaster har forrang. Ny utvidet eksport som fjerner kildelenken, fjerner også den automatiske koblingen.
 
 Kildelenkene kan inneholde bilder, produktsider eller feil dokument. Systemadministrator kan ved behov åpne lenken under **Rediger FDV-lenke**, sjekker at den dekker riktig vare og bruker **Velg URL … som FDV** og **Lagre FDV**. Godkjenningen bruker eksisterende FDV-felt og tilgangskontroll. Prissøk og boligpakker leser den lagrede FDV-lenken som før.
+
+
+## Dekningskontroll før katalogimport
+
+Installer de låste QA-avhengighetene med `npm ci --prefix scripts/qa`. Kjør fra repoets rot:
+
+```sh
+HR_PGLITE_PATH="$PWD/scripts/qa/node_modules/@electric-sql/pglite/dist/index.js" \
+  node scripts/qa/cordel-fdv-coverage.mjs "ny-eksport.txt" "forrige-eksport.txt"
+```
+
+Oppgi bare den nye filen for å måle dekning uten historisk sammenligning. Rapporten bruker samme vareparser, vareidentitet og SQL-regler som importen. Den teller automatisk FDV, HTTPS-lenker, uavklarte PDF-adresser og varer med gyldig GTIN som kan prøves i NOBB. Ved sammenligning vises nye varer, varer som ikke lenger importeres og endrede eller fjernede kildelenker. Priseksport uten URL-kolonner teller som manglende grunnlag for sammenligning av lenkene.
+
+Rapporten viser kildefilens mulige dekning. Eksisterende manuelle FDV-lenker, lenkers tilgjengelighet og faktiske treff fra NOBB avklares separat. Bare aggregater vises. Kontrollkommandoen leser lokalt og oppdaterer ingen katalog, sender ingen varedata og kjøres ikke automatisk av appen.
+
+NOBB Export API kan slå opp lister med bekreftede GTIN-, NRF- og NOBB-numre. Før første masseoppslag må Ringsides NOBB-tilgang være avklart og tjenestekontoen konfigureres på serversiden. Varenummer uten bekreftet NRF-type behandles som leverandørens varenummer. Test først med en kjent NRF/GTIN-kombinasjon som Pipelife 2207003/9010459117038. Vurder bekreftet dokumenttype og variant før en NOBB-lenke brukes som FDV.
+
+- [NOBB Export API – versjon 2](https://support.byggtjeneste.no/nea/v1/migration-to-version-2)
+- [NOBB Export API – autentisering](https://support.byggtjeneste.no/nea/v1/architecture-and-technical-information)
+- [Pipelife Smartline 40 mm – varenummer og FDV](https://katalog.pipelife.no/produkt/smartline-ror-40-1m-ch)
