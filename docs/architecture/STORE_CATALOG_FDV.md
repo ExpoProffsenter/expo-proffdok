@@ -8,6 +8,10 @@ Boligpakker kopierer katalogens FDV-lenke til den valgte varelinjen. Denne lenke
 
 Sandbox har migrasjon `20261130150719` og ett testtreff på Baden Haus varenummer 02606. Produksjon kan gjenbruke de 23 eksisterende Baden Haus-lenkene i Produktmaster etter installasjon. Ved tilbakeføring kan kolonnen og lagrede lenker bli stående.
 
+Vanlige prosjekter henter varer under Produkter. Katalogoppslaget bruker brukerens eksisterende tilgang og kopierer varetekst, varenummer og FDV til prosjektets eksisterende produktfelt, som inngår i rapporten.
+
+Aksepterte generelle tilbud tilbyr Lag komplett FDV. Uttrekket bruker akseptens låste varelinjer og valgte opsjoner. Ved erstatningsvalg utelates varen som ble erstattet. Katalogens eksisterende tilgangsstyrte oppslag gir gjeldende lenker basert på lagret vare-ID. PDF-en inneholder klikkbare kilder og markerer varelinjer der FDV mangler. Produsentfilene åpnes via lenkene.
+
 ## Cordel-lenker
 
 Eksport med URL 1–5 legger feltene rett etter Ean-kode. Importen lagrer gyldige HTTPS-adresser med opprinnelig kolonneplassering i `internal_store_catalog_cordel_urls` i samme transaksjon som varebatchen. Full URL-eksport oppdaterer kildelenkene og den gamle priseksporten lar dem stå. RLS og fravær av klientrettigheter beskytter kildetabellen. Bare systemadministrator kan hente lenkene og bare for en aktivert vare.
@@ -28,6 +32,10 @@ Regelen for Fossbad FDV 2024 omfatter også underskap, overskap, kommoder, høys
 
 Etter publisering gjelder de nye reglene for den aktive katalogen med URL 1–5. Ny import er bare nødvendig når kildedata endres. Tilbakeføring gjenskaper funksjonsdefinisjonen fra migrasjon `20261201123000` med en ny migrasjon. Tidligere prosjektlinjer beholder FDV-lenken de ble lagret med.
 
+## Linn Bad
+
+Katalogen kobler standard servant- og høgskap i [Ingrid](https://www.linnbad.no/monteringsanvisningar-1/ingrid), [Mari](https://www.linnbad.no/monteringsanvisningar-1/mari), [Emma](https://www.linnbad.no/monteringsanvisningar-1/emma), [Selma](https://www.linnbad.no/monteringsanvisningar-1/selma) og [Silje](https://www.linnbad.no/monteringsanvisningar-1/silje) til seriens offisielle side med FDV-dokumentene. Leverandør, varetype og serie må stemme. Smal-variantene har separat dokumentasjon. Linn Bad-lenken brukes etter eventuell manuell overstyring, Produktmaster og verifisert Cordel-dokument. Reglene trenger ikke en ny vareimport.
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
@@ -43,7 +51,7 @@ HR_PGLITE_PATH="$PWD/scripts/qa/node_modules/@electric-sql/pglite/dist/index.js"
   node scripts/qa/cordel-fdv-coverage.mjs "ny-eksport.txt" "forrige-eksport.txt"
 ```
 
-Oppgi bare den nye filen for å måle dekning uten historisk sammenligning. Rapporten bruker samme vareparser, vareidentitet og SQL-regler som importen. Den teller automatisk FDV, HTTPS-lenker, uavklarte PDF-adresser og varer med gyldig GTIN som kan prøves i NOBB. Ved sammenligning vises nye varer, varer som ikke lenger importeres og endrede eller fjernede kildelenker. Priseksport uten URL-kolonner teller som manglende grunnlag for sammenligning av lenkene.
+Oppgi bare den nye filen for å måle dekning uten historisk sammenligning. Rapporten bruker samme vareparser, vareidentitet og SQL-regler som importen. Den teller automatisk FDV fra Cordel-adresser og produsentkilder, HTTPS-lenker, uavklarte PDF-adresser og varer med gyldig GTIN som kan prøves i NOBB. Ved sammenligning vises nye varer, varer som ikke lenger importeres og endrede eller fjernede kildelenker. Priseksport uten URL-kolonner teller som manglende grunnlag for sammenligning av lenkene.
 
 Rapporten viser kildefilens mulige dekning. Eksisterende manuelle FDV-lenker, lenkers tilgjengelighet og faktiske treff fra NOBB avklares separat. Bare aggregater vises. Kontrollkommandoen leser lokalt og oppdaterer ingen katalog, sender ingen varedata og kjøres ikke automatisk av appen.
 

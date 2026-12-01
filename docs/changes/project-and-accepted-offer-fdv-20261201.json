@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "FDV i prosjekter og fra aksepterte generelle tilbud",
+  "change": "Brukere med katalogtilgang kan hente en vare med FDV til Produkter i vanlige prosjekter. Aksepterte generelle tilbud kan lage en PDF fra låste varelinjer og valgte opsjoner. PDF-en viser produsentlenker og markerer manglende FDV. Linn Bad-regler dekker verifiserte standardserier.",
+  "verification": "Full Cordel-eksport viser 501 nye Linn Bad-treff og 3 115 automatiske treff til sammen. En lesende kontroll av aktiv produksjonskatalog bekrefter samme 501 kandidater. Chromium-testen bekreftet at en katalogvare får FDV i Produkter-fanen og at låst prosjekt sperrer vareoppslaget. SQL-tester bekrefter at leverandør, type og standardserie må stemme, og at manuell overstyring og tilgang fungerer. Tilbudstesten verifiserer faktisk flersidig PDF med klikkbar FDV, valgte alternativer, manglende lenker og oppslag i grupper på høyst 50.",
+  "documentation": {
+    "help": {"required": true, "reason": "Dokumenterer de nye handlingene i Produkter og akseptert generelt tilbud."},
+    "architecture": {"required": true, "reason": "Beskriver datagrunnlag, tilgang og produsentregler."},
+    "setup": {"required": false, "reason": "Gjenbruker eksisterende katalogoppsett og PDF-motor."},
+    "module": {"required": false, "reason": "Arbeidsflyten er dokumentert i hjelp og arkitektur. Eksisterende varelinje- og prosjektformater gjenbrukes."}
+  }
+}

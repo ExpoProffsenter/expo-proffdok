@@ -79,6 +79,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201105000_store_catalog_cordel_urls.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201123000_store_catalog_automatic_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201160000_cordel_additional_manufacturer_fdv.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201161000_linn_bad_catalog_fdv.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -154,6 +155,10 @@ try {
     ["INR Norge", "qa-inr-bow", "HÅNDKLETØRKER BOW", inrWarmers, inrWarmers],
     ["INR Norge", "qa-inr-line", "HÅNDKLETØRKER LINE", inrWarmers, inrWarmers],
     ["INR Norge", "qa-inr-hook", "KNAGG LINE", inrWarmers, ""],
+    ["Linn Bad", "qa-linn-ingrid", "HØGSKAP INGRID KVIT 40", null, "https://www.linnbad.no/monteringsanvisningar-1/ingrid"],
+    ["Linn Bad", "qa-linn-smal", "SERVANTSKAP INGRID SMAL KVIT 60", fossDoc, ""],
+    ["Linn Bad", "qa-linn-grep", "GREP MARI KROM 100", fossDoc, ""],
+    ["Annen leverandør", "qa-linn-wrong-supplier", "HØGSKAP INGRID KVIT 40", null, ""],
   ];
   await batch(additionalFixtures.map(([supplier_name, supplier_product_number, description, url]) => ({
     ...batchItem, supplier_name, supplier_product_number, description, cordel_urls: [url],
