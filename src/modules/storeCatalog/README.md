@@ -28,4 +28,4 @@ Systemadmin søker opp varen i **Internt vareregister**, velger **Rediger FDV-le
 
 En vare arver aktiv FDV fra Produktmaster når normalisert leverandør og eksakt varenummer stemmer. En lenke lagret på varen overstyrer arven, også ved eksplisitt fjerning. Cordel-importen oppdaterer den samme varen på leverandør og varenummer og lar FDV-feltet stå. Lagrede prosjektlinjer beholder sin egen lenke. FDV-oppslaget returnerer bare lenker for aktive varer i brukerens eksisterende søketilgang, inkludert firmaets leverandøravgrensning i proffkatalogen. Skriving krever Systemadmin.
 
-Når Cordel-eksporten inneholder URL 1–5 etter Ean-kode, vises HTTPS-lenkene under **Rediger FDV-lenke** for systemadministrator. Åpne dokumentet og kontroller varenummer og variant før du velger lenken og trykker **Lagre FDV**. Kildelenkene kan også være bilder og produktsider. Den opprinnelige priseksporten kan fortsatt brukes.
+Når Cordel-eksporten inneholder URL 1–5 etter Ean-kode, vises godkjente treff automatisk som FDV. Øvrige HTTPS-lenker ligger under **Rediger FDV-lenke** for systemadministrator. Den opprinnelige priseksporten kan fortsatt brukes.

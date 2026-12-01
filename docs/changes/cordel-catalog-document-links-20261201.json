@@ -1,12 +1,24 @@
 {
   "version": 1,
-  "title": "Cordel URL 1–5 i vareregisteret",
-  "change": "Cordel-eksport med URL 1–5 kan importeres. Systemadministrator kan åpne og kontrollere lenkene på varen før en lenke lagres som FDV. Eksisterende prisformat støttes.",
-  "verification": "Hele den utvidede eksporten ble lest lokalt. 482080 linjer, 298426 godkjent etter eksisterende pris- og statusregler, 36650 godkjente linjer med minst én HTTPS-lenke og null strukturfeil. SQL-prøven dekker import, aktivering, tilgang, duplikater, tom URL-liste, prisimport uten URL-felt og bevaring av lagret FDV. Ingen katalogdata er brukt i produksjon.",
+  "title": "Automatisk FDV fra Cordel URL 1–5",
+  "change": "Cordel-eksport med URL 1–5 kan importeres. FDV vises automatisk når dokumentet på varelinjen, leverandøren og varetypen passer en kontrollert regel. Eksisterende FDV har forrang. Uavklarte HTTPS-lenker vises kun for systemadministrator.",
+  "verification": "Hele den utvidede eksporten ble lest lokalt: 482080 linjer, 298426 gyldige etter eksisterende pris- og statusregler, 36650 gyldige linjer med minst én HTTPS-lenke, null strukturfeil. Fire verifiserte produsentdokumenter matcher 2358 unike varer i filen: 583 Foss Fabrikker, 1775 INR Norge. SQL-test dekker vare-, leverandør- og URL-avgrensning, tilgang, manuell overstyring, eksplisitt fjerning og prisimport uten URL-felt. Ingen katalogdata er importert i produksjon.",
   "documentation": {
-    "help": { "required": true, "reason": "Beskriver eksportoppsett, import og kontroll av lenker." },
-    "architecture": { "required": true, "reason": "Beskriver utvidet filformat og tilgangsstyrt lagring av kildelenker." },
-    "setup": { "required": false, "reason": "Ingen endring i miljøvariabler eller lokalt oppsett." },
-    "module": { "required": true, "reason": "Beskriver administrasjon av importerte lenker." }
+    "help": {
+      "required": true,
+      "reason": "Beskriver eksportoppsett, import og kontroll av lenker."
+    },
+    "architecture": {
+      "required": true,
+      "reason": "Beskriver utvidet filformat og tilgangsstyrt lagring av kildelenker."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Ingen endring i miljøvariabler eller lokalt oppsett."
+    },
+    "module": {
+      "required": true,
+      "reason": "Beskriver administrasjon av importerte lenker."
+    }
   }
 }

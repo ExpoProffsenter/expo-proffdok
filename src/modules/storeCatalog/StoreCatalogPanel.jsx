@@ -244,7 +244,7 @@ function ImportPanel({ client, onActivated }) {
       <div className="catalog-import-body">
         <p>
           Bruk Ringsides faste Cordel-eksport (.txt). Du kan legge URL 1–5 samlet etter Ean-kode.
-          Lenker fra Cordel blir tilgjengelige under Rediger FDV-lenke på varen etter aktivering.
+          Etter aktivering vises bekreftede FDV-treff automatisk. Øvrige Cordel-lenker finner du under Rediger FDV-lenke.
           Varer merket Utgått i Cordel, gamle ÅVP-leverandørfiler og varer med 0 i nettopris/utsalgspris blir automatisk hoppet over. Varesøk er midlertidig låst mens prisoppdateringen pågår.
         </p>
 

@@ -77,6 +77,7 @@ try {
   `);
   await db.exec(await readFile("supabase/migrations/20261130150719_store_catalog_fdv_links.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201105000_store_catalog_cordel_urls.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201123000_store_catalog_automatic_fdv.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -138,12 +139,36 @@ try {
       "https://example.com/extra.pdf",
     ] },
   ]);
+  const fossDoc = "https://fossbad.no/wp-content/uploads/2024/03/Fossbad_FDV_2024.pdf";
+  const inrDoc = "https://www.inr.no/globalassets/pim/documents/fdv-inr-dusjlosninger-no-167809.pdf";
+  await batch([
+    { ...batchItem, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-foss", description: "SERVANTSK 60", cordel_urls: [null, fossDoc] },
+    { ...batchItem, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-foss-wrong", description: "FINÉRT VEGGFESTE", cordel_urls: [fossDoc] },
+    { ...batchItem, supplier_name: "INR Norge", supplier_product_number: "qa-inr", description: "DUSJHJØRNE LINC 13", cordel_urls: [inrDoc] },
+    { ...batchItem, supplier_name: "INR Norge", supplier_product_number: "qa-inr-wrong", description: "HØYSKAP GRAND", cordel_urls: [inrDoc] },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "qa-other", description: "SERVANTSK 60", cordel_urls: [fossDoc] },
+    { ...batchItem, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-forged", description: "SERVANTSK 60", cordel_urls: [fossDoc + "?other=1"] },
+  ]);
   await batch([batchItem]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
   await actor("admin");
   assert.deepEqual(await cordel(id(1)), [null, null, inherited, null, fdv]);
+  await db.exec("reset role");
+  const autoItems = (await db.query("select id, supplier_product_number from public.internal_store_catalog_items where supplier_product_number like 'qa-%'")).rows;
+  const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   await actor("prices");
+  const autoLinks = Object.fromEntries((await read(Object.values(bySku), "prices")).map((link) => [link.item_id, link.fdv_url]));
+  assert.deepEqual(Object.fromEntries(Object.entries(bySku).map(([sku, itemId]) => [sku, autoLinks[itemId]])), {
+    "qa-foss": fossDoc, "qa-foss-wrong": "", "qa-inr": inrDoc, "qa-inr-wrong": "", "qa-other": "", "qa-forged": "",
+  });
+  await actor("admin");
+  await save(bySku["qa-foss"], "", fossDoc);
+  await save(bySku["qa-inr"], fdv, inrDoc);
+  await actor("prices");
+  const manualWins = Object.fromEntries((await read([bySku["qa-foss"], bySku["qa-inr"]], "prices")).map((link) => [link.item_id, link.fdv_url]));
+  assert.equal(manualWins[bySku["qa-foss"]], "");
+  assert.equal(manualWins[bySku["qa-inr"]], fdv);
   assert.deepEqual(await read([id(1)], "prices"), [{ item_id: id(1), fdv_url: fdv }]);
   await rejects(() => cordel(id(1)), "42501");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='loading' where id='${id(12)}';`);
