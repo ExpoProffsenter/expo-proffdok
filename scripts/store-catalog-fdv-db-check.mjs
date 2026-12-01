@@ -82,6 +82,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201161000_linn_bad_catalog_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201162000_extend_linn_bad_catalog_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201163000_catalog_fdv_inr_tapwell.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201164000_catalog_fdv_bathroom_manufacturers.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -164,6 +165,18 @@ try {
     ["INR Norge", "qa-inr-spare", "GLASS TIL DUSJVEGG ARC 3", null, ""],
     ["Tapwell", "qa-tapwell-arm185", "ARM185 BLACK CHROME-KJØKKENBATTERI M. UTTREKK", null, "https://www.tapwell.no/storage/98A060FD5E4BEFDB622BE579A47D54D39C265EEE05384AAA09BF4F3E75750442/9bd690e41d5c4cb783ea3fdbf44b4d41/pdf/media/40beefb11df848998dda13aeeee3f562/P-ARM185_PS_NO.pdf"],
     ["Tapwell", "qa-tapwell-spare", "KERAMISK INNSATS TIL ARM185 KJØKKENBATTERI", null, ""],
+    ["Dansani 42%", "qa-dansani-calidris", "SERV.SK 1SK 20X100X50 CG HVIT-20X100X50CM", null, "https://mediabank.dansani.dk/cdn/xZcntj/m965.pdf"],
+    ["Dansani 42%", "qa-dansani-other", "SERV.SK 1SK 20X100X50 LUNA HVIT", null, ""],
+    ["Svedbergs", "qa-svedbergs-skoga", "SKOGA DUSJNISJE 100 ENKEL", null, "https://www.svedbergs.no/globalassets/svedbergsimport/documents/104/104076.pdf"],
+    ["Svedbergs", "qa-svedbergs-epos", "EPOS SERVANTSKAP 100X45H 2S", null, "https://prosjekt.svedbergs.no/globalassets/svedbergsimport/documents/104/104075.pdf"],
+    ["Svedbergs", "qa-svedbergs-spare", "HJUL TIL SKOGA DUSJNISJE", null, ""],
+    ["VikingBad", "qa-vikingbad-mie", "SERVANTSKAP FGREP MIE 100-SKANDINAVISK EIK", null, "https://info.vikingbad.no/filer/index/Baderomsmobler_FDV_MIE"],
+    ["VikingBad", "qa-vikingbad-fay", "SERVANTSKAP SLETT FAY 100-HVIT MATT", null, "https://media.vikingbad.no/documents/product/no/baderomsmobler/fay/FDV/FDV_Fay_generell.pdf"],
+    ["VikingBad", "qa-vikingbad-sofia", "DUSJKABINETT SOFIA BASIC-100X100X210CM HVIT/HVIT", null, "https://info.vikingbad.no/filer/index/Dusjkabinett_VikingBad%20Sofia_FDV"],
+    ["VikingBad", "qa-vikingbad-unknown", "DUSJKABINETT SOFIA UKJENT", null, ""],
+    ["Macro Design", "qa-macro-flow", "Flow Nisje 2D 100-105 Hvit Ice", null, "https://www.macrodesign.no/globalassets/macro-design/om-oss/garantier/fdv-dusjer-no.pdf"],
+    ["Macro Design", "qa-macro-crown", "Crown Underskap 100x45 Frame Hvit", null, "https://www.macrodesign.no/globalassets/macro-design/om-oss/garantier/fdv-mobler-no.pdf"],
+    ["Macro Design", "qa-macro-spare", "Spirit Påbyggingsprofil 3cm Hvit Normal", null, ""],
     ["Linn Bad", "qa-linn-ingrid", "HØGSKAP INGRID KVIT 40", null, "https://www.linnbad.no/monteringsanvisningar-1/ingrid"],
     ["Linn Bad", "qa-linn-smal", "SERVANTSKAP  INGRID SMAL KVIT 60", fossDoc, "https://www.linnbad.no/monteringsanvisningar-1/ingrid-smal"],
     ["Linn Bad", "qa-linn-mari-smal", "HØGSKAP MARI SMAL 60 2D", null, "https://www.linnbad.no/monteringsanvisningar-1/mari-h7jxe"],

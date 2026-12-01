@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "4 008 flere FDV-treff i varekatalogen",
+  "change": "Katalogen kobler avgrensede varegrupper fra Dansani, Svedbergs, VikingBad og Macro Design til produsentens dokumentasjon.",
+  "verification": "Hele Cordel-filen og lesekontroll av den aktive produksjonskatalogen ga begge 4 008 nye treff, fordelt på 350 Dansani, 2 010 Svedbergs, 750 VikingBad og 898 Macro Design. Lokal SQL-regresjon dekker varetyper, dokumenter, ukjente modeller, reservedeler og eksisterende prioritet.",
+  "documentation": {
+    "help": {"required": false, "reason": "Den eksisterende FDV-flyten i appen gjenbrukes."},
+    "architecture": {"required": true, "reason": "Dokumenterer hvilke varegrupper og produsentkilder reglene dekker."},
+    "setup": {"required": false, "reason": "Den aktive katalogen kan brukes uten ny vareimport."},
+    "module": {"required": false, "reason": "Katalogens grensesnitt og tilgang er uendret."}
+  }
+}

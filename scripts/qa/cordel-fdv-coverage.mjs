@@ -58,7 +58,7 @@ async function automaticMatches(items) {
   ), "utf8");
   await db.exec(manufacturer.slice(0, manufacturer.indexOf("revoke all on function")));
   const additional = await readFile(new URL(
-    "../../supabase/migrations/20261201163000_catalog_fdv_inr_tapwell.sql",
+    "../../supabase/migrations/20261201164000_catalog_fdv_bathroom_manufacturers.sql",
     import.meta.url,
   ), "utf8");
   await db.exec(additional.slice(0, additional.indexOf("revoke all on function")));
