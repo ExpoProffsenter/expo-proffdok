@@ -84,6 +84,7 @@ const inScope = (p) =>
   p.startsWith("docs/") ||
   p.startsWith("src/modules/bolig/") ||
   p.startsWith("src/modules/help/Bolig") ||
+  p === "src/modules/help/boligHelpContent.jsx" ||
   p.startsWith("public/bolig/") ||
   p.startsWith("scripts/bolig-") ||
   p.startsWith("scripts/fixtures/bolig-") ||
