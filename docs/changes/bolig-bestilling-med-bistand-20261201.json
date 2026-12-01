@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Bestilling på vegne av beboer",
+  "change": "Prosjektleder og butikkansatte med riktig prosjekttilgang kan bruke publiserte valg til å bekrefte bestillingen etter at beboeren har bekreftet samtykke. Begge navn følger bestillingen.",
+  "verification": "Beboerflyt og bistand testes med samme serverberegning, boligavgrensning, frist, manglende samtykke og idempotent innsending.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser hvor prosjektleder og butikk finner bestillingshjelpen."},
+    "architecture": {"required": true, "reason": "Dokumenterer tilgangskontroll og felles transaksjon."},
+    "setup": {"required": false, "reason": "Bruker eksisterende prosjekttilgang og aktiv beboerportal."},
+    "module": {"required": true, "reason": "Beskriver bestillingshjelp og forskjell fra Se som beboer."}
+  }
+}

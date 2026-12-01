@@ -1,5 +1,6 @@
 import "./boligDirectConfirmation.css";
 import Preview from "./BoligPortalPreview.jsx";
+import AssistedOrder from "./BoligAssistedOrder.jsx";
 import {PortalGoods,PortalPrices} from "./BoligPortalChoiceCards.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -52,6 +53,7 @@ export default function BoligPortalManager({
     [loading, setLoading] = useState(true),
     [invite, setInvite] = useState(null),
     [preview, setPreview] = useState(false),
+    [assisting, setAssisting] = useState(false),
     [reviewed, setReviewed] = useState(false),
     [mailBusy, setMailBusy] = useState(false);
   const latest = useRef(draft),
@@ -261,10 +263,12 @@ export default function BoligPortalManager({
         <>
           {settings}
           {preview && data.portal && <Preview state={data.portal} onClose={()=>setPreview(false)}/>}
+          {assisting && writable && <AssistedOrder context={context} root={root} unit={unit} onClose={()=>setAssisting(false)} onConfirmed={load}/>}
           <div hidden={messagesOnly}>
             {data.portal?.direct_confirmation && <section className="bolig-direct-confirmation-panel">
               <h3>Beboerens bestilling</h3>
               {writable && <button type="button" disabled={disabled} onClick={()=>setPreview(true)}>Se som beboer</button>}
+              {writable && <button type="button" disabled={disabled} onClick={()=>setAssisting(true)}>Hjelp beboeren med bestilling</button>}
               {data.portal.confirmation ? <><p><strong>Bekreftet og {data.portal.choice_locked?'låst':'åpent for endringer'} · utgave {data.portal.confirmation.version}</strong></p><p>{data.portal.confirmation.accepted_name} · {portalStamp(data.portal.confirmation.accepted_at)} · {money(data.portal.confirmation.snapshot.total_cents)} inkl. mva.</p><details><summary>Se bekreftede varer og priser</summary><PortalGoods goods={data.portal.confirmation.snapshot.goods}/><PortalPrices items={data.portal.confirmation.snapshot.price_details}/></details>{data.portal.confirmation.snapshot.requires_supplier_followup&&<p role="alert">Beboeren har endret en bestilling med tidligere vareordre. Følg opp endringene hos leverandøren; opprinnelige ordre er beholdt.</p>}</> : <p>Beboeren velger og bekrefter selv. Ingen ekstra prosjektledergodkjenning er nødvendig.</p>}
               {data.portal.confirmation_mail?.length>0 && <p>E-postkvitteringer: {data.portal.confirmation_mail.map(m=>(m.kind==='resident'?'Beboer':'Prosjektleder')+': '+({sent:'sending bekreftet',pending:'venter på sending',paused:'pauset i dette miljøet',suppressed:'ikke sendt – kontroller kontakt og tilgang'}[m.status]||'ukjent')).join(' · ')}</p>}
               {data.portal.changes_until && <p>Endringsfrist: {portalStamp(data.portal.changes_until)}</p>}
