@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Forklar hvilke tilvalg Expo hjelper med",
+  "change": "Møtebeskjeden for Orvei-beboere forklarer at Expo hjelper med varer i Expo-avsnittet, også nye varer for boligen, og at Orvei er kontaktpunkt for resten.",
+  "verification": "Kontrollerer teksten for Orvei og øvrige prosjekter, plasseringen før vareavsnittene og eksisterende valgføring.",
+  "documentation": {
+    "help": {"required": false, "reason": "Ordlyden endres i selve beboerportalen etter avtale."},
+    "architecture": {"required": false, "reason": "Tekstendring i eksisterende valgvisning."},
+    "setup": {"required": false, "reason": "Intet nytt oppsett."},
+    "module": {"required": false, "reason": "Samme bestillingsflyt og ansattilgang."}
+  }
+}
