@@ -206,7 +206,7 @@ const BASE_SECTIONS = [
     "produkter",
     "📦 Produkter",
     "Produktfanen bygger prosjektets FDV-dokumentasjon.",
-    ["Velg produkter som faktisk er brukt og kontroller dokumentlenker før rapport genereres."],
+    ["Åpne produktkategorien og velg Hent vare fra vareregisteret. Søk etter varen og trykk Legg til i prosjektet. FDV følger med når katalogen har en lenke.", "Velg produkter som faktisk er brukt og kontroller dokumentlenker før rapport genereres."],
     ["Låste prosjekter skal ikke endres av senere produktmaster-synk."],
     ["Legg inn produkter fortløpende når de tas i bruk."]
   ),
@@ -361,6 +361,7 @@ const INTERNAL_COMMERCE_SECTIONS = [
       "Forhåndsvis og publiser riktig versjon til kunden.",
       "Ved avvisning beholdes den avviste versjonen som låst historikk. Opprett en revidert versjon når tilbudet skal endres og sendes på nytt.",
       "Ved aksept opprettes et skrivebeskyttet bestillingsgrunnlag for den aksepterte versjonen.",
+      "Åpne det aksepterte generelle tilbudet og velg Lag komplett FDV. PDF-en har klikkbare produsentlenker, valgte alternativer og en oversikt over varer som mangler FDV.",
       "Etter aksept velger firmaet Enkel ordre eller ordinært prosjekt ut fra omfanget på oppdraget."
     ],
     [

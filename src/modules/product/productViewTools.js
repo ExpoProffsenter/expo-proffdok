@@ -1,4 +1,5 @@
 import ProductDocumentationSummary from './ProductDocumentationSummary.jsx';
+import ProjectCatalogLookup from './ProjectCatalogLookup.jsx';
 import ProductCategory from './ProductCategory.jsx';
 import { Plus } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -48,6 +49,8 @@ export function createProductViewTools({
     addManualProduct,
     updateManualProduct,
     removeManualProduct,
+    addCatalogProduct,
+    catalogScope,
     showReportSelectorWhenLocked = false
   }) {
     const setCategoryOpen = (title, value) => setOpenProductSections(prev => ({...prev, ...Object.fromEntries(effectiveProductSections.map(section => [section.title, section.title === title && value]))}));
@@ -100,6 +103,7 @@ export function createProductViewTools({
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_lucide_react.Plus, { size: 18 }),
               " Legg til annet produkt"
             ] }),
+            addCatalogProduct && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProjectCatalogLookup, { onUse: (item) => addCatalogProduct(s.title, item) }, catalogScope),
             visibleManualItems.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "note", style: { marginTop: "12px" }, children: "Ingen andre produkter lagt til i denne kategorien." }),
             visibleManualItems.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "item", children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Grid, { children: [

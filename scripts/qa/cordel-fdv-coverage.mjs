@@ -45,24 +45,32 @@ async function readCatalog(path) {
   return {items, summary};
 }
 
-async function automaticMatches(itemsWithLinks) {
+async function automaticMatches(items) {
   // Use the exact resolver shipped to Supabase rather than reimplementing its rules.
   const migration = await readFile(new URL(
     "../../supabase/migrations/20261201160000_cordel_additional_manufacturer_fdv.sql",
     import.meta.url,
   ), "utf8");
   await db.exec(migration.slice(0, migration.indexOf("revoke all on function")));
-  const matches = new Set();
-  for (let start = 0; start < itemsWithLinks.length; start += 1000) {
-    const batch = itemsWithLinks.slice(start, start + 1000).map(([key, item]) => ({
+  const manufacturer = await readFile(new URL(
+    "../../supabase/migrations/20261201161000_linn_bad_catalog_fdv.sql",
+    import.meta.url,
+  ), "utf8");
+  await db.exec(manufacturer.slice(0, manufacturer.indexOf("revoke all on function")));
+  const matches = new Map();
+  const candidates = [...items];
+  for (let start = 0; start < candidates.length; start += 1000) {
+    const batch = candidates.slice(start, start + 1000).map(([key, item]) => ({
       key, supplier: item.supplier, description: item.description, urls: item.urls,
     }));
     const {rows} = await db.query(`
-      select key from jsonb_to_recordset($1::jsonb)
-        as item(key text, supplier text, description text, urls jsonb)
-      where public.internal_store_catalog_cordel_fdv(supplier, description, urls) is not null
+      select key, case
+        when public.internal_store_catalog_cordel_fdv(supplier, description, urls) is not null then 'cordel'
+        when public.internal_store_catalog_manufacturer_fdv(supplier, description) is not null then 'manufacturer'
+      end as source
+      from jsonb_to_recordset($1::jsonb) as item(key text, supplier text, description text, urls jsonb)
     `, [JSON.stringify(batch)]);
-    for (const {key} of rows) matches.add(key);
+    for (const {key, source} of rows) if (source) matches.set(key, source);
   }
   return matches;
 }
@@ -91,7 +99,7 @@ function compareCatalogs(current, previous) {
 try {
   const current = await readCatalog(currentPath);
   const withLinks = [...current.items].filter(([,item]) => item.urls?.some(Boolean));
-  const matches = await automaticMatches(withLinks);
+  const matches = await automaticMatches(current.items);
   const addresses = new Set();
   const unresolvedAddresses = new Set();
   const lookupGtins = new Set();
@@ -124,7 +132,9 @@ try {
     itemsWithHttps: withLinks.length,
     uniqueHttpsAddresses: addresses.size,
     unresolvedHttpsAddresses: unresolvedAddresses.size,
-    automaticCordelMatches: matches.size,
+    automaticCordelMatches: [...matches.values()].filter((source) => source === "cordel").length,
+    automaticManufacturerMatches: [...matches.values()].filter((source) => source === "manufacturer").length,
+    automaticFdvMatches: matches.size,
     unresolvedPdfUrlItems,
     candidatesForNobb,
     lookupGtins: lookupGtins.size,
