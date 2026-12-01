@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Ta med beboerlenken til møtet om tilvalg",
+  "change": "Veiledningen før tilvalgene forklarer hva beboeren skal ta med til møtet, hvordan beboeren kan få hjelp med lenken og valgene, og hvordan ansatte kan bistå med bestilling etter samtykke.",
+  "verification": "Tester møtebeskjeden for Orvei og andre prosjekter, plasseringen før vareavsnittene og riktig omtale av registrering etter samtykke i portalens to bekreftelsesflyter.",
+  "documentation": {
+    "help": {"required": true, "reason": "Oppdaterer hvor prosjektleder kan se møtebeskjeden beboeren får."},
+    "architecture": {"required": false, "reason": "Endrer tekst i eksisterende valgvisning."},
+    "setup": {"required": false, "reason": "Bruker prosjektopplysninger portalen allerede har."},
+    "module": {"required": false, "reason": "Endrer ingen tilgang eller bestillingshandling."}
+  }
+}
