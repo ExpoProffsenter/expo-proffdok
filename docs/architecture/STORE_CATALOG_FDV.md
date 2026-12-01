@@ -17,6 +17,17 @@ En kontrollert regel matcher normalisert leverandør, eksakt dokumentadresse i U
 Den automatiske koblingen bruker bare direkte dokumentlenker på produsentens eget nettsted eller dokumentportal. NOBB, grossister, forhandlere og konkurrenters nettsider brukes som oppslagskilder. Rå Cordel-lenker kan ses av systemadministrator og kan ikke velges direkte som FDV. Ved en eventuell manuell registrering kontrollerer administrator at adressen er fra produsenten og at dokumentet dekker varen. Prissøk og boligpakker leser FDV-lenken fra det eksisterende oppslaget.
 
 
+## Produsentregler for Fossbad og INR
+
+Regelen for Fossbad FDV 2024 omfatter også underskap, overskap, kommoder, høyskap og servantene Calice, Space Cream, Roma og Amor. INR Baderomsmøbler brukes også for speilskap Stage og høyskap Twin. INR Håndkletørkere brukes for Bow og Line. Hver regel krever dokumentets eksakte HTTPS-adresse på samme Cordel-varelinje.
+
+- [Fossbad FDV 2024](https://fossbad.no/wp-content/uploads/2024/03/Fossbad_FDV_2024.pdf)
+- [INR Stage med FDV under Dokumentasjon](https://www.inr.no/sortiment/speil-og-speilskap/speilskap-stage-50)
+- [INR FDV for baderomsmøbler og Twin](https://www.inr.no/globalassets/pim/documents/fdv-inr-baderomsmobler-no-157976.pdf)
+- [INR FDV for Bow og Line](https://www.inr.no/globalassets/pim/documents/fdv-inr-handkletorkere-no-167810.pdf)
+
+Etter publisering gjelder de nye reglene for den aktive katalogen med URL 1–5. Ny import er bare nødvendig når kildedata endres. Tilbakeføring gjenskaper funksjonsdefinisjonen fra migrasjon `20261201123000` med en ny migrasjon. Tidligere prosjektlinjer beholder FDV-lenken de ble lagret med.
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
