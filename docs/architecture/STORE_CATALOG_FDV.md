@@ -69,6 +69,14 @@ Tapwell kobles på det eksakte artikkelnummeret eller NRF-nummeret som produsent
 
 Tilbakeføring av denne utvidelsen fjerner bare koblinger med samme leverandør, varenummer og URL som i migrasjon `20261201203000`.
 
+## TECE, Korsbakken og Flexit
+
+- TECE kobles på eksakte varenumre i produsentens norske FDV-dokumenter. Når flere dokumenter dekker samme varenummer, velges dokumentet som TECE publiserer under produktets bekreftede EAN, forutsatt at dokumentet oppgir det eksakte varenummeret.
+- Korsbakken kobles til FDV-filen som er oppført på produsentens produktkort for det eksakte varenummeret. Filen bekreftes som en nedlastbar PDF.
+- Flexit kobles på eksakt varenummer når produktets dokumentasjonsfane viser én entydig FDV- eller brukerveiledning for varen. Veiledningen bekreftes som en nedlastbar PDF.
+
+Tilbakeføring fjerner bare rader med samme leverandør, varenummer og URL som i migrasjon `20261201210000`.
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.

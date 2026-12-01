@@ -86,6 +86,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201170000_catalog_fdv_duravit.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201190000_catalog_fdv_duravit_more.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201203000_catalog_fdv_duravit_tapwell.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201210000_catalog_fdv_tece_korsbakken_flexit.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -214,6 +215,9 @@ try {
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "0738450041", description: "D-Neo servant" },
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "BR410200707", description: "Brioso servantskap" },
     { ...batchItem, supplier_name: "Tapwell", supplier_product_number: "9423589", description: "ARM180 kjøkkenbatteri" },
+    { ...batchItem, supplier_name: "TECE", supplier_product_number: "6102831", description: "TECE betjeningsplate" },
+    { ...batchItem, supplier_name: "Korsbakken", supplier_product_number: "340102060", description: "Eris servantskap" },
+    { ...batchItem, supplier_name: "Flexit", supplier_product_number: "800110", description: "Nordic S2 ventilasjonsaggregat" },
   ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
@@ -224,16 +228,19 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 5);
+  assert.equal(exactRows.length, 8);
   const exactDocuments = {
     "duravit:0738450041": duravitDoc,
     "duravit:BR410200707": "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
     "tapwell:9423589": "https://www.tapwell.no/produkter/kjokken/kjokkenbatteri/arm/arm180-kitchen-mixer",
+    "tece:6102831": "https://shop.tece.no/ProductDocuments/4027255130470/NO/Forvaltning%2C%20drift%20og%20vedlikehold.pdf",
+    "korsbakken:340102060": "https://www.korsbakken.no/api/documents/13766",
+    "flexit:800110": "https://flexitwebsiteprodstorage.blob.core.windows.net/product-documents/11969",
   };
   for (const item of exactRows) {
     const key = `${item.supplier_key}:${item.supplier_product_number}`;

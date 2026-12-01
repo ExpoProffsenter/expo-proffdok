@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "1 517 nye FDV-treff for TECE, Korsbakken og Flexit",
+  "change": "Eksakte varenumre får dokumenterte FDV-lenker til produsentenes norske kilder.",
+  "verification": "Lesekontroll bekreftet 1 050 nye TECE-treff, 450 Korsbakken-treff og 17 Flexit-treff i aktiv produksjonskatalog. Alle 672 PDF-lenkene i pakken ble kontrollert. SQL-regresjonen sjekker lenker fra alle tre leverandørene og bevaring av eksisterende treff og tilgangsregler.",
+  "documentation": {
+    "help": {"required": false, "reason": "Eksisterende FDV-flyt åpner dokumentene."},
+    "architecture": {"required": true, "reason": "Dokumenterer kildegrunnlag, eksakt kobling og tilbakeføring."},
+    "setup": {"required": false, "reason": "Aktiv katalog og eksisterende konfigurasjon gjenbrukes."},
+    "module": {"required": false, "reason": "Eksisterende oppslagstabell, grensesnitt og tilgang gjenbrukes."}
+  }
+}
