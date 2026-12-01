@@ -36,6 +36,10 @@ const client={auth:{getUser:async()=>({data:{user:{id:'qa'}}})},functions:{invok
  window.calls.push({name,args});
  if(name==='current_user_has_internal_store_catalog_access'||name==='current_user_can_manage_internal_store_catalog')return {data:true};
  if(name==='get_pending_internal_store_catalog_import')return {data:null};
+ if(name==='get_store_catalog_fdv_links'){
+  if(args.p_source!=='internal'||args.p_item_ids.join(',')!=='item-a')throw Error('Unexpected FDV lookup scope');
+  return {data:[{item_id:'item-a',fdv_url:''}]};
+ }
  if(name==='search_internal_store_catalog')return {data:[{id:'item-a',description:'QA Armatur med langt produktnavn',supplier_name:'QA Leverandør',supplier_product_number:'0012',gtin:'1234567890123',customer_price_incl_vat:1250,purchase_net_ex_vat:600}]};
  if(name==='support_context')return {data:{user_id:'qa',company_id:'c',company:'QA Firma',sender:'qa@example.invalid',is_admin:false,admins:[]}};
  if(name==='support_list')return {data:{items:[{id:ticket,number:5,subject:'QA samtale med lang tittel som må bryte på mobil',category:'question',status:'working',updated_at:'2026-10-30T10:00:00Z'}],total:1}};
@@ -148,7 +152,7 @@ try{
  eq(await page.getByLabel('Adresse *',{exact:true}).isDisabled(),true,'profile read-only fields remain disabled');
  eq(await page.getByRole('button',{name:'Lagre firmaprofil',exact:true}).count(),0,'read-only profile has no save');
  eq(await page.evaluate(()=>window.writes),[],'no profile/product/upload callbacks during layout and navigation');
- eq(await page.evaluate(()=>window.calls.filter(c=>!['support_context','support_list','support_get','current_user_has_internal_store_catalog_access','current_user_can_manage_internal_store_catalog','get_pending_internal_store_catalog_import','search_internal_store_catalog'].includes(c.name))),[],'read-only transport only');
+ eq(await page.evaluate(()=>window.calls.filter(c=>!['support_context','support_list','support_get','current_user_has_internal_store_catalog_access','current_user_can_manage_internal_store_catalog','get_pending_internal_store_catalog_import','search_internal_store_catalog','get_store_catalog_fdv_links'].includes(c.name))),[],'read-only transport only');
  eq(errors,[],'no page errors');
  console.log('Profile/support/register: '+checks+' Chromium assertions PASS; four real surfaces, five widths, native product/checkpoint form extracted from current main, actual DOM/drafts and no external writes.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));fs.rmSync(tmp,{recursive:true,force:true});}

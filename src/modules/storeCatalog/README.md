@@ -21,3 +21,9 @@ Når en vare velges, får antallet fokus og kan overskrives. +/− og pil opp/ne
 Eksterne proffkunder bruker ProCatalogSearch: resultatlisten og valgt vare viser kundens avtalte pris, eventuelt veiledende salgspris når individuelt prisinnsyn ikke er aktivert. Interne innkjøpspriser, margin og innkjøpsrabatt brukes ikke. Prisdata ligger bare i minnet, og lastes på nytt ved tilgangskontroll. Bestillingskladden lagrer kun identitet og antall; varelinjens pris leses fra autorisert RPC.
 
 Smartere søk bruker additive `search_pro_store_catalog_smart`: samme fagordregister som internt søk, men bare aktive leverandøravtaler for aktivt firma og samme individuelle prisinnsyn. Systemadmin kan velge supportfirma; vanlig bruker kan ikke overstyre firma. Ingen eksisterende intern søkefunksjon endres. Funksjonen må installeres i riktig Supabase-miljø før klienten publiseres.
+
+### FDV-lenker
+
+Systemadmin søker opp varen i **Internt vareregister**, velger **Rediger FDV-lenke** og trykker **Lagre FDV**. Tøm feltet og lagre for å fjerne en lenke. **Prissøk** viser **Åpne FDV** på treff med dokumentasjon. Når en vare velges fra katalogen i en grunnpakke eller et tilvalg, kopieres lenken inn på varelinjen og følger boligens eksisterende FDV-flyt.
+
+En vare arver aktiv FDV fra Produktmaster når normalisert leverandør og eksakt varenummer stemmer. En lenke lagret på varen overstyrer arven, også ved eksplisitt fjerning. Cordel-importen oppdaterer den samme varen på leverandør og varenummer og lar FDV-feltet stå. Lagrede prosjektlinjer beholder sin egen lenke. FDV-oppslaget returnerer bare lenker for aktive varer i brukerens eksisterende søketilgang, inkludert firmaets leverandøravgrensning i proffkatalogen. Skriving krever Systemadmin.

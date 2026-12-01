@@ -27,6 +27,10 @@ for(const width of [1363,768,390,320]){
    if(name==='stocktake_context')return {enabled:false,user_id:'user',company_id:window.scope};
    if(name==='get_cordel_export_access')return true;
    if(name==='list_mobile_store_picklists')return [];
+   if(name==='get_store_catalog_fdv_links'){
+    if(args.p_source!=='prices')throw Error('Wrong FDV lookup source');
+    return args.p_item_ids.filter(id=>id==='qa-0'||id==='qa-100').map(item_id=>({item_id,fdv_url:'https://example.invalid/fdv.pdf'}));
+   }
    if(name==='search_internal_store_catalog_prices_smart'){
     if(args.p_query==='medipro servantbatteri')return args.p_offset===30?await new Promise(resolve=>{window.more=()=>resolve([product(30),product(31)]);}):Array.from({length:30},(_,n)=>product(n));
     if(args.p_query==='07000000000001')return [{...product(0),match_kind:'number',total_count:1}];
@@ -49,12 +53,20 @@ for(const width of [1363,768,390,320]){
  eq(await page.getByText('Intern netto eks. mva.',{exact:true}).count(),0,'masked net not displayed '+width);
  eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no overflow '+width);
  eq((await page.locator('.priceSearchSmartOptions label').boundingBox()).height>=44,true,'toggle touch target '+width);
+ const fdvLink=page.getByRole('link',{name:'Åpne FDV',exact:true});
+ eq(await fdvLink.count(),1,'only documented item shows FDV '+width);
+ eq(await fdvLink.getAttribute('href'),'https://example.invalid/fdv.pdf','FDV link target '+width);
+ eq(await fdvLink.getAttribute('target'),'_blank','PDF opens separately '+width);
+ eq((await fdvLink.boundingBox()).height>=44,true,'FDV touch target '+width);
+ await fdvLink.focus();await fdvLink.press('Space');
+ eq(await input.inputValue(),'medipro servantbatteri','keyboard on FDV does not select the item '+width);
  await assertDesignLayout(page,'results '+width);
  if(process.env.SMART_SEARCH_QA_OUTPUT){fs.mkdirSync(process.env.SMART_SEARCH_QA_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.SMART_SEARCH_QA_OUTPUT,'search-'+width+'.png')});}
  // A late page must not be appended after mode changes, even if the query text is identical.
  await page.getByRole('button',{name:/Vis \d+ flere/}).click();await page.waitForFunction(()=>Boolean(window.more));await toggle.uncheck();await page.getByRole('button',{name:'Legg til: Vanlig treff',exact:true}).waitFor();
  await page.evaluate(()=>window.more());await page.waitForTimeout(80);eq(await page.locator('.priceSearchResult').count(),1,'old smart page discarded after switching mode '+width);
  eq(await page.getByText('Treff via tilsvarende fagord eller forkortelse',{exact:true}).count(),0,'classic results unlabelled '+width);
+ eq(await fdvLink.count(),1,'FDV is also available in classic search '+width);
  eq((await page.evaluate(()=>window.calls.filter(c=>c.name.startsWith('search_internal_store_catalog_prices')).at(-1))).name,'search_internal_store_catalog_prices_page','original RPC remains selectable '+width);
  await toggle.check();await page.locator('.priceSearchResult').nth(29).waitFor();await page.getByRole('button',{name:/Vis \d+ flere/}).click();await page.waitForFunction(()=>Boolean(window.more));await page.evaluate(()=>window.more());await page.locator('.priceSearchResult').nth(31).waitFor();
  eq(await page.locator('.priceSearchResult').count(),32,'more results completes '+width);

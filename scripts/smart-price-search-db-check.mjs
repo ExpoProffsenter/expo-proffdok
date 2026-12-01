@@ -63,3 +63,4 @@ console.log('smart-price-search-db-check: '+checks+' PostgreSQL checks PASS (rea
 
 // Customer search shares aliases but must retain its own access/pricing boundary.
 await import("./pro-catalog-smart-db-check.mjs");
+await import("./store-catalog-fdv-db-check.mjs");
