@@ -77,6 +77,12 @@ Tilbakeføring av denne utvidelsen fjerner bare koblinger med samme leverandør,
 
 Tilbakeføring fjerner bare rader med samme leverandør, varenummer og URL som i migrasjon `20261201210000`.
 
+## Ytterligere verifiserte varianter
+
+Kontrollen av Duravits norske serieoversikt utvidet dekningen blant annet for Duravit No. 1, Starck 1, Luv, Sustano, Tempano og Starck T. Varenummeret må stå på produktkortet, og vedlikeholdsfilen fra kortets dokumentmeny kontrolleres som PDF.
+
+Flere Korsbakken-varianter har en entydig FDV-PDF på eget produktkort. For TECE ble FDV-filer kontrollert mot både produktets EAN og det eksakte varenummeret i dokumentets vareliste. Ved tilbakeføring fjernes kun radene med samme leverandør, varenummer og URL som i migrasjon `20261201230000`.
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
