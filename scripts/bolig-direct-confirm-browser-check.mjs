@@ -21,7 +21,14 @@ window.fetch=async(url,options)=>{const b=JSON.parse(options.body);window.__call
   if(window.__lose){window.__lose=false;throw Error('Lost response');}
  }
  return {ok:true,json:async()=>structuredClone(window.__state)};};
-window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__calls.push({name,...b});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(b.p_action==='reopen'){window.__state.choice_locked=false;window.__state.changes_until=b.p_payload.deadline+'T11:00:00Z';window.__state.changes_revision++;revision++;}return {data:{context,root_id:'root',unit_id:'unit',revision,choice_revision:2,components:[],packages:[],options:[],contact:{name:'QA Beboer',email:'qa@example.invalid'},portal:structuredClone(window.__state)}};}};
+window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__calls.push({name,...b});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_assisted_resident_order'){
+ const portal=structuredClone(window.__state);
+ if(b.p_action==='confirm'){
+  portal.confirmation={...portal.confirmation,accepted_name:b.p_payload.name,version:2,snapshot:{...portal.confirmation.snapshot,assisted_confirmation:{staff_name:'QA Ansatt',resident_consented:b.p_payload.resident_consented}}};
+  portal.choice_locked=true;
+ }
+ return {data:{user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
+ }if(b.p_action==='reopen'){window.__state.choice_locked=false;window.__state.changes_until=b.p_payload.deadline+'T11:00:00Z';window.__state.changes_revision++;revision++;}return {data:{context,root_id:'root',unit_id:'unit',revision,choice_revision:2,components:[],packages:[],options:[],contact:{name:'QA Beboer',email:'qa@example.invalid'},portal:structuredClone(window.__state)}};}};
 const css=document.createElement('style');document.head.append(css);const app=createRoot(document.getElementById('app'));window.__show=mode=>{css.textContent=mode==='manager'?appCss+'\\n'+boligCss+'\\n'+commerceCss:publicCss;app.render(mode==='manager'?<div className="bolig-unit-dialog" style={{maxWidth:720,width:'100%'}}><Manager context={context} root={{id:'root'}} unit={{id:'unit',number:'H0101'}}/></div>:<Page/>);};window.__show(new URL(location.href).searchParams.get('mode'));
 `);
 let server,browser,page;
@@ -71,6 +78,20 @@ try{
  eq(await page.evaluate(()=>window.__calls.length),previewCalls,'Exploring and forced preview submit perform no RPC');
  eq(await page.evaluate(()=>window.__state.confirmation.version),1,'Preview preserves accepted version');
  await page.getByRole('button',{name:'Lukk se som beboer',exact:true}).click();
+ // Assisted mode is separate from Se som beboer and requires the resident's consent.
+ await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
+ const assistance=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling',exact:true});
+ await assistance.getByRole('button',{name:'Se over valget',exact:true}).click();
+ await assistance.getByLabel('Beboerens fulle navn').fill('QA Beboer');
+ const assistedSubmit=assistance.getByRole('button',{name:'Bekreft på vegne av beboeren',exact:true});
+ eq(await assistedSubmit.isDisabled(),true);
+ await assistance.getByRole('checkbox',{name:/Jeg er beboeren/}).check();
+ await assistedSubmit.click();
+ await assistance.getByRole('heading',{name:'Bekreftet bestilling · utgave 2'}).waitFor();
+ eq(await assistance.getByText('Registrert av QA Ansatt. Beboeren bekreftet samtykke.').isVisible(),true);
+ const helperCall=await page.evaluate(()=>window.__calls.find(c=>c.name==='bolig_assisted_resident_order'&&c.p_action==='confirm'));
+ eq(helperCall.p_unit_id,'unit');eq(helperCall.p_payload.resident_consented,true);eq(helperCall.p_payload.name,'QA Beboer');
+ await assistance.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
  // Switching back to resident after reopen retains the old receipt and seeds previous options.
  await page.evaluate(()=>window.__show('public'));await page.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();eq(await page.getByRole('checkbox',{name:'Eik med montering'}).isChecked(),true);eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).isVisible(),true);eq(await page.getByText('Denne bekreftelsen gjelder frem til',{exact:false}).isVisible(),true);
  await page.evaluate(()=>{window.__deny=true;});await page.getByRole('button',{name:'Hent siste status',exact:true}).click();await page.getByRole('heading',{name:'Portalen kan ikke åpnes'}).waitFor();eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).count(),0,'Revoked access removes frozen details');eq(errors,[]);

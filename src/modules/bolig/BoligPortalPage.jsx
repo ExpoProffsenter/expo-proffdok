@@ -394,6 +394,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                 <h2>Din bekreftede bestilling · utgave {confirmedChoice.version}</h2><p><strong>{confirmedChoice.snapshot.identity.project} · bolig {confirmedChoice.snapshot.identity.unit}</strong><br/>{confirmedChoice.snapshot.identity.address}</p>
                 <p>{locked ? "Bestillingen er låst." : "Prosjektleder har åpnet for endringer. Denne bekreftelsen gjelder frem til du bekrefter på nytt."}</p>
                 <p>{confirmedChoice.accepted_name} · {portalStamp(confirmedChoice.accepted_at)}</p>
+                {confirmedChoice.snapshot.assisted_confirmation && <p>Registrert av {confirmedChoice.snapshot.assisted_confirmation.staff_name}. Beboeren bekreftet samtykke.</p>}
                 <PortalGoods goods={confirmedChoice.snapshot.goods}/><PortalPrices items={confirmedChoice.snapshot.price_details}/>
                 <p><strong>Pristillegg inkl. mva.: {money(confirmedChoice.snapshot.total_cents)}</strong><br/>Grunnpakken er inkludert i hovedleveransen.</p>
                 {confirmedChoice.snapshot.reason && <p>{confirmedChoice.snapshot.reason}</p>}

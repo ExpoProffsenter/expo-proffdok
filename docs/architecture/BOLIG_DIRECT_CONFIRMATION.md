@@ -18,6 +18,12 @@ Har boligen en akseptert individuell endringsavtale utenfor katalogpakken, bruke
 
 Se som beboer bruker samme PortalPage i et isolert iframe med samme CSS, autentisert prosjektlederlesing og skrivebeskyttede handlinger. Lokale pakkevalg og Se over valget kan prøves uten lagring. Sendeknappene vises deaktivert, også meldingseksempelet når meldinger er avslått; da vises fortsatt forklaringen om avslåtte meldinger. Frist og allerede låst bestilling respekteres, så det vises ikke falske redigeringsmuligheter i en låst bolig. Ingen kundekapasitet opprettes eller lagres for forhåndsvisningen. Firma-/boligbytte og bortfalt tilgang fjerner gammel visning. Den faktiske kundelenken kan fortsatt deles separat; den er ikke en skrivebeskyttet forhåndsvisning.
 
+## Bestilling med hjelp av en ansatt
+
+Hjelp beboeren med bestilling leser publiserte, serverberegnede pakkevalg for valgt bolig via en autentisert RPC. Prosjektledertilgang eller prosjektbundet rett til å publisere butikktillegg kreves. Firma, bolig, kontaktgrunnlag, portalutløp og tilganger kontrolleres igjen på serveren. Supportøkter kan ikke bekrefte på vegne av andre. Meldinger, øvrige avtaler, dokumenter og kundelenken følger ikke med i denne visningen.
+
+Beboeren oppgir navn og bekrefter samtykke etter gjennomgang av varer og pris. Medarbeideren sender bestillingen med sin egen innloggede konto. Medarbeiderens navn fryses i bekreftelsen og kontoen logges i revisjonshistorikken. Bestillingen bruker samme låser, frister, forsøkssikring og kvittering som direkte beboerbekreftelse.
+
 ## E-post
 
 To separate confirmation_deliveries opprettes i bekreftelsens transaksjon: boligens registrerte hovedkontakt og den aktive prosjektlederen fra prosjektets eksisterende dialogoppsett. Nettleseren velger ingen mottaker. De registrerte eierne deler samme portal; e-postkvitteringen går til hovedkontakt. Mangler aktiv prosjektleder, kan ikke en uadressert prosjektbestilling bekreftes.
