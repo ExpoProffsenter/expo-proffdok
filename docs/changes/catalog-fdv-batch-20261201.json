@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Flere FDV-treff fra Linn Bad, INR og Tapwell",
+  "change": "Vareoppslaget kobler flere Linn Bad-, INR- og Tapwell-varer til produsentenes egne FDV-sider og vedlikeholdsdokumenter.",
+  "verification": "Kontroll av den komplette Cordel-filen og en lesekontroll av aktiv produksjonskatalog avdekket begge 2 258 nye treff, som øker forventet automatisk dekning til 5 373 varer. Lokal SQL-test bekrefter at standard og Smal får hver sin dokumentasjon, at modell og leverandør må stemme, og at tilgang, overstyring og Cordel-import fungerer. Prissøk-oppslaget i Sandbox ga korrekt treff og lenke for én testvare per produsent. Chromium-kontroller i Prissøk og Prosjekter samt tilbudets PDF-test besto.",
+  "documentation": {
+    "help": {"required": false, "reason": "FDV vises gjennom den eksisterende brukerflyten."},
+    "architecture": {"required": true, "reason": "Dokumenterer produsentkilder og avgrensningen for de nye katalogtreffene."},
+    "setup": {"required": false, "reason": "Gjenbruker eksisterende katalog og importoppsett."},
+    "module": {"required": false, "reason": "Katalogens grensesnitt og returfelter er de samme."}
+  }
+}
