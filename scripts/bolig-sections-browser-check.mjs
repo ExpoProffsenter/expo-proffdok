@@ -27,7 +27,13 @@ window.__client={supabaseUrl:'https://qa.supabase.co',storage:{from:bucket=>({
 upload:async(path,blob,opts)=>{window.__uploads.push({bucket,path,type:blob.type,size:blob.size,opts});if(window.__hold)await new Promise(r=>window.__release=r);if(window.__fail)return {error:{message:'denied'}};files[path]=URL.createObjectURL(blob);return {data:{path}};},
 getPublicUrl:path=>({data:{publicUrl:'https://qa.supabase.co/storage/v1/object/public/'+bucket+'/'+path}}),
 createSignedUrl:async(path,seconds)=>({data:{signedUrl:files[path]}})
-})},rpc:async(name,args)=>{window.__calls.push({name,args});if(name==='bolig_resident_batch'){
+})},rpc:async(name,args)=>{window.__calls.push({name,args});
+if(name==='bolig_workspace'&&args.p_action==='context')return {data:ctx};
+if(name==='current_user_has_internal_store_catalog_access')return {data:true};
+if(name==='current_user_has_pro_store_catalog_access')return {data:false};
+if(name==='search_internal_store_catalog')return {data:[{id:'catalog-door',description:'Dusjdør',supplier_name:'QA leverandør',supplier_product_number:'DOOR',customer_price_incl_vat:900}]};
+if(name==='get_store_catalog_fdv_links'&&args.p_source==='internal'&&args.p_item_ids[0]==='catalog-door')return {data:[{item_id:'catalog-door',fdv_url:'https://example.invalid/door-fdv.pdf'}]};
+if(name==='bolig_resident_batch'){
  const portals=(args.p_payload.units||[]).map((unit)=>({unit_id:unit.id,target_id:unit.id,revision:1}));
  return {data:{context:ctx,root_id:rid,project_revision:1,deadline_time:'12:00',mail_enabled:false,units:batchUnits,portals}};
 }if(name!=='bolig_catalog')return {error:{message:'Lookup disabled in isolated test'}};
@@ -285,6 +291,9 @@ try {
   await form
     .getByLabel("Navn på tilvalgspakke", { exact: true })
     .fill("Komplett dusjløsning");
+  await form.getByRole("searchbox", { name: "Søk vare" }).fill("DOOR");
+  await form.getByRole("button", { name: /Dusjdør.*DOOR/ }).click();
+  eq(await form.getByLabel(/FDV-lenke/).inputValue(), "https://example.invalid/door-fdv.pdf", "FDV from catalog follows the option line");
   await form.getByLabel("Varebeskrivelse 1", { exact: true }).fill("Dusjdør");
   await form.getByLabel("Varenummer 1", { exact: true }).fill("DOOR");
   await btn("Legg til avsnitt").click();
