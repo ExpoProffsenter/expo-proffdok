@@ -18,5 +18,34 @@ try{
  await act(()=>button('Se over valget').click());assert(button('Send valg til gjennomgang'));assert.equal(w.document.activeElement.textContent,'Kontroller før du sender','New review receives focus');state.menu_version=2;await act(()=>button('Hent siste status').click());assert(!button('Send valg til gjennomgang'),'Stale review removed');assert(check('Elektro').checked,'Choice kept during refresh');
  await act(()=>button('Se over valget').click());lost=true;await act(()=>button('Send valg til gjennomgang').click());const attempt=calls.find(c=>c.p_action==='request');assert.equal(attempt.p_payload.menu_version,2);assert.deepEqual([...attempt.p_payload.offer_ids].sort(),['all','lights','oak']);
  w.__key='reload';await act(()=>w.__render());const retry=[...w.document.querySelectorAll('button')].find(b=>/samme|igjen/i.test(b.textContent));assert(retry,'Pending retry recovered');await act(()=>retry.click());assert.deepEqual(calls.filter(c=>c.p_action==='request')[1],attempt);assert.equal(state.events.length,1);assert(!w.document.querySelector('.bolig-choice-total'),'Pending request must not show a fresh zero-price summary');assert(w.document.body.textContent.includes('Kontakt prosjektleder hvis du ønsker å endre'));
+ assert.equal(w.document.querySelectorAll(".bolig-choice-section").length,0,"Legacy choices without sections keep the flat view");
+ state.events=[];
+ state.offers.find(o=>o.id==="oak").goods.forEach(g=>{g.section_name="Expo";});
+ state.offers.find(o=>o.id==="lights").goods.find(g=>g.key===l.id).section_name="Elektro";
+ state.agreements=[
+   {id:"shop-history",kind:"change",status:"accepted",version:1,created_at:"2026-11-01",snapshot:{source:"shop",reason:"Tidligere butikkjøp",shop_lines:[],delta_cents:30000}},
+   {id:"shop",kind:"change",status:"published",version:1,created_at:"2026-12-01",expires_at:"2027-01-01",snapshot:{source:"shop",reason:"Butikkforslag for H0101",shop_lines:[],delta_cents:100000}},
+   {id:"change",kind:"change",status:"published",version:1,created_at:"2026-12-01",snapshot:{reason:"Prosjektets endringsavtale",delta_cents:40000}},
+ ];
+ w.__key="sections";
+ await act(()=>w.__render());
+ assert.deepEqual([...w.document.querySelectorAll(".bolig-choice-section")].map(section=>section.getAttribute("aria-label")),["Expo","Elektro","Øvrige tilvalg"]);
+ assert(w.document.querySelector('[aria-label="Expo"]').textContent.includes("Butikkforslag for H0101"));
+ assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Tidligere butikkjøp"));
+ assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Prosjektets endringsavtale"));
+ const beforeOpen=calls.length;
+ await act(()=>button("Se butikkforslaget").click());
+ assert.equal(w.document.querySelector('[aria-current="page"]').textContent.trim().startsWith("Avtaler"),true);
+ assert(w.document.querySelector('[aria-label="Butikktillegg til aksept"]').textContent.includes("Butikkforslag for H0101"));
+ assert.equal(calls.length,beforeOpen,"Opening the shop offer must not submit any action");
+ await act(()=>button("Mine valg").click());
+ const wasSelected=check("Elektro").checked;
+ await act(()=>check("Elektro").click());
+ assert.equal(check("Elektro").checked,!wasSelected,"Grouping preserves independent selection");
+ state.direct_confirmation=true;
+ state.choice_locked=true;
+ await act(()=>button("Hent siste status").click());
+ assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");
+ assert(!check("Elektro"),"Locked choices remain unavailable");
  deny=true;await act(()=>button('Hent siste status').click());assert(!w.document.querySelector('.bolig-choice-base'),'Revoked content removed');console.log('PASS combined portal React: independent choices, images, deduplication, conflict, changed menu, reload retry, one event and revoked access');
 }finally{await act(()=>w.__dispose());dom.window.close();fs.rmSync(temp,{recursive:true,force:true});}

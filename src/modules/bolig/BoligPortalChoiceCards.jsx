@@ -19,22 +19,85 @@ export function PortalPrices({items=[]}) {
   if(!items.length)return null;
   return <dl className="bolig-choice-prices">{items.map(o=><div key={o.id}><dt>{o.name}{o.replace_key&&<small>Erstatter en vare i grunnpakken</small>}</dt><dd>{money(o.net_cents)}<small>{Number(o.deduction_cents)>0?`${money(o.price_cents)} − ${money(o.deduction_cents)} for inkludert grunnvare`:'Tillegg til grunnpakken'}</small></dd></div>)}</dl>;
 }
-export default function BoligPortalChoiceCards({data,draft,disabled,onChange}) {
- const base=data.offers.find(o=>o.id===data.combine_base_id);
- const baseline=new Set(base?.goods.map(g=>g.key)||[]);
- const baseImages=(base?.goods||[]).filter(g=>g.image_url?.startsWith('https://')).slice(0,4);
- return <>
- {base&&<section className="bolig-choice-base"><h3>Dette er inkludert</h3><p>{base.title} · Ingen ekstra kostnad</p>
-  {baseImages.length>0&&<div className="bolig-choice-base-images" aria-label="Bilder fra grunnpakken">{baseImages.map(g=><ProductImage key={g.key+g.image_url} good={g} caption/>)}</div>}
-  <details><summary>Se grunnpakken · {base.goods.length} varer og arbeidsposter</summary><PortalGoods goods={base.goods}/></details></section>}
- <div className="bolig-portal-offers">{data.offers.filter(o=>o.id!==base?.id).map(o=>{
-  const selected=base?(draft.offer_ids||[]).includes(o.id):draft.offer_id===o.id;
-  const goods=base?o.goods.filter(g=>!baseline.has(g.key)):o.goods;
-  return <article key={o.id} className={selected?'selected':''}>
-   <label className="bolig-portal-choice"><input type={base?'checkbox':'radio'} name="offer" checked={selected} disabled={disabled} onChange={()=>onChange(base?{offer_ids:selected?(draft.offer_ids||[]).filter(id=>id!==o.id):[...(draft.offer_ids||[]),o.id],menu_version:data.menu_version}:{offer_id:o.id,menu_version:data.menu_version})}/><span><strong>{o.title}</strong><small>{Number(o.total_cents)===0?'Inkludert uten pristillegg':`Pristillegg: ${money(o.total_cents)} inkl. mva.`}</small></span></label>
-   <details><summary>Se varer · {goods.length}</summary><PortalGoods goods={goods}/><PortalPrices items={o.price_details}/></details>
-  </article>;
- })}</div>
- {base&&<p>Du kan velge flere tilvalg. Varer og arbeid som inngår i flere valgte pakker, telles bare én gang. To alternativer som erstatter samme vare, kan ikke kombineres.</p>}
- </>;
+export function PortalShopOffers({offers, onOpen}) {
+  if (!offers.length) return null;
+  return <div className="bolig-portal-offers bolig-choice-shop">
+    {offers.map(offer => <article className="bolig-portal-event" key={offer.id}>
+      <strong>{offer.snapshot?.reason || "Butikkforslag"}</strong>
+      <small>Pristillegg: {money(offer.snapshot?.delta_cents)} inkl. mva.</small>
+      <button type="button" onClick={() => onOpen(offer)}>Se butikkforslaget</button>
+    </article>)}
+  </div>;
+}
+
+function choiceSections(cards, hasShopOffers) {
+  const expo = "Expo";
+  const sections = new Map();
+  if (hasShopOffers || cards.some(card => card.section === expo)) {
+    sections.set(expo, []);
+  }
+  for (const card of cards) {
+    if (!sections.has(card.section)) sections.set(card.section, []);
+    sections.get(card.section).push(card);
+  }
+  if (sections.size > 1 && sections.has("")) {
+    const other = sections.get("");
+    sections.delete("");
+    sections.set("", other);
+  }
+  return sections;
+}
+
+export default function BoligPortalChoiceCards({
+  data, draft, disabled, onChange, shopOffers = [], onOpenShop,
+}) {
+  const base = data.offers.find(offer => offer.id === data.combine_base_id);
+  const baseline = new Set(base?.goods.map(good => good.key) || []);
+  const baseImages = (base?.goods || []).filter(good => good.image_url?.startsWith("https://")).slice(0, 4);
+  const cards = data.offers.filter(offer => offer.id !== base?.id).map(offer => {
+    const goods = base ? offer.goods.filter(good => !baseline.has(good.key)) : offer.goods;
+    const sections = new Set(goods.map(good => good.section_name?.trim() || ""));
+    const singleSection = base && sections.size === 1 ? [...sections][0] : "";
+    const section = singleSection.toLowerCase() === "expo" ? "Expo" : singleSection;
+    return { offer, goods, section };
+  });
+  const sections = choiceSections(cards, shopOffers.length > 0);
+  const namedSections = [...sections.keys()].some(Boolean);
+
+  function renderCard({ offer, goods }) {
+    const chosenIds = draft.offer_ids || [];
+    const selected = base ? chosenIds.includes(offer.id) : draft.offer_id === offer.id;
+    function selectOffer() {
+      const choice = base
+        ? { offer_ids: selected ? chosenIds.filter(id => id !== offer.id) : [...chosenIds, offer.id] }
+        : { offer_id: offer.id };
+      onChange({ ...choice, menu_version: data.menu_version });
+    }
+    return <article key={offer.id} className={selected ? "selected" : ""}>
+      <label className="bolig-portal-choice">
+        <input type={base ? "checkbox" : "radio"} name="offer" checked={selected} disabled={disabled} onChange={selectOffer}/>
+        <span><strong>{offer.title}</strong><small>{Number(offer.total_cents) === 0 ? "Inkludert uten pristillegg" : `Pristillegg: ${money(offer.total_cents)} inkl. mva.`}</small></span>
+      </label>
+      <details><summary>Se varer · {goods.length}</summary><PortalGoods goods={goods}/><PortalPrices items={offer.price_details}/></details>
+    </article>;
+  }
+
+  return <>
+    {base && <section className="bolig-choice-base">
+      <h3>Dette er inkludert</h3><p>{base.title} · Ingen ekstra kostnad</p>
+      {baseImages.length > 0 && <div className="bolig-choice-base-images" aria-label="Bilder fra grunnpakken">
+        {baseImages.map(good => <ProductImage key={good.key + good.image_url} good={good} caption/>)}
+      </div>}
+      <details><summary>Se grunnpakken · {base.goods.length} varer og arbeidsposter</summary><PortalGoods goods={base.goods}/></details>
+    </section>}
+    {namedSections ? [...sections].map(([section, items]) => {
+      const name = section || "Øvrige tilvalg";
+      return <section key={section} className="bolig-choice-section" aria-label={name}>
+        <h3>{name}</h3>
+        {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
+        {items.length > 0 && <div className="bolig-portal-offers">{items.map(renderCard)}</div>}
+      </section>;
+    }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>}
+    {base && <p>Du kan velge flere tilvalg. Varer og arbeid som inngår i flere valgte pakker, telles bare én gang. To alternativer som erstatter samme vare, kan ikke kombineres.</p>}
+  </>;
 }
