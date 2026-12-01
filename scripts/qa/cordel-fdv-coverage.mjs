@@ -76,6 +76,10 @@ async function automaticMatches(items) {
     "../../supabase/migrations/20261201203000_catalog_fdv_duravit_tapwell.sql",
     import.meta.url,
   ), "utf8"));
+  await db.exec(await readFile(new URL(
+    "../../supabase/migrations/20261201210000_catalog_fdv_tece_korsbakken_flexit.sql",
+    import.meta.url,
+  ), "utf8"));
   const matches = new Map();
   const candidates = [...items];
   for (let start = 0; start < candidates.length; start += 1000) {
