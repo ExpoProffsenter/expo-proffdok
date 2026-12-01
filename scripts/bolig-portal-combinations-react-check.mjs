@@ -35,6 +35,9 @@ try{
  assert.equal(intro.previousElementSibling.className, "bolig-choice-base");
  assert.equal(intro.nextElementSibling.getAttribute("aria-label"), "Expo");
  assert(intro.textContent.includes("Send valg til gjennomgang"));
+ assert(intro.textContent.includes("Ta med beboerlenken til møtet"));
+ assert(!intro.textContent.includes("med Orvei eller Expo"), "Other projects use project-neutral text");
+ assert(!intro.textContent.includes("registrere bestillingen for deg"), "Legacy flow does not promise assisted confirmation");
  assert(w.document.querySelector('[aria-label="Expo"]').textContent.includes("Butikkforslag for H0101"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Tidligere butikkjøp"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Prosjektets endringsavtale"));
@@ -48,8 +51,13 @@ try{
  await act(()=>check("Elektro").click());
  assert.equal(check("Elektro").checked,!wasSelected,"Grouping preserves independent selection");
  state.direct_confirmation=true;
+ state.identity.company="Tore Orvei AS";
  await act(()=>button("Hent siste status").click());
- assert(w.document.querySelector(".bolig-choice-intro").textContent.includes("Bekreft bestilling"));
+ const meetingIntro=w.document.querySelector(".bolig-choice-intro").textContent;
+ assert(meetingIntro.includes("Bekreft bestilling"));
+ assert(meetingIntro.includes("med Orvei eller Expo"));
+ assert(meetingIntro.includes("Du trenger ikke å ha valgt noe på forhånd"));
+ assert(meetingIntro.includes("etter at du har gitt samtykke"));
  state.choice_locked=true;
  await act(()=>button("Hent siste status").click());
  assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");

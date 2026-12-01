@@ -49,7 +49,7 @@ function choiceSections(cards, hasShopOffers) {
 }
 
 export default function BoligPortalChoiceCards({
-  data, draft, disabled, onChange, shopOffers = [], onOpenShop,
+  data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true,
 }) {
   const base = data.offers.find(offer => offer.id === data.combine_base_id);
   const baseline = new Set(base?.goods.map(good => good.key) || []);
@@ -63,6 +63,7 @@ export default function BoligPortalChoiceCards({
   });
   const sections = choiceSections(cards, shopOffers.length > 0);
   const namedSections = [...sections.keys()].some(Boolean);
+  const meeting = /\borvei\b/i.test(data.identity?.company ?? "") ? "med Orvei eller Expo" : "om tilvalgene";
 
   function renderCard({ offer, goods }) {
     const chosenIds = draft.offer_ids || [];
@@ -92,6 +93,12 @@ export default function BoligPortalChoiceCards({
     </section>}
     {base && cards.length > 0 && <section className="bolig-choice-intro" aria-labelledby="bolig-choice-intro-heading">
       <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
+      {showMeetingGuidance && <>
+        <p><strong>Ta med beboerlenken til møtet</strong><br/>
+          Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {meeting}. Finner du ikke lenken? Vi hjelper deg.</p>
+        <p>Du trenger ikke å ha valgt noe på forhånd. Vi kan gå gjennom varer og priser sammen med deg.
+          {data.direct_confirmation && " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke."}</p>
+      </>}
       <p>Huk av tilvalgene du ønsker. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
       <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation
         ? "Se gjennom valgene før du trykker «Bekreft bestilling»."
