@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "1 823 nye FDV-treff for Duravit, Korsbakken og TECE",
+  "change": "Legger til 1 834 eksakte varekoblinger til verifisert vedlikeholdsdokumentasjon hos produsentene.",
+  "verification": "Lesekontroll i aktiv produksjonskatalog målte 1 374 nye treff fra Duravit, 386 fra Korsbakken og 63 fra TECE. SQL-regresjonen dekker konkrete produktkort, direkte FDV-filer, komplette varenumre og bevaring av tidligere koblinger og tilgangsregler.",
+  "documentation": {
+    "help": {"required": false, "reason": "Eksisterende FDV-flyt åpner produsentdokumentene."},
+    "architecture": {"required": true, "reason": "Utvidet kildegrunnlag og tilbakeføring er dokumentert."},
+    "setup": {"required": false, "reason": "Aktiv katalog og eksisterende konfigurasjon gjenbrukes."},
+    "module": {"required": false, "reason": "Eksisterende oppslagstabell, grensesnitt og tilgang gjenbrukes."}
+  }
+}
