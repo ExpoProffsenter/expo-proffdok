@@ -1,11 +1,12 @@
 // Expo ProffDok – FASE 42C / FASE 39B.1
-// Parser for Ringsides faste ERP-eksport: Windows-1252, semikolon, 18 felt.
+// Parser for Ringsides Cordel-eksport: Windows-1252 og semikolon.
 // Cordels tredje statusflagg er «Utgått». Leverandører som starter med «ÅVP» er gamle ERP-filer
 // og skal heller ikke inn i aktiv katalog.
 // Nettopris behandles kun internt og skal aldri kopieres til kunde-/tilbuds-JSON.
 
 export const STORE_CATALOG_ENCODING = "windows-1252";
 export const STORE_CATALOG_FIELD_COUNT = 18;
+const STORE_CATALOG_WITH_URLS_FIELD_COUNT = 23;
 export const STORE_CATALOG_DEFAULT_BATCH_SIZE = 1500;
 export const STORE_CATALOG_MAX_BATCH_SIZE = 2500;
 
@@ -62,11 +63,19 @@ function cleanDescription(value = "") {
   return text.replace(/^"+/, "").replace(/"+$/, "").trim();
 }
 
+function parseCordelUrl(value) {
+  const url = trimText(value);
+  return url.length <= 2000 && /^https:\/\/[a-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#][^\s\x00-\x1f\x7f]*)?$/i.test(url) && !url.includes("\\")
+    ? url
+    : null;
+}
+
 export function parseStoreCatalogLine(line, sourceLineNo = null) {
   const physicalLine = String(line ?? "").replace(/\r$/, "");
   const fields = physicalLine.split(";");
 
-  if (fields.length !== STORE_CATALOG_FIELD_COUNT) {
+  const hasCordelUrls = fields.length === STORE_CATALOG_WITH_URLS_FIELD_COUNT && fields[22] === "";
+  if (fields.length !== STORE_CATALOG_FIELD_COUNT && !hasCordelUrls) {
     return {
       status: "malformed",
       reason: "field_count",
@@ -169,6 +178,7 @@ export function parseStoreCatalogLine(line, sourceLineNo = null) {
       sourceFlag4,
       description: cleanDescription(fields[15]),
       gtin: normalizeStoreCatalogGtin(fields[16]),
+      ...(hasCordelUrls ? { cordelUrls: fields.slice(17, 22).map(parseCordelUrl) } : {}),
     },
   };
 }
@@ -193,6 +203,7 @@ export function serializeStoreCatalogItem(item = {}, sourceLineNo = null) {
     description: trimText(item.description),
     gtin: normalizeStoreCatalogGtin(item.gtin) || null,
     source_line_no: sourceLineNo,
+    ...(item.cordelUrls ? { cordel_urls: item.cordelUrls } : {}),
   };
 }
 

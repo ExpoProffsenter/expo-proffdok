@@ -7,3 +7,37 @@
 Boligpakker kopierer katalogens FDV-lenke til den valgte varelinjen. Denne lenken følger eksisterende lagring og FDV-flyt for boligen. Senere katalogendringer oppdaterer ikke tidligere lagrede prosjektlinjer.
 
 Sandbox har migrasjon `20261130150719` og ett testtreff på Baden Haus varenummer 02606. Produksjon kan gjenbruke de 23 eksisterende Baden Haus-lenkene i Produktmaster etter installasjon. Ved tilbakeføring kan kolonnen og lagrede lenker bli stående.
+
+## Cordel-lenker
+
+Eksport med URL 1–5 legger feltene rett etter Ean-kode. Importen lagrer gyldige HTTPS-adresser med opprinnelig kolonneplassering i `internal_store_catalog_cordel_urls` i samme transaksjon som varebatchen. Full URL-eksport oppdaterer kildelenkene og den gamle priseksporten lar dem stå. RLS og fravær av klientrettigheter beskytter kildetabellen. Bare systemadministrator kan hente lenkene og bare for en aktivert vare.
+
+En kontrollert regel matcher normalisert leverandør, eksakt dokumentadresse i URL 1–5 og varebeskrivelsen mot produsentens dokumenterte produktfamilie. Ved ett dokumenttreff brukes denne FDV-en automatisk ved oppslag etter aktivering. En manuell overstyring, eksplisitt fjerning og FDV fra Produktmaster har forrang. Ny utvidet eksport som fjerner kildelenken, fjerner også den automatiske koblingen.
+
+Den automatiske koblingen bruker bare direkte dokumentlenker på produsentens eget nettsted eller dokumentportal. NOBB, grossister, forhandlere og konkurrenters nettsider brukes som oppslagskilder. Rå Cordel-lenker kan ses av systemadministrator og kan ikke velges direkte som FDV. Ved en eventuell manuell registrering kontrollerer administrator at adressen er fra produsenten og at dokumentet dekker varen. Prissøk og boligpakker leser FDV-lenken fra det eksisterende oppslaget.
+
+
+## Nye og endrede varer
+
+Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
+
+Et fingeravtrykk av den aktive varen bevares ved første endring, slik at avbrutt import og duplikater i varefilen ikke flytter sammenligningsgrunnlaget. Systemadministrator får aggregert resultat for en klargjort import. Telleren utføres i databasen og kontakter ingen eksterne kilder.
+
+## Dekningskontroll før katalogimport
+
+Installer de låste QA-avhengighetene med `npm ci --prefix scripts/qa`. Kjør fra repoets rot:
+
+```sh
+HR_PGLITE_PATH="$PWD/scripts/qa/node_modules/@electric-sql/pglite/dist/index.js" \
+  node scripts/qa/cordel-fdv-coverage.mjs "ny-eksport.txt" "forrige-eksport.txt"
+```
+
+Oppgi bare den nye filen for å måle dekning uten historisk sammenligning. Rapporten bruker samme vareparser, vareidentitet og SQL-regler som importen. Den teller automatisk FDV, HTTPS-lenker, uavklarte PDF-adresser og varer med gyldig GTIN som kan prøves i NOBB. Ved sammenligning vises nye varer, varer som ikke lenger importeres og endrede eller fjernede kildelenker. Priseksport uten URL-kolonner teller som manglende grunnlag for sammenligning av lenkene.
+
+Rapporten viser kildefilens mulige dekning. Eksisterende manuelle FDV-lenker, lenkers tilgjengelighet og faktiske treff fra NOBB avklares separat. Bare aggregater vises. Kontrollkommandoen leser lokalt og oppdaterer ingen katalog, sender ingen varedata og kjøres ikke automatisk av appen.
+
+NOBB Export API kan slå opp lister med bekreftede GTIN-, NRF- og NOBB-numre. Før første masseoppslag må Ringsides NOBB-tilgang være avklart og tjenestekontoen konfigureres på serversiden. Varenummer uten bekreftet NRF-type behandles som leverandørens varenummer. Test først med en kjent NRF/GTIN-kombinasjon som Pipelife 2207003/9010459117038. Bruk NOBB til å bekrefte dokumenttype og variant og finn en direkte produsentadresse før FDV legges inn.
+
+- [NOBB Export API – versjon 2](https://support.byggtjeneste.no/nea/v1/migration-to-version-2)
+- [NOBB Export API – autentisering](https://support.byggtjeneste.no/nea/v1/architecture-and-technical-information)
+- [Pipelife Smartline 40 mm – varenummer og FDV](https://katalog.pipelife.no/produkt/smartline-ror-40-1m-ch)
