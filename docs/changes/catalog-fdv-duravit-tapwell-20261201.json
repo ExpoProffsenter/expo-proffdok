@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "5 588 nye FDV-treff for Duravit og Tapwell",
+  "change": "Det eksakte FDV-oppslaget utvides med dokumenterte varenumre fra elleve Duravit-serier og Tapwells norske produktkort.",
+  "verification": "Lesekontroll av aktiv produksjonskatalog fant 4 809 nye Duravit-treff og 779 nye Tapwell-treff. SQL-regresjonen sjekker begge merkene, eksisterende treff, eksakte varenumre og leverandøravgrensning. Produsentenes dokumentlenker er verifisert.",
+  "documentation": {
+    "help": {"required": false, "reason": "Brukeren åpner dokumentasjon gjennom eksisterende FDV-flyt."},
+    "architecture": {"required": true, "reason": "Oppgir produsentkilder, kriterier for eksakt kobling og avgrenset tilbakeføring."},
+    "setup": {"required": false, "reason": "Den aktive katalogen og eksisterende konfigurasjon gjenbrukes."},
+    "module": {"required": false, "reason": "Oppslagstabell, grensesnitt og tilgang gjenbrukes."}
+  }
+}

@@ -85,6 +85,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201164000_catalog_fdv_bathroom_manufacturers.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201170000_catalog_fdv_duravit.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201190000_catalog_fdv_duravit_more.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201203000_catalog_fdv_duravit_tapwell.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -212,6 +213,7 @@ try {
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "738450041", description: "D-Neo servant" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "0738450041", description: "D-Neo servant" },
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "BR410200707", description: "Brioso servantskap" },
+    { ...batchItem, supplier_name: "Tapwell", supplier_product_number: "9423589", description: "ARM180 kjøkkenbatteri" },
   ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
@@ -220,23 +222,24 @@ try {
   await db.exec("reset role");
   const autoItems = (await db.query("select id, supplier_product_number from public.internal_store_catalog_items where supplier_product_number like 'qa-%'")).rows;
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
-  const duravitRows = (await db.query(`
+  const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
-  const duravitLinks = new Map((await read(duravitRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(duravitRows.length, 4);
-  const duravitDocuments = {
-    "0738450041": duravitDoc,
-    BR410200707: "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
+  const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
+  assert.equal(exactRows.length, 5);
+  const exactDocuments = {
+    "duravit:0738450041": duravitDoc,
+    "duravit:BR410200707": "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
+    "tapwell:9423589": "https://www.tapwell.no/produkter/kjokken/kjokkenbatteri/arm/arm180-kitchen-mixer",
   };
-  for (const item of duravitRows) {
-    const expected = item.supplier_key === "duravit" ? duravitDocuments[item.supplier_product_number] : "";
-    assert.equal(duravitLinks.get(item.id), expected ?? "");
+  for (const item of exactRows) {
+    const key = `${item.supplier_key}:${item.supplier_product_number}`;
+    assert.equal(exactLinks.get(item.id), exactDocuments[key] ?? "");
   }
-  const duravitId = duravitRows.find(item => item.supplier_key === "duravit" && item.supplier_product_number === "0738450041").id;
+  const duravitId = exactRows.find(item => item.supplier_key === "duravit" && item.supplier_product_number === "0738450041").id;
   const autoLinks = Object.fromEntries((await read(Object.values(bySku), "prices")).map((link) => [link.item_id, link.fdv_url]));
   assert.deepEqual(Object.fromEntries(Object.entries(bySku).map(([sku, itemId]) => [sku, autoLinks[itemId]])), {
     "qa-foss": fossDoc, "qa-foss-wrong": "", "qa-inr": inrDoc, "qa-inr-wrong": "", "qa-other": "", "qa-forged": "",
