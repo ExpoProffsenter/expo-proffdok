@@ -4,7 +4,9 @@
 // Nettopris vises kun internt og kopieres aldri til kunde-/tilbuds-JSON.
 
 import { useEffect, useRef, useState } from "react";
-import { Database, RefreshCw, Search, Upload, X } from "lucide-react";
+import { Database, ExternalLink, RefreshCw, Search, Upload, X } from "lucide-react";
+import CatalogFdvEditor from "./CatalogFdvEditor.jsx";
+import { requestCatalogFdv, withCatalogFdv } from "./storeCatalogFdv.js";
 import { createDefaultSalesSupabaseClient } from "../sales/services/salesSupabase.js";
 import {
   beginStoreCatalogImport,
@@ -37,7 +39,7 @@ function formatNumber(value) {
   return Number(value || 0).toLocaleString("nb-NO");
 }
 
-function CatalogItem({ item, onUse, onAlternatives, primary = false }) {
+function CatalogItem({ item, onUse, onAlternatives, renderFdvEditor, primary = false }) {
   return (
     <article className={`catalog-result ${primary ? "is-primary" : ""}`}>
       <div className="catalog-result-copy">
@@ -54,6 +56,11 @@ function CatalogItem({ item, onUse, onAlternatives, primary = false }) {
         <small>Intern nto {formatMoney(item.purchase_net_ex_vat)} eks. mva.</small>
       </div>
       <div className="catalog-actions">
+        {item.fdv_url ? (
+          <a className="catalog-secondary catalog-fdv-link" href={item.fdv_url} target="_blank" rel="noreferrer">
+            Åpne FDV <ExternalLink size={15} />
+          </a>
+        ) : null}
         {item.gtin && onAlternatives ? (
           <button type="button" className="catalog-secondary" onClick={() => onAlternatives(item)}>
             Leverandører
@@ -63,6 +70,7 @@ function CatalogItem({ item, onUse, onAlternatives, primary = false }) {
           Bruk varen
         </button>
       </div>
+      {renderFdvEditor?.(item)}
     </article>
   );
 }
@@ -329,6 +337,7 @@ export default function StoreCatalogPanel({ onSelectItem }) {
       setSearching(true);
       setSearchError("");
       searchStoreCatalog(client, clean, 30)
+        .then((items) => withCatalogFdv(items, "internal", requestCatalogFdv.bind(null, client)))
         .then((items) => active && setResults(Array.isArray(items) ? items : []))
         .catch((error) => {
           if (!active) return;
@@ -350,13 +359,25 @@ export default function StoreCatalogPanel({ onSelectItem }) {
     setAlternativeBusy(true);
     try {
       const items = await getStoreCatalogAlternatives(client, item.id);
-      setAlternatives(Array.isArray(items) ? items : []);
+      setAlternatives(await withCatalogFdv(items, "internal", requestCatalogFdv.bind(null, client)));
     } catch (error) {
       setSearchError(error?.message || "Kunne ikke hente leverandøralternativer.");
       setAlternativeSource(null);
     } finally {
       setAlternativeBusy(false);
     }
+  }
+
+  function fdvSaved(id, fdv_url) {
+    const updateItems = (items) => items.map((item) => item.id === id ? { ...item, fdv_url } : item);
+    setResults(updateItems);
+    setAlternatives(updateItems);
+  }
+
+  function renderFdvEditor(item) {
+    return manage && typeof item.fdv_url === "string"
+      ? <CatalogFdvEditor client={client} item={item} onSaved={fdvSaved} />
+      : null;
   }
 
   function chooseItem(item) {
@@ -379,6 +400,7 @@ export default function StoreCatalogPanel({ onSelectItem }) {
         .catalog-search{position:relative;margin-top:12px}.catalog-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#5d727a}.catalog-search input{width:100%;box-sizing:border-box;padding:12px 14px 12px 42px;border:1px solid #b9ccd4;border-radius:12px;background:#fff;font:inherit}
         .catalog-results{display:grid;gap:8px;margin-top:10px;max-height:420px;overflow:auto}.catalog-result{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:11px 12px;border:1px solid #d5e2e7;border-radius:12px;background:#fff}.catalog-result.is-primary{border-width:2px}.catalog-result-copy{min-width:0}.catalog-result-copy strong,.catalog-result-copy span,.catalog-result-copy small{display:block}.catalog-result-copy span{color:#40545c;margin-top:3px}.catalog-result-copy small{color:#71838a;margin-top:2px}.catalog-prices{text-align:right;white-space:nowrap}.catalog-prices span,.catalog-prices small{display:block;color:#64777e}.catalog-prices strong{display:block;margin:2px 0}.catalog-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
         .catalog-primary,.catalog-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:9px 12px;font-weight:750;cursor:pointer}.catalog-primary{border:1px solid #0a6977;background:#0a6977;color:#fff}.catalog-secondary{border:1px solid #b9ccd4;background:#fff;color:#183a45}.catalog-primary:disabled,.catalog-secondary:disabled{opacity:.5;cursor:not-allowed}
+        .catalog-fdv-editor{grid-column:1/-1}.catalog-fdv-editor summary{cursor:pointer;font-weight:700;padding-block:11px}.catalog-fdv-link,.catalog-fdv-editor button,.catalog-fdv-editor input{min-height:44px}.catalog-fdv-editor form{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.catalog-fdv-editor label{display:grid;flex:1 1 220px;min-width:0;gap:4px}.catalog-fdv-editor input{width:100%;box-sizing:border-box;padding:8px}.catalog-fdv-editor p{flex-basis:100%;margin:0}.catalog-fdv-editor [role=alert]{color:#8f2020}
         .catalog-import{margin-top:10px;border-top:1px solid #d9e5e9;padding-top:9px}.catalog-import summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:750;color:#254954}.catalog-import-body{padding:10px 0 2px}.catalog-import-body p{margin:0 0 10px;color:#52676f}.catalog-import-body input{display:block;margin-bottom:6px}.catalog-import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.catalog-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;margin-top:12px}.catalog-summary span{padding:8px;border-radius:9px;background:#eaf3f6;font-size:12px}.catalog-summary strong{display:block;font-size:15px;margin-top:2px}.catalog-message{margin-top:10px!important;font-weight:700;color:#234650!important}
         .catalog-alt-backdrop{position:fixed;inset:0;z-index:30000;background:rgba(5,20,28,.45);display:grid;place-items:center;padding:18px}.catalog-alt-modal{width:min(900px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 28px 90px rgba(0,0,0,.28)}.catalog-alt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.catalog-alt-head h3{margin:0}.catalog-alt-close{border:0;background:#eef4f6;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
         @media(max-width:760px){.catalog-panel{border-radius:0;margin-bottom:10px}.catalog-result{grid-template-columns:1fr}.catalog-prices{text-align:left}.catalog-actions{justify-content:flex-start}.catalog-summary{grid-template-columns:1fr 1fr}}
@@ -403,7 +425,7 @@ export default function StoreCatalogPanel({ onSelectItem }) {
       {results.length ? (
         <div className="catalog-results">
           {results.map((item) => (
-            <CatalogItem key={item.id} item={item} onUse={chooseItem} onAlternatives={openAlternatives} />
+            <CatalogItem key={item.id} item={item} onUse={chooseItem} onAlternatives={openAlternatives} renderFdvEditor={renderFdvEditor} />
           ))}
         </div>
       ) : null}
@@ -421,7 +443,7 @@ export default function StoreCatalogPanel({ onSelectItem }) {
             {!alternativeBusy && alternatives.length ? (
               <div className="catalog-results">
                 {alternatives.map((item, index) => (
-                  <CatalogItem key={item.id} item={item} primary={index === 0} onUse={chooseItem} />
+                  <CatalogItem key={item.id} item={item} primary={index === 0} onUse={chooseItem} renderFdvEditor={renderFdvEditor} />
                 ))}
               </div>
             ) : null}
