@@ -34,6 +34,7 @@ async function readCatalog(path) {
         const sku = row.supplier_product_number.toUpperCase();
         items.set(keyFor(supplier, sku), {
           supplier,
+          sku: row.supplier_product_number,
           description: row.description,
           gtin: row.gtin || "",
           urls: row.cordel_urls ?? null,
@@ -62,19 +63,27 @@ async function automaticMatches(items) {
     import.meta.url,
   ), "utf8");
   await db.exec(additional.slice(0, additional.indexOf("revoke all on function")));
+  await db.exec("create role anon; create role authenticated;");
+  await db.exec(await readFile(new URL(
+    "../../supabase/migrations/20261201170000_catalog_fdv_duravit.sql",
+    import.meta.url,
+  ), "utf8"));
   const matches = new Map();
   const candidates = [...items];
   for (let start = 0; start < candidates.length; start += 1000) {
     const batch = candidates.slice(start, start + 1000).map(([key, item]) => ({
-      key, supplier: item.supplier, description: item.description, urls: item.urls,
+      key, supplier: item.supplier, sku: item.sku, description: item.description, urls: item.urls,
     }));
     const {rows} = await db.query(`
       select key, case
         when public.internal_store_catalog_cordel_fdv(supplier, description, urls) is not null then 'cordel'
         when coalesce(public.internal_store_catalog_manufacturer_fdv(supplier, description),
-          public.internal_store_catalog_other_manufacturer_fdv(supplier, description)) is not null then 'manufacturer'
+          public.internal_store_catalog_other_manufacturer_fdv(supplier, description),
+          exact.fdv_url) is not null then 'manufacturer'
       end as source
-      from jsonb_to_recordset($1::jsonb) as item(key text, supplier text, description text, urls jsonb)
+      from jsonb_to_recordset($1::jsonb) as item(key text, supplier text, sku text, description text, urls jsonb)
+      left join public.internal_store_catalog_exact_fdv exact
+        on exact.supplier_key = item.supplier and exact.supplier_product_number = item.sku
     `, [JSON.stringify(batch)]);
     for (const {key, source} of rows) if (source) matches.set(key, source);
   }
