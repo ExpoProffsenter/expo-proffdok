@@ -57,7 +57,9 @@ Verifiserte produsentkilder dekker INR Core og Terra, Solid, Grip og Stow, Wave 
 
 D-Neo, Qatego og Vitrium kobles til Duravits norske produktkort under Manualer. Hver kobling krever leverandørnøkkelen `duravit` og nøyaktig samme fullstendige varenummer som produsenten publiserer på produktkortet. Nuller først i varenummeret beholdes. Produktkortet må tilby en vedlikeholdsinstruksjon. Varianter med motstridende dokumentasjon utelates.
 
-`internal_store_catalog_exact_fdv` er en privat oppslagstabell med én rad per leverandør og varenummer. Det eksisterende FDV-oppslaget bruker koblingen etter manuell FDV, eksplisitt fjerning, Produktmaster, Cordel og øvrige produsentregler. Klientene bruker det samme tilgangsstyrte oppslaget. Tilbakeføring gjenoppretter oppslagsfunksjonen fra migrasjon `20261201163000` i en ny migrasjon. Tidligere lagrede varelinjer beholder sine lenker.
+Samme oppslag dekker bekreftede varianter av L-Cube, White Tulip, DuraStyle, XSquare, Sivida, D-Code, Zencha, Viu og Vero Air. Tre Brioso-varianter bruker det amerikanske produktkortet fra Duravit, som oppgir de fullstendige varenumrene og tilbyr samme vedlikeholdsveiledning. For å tilbakeføre utvidelsen, fjern koblingene der leverandør, varenummer og URL tilsvarer verdiene fra migrasjon `20261201190000`.
+
+`internal_store_catalog_exact_fdv` er en privat oppslagstabell med én rad per leverandør og varenummer. Det eksisterende FDV-oppslaget bruker koblingen etter manuell FDV, eksplisitt fjerning, Produktmaster, Cordel og øvrige produsentregler. Klientene bruker det samme tilgangsstyrte oppslaget. For å slå av hele det eksakte oppslaget kan funksjonen fra migrasjon `20261201163000` gjenopprettes i en ny migrasjon. Tidligere lagrede varelinjer beholder sine lenker.
 
 ## Nye og endrede varer
 
