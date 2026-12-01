@@ -10,3 +10,8 @@
 .bolig-choice-prices{margin:12px 0}.bolig-choice-prices>div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #dce6e1;padding:10px 0}.bolig-choice-prices dd{margin:0;text-align:right;min-width:100px}
 .bolig-choice-prices dt{min-width:0;overflow-wrap:anywhere}.bolig-choice-total{padding:16px;background:#edf5f1;border-radius:12px;margin:16px 0;font-weight:700}
 @media(max-width:600px){.bolig-choice-prices>div{display:block}.bolig-choice-prices dd{text-align:left;margin-top:8px}.bolig-choice-goods img{width:64px;height:64px}}
+
+.bolig-portal-page .bolig-choice-section{margin:20px 0 24px}
+.bolig-portal-page .bolig-choice-section h3{margin:0 0 10px;color:#214d48}
+.bolig-portal-page .bolig-choice-section .bolig-portal-offers{margin:0 0 12px}
+.bolig-portal-page .bolig-choice-shop .bolig-portal-event{padding:16px}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Avsnitt for Expo og fagtilvalg i beboerportalen",
+  "change": "Grupper kombinerbare tilvalg etter det publiserte vareavsnittet. Vis Expo først og åpne aktive butikkforslag for boligen i den eksisterende avtalevisningen.",
+  "verification": "React-kontrollen dekker rekkefølge, øvrige tilvalg, aktive butikkforslag, overgang til Avtaler, låste boliger og bevart valg og pris. Ordinær portal- og distribusjonskontroll kjøres også.",
+  "documentation": {
+    "help": {"required": true, "reason": "Dokumenterer hvordan beboer ser avsnittene og åpner butikkforslaget."},
+    "architecture": {"required": false, "reason": "Endringen bruker den eksisterende portalmodellen."},
+    "setup": {"required": false, "reason": "Ingen nye innstillinger eller migrasjoner."},
+    "module": {"required": true, "reason": "Dokumenterer presentasjonen av kombinerbare tilvalg og butikkforslag."}
+  }
+}

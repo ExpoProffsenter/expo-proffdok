@@ -19,4 +19,8 @@ export const BOLIG_HELP_TOPICS = [
     <p>Et avvik trenger fortsatt de vanlige opplysningene og eventuell dokumentasjon. «Lukket avvik» vises når det lagrede avviket kan følges opp. Bruk «Lagre kontroll» i Bolig eller «Lagre sjekkliste» i UE-portalen. Et valg alene lagrer eller fullfører ikke kontrollen.</p></>
   )},
 
+  {id:"commerce-resident-choice-sections",group:"packages",title:"Avsnitt under Mine valg",body:(
+    <p>Når beboeren kan kombinere tilvalg, vises pakker med ett vareavsnitt under avsnittets navn. Expo vises først. Et aktivt butikkforslag for boligen åpnes via «Se butikkforslaget». Beboeren tar stilling til forslaget under Avtaler.</p>
+  )},
+
 ];

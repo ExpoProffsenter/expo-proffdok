@@ -8,7 +8,7 @@ import {
   portalStatus,
 } from "./boligPortalClient.js";
 import Summary from "./BoligAgreementSummary.jsx";
-import ChoiceCards, {PortalGoods, PortalPrices} from "./BoligPortalChoiceCards.jsx";
+import ChoiceCards, {PortalGoods, PortalPrices, PortalShopOffers} from "./BoligPortalChoiceCards.jsx";
 import {combinedPortalChoice} from "./boligPortalChoices.js";
 import {
   agreementMoney as money,
@@ -242,6 +242,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
   const confirmedChoice = data?.confirmation;
   const choicesClosed = data?.choices_closed || !!(data?.choice_deadline_at ? Date.now() >= Date.parse(data.choice_deadline_at) : data?.choice_deadline && new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()) > data.choice_deadline);
   const overview = agreementOverview(data?.agreements);
+  const shopOffers = overview.changes.filter(d => d.status === "published" && d.snapshot?.source === "shop");
   const unanswered = [overview.choice, ...overview.changes].filter(d => d?.status === "published").length;
   const nextStep = direct && locked ? {title:"Bestillingen din er bekreftet",text:"Denne utgaven er lagret og låst. Kontakt prosjektleder hvis du ønsker å endre.",button:"Se bestillingen",tab:"choices"} : direct && data?.offers.length ? {title:confirmedChoice?"Åpent for endringer":"Velg grunnpakke og tilvalg",text:"Kontroller varer og pris, og bekreft bestillingen innen fristen.",button:"Se dine valg",tab:"choices"} : unanswered ? {
     title: "En avtale venter på svar",
@@ -260,6 +261,12 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
     text: "Her finner du det prosjektleder har delt. Bruk fanene for avtaler, dokumenter og meldinger.",
     button: "Se dine avtaler", tab: "agreements",
   };
+  const openAgreement = (entry) => {
+    setTab("agreements");
+    setAgreement(entry.id);
+    setReview(null);
+    update({ confirmed: false });
+  };
   const agreementRow = (d) => (
     <article className="bolig-portal-event" key={d.id}>
       <strong>
@@ -274,11 +281,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
             : "Akseptert"}
       </small>
       <button
-        onClick={() => {
-          setAgreement(d.id);
-          setReview(null);
-          update({ confirmed: false });
-        }}
+        onClick={() => openAgreement(d)}
       >
         Åpne {d.status === "published" ? "avtalen" : "kvitteringen"}
       </button>
@@ -383,6 +386,10 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
           </nav>
           {tab === "choices" && (
             <>
+              {locked && shopOffers.length > 0 && <section className="bolig-resident-card" aria-label="Expo">
+                <h2>Expo</h2>
+                <PortalShopOffers offers={shopOffers} onOpen={openAgreement}/>
+              </section>}
               {direct && confirmedChoice && <section className="bolig-resident-card bolig-confirmed-order" aria-label="Bekreftet bestilling">
                 <h2>Din bekreftede bestilling · utgave {confirmedChoice.version}</h2><p><strong>{confirmedChoice.snapshot.identity.project} · bolig {confirmedChoice.snapshot.identity.unit}</strong><br/>{confirmedChoice.snapshot.identity.address}</p>
                 <p>{locked ? "Bestillingen er låst." : "Prosjektleder har åpnet for endringer. Denne bekreftelsen gjelder frem til du bekrefter på nytt."}</p>
@@ -410,7 +417,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                     Et valg venter på gjennomgang. {data.messaging_enabled === false ? "Kontakt prosjektleder hvis du ønsker å endre det. Kontaktinformasjon finner du under Meldinger." : "Send en melding hvis du ønsker å endre det."}
                   </p>
                 )}
-                <ChoiceCards data={data} draft={draft} disabled={localDisabled || (!direct && waiting) || choicesClosed} onChange={update}/>
+                <ChoiceCards data={data} draft={draft} disabled={localDisabled || (!direct && waiting) || choicesClosed} onChange={update} shopOffers={shopOffers} onOpenShop={openAgreement}/>
                 {data.combine_base_id && !selected && <p role="alert">Et tidligere valgt tilvalg er ikke lenger tilgjengelig. <button disabled={localDisabled || (!direct && waiting) || choicesClosed} onClick={()=>update({offer_ids:[],menu_version:data.menu_version})}>Velg tilvalg på nytt</button></p>}
                 {selected?.conflict && <p role="alert">{selected.conflict}</p>}
                 {data.combine_base_id && (direct || !waiting) && selected && !selected.conflict && <div className="bolig-choice-total">Samlet pristillegg inkl. mva.: {money(selected.total_cents)}</div>}
