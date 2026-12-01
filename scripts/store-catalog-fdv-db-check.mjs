@@ -84,6 +84,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201163000_catalog_fdv_inr_tapwell.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201164000_catalog_fdv_bathroom_manufacturers.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201170000_catalog_fdv_duravit.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201190000_catalog_fdv_duravit_more.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -210,6 +211,7 @@ try {
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "0738450041", description: "D-Neo servant" },
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "738450041", description: "D-Neo servant" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "0738450041", description: "D-Neo servant" },
+    { ...batchItem, supplier_name: "Duravit", supplier_product_number: "BR410200707", description: "Brioso servantskap" },
   ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
@@ -220,15 +222,19 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const duravitRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const duravitLinks = new Map((await read(duravitRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(duravitRows.length, 3);
+  assert.equal(duravitRows.length, 4);
+  const duravitDocuments = {
+    "0738450041": duravitDoc,
+    BR410200707: "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
+  };
   for (const item of duravitRows) {
-    const exactArticle = item.supplier_key === "duravit" && item.supplier_product_number === "0738450041";
-    assert.equal(duravitLinks.get(item.id), exactArticle ? duravitDoc : "");
+    const expected = item.supplier_key === "duravit" ? duravitDocuments[item.supplier_product_number] : "";
+    assert.equal(duravitLinks.get(item.id), expected ?? "");
   }
   const duravitId = duravitRows.find(item => item.supplier_key === "duravit" && item.supplier_product_number === "0738450041").id;
   const autoLinks = Object.fromEntries((await read(Object.values(bySku), "prices")).map((link) => [link.item_id, link.fdv_url]));
