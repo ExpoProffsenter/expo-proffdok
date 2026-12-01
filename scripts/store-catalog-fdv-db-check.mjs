@@ -83,6 +83,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201162000_extend_linn_bad_catalog_fdv.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201163000_catalog_fdv_inr_tapwell.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201164000_catalog_fdv_bathroom_manufacturers.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261201170000_catalog_fdv_duravit.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -90,6 +91,7 @@ try {
   await actor("internal");
   await rejects(() => cordel(id(1)), "42501");
   await rejects(() => db.query("select urls from public.internal_store_catalog_cordel_urls"), "42501");
+  await rejects(() => db.query("select fdv_url from public.internal_store_catalog_exact_fdv"), "42501");
   assert.deepEqual(await read([1, 2, 3, 4, 5].map(id)), [
     { item_id: id(1), fdv_url: inherited },
     { item_id: id(2), fdv_url: "" },
@@ -204,6 +206,11 @@ try {
     { ...batchItem, supplier_name: "Foss Fabrikker", supplier_product_number: "qa-forged", description: "SERVANTSK 60", cordel_urls: [fossDoc + "?other=1"] },
   ]);
   await batch([batchItem]);
+  await batch([
+    { ...batchItem, supplier_name: "Duravit", supplier_product_number: "0738450041", description: "D-Neo servant" },
+    { ...batchItem, supplier_name: "Duravit", supplier_product_number: "738450041", description: "D-Neo servant" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "0738450041", description: "D-Neo servant" },
+  ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
   await actor("admin");
@@ -211,19 +218,33 @@ try {
   await db.exec("reset role");
   const autoItems = (await db.query("select id, supplier_product_number from public.internal_store_catalog_items where supplier_product_number like 'qa-%'")).rows;
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
+  const duravitRows = (await db.query(`
+    select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
+    where supplier_product_number in ('0738450041', '738450041')
+  `)).rows;
+  const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
+  const duravitLinks = new Map((await read(duravitRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
+  assert.equal(duravitRows.length, 3);
+  for (const item of duravitRows) {
+    const exactArticle = item.supplier_key === "duravit" && item.supplier_product_number === "0738450041";
+    assert.equal(duravitLinks.get(item.id), exactArticle ? duravitDoc : "");
+  }
+  const duravitId = duravitRows.find(item => item.supplier_key === "duravit" && item.supplier_product_number === "0738450041").id;
   const autoLinks = Object.fromEntries((await read(Object.values(bySku), "prices")).map((link) => [link.item_id, link.fdv_url]));
   assert.deepEqual(Object.fromEntries(Object.entries(bySku).map(([sku, itemId]) => [sku, autoLinks[itemId]])), {
     "qa-foss": fossDoc, "qa-foss-wrong": "", "qa-inr": inrDoc, "qa-inr-wrong": "", "qa-other": "", "qa-forged": "",
     ...Object.fromEntries(additionalFixtures.map(([, sku, , , expected]) => [sku, expected])),
   });
   await actor("admin");
+  assert.equal(await save(duravitId, "", duravitDoc), "");
   await save(bySku["qa-foss"], "", fossDoc);
   await save(bySku["qa-inr"], fdv, inrDoc);
   await actor("prices");
   const manualWins = Object.fromEntries((await read([bySku["qa-foss"], bySku["qa-inr"]], "prices")).map((link) => [link.item_id, link.fdv_url]));
   assert.equal(manualWins[bySku["qa-foss"]], "");
   assert.equal(manualWins[bySku["qa-inr"]], fdv);
+  assert.deepEqual(await read([duravitId], "prices"), [{ item_id: duravitId, fdv_url: "" }]);
   assert.deepEqual(await read([id(1)], "prices"), [{ item_id: id(1), fdv_url: fdv }]);
   await rejects(() => cordel(id(1)), "42501");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='loading' where id='${id(12)}';`);

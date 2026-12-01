@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "12 262 flere FDV-treff for Duravit",
+  "change": "Eksakte varenumre for D-Neo, Qatego og Vitrium får lenke til produsentens norske produktkort med vedlikeholdsinstruksjon.",
+  "verification": "Duravits norske portal ga 12 263 eksakte varenumre på 314 produktkort med vedlikeholdsinstruksjon. Lesekontroll av aktiv produksjonskatalog ga 12 262 nye treff uten overlapp, fordelt på 4 548 D-Neo, 4 832 Qatego og 2 882 Vitrium. Representativ PDF-nedlasting besto for alle tre serier. SQL-regresjonen dekker eksakt varenummer, forskjellig leverandør, innledende null, tilgang og eksplisitt fjerning av lenke.",
+  "documentation": {
+    "help": {"required": false, "reason": "Den eksisterende FDV-flyten i appen gjenbrukes."},
+    "architecture": {"required": true, "reason": "Dokumenterer det private oppslaget på eksakte varenumre og prioriteten."},
+    "setup": {"required": false, "reason": "Den aktive katalogen kan brukes uten ny vareimport."},
+    "module": {"required": false, "reason": "Katalogens grensesnitt og tilgang er uendret."}
+  }
+}

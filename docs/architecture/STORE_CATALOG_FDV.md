@@ -53,6 +53,12 @@ Verifiserte produsentkilder dekker INR Core og Terra, Solid, Grip og Stow, Wave 
 - VikingBad servantskap i [Mie](https://info.vikingbad.no/filer/index/Baderomsmobler_FDV_MIE) og [Fay](https://media.vikingbad.no/documents/product/no/baderomsmobler/fay/FDV/FDV_Fay_generell.pdf) og [Sofia Basic, Pluss og Standard dusjkabinetter](https://info.vikingbad.no/filer/index/Dusjkabinett_VikingBad%20Sofia_FDV) får hver sin dokumentasjon.
 - Macro Design Spirit og Flow kobles for utvalgte dusjtyper til [FDV for dusj](https://www.macrodesign.no/globalassets/macro-design/om-oss/garantier/fdv-dusjer-no.pdf). Crown underskap, høyskap og speilskap får [FDV for møbler](https://www.macrodesign.no/globalassets/macro-design/om-oss/garantier/fdv-mobler-no.pdf).
 
+## Duravit
+
+D-Neo, Qatego og Vitrium kobles til Duravits norske produktkort under Manualer. Hver kobling krever leverandørnøkkelen `duravit` og nøyaktig samme fullstendige varenummer som produsenten publiserer på produktkortet. Nuller først i varenummeret beholdes. Produktkortet må tilby en vedlikeholdsinstruksjon. Varianter med motstridende dokumentasjon utelates.
+
+`internal_store_catalog_exact_fdv` er en privat oppslagstabell med én rad per leverandør og varenummer. Det eksisterende FDV-oppslaget bruker koblingen etter manuell FDV, eksplisitt fjerning, Produktmaster, Cordel og øvrige produsentregler. Klientene bruker det samme tilgangsstyrte oppslaget. Tilbakeføring gjenoppretter oppslagsfunksjonen fra migrasjon `20261201163000` i en ny migrasjon. Tidligere lagrede varelinjer beholder sine lenker.
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
