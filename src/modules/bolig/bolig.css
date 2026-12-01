@@ -3510,6 +3510,17 @@
 .bolig-dialog .bolig-builder-sidebar nav small {
   color: #e0edf4;
 }
+.bolig-shared-choice-section {
+  margin-block: 0.75rem;
+}
+.bolig-shared-choice-section summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 0.55rem;
+}
+.bolig-shared-choice-section details[open] > summary {
+  margin-bottom: 0.35rem;
+}
 .bolig-catalog-library > h4 {
   margin: 14px 0 8px;
 }
