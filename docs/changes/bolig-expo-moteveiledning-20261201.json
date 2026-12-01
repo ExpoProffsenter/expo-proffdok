@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "Forklar hvilke tilvalg Expo hjelper med",
-  "change": "Møtebeskjeden for Orvei-beboere forklarer at Expo hjelper med varer i Expo-avsnittet, også nye varer for boligen, og at Orvei er kontaktpunkt for resten.",
+  "change": "Møtebeskjeden for Orvei-beboere forklarer at Expo hjelper med varer i Expo-avsnittet, også nye varer for boligen, og at Orvei er kontaktpunkt for resten. Møtebeskjeden opplyser også om at VikingBad-produkter ikke er utstilt hos Bademiljø Expo.",
   "verification": "Kontrollerer teksten for Orvei og øvrige prosjekter, plasseringen før vareavsnittene og eksisterende valgføring.",
   "documentation": {
     "help": {"required": false, "reason": "Ordlyden endres i selve beboerportalen etter avtale."},

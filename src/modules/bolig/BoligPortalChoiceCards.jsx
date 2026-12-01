@@ -103,6 +103,7 @@ export default function BoligPortalChoiceCards({
           {data.direct_confirmation && (orveiProject
             ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."
             : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
+        {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
       </>}
       <p>Huk av tilvalgene du ønsker. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
       <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation

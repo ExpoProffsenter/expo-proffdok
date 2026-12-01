@@ -38,6 +38,7 @@ try{
  assert(intro.textContent.includes("Ta med beboerlenken til møtet"));
  assert(!intro.textContent.includes("med Orvei eller Expo"), "Other projects use project-neutral text");
  assert(!intro.textContent.includes("under «Expo»"), "Other projects keep their existing meeting guidance");
+ assert(!intro.textContent.includes("VikingBad"), "Showroom guidance is scoped to Orvei projects");
  assert(!intro.textContent.includes("registrere bestillingen for deg"), "Legacy flow does not promise assisted confirmation");
  assert(w.document.querySelector('[aria-label="Expo"]').textContent.includes("Butikkforslag for H0101"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Tidligere butikkjøp"));
@@ -60,6 +61,7 @@ try{
  assert(meetingIntro.includes("Du trenger ikke å ha valgt noe på forhånd"));
  assert(meetingIntro.includes("under «Expo», også varer butikken legger til der for boligen din"));
  assert(meetingIntro.includes("Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene"));
+ assert(meetingIntro.includes("VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo."));
  assert(meetingIntro.includes("Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke"));
  state.choice_locked=true;
  await act(()=>button("Hent siste status").click());
