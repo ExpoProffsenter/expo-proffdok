@@ -98,5 +98,55 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await anon();
   await rejects(() => resident(tokens[1]), "42501");
   eq((await resident(updated.units[0].token)).offers[1].total_cents, 40000, "Explicit republish picks up the edited price");
+  await db.exec("reset role");
+  await db.exec(await fs.readFile("supabase/migrations/20261202000000_bolig_single_choice_package.sql", "utf8"));
+  await actor(manager);
+  await rejects(() => catalog("choice_package", state.revision, {unit_ids: [b]}), "PT409");
+  state = await catalog("option", state.revision, { ...optionPayload, id: option, price_cents: 50000, unit_ids: [] });
+  await rejects(() => catalog("choice_package", state.revision - 1, {unit_ids: [b]}), "PT409");
+  await rejects(() => catalog("choice_package", state.revision, {unit_ids: [b, b]}), "PT409");
+  await rejects(() => catalog("choice_package", state.revision, {unit_ids: [id(7777)]}), "PT409");
+  const previousRevision = state.revision;
+  state = await catalog("choice_package", state.revision, {unit_ids: [b]});
+  eq(state.choice_package, {name: "Tilvalg", unit_ids: [b]}, "One shared package persists one audience");
+  eq(state.revision, previousRevision + 1);
+  eq((await catalog("choice_package", state.revision, {unit_ids: [b]})).revision, state.revision, "Saving the same audience is idempotent");
+  await rejects(() => catalog("option", state.revision, {...optionPayload, id: option, unit_ids: [c]}), "PT409");
+  const choice = {
+    name: "Expo testvare", sku: "QA-EXPO", price_cents: 2500, quantity: 1, unit: "stk", deduct_base: false,
+    sections: [{id: "expo", name: "Expo"}],
+    lines: [{...line("s1", "Expo testvare", null), sku: "QA-EXPO", section_id: "expo", image_url: "https://example.invalid/expo.jpg"}],
+  };
+  state = await catalog("option", state.revision, choice);
+  eq(state.choice_package.unit_ids, [b], "Adding an item preserves the package audience");
+
+  await db.exec("reset role");
+  await db.query(
+    "insert into bolig_private.options (root_id,name,sku,quantity,unit,price_cents) select $1,'Testvare '||x,'QA-'||x,1,'stk',1000 from generate_series(1,90) x",
+    [root],
+  );
+  await actor(outsider, other);
+  await rejects(() => catalog("choice_package", state.revision, {unit_ids: [b]}, other), "42501");
+  await rejects(() => db.exec("select * from bolig_private.choice_packages"), "42501");
+  await actor(manager);
+  const sharedBatch = await batch();
+  eq(sharedBatch.units.find((unit) => unit.id === b).offer_count, 93, "The recipient gets 92 choices in the shared package");
+  eq(sharedBatch.units.find((unit) => unit.id === c).offer_count, 1, "A different home keeps its own menu");
+  const sharedPublish = publish(sharedBatch, [b], true);
+  sharedPublish.units[0].token = "f8".repeat(32);
+  await batch("publish", sharedPublish);
+  await anon();
+  const sharedView = await resident(sharedPublish.units[0].token);
+  eq(sharedView.offers.length, 93);
+  const expo = sharedView.offers.find((offer) => offer.title === choice.name);
+  eq(expo.goods.find((good) => good.sku === "QA-EXPO").section_name, "Expo");
+  eq(expo.goods.find((good) => good.sku === "QA-EXPO").image_url, "https://example.invalid/expo.jpg");
+  eq((await resident(tokens[2])).offers.length, 1);
+  const sharedAcceptance = await resident(sharedPublish.units[0].token, "confirm", {
+    request_id: nextId(), menu_version: sharedView.menu_version, changes_revision: sharedView.changes_revision,
+    offer_ids: [expo.id, ...sharedView.offers.filter((offer) => offer.title.startsWith("Testvare ")).slice(0, 12).map(offer => offer.id)],
+    name: "QA Beboer", confirmed: true,
+  });
+  eq(sharedAcceptance.confirmation.snapshot.total_cents, 14500, "Separate prices and more than 12 selections in one package");
   await actor(manager);
 }

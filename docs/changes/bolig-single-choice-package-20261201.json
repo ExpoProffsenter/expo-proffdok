@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Én felles tilvalgspakke med vareavsnitt",
+  "change": "Prosjektleder kan fordele én tilvalgspakke til boligene. Hver vare eller tjeneste har fortsatt sin egen pris og kan velges individuelt under sitt avsnitt.",
+  "verification": "Integrasjonskontroll dekker 92 tilvalg i én pakke, valg av mer enn tolv tilvalg, pris, bilde, avsnitt, revisjoner, boligtilgang og uendret publisert historikk.",
+  "documentation": {
+    "help": {"required": true, "reason": "Dokumenterer samling, fordeling og valg av enkeltvarer."},
+    "architecture": {"required": false, "reason": "Utvide eksisterende pakke- og portalflyt med felles boligfordeling."},
+    "setup": {"required": false, "reason": "Prosjektleder aktiverer pakken i det eksisterende pakkeoppsettet."},
+    "module": {"required": true, "reason": "Dokumenterer tilvalgspakkens fordeling og klargjøring."}
+  }
+}
