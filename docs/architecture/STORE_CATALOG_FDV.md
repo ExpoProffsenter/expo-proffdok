@@ -61,6 +61,14 @@ Samme oppslag dekker bekreftede varianter av L-Cube, White Tulip, DuraStyle, XSq
 
 `internal_store_catalog_exact_fdv` er en privat oppslagstabell med én rad per leverandør og varenummer. Det eksisterende FDV-oppslaget bruker koblingen etter manuell FDV, eksplisitt fjerning, Produktmaster, Cordel og øvrige produsentregler. Klientene bruker det samme tilgangsstyrte oppslaget. For å slå av hele det eksakte oppslaget kan funksjonen fra migrasjon `20261201163000` gjenopprettes i en ny migrasjon. Tidligere lagrede varelinjer beholder sine lenker.
 
+## Flere Duravit-serier og eksakt Tapwell-oppslag
+
+De norske Duravit-kortene med vedlikeholdsinstruksjon gir flere eksakte treff for Happy D.2, Ketho.2, Ketho, Aurena, Wave, DuraSquare, Starck 3, Bento Starck Box, Tulum, Balcoon og ME by Starck.
+
+Tapwell kobles på det eksakte artikkelnummeret eller NRF-nummeret som produsenten oppgir for varianten. Produktkortet må inneholde vedlikeholdstekst og en monterings- eller vedlikeholdsveiledning. Ett varenummer som pekte på ulike varianter ble utelatt. Brukeren får lenken til Tapwells produktkort med dokumentasjonen for modellen. Den etablerte prioriteten for manuell FDV, Produktmaster, Cordel og øvrige produsentregler gjelder fortsatt.
+
+Tilbakeføring av denne utvidelsen fjerner bare koblinger med samme leverandør, varenummer og URL som i migrasjon `20261201203000`.
+
 ## Nye og endrede varer
 
 Katalogimporten teller nye og endrede varer sammenlignet med sist aktiverte katalog. Nye varer omfatter varenøkler som manglet i den aktive katalogen. Endrede varer omfatter forskjeller i priser, rabatt, varetekst, strekkode, gruppe, statusfelter eller Cordel-URL-er. Prisdato alene teller ikke. Ved ordinær priseksport uten URL-felt beholdes lenkene.
