@@ -20,6 +20,8 @@ export default async function({db,call,actor,eq,rejects,id,firm,other,manager,re
  // Prepare an old pending request BEFORE upgrade, as happens in already begun projects.
  await anon();await pub('request',{request_id:id(seq++),menu_version:1,offer_ids:[oak],body:'Old request'});
  await db.exec('reset role');await db.exec(await fs.readFile('supabase/migrations/20261125172116_bolig_resident_direct_confirmation.sql','utf8'));await db.exec(await fs.readFile('supabase/migrations/20261125180724_bolig_confirmed_choice_overview.sql','utf8'));
+ await db.exec("alter table auth.users add column if not exists raw_user_meta_data jsonb default '{}'::jsonb");
+ await db.exec(await fs.readFile('supabase/migrations/20261202120000_bolig_assisted_resident_order.sql','utf8'));
  await anon();eq((await pub()).direct_confirmation,false,'Installation preserves unrelated old UI until rollout');await db.exec('reset role');await db.query('update bolig_private.roots set resident_confirmation_enabled=true where id=$1',[root]);
  await anon();let v=await pub();eq(v.direct_confirmation,true,'Existing capability gains new flow');eq(v.offers,beforeOffers,'Existing published alternatives unchanged');eq(v.confirmation,null,'No old request auto-accepted');eq(v.events[0].status,'pending');
  await rejects(()=>pub('request',{request_id:id(seq++)}),'PT409');
@@ -45,7 +47,27 @@ export default async function({db,call,actor,eq,rejects,id,firm,other,manager,re
  await actor(manager);await mr();await rejects(()=>mr('reopen',{request_id:id(seq++),revision:oldRevision,deadline:tomorrow}),'PT409');
  await db.exec('reset role');const orderId=id(seq++);await db.query("insert into bolig_private.purchase_orders(id,root_id,unit_id,source_choice_revision,source_draft_revision,number,status,snapshot,created_by) values($1,$2,$3,2,1,'QA-ORDER','ordered',$4,$5)",[orderId,root,unit,{goods:first.snapshot.goods},manager]);await actor(manager);
  await command('reopen',{deadline:tomorrow});eq(s.portal.confirmation.id,firstId,'Reopening retains accepted basis');eq(s.portal.choice_locked,false);
- await anon();v=await pub();const secondRequest={...request,request_id:id(seq++),changes_revision:v.changes_revision,offer_ids:[],body:'Only base'};v=await pub('confirm',secondRequest);eq(v.confirmation.version,2);eq(v.confirmation.snapshot.total_cents,0);eq(v.confirmation.snapshot.goods[0].sku,'BASE');eq(v.confirmation.snapshot.delta_cents,-25000);eq(v.confirmation.snapshot.requires_supplier_followup,true,'Earlier order needs explicit supplier follow-up');eq(v.agreements.filter(d=>d.status==='accepted').length,2,'Original accepted history preserved');
+ const assisted=async(action='get',payload={},selectedUnit=unit,company=firm)=>(await db.query('select public.bolig_assisted_resident_order($1,$2,$3,$4,$5) v',[company,root,selectedUnit,action,payload])).rows[0].v;
+ await actor(reader);await rejects(()=>assisted(),'42501');
+ await actor(outsider);await rejects(()=>assisted(),'42501');
+ await actor(manager);await rejects(()=>assisted('get',{},neighbor),'42501');await rejects(()=>assisted('get',{},unit,other),'42501');
+ await db.exec('reset role');
+ await db.query("update auth.users set raw_user_meta_data=jsonb_build_object('full_name','QA Butikkansatt') where id=$1",[outsider]);
+ await db.query("insert into bolig_private.shop_staff_access(root_id,user_id,expires_at,created_by) values($1,$2,now()+interval '1 day',$3)",[root,outsider,manager]);
+ await actor(outsider,other);
+ const linked=await assisted();eq(linked.employee_name,'QA Butikkansatt');eq(linked.portal.documents,[]);eq(linked.portal.agreements,[]);eq(linked.portal.events,[]);
+ const secondRequest={...request,request_id:id(seq++),changes_revision:linked.portal.changes_revision,offer_ids:[],body:'Only base',staff_name:'QA Medarbeider'};
+ await rejects(()=>assisted('confirm',secondRequest),'22023');
+ const result=await assisted('confirm',{...secondRequest,resident_consented:true});
+ eq(result.portal.confirmation.snapshot.assisted_confirmation,{staff_name:linked.employee_name||'QA Medarbeider',resident_consented:true});
+ eq((await assisted('confirm',{...secondRequest,resident_consented:true})).portal.confirmation.id,result.portal.confirmation.id);
+ await db.exec('reset role');
+ const attribution=(await db.query("select created_by from bolig_private.commercial_documents where id=$1",[result.portal.confirmation.id])).rows[0];
+ eq(attribution.created_by,outsider,'Confirmation stores actual signed-in employee');
+ await db.query('update bolig_private.shop_staff_access set enabled=false where root_id=$1 and user_id=$2',[root,outsider]);
+ await actor(outsider,other);await rejects(()=>assisted(),'42501');
+ await anon();v=await pub();eq(v.confirmation.id,result.portal.confirmation.id);
+eq(v.confirmation.version,2);eq(v.confirmation.snapshot.total_cents,0);eq(v.confirmation.snapshot.goods[0].sku,'BASE');eq(v.confirmation.snapshot.delta_cents,-25000);eq(v.confirmation.snapshot.requires_supplier_followup,true,'Earlier order needs explicit supplier follow-up');eq(v.agreements.filter(d=>d.status==='accepted').length,2,'Original accepted history preserved');
  await db.exec('reset role');eq((await db.query('select snapshot->>\'total_cents\' as total,accepted_at,accepted_name from bolig_private.commercial_documents where id=$1',[firstId])).rows[0].total,'25000');
  await actor(manager);const sheet2=(await db.query('select public.bolig_work_order($1,$2,$3) v',[firm,root,unit])).rows[0].v;eq(sheet2.goods[0].sku,'BASE');eq(sheet2.confirmed,true);await db.exec('reset role');eq((await db.query('select snapshot from bolig_private.purchase_orders where id=$1',[orderId])).rows[0].snapshot.goods,first.snapshot.goods,'Resident change cannot overwrite supplier order');await actor(manager);
  await mr();await command('reopen',{deadline:tomorrow});await command('close_changes');eq(s.portal.choice_locked,true);await anon();await rejects(()=>pub('confirm',{...request,request_id:id(seq++),changes_revision:s.portal.changes_revision}),'PT409');

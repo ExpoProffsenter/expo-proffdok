@@ -1,0 +1,171 @@
+import React, {useEffect, useRef, useState} from "react";
+import Dialog from "./BoligEditorDialog.jsx";
+import ChoiceCards, {PortalGoods, PortalPrices} from "./BoligPortalChoiceCards.jsx";
+import {combinedPortalChoice} from "./boligPortalChoices.js";
+import {agreementMoney as money} from "./boligCommerceCore.js";
+import {collaborationRpc} from "./boligCollaborationClient.js";
+import "./boligPortalPresentation.css";
+import {readBoligImage} from "./boligImages.js";
+
+const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
+
+export default function BoligAssistedOrder({context, root, unit, onClose, onConfirmed}) {
+  const [data, setData] = useState(null);
+  const [draft, setDraft] = useState(initialDraft);
+  const [review, setReview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(null);
+  const live = useRef(false);
+  const sending = useRef(false);
+  const version = useRef(null);
+  const reviewHeading = useRef(null);
+  const portal = data?.portal;
+  const unitLabel = [unit.number, unit.address].filter(Boolean).join(" · ");
+
+  async function send(action, payload = {}) {
+    const next = await collaborationRpc("bolig_assisted_resident_order", {
+      p_company_id: context.company_id, p_root_id: root.id, p_unit_id: unit.id,
+      p_action: action, p_payload: payload,
+    }, context.user_id);
+    if (next.company_id !== context.company_id || next.root_id !== root.id || next.unit_id !== unit.id) {
+      throw Object.assign(Error("Firma eller boligtilgang er endret."), {code: "42501"});
+    }
+    const view = next.portal;
+    const goods = [
+      ...view.offers.flatMap(offer => offer.goods),
+      ...(view.confirmation?.snapshot.goods ?? []),
+    ];
+    const urls = [...new Set(goods.map(row => row.image_url).filter(Boolean))];
+    const resolved = new Map(await Promise.all(urls.map(async url =>
+      [url, await readBoligImage(url).catch(() => url)]
+    )));
+    const withImages = rows => rows.map(row => ({...row, image_url: resolved.get(row.image_url) ?? row.image_url}));
+    return {...next, portal: {
+      ...view,
+      offers: view.offers.map(offer => ({...offer, goods: withImages(offer.goods)})),
+      confirmation: view.confirmation ? {...view.confirmation, snapshot: {
+        ...view.confirmation.snapshot, goods: withImages(view.confirmation.snapshot.goods),
+      }} : null,
+    }};
+  }
+
+  useEffect(() => {
+    live.current = true;
+    let request = 0;
+    async function refresh() {
+      if (sending.current || document.visibilityState === "hidden") return;
+      const ticket = ++request;
+      try {
+        const next = await send("get");
+        if (!live.current || ticket !== request || sending.current) return;
+        const nextPortal = next.portal;
+        const nextVersion = [nextPortal.menu_version, nextPortal.changes_revision].join("/");
+        if (version.current !== nextVersion) {
+          const prior = nextPortal.choice_locked ? null : nextPortal.confirmation;
+          const ids = prior?.snapshot.selected_offer_ids ?? [];
+          setDraft({...initialDraft, name: prior?.accepted_name ?? "", offer_ids: ids, offer_id: ids[0] ?? ""});
+          setReview(false);
+          version.current = nextVersion;
+        }
+        setData(next);
+        setError("");
+      } catch (err) {
+        if (!live.current || ticket !== request) return;
+        setData(null);
+        setError(err.message);
+      }
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const timer = window.setInterval(refresh, 20000);
+    return () => {
+      live.current = false;
+      ++request;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [context.company_id, context.user_id, root.id, unit.id]);
+
+  useEffect(() => {
+    if (!review) return;
+    reviewHeading.current?.focus();
+  }, [review]);
+
+  const selected = portal?.combine_base_id ? combinedPortalChoice(portal, draft.offer_ids)
+    : portal?.offers.find(offer => offer.id === draft.offer_id);
+  const closed = portal?.choices_closed || (portal?.choice_deadline_at && Date.now() >= Date.parse(portal.choice_deadline_at));
+  const confirmReady = !!selected && !selected.conflict && !!portal && !portal.choice_locked && !closed &&
+    draft.confirmed && draft.name.trim().length >= 2 && !!(data.employee_name || draft.staff_name.trim().length >= 2);
+
+  async function confirm() {
+    if (sending.current || !portal || (!pending && !confirmReady)) return;
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    const attempt = pending ?? {
+      request_id: crypto.randomUUID(), menu_version: portal.menu_version, changes_revision: portal.changes_revision,
+      ...(portal.combine_base_id ? {offer_ids: draft.offer_ids} : {offer_id: draft.offer_id}),
+      confirmed: true, resident_consented: true, name: draft.name, staff_name: draft.staff_name,
+    };
+    setPending(attempt);
+    try {
+      const next = await send("confirm", attempt);
+      if (!live.current) return;
+      setData(next);
+      setPending(null);
+      setReview(false);
+      setDraft(initialDraft);
+      onConfirmed?.();
+    } catch (err) {
+      if (!live.current) return;
+      setError(err.message);
+      if (err.code) setPending(null);
+      if (err.code === "42501") setData(null);
+    } finally {
+      sending.current = false;
+      if (live.current) setBusy(false);
+    }
+  }
+
+  return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={() => {if (!sending.current) onClose();}}>
+    <div className="bolig-portal-page"><div className="bolig-resident-card">
+      <p><strong>Bolig {unitLabel}</strong></p>
+      {error && <p role="alert">{error}</p>}
+      {!portal && !error && <p role="status">Henter beboerens valg …</p>}
+      {portal?.confirmation && <section aria-label="Bekreftet bestilling">
+        <h3>Bekreftet bestilling · utgave {portal.confirmation.version}</h3>
+        <p>{portal.confirmation.accepted_name} · {money(portal.confirmation.snapshot.total_cents)} inkl. mva.</p>
+        {portal.confirmation.snapshot.assisted_confirmation && <p>Registrert av {portal.confirmation.snapshot.assisted_confirmation.staff_name}. Beboeren bekreftet samtykke.</p>}
+        {portal.choice_locked && <p>Bestillingen er låst. Prosjektleder kan åpne boligen for endringer.</p>}
+      </section>}
+      {portal && !portal.choice_locked && closed && <p>Bestillingsfristen er utløpt. Prosjektleder kan åpne boligen for endringer.</p>}
+      {portal && !portal.choice_locked && !closed && <>
+        {!portal.offers.length && <p>Prosjektleder har ikke publisert valgene for boligen ennå.</p>}
+        {review && selected ? <section className="bolig-portal-info">
+          <h3 ref={reviewHeading} tabIndex={-1}>Kontroller sammen med beboeren</h3>
+          <PortalGoods goods={selected.goods}/><PortalPrices items={selected.price_details}/>
+          <p>Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>
+          <form onSubmit={event => {event.preventDefault(); confirm();}}>
+            {data.employee_name ? <p>Registreres av {data.employee_name}</p> : <label>Ditt fulle navn<input value={draft.staff_name} minLength={2} maxLength={120}
+              disabled={busy || !!pending} onChange={event => setDraft({...draft, staff_name: event.target.value, confirmed: false})}/></label>}
+            <label>Beboerens fulle navn<input value={draft.name} minLength={2} maxLength={120}
+              disabled={busy || !!pending} onChange={event => setDraft({...draft, name: event.target.value, confirmed: false})}/></label>
+            <label className="bolig-resident-confirm"><input type="checkbox" checked={draft.confirmed} disabled={busy || !!pending}
+              onChange={event => setDraft({...draft, confirmed: event.target.checked})}/>
+              <span>Jeg er beboeren. Jeg har kontrollert varer og pris, og samtykker til at den ansatte bekrefter bestillingen på mine vegne.</span>
+            </label>
+            <button type="button" disabled={busy || !!pending} onClick={() => {setReview(false); setDraft({...draft, confirmed: false});}}>Tilbake til valg</button>
+            <button type="submit" disabled={busy || (!pending && !confirmReady)}>{pending && !busy ? "Prøv å bekrefte igjen" : "Bekreft på vegne av beboeren"}</button>
+          </form>
+        </section> : <>
+          <ChoiceCards data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
+          {selected?.conflict && <p role="alert">{selected.conflict}</p>}
+          {selected && !selected.conflict && <button type="button" onClick={() => setReview(true)}>Se over valget</button>}
+        </>}
+      </>}
+    </div></div>
+  </Dialog>;
+}
