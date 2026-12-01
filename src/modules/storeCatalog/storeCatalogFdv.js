@@ -20,3 +20,24 @@ export async function requestCatalogFdv(client, name, args) {
   if (error) throw error;
   return data;
 }
+
+const FDV_ACCESS = {
+  prices: "current_user_has_internal_store_price_search_access",
+  internal: "current_user_has_internal_store_catalog_access",
+  pro: "current_user_has_pro_store_catalog_access",
+};
+
+export async function catalogFdvAccess(request, sources = ["internal", "pro", "prices"]) {
+  const access = await Promise.allSettled(sources.map((source) => request(FDV_ACCESS[source], {})));
+  return sources.filter((_, index) => access[index].status === "fulfilled" && access[index].value === true);
+}
+
+export function catalogFdvUrl(value) {
+  if (typeof value !== "string" || !/^https:\/\/[^\s\\]+$/i.test(value)) return "";
+  try {
+    const url = new URL(value);
+    return url.hostname && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
+}

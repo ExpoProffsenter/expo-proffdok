@@ -29,6 +29,7 @@ import { Home, ShoppingBag } from "lucide-react";
 import SalesContractActions from "./SalesContractActions.jsx";
 import SalesContractWizard from "./SalesContractWizard.jsx";
 import SalesDetailViewLegacy from "./SalesDetailViewLegacy.jsx";
+import SalesAcceptedFdv from "./SalesAcceptedFdv.jsx";
 import StoreOfferOrderBasis from "./StoreOfferOrderBasis.jsx";
 import SalesDraftPreviewDialog from "./SalesDraftPreviewDialog.jsx";
 import SalesCaseCustomerPreview from "./SalesCaseCustomerPreview.jsx";
@@ -282,6 +283,10 @@ export default function SalesDetailView(props) {
           ) : null}
         </div>
       ) : null}
+
+      {storeOffer && !supportMode && request?.acceptedAt && (
+        <SalesAcceptedFdv request={request} companyName={props.companyProfile?.companyName} />
+      )}
 
       {supportMode && simpleOrderAccepted ? (
         <div data-simple-order-support-order-basis="true" style={{ marginTop: 16 }}>

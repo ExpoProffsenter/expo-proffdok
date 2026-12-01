@@ -60,6 +60,7 @@ import { createProjectPersistenceFingerprint } from './modules/project/projectPe
 import { createGlobalAppTabs, createProjectWorkspaceTabs } from './modules/project/projectNavigationTabs.mjs';
 import SimpleOrderOfferBasis, { isSimpleOrderProject } from './modules/project/SimpleOrderOfferBasis.jsx';
 import { createProjectListTools, normalizeSearchText, makeSearchableText, projectMatchesSearch } from './modules/project/projectListTools.js';
+import { catalogFdvUrl } from './modules/storeCatalog/storeCatalogFdv.js';
 import { createProductViewTools } from './modules/product/productViewTools.js';
 import { createSurfaceViewTools, emptyBathroomEquipment, buildBathroomEquipmentReportGroups } from './modules/surfaces/surfaceViewTools.js';
 import { createDeviationCenter } from './modules/deviations/deviationViewTools.js';
@@ -3515,7 +3516,7 @@ Kunde, adresse, bilder, chat, signaturer, avvik og utfylte sjekklistestatuser bl
         };
       });
     };
-    const addManualProduct = (section) => {
+    const addManualProduct = (section, item = null) => {
       if (!canEditProject()) return;
       setManualProducts((prev) => {
         const normalized = normalizeManualProductsBySection(prev);
@@ -3523,7 +3524,12 @@ Kunde, adresse, bilder, chat, signaturer, avvik og utfylte sjekklistestatuser bl
           ...normalized,
           [section]: [
             ...normalized[section] || [],
-            { id: uid(), name: "", fdvUrl: "", comment: "" }
+            {
+              id: uid(),
+              name: item ? [item.description, item.supplier_product_number && `varenr. ${item.supplier_product_number}`].filter(Boolean).join(" · ") : "",
+              fdvUrl: catalogFdvUrl(item?.fdv_url),
+              comment: ""
+            }
           ]
         };
       });
@@ -6803,6 +6809,8 @@ ${appLink}`;
           addManualProduct,
           updateManualProduct,
           removeManualProduct,
+          addCatalogProduct: projectId && authUser?.id && !isProjectLocked && !isProjectSupportReadOnly && !isReadOnly ? addManualProduct : undefined,
+          catalogScope: `${projectId}:${authUser?.id || ""}`,
           showReportSelectorWhenLocked: false
         }),
         tab === "overflater" && renderOverflaterOgInnredning({ surf, setSurf, bathroomEquipment, setBathroomEquipment }),
