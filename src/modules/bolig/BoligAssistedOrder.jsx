@@ -161,7 +161,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             <button type="submit" disabled={busy || (!pending && !confirmReady)}>{pending && !busy ? "Prøv å bekrefte igjen" : "Bekreft på vegne av beboeren"}</button>
           </form>
         </section> : <>
-          <ChoiceCards data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
+          <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
           {selected?.conflict && <p role="alert">{selected.conflict}</p>}
           {selected && !selected.conflict && <button type="button" onClick={() => setReview(true)}>Se over valget</button>}
         </>}
