@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "FDV fra katalogen i grunnpakker og tilvalg",
+  "change": "Når en vare hentes fra katalogen til grunnpakken eller et tilvalg, følger FDV-lenken med inn på varelinjen.",
+  "verification": "Innlogget Sandbox-prøve i fast Preview: Baden Haus Fly 02606 viste Åpne FDV i Prissøk, og samme lenke ble automatisk fylt i ulagret tilvalg i QA-prosjekt. Regresjonstest dekker kopieringen i tilvalgseditoren.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Hjelpen for katalogleveransen beskriver vareflyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "FDV-arkitekturen fra katalogleveransen beskriver koblingen til pakkelinjene."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Boligkoblingen bruker katalogens installerte FDV-oppslag."
+    },
+    "module": {
+      "required": false,
+      "reason": "Katalogmodulens dokumentasjon dekker koblingen til boligpakkene."
+    }
+  }
+}

@@ -6,6 +6,7 @@ import {
   canAccessInternalStoreCatalog,
   searchStoreCatalog,
 } from "../storeCatalog/storeCatalogClient.js";
+import { requestCatalogFdv, withCatalogFdv } from "../storeCatalog/storeCatalogFdv.js";
 async function canAccessProStoreCatalog(client) {
   const { data, error } = await client.rpc(
     "current_user_has_pro_store_catalog_access",
@@ -116,9 +117,11 @@ export default function BoligCatalogLookup({ context, onUse }) {
       setLoading(true);
       try {
         const client = getAppSupabaseClient();
-        const found = await (source === "internal"
+        const matches = await (source === "internal"
           ? searchStoreCatalog(client, query.trim(), 12)
           : searchProStoreCatalog(client, query.trim(), 12));
+        if (ticket !== epoch.current) return;
+        const found = await withCatalogFdv(matches, source, requestCatalogFdv.bind(null, client));
         const current = await readContext();
         if (ticket !== epoch.current) return;
         if (

@@ -11,6 +11,7 @@ import { Camera, ChevronDown, ChevronUp, ExternalLink, Plus, Printer, Search, Tr
 import { getStoredSupabaseSession, rpcWithStoredSession } from "../access/moduleAccessClient.js";
 import { WORK_PROFILE_EVENT, getMyWorkProfileState, readCachedWorkProfileState } from "../access/workProfileClient.js";
 import { deleteMobilePicklist, listMobilePicklists, saveMobilePicklist } from "./mobilePicklistClient.js";
+import { withCatalogFdv } from "./storeCatalogFdv.js";
 import CordelPicklistExport from "../cordel/CordelPicklistExport.jsx";
 import SupplierOrder from "./SupplierOrder.jsx";
 import ProCatalogOrderShortcut from "./ProCatalogOrderShortcut.jsx";
@@ -86,7 +87,7 @@ async function searchPricePage(query, offset = 0, limit = PRICE_SEARCH_PAGE_SIZE
     delete item.total_count;
     return item;
   });
-  return { items, totalCount };
+  return { items: await withCatalogFdv(items, "prices", rpcWithStoredSession), totalCount };
 }
 
 function toStoredReference(item) {
@@ -204,7 +205,7 @@ function PriceResult({ item, selected, disabled = false, onSelect }) {
   };
 
   const handleKeyDown = (event) => {
-    if (selected || disabled || (event.key !== "Enter" && event.key !== " ")) return;
+    if (event.target !== event.currentTarget || selected || disabled || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     onSelect(item);
   };
@@ -249,6 +250,11 @@ function PriceResult({ item, selected, disabled = false, onSelect }) {
       </div>
 
       <div className="priceSearchResultActions">
+        {item.fdv_url ? (
+          <a className="priceSearchProductLink priceSearchFdvLink" href={item.fdv_url} target="_blank" rel="noreferrer">
+            Åpne FDV <ExternalLink size={15} />
+          </a>
+        ) : null}
         {item.product_url ? (
           <a className="priceSearchProductLink" href={item.product_url} target="_blank" rel="noreferrer">
             Produktinfo <ExternalLink size={15} />
@@ -1238,6 +1244,7 @@ export default function StorePriceSearchView({ onClose }) {
         .priceSearchPrices .priceSearchPrimaryPrice strong{font-size:17px;color:#087b82}
         .priceSearchPrices .priceSearchSensitivePrice{background:#fff8e8;border:1px solid #f5d69a}
         .priceSearchResultActions{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+        .priceSearchFdvLink{min-height:44px}
         .priceSearchProductLink{display:inline-flex;align-items:center;gap:5px;color:#087b82;font-weight:800;text-decoration:none;white-space:nowrap;width:max-content}
         .priceSearchMessage{margin-top:16px;padding:15px 18px;border:1px solid #d6e4e8;border-radius:13px;background:#fff;color:#60737b;font-weight:700}
         .priceSearchMessage.isError{border-color:#fecaca;background:#fff7f7;color:#a33232}
