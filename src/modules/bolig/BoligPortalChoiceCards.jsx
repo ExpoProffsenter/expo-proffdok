@@ -90,6 +90,13 @@ export default function BoligPortalChoiceCards({
       </div>}
       <details><summary>Se grunnpakken · {base.goods.length} varer og arbeidsposter</summary><PortalGoods goods={base.goods}/></details>
     </section>}
+    {base && cards.length > 0 && <section className="bolig-choice-intro" aria-labelledby="bolig-choice-intro-heading">
+      <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
+      <p>Huk av tilvalgene du ønsker. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
+      <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation
+        ? "Se gjennom valgene før du trykker «Bekreft bestilling»."
+        : "Se gjennom valgene før du trykker «Send valg til gjennomgang»."}</p>
+    </section>}
     {namedSections ? [...sections].map(([section, items]) => {
       const name = section || "Øvrige tilvalg";
       return <section key={section} className="bolig-choice-section" aria-label={name}>
@@ -98,6 +105,5 @@ export default function BoligPortalChoiceCards({
         {items.length > 0 && <div className="bolig-portal-offers">{items.map(renderCard)}</div>}
       </section>;
     }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>}
-    {base && <p>Du kan velge flere tilvalg. Varer og arbeid som inngår i flere valgte pakker, telles bare én gang. To alternativer som erstatter samme vare, kan ikke kombineres.</p>}
   </>;
 }
