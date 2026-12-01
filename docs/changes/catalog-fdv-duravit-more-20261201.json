@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "12 048 flere FDV-treff for Duravit",
+  "change": "Det eksisterende FDV-oppslaget får 12 048 nye eksakte varenumre fra ti Duravit-serier med produsentens vedlikeholdsinstruksjoner.",
+  "verification": "12 048 eksakte varenummerkoblinger fra 772 produsentkort gir like mange nye treff i aktiv produksjonskatalog. Lesekontrollen fant ingen kollisjon med gjeldende FDV. SQL-regresjonen verifiserer eldre og nye Duravit-treff, tilgang, eksplisitt fjerning og avgrensning til riktig leverandør og varenummer.",
+  "documentation": {
+    "help": {"required": false, "reason": "Produktlenkene åpnes i den etablerte FDV-flyten."},
+    "architecture": {"required": true, "reason": "Oppgir nye produktserier, kilde for Brioso og avgrenset tilbakeføring."},
+    "setup": {"required": false, "reason": "Den aktive katalogen og eksisterende konfigurasjon gjenbrukes."},
+    "module": {"required": false, "reason": "Eksisterende oppslagstabell, grensesnitt og tilgang gjenbrukes."}
+  }
+}
