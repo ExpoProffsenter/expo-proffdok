@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {agreementMoney as money} from './boligCommerceCore.js';
 import {portalReplacementKey} from './boligPortalChoices.js';
+import {choicePlacement, expoSubsectionGroups} from './boligExpoSections.js';
 import './boligPortalChoices.css';
 
 function ProductImage({good,caption=false}) {
@@ -73,10 +74,8 @@ export default function BoligPortalChoiceCards({
   const baseImages = baseGoods.filter(good => good.image_url?.startsWith("https://")).slice(0, 4);
   const cards = data.offers.filter(offer => offer.id !== base?.id && !(base && offer.included_choice_key)).map(offer => {
     const goods = base ? offer.goods.filter(good => !baseline.has(good.key)) : offer.goods;
-    const sections = new Set(goods.map(good => good.section_name?.trim() || ""));
-    const singleSection = base && sections.size === 1 ? [...sections][0] : "";
-    const section = singleSection.toLowerCase() === "expo" ? "Expo" : singleSection;
-    return { offer, goods, section };
+    const placement = choicePlacement(base ? goods.map(good => good.section_name || "") : []);
+    return { offer, goods, ...placement };
   });
   const sections = choiceSections(cards, shopOffers.length > 0);
   const namedSections = [...sections.keys()].some(Boolean);
@@ -145,10 +144,17 @@ export default function BoligPortalChoiceCards({
     </section>}
     {namedSections ? [...sections].map(([section, items]) => {
       const name = section || "Øvrige tilvalg";
+      const { direct, groups } = section === "Expo"
+        ? expoSubsectionGroups(items, card => card.subsection)
+        : { direct: items, groups: [] };
       return <section key={section} className="bolig-choice-section" aria-label={name}>
         <h3>{name}</h3>
         {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
-        {items.length > 0 && <div className="bolig-portal-offers">{items.map(renderCard)}</div>}
+        {groups.map(group => <section key={group.name} className="bolig-choice-subsection" aria-label={group.name}>
+          <h4>{group.name}</h4>
+          <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
+        </section>)}
+        {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}
       </section>;
     }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>}
   </>;

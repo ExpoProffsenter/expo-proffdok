@@ -20,7 +20,7 @@ try{
  w.__key='reload';await act(()=>w.__render());const retry=[...w.document.querySelectorAll('button')].find(b=>/samme|igjen/i.test(b.textContent));assert(retry,'Pending retry recovered');await act(()=>retry.click());assert.deepEqual(calls.filter(c=>c.p_action==='request')[1],attempt);assert.equal(state.events.length,1);assert(!w.document.querySelector('.bolig-choice-total'),'Pending request must not show a fresh zero-price summary');assert(w.document.body.textContent.includes('Kontakt prosjektleder hvis du ønsker å endre'));
  assert.equal(w.document.querySelectorAll(".bolig-choice-section").length,0,"Legacy choices without sections keep the flat view");
  state.events=[];
- state.offers.find(o=>o.id==="oak").goods.forEach(g=>{g.section_name="Expo";});
+ state.offers.find(o=>o.id==="oak").goods.forEach(g=>{g.section_name="Expo / Servantmøbler";});
  state.offers.find(o=>o.id==="lights").goods.find(g=>g.key===l.id).section_name="Elektro";
  state.agreements=[
    {id:"shop-history",kind:"change",status:"accepted",version:1,created_at:"2026-11-01",snapshot:{source:"shop",reason:"Tidligere butikkjøp",shop_lines:[],delta_cents:30000}},
@@ -34,6 +34,13 @@ try{
  assert.equal(intro.querySelector("h3").textContent, "Tilvalg");
  assert.equal(intro.previousElementSibling.className, "bolig-choice-base");
  assert.equal(intro.nextElementSibling.getAttribute("aria-label"), "Expo");
+ const expo = w.document.querySelector('.bolig-choice-section[aria-label="Expo"]');
+ const furniture = expo.querySelector('[aria-label="Servantmøbler"]');
+ assert.equal(furniture.querySelector("h4").textContent, "Servantmøbler");
+ assert(furniture.contains(check("Utstyr med montering")));
+ assert.equal([...expo.querySelectorAll("label")].filter(label => label.textContent.includes("Utstyr med montering")).length,1);
+ assert(!furniture.textContent.includes("Butikkforslag for H0101"));
+
  assert(intro.textContent.includes("Send valg til gjennomgang"));
  assert(intro.textContent.includes("Ta med beboerlenken til møtet"));
  assert(!intro.textContent.includes("med Orvei eller Expo"), "Other projects use project-neutral text");

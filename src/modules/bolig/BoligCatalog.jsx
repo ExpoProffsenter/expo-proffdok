@@ -1,6 +1,6 @@
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
 import { Package, Plus, Pencil, EyeOff } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import {
   boligCatalogRpc,
   money,
@@ -28,20 +28,30 @@ import {
   MANAGED_ACCESS_EVENT,
   MODULE_ACCESS_EVENT,
 } from "../access/moduleAccessClient.js";
+import {
+  choicePlacement,
+  expoSectionName,
+  expoSectionParts,
+  expoSubsectionGroups,
+  MAX_EXPO_SUBSECTION_LENGTH,
+} from "./boligExpoSections.js";
 const CATALOG_EVENT = "expo-proffdok-bolig-catalog";
+
+function optionPlacement(option) {
+  return choicePlacement(optionLines(option).map(line => line.section_name || ""));
+}
 
 function choicePackageSections(options) {
   const sections = new Map();
   for (const option of options) {
-    const names = new Set(optionLines(option).map(line => line.section_name?.trim() || ""));
-    const name = (names.size === 1 ? [...names][0] : "") || "Øvrige tilvalg";
-    const section = name.toLowerCase() === "expo" ? "Expo" : name;
-    if (!sections.has(section)) sections.set(section, []);
-    sections.get(section).push(option);
+    const name = optionPlacement(option).section || "Øvrige tilvalg";
+    if (!sections.has(name)) sections.set(name, []);
+    sections.get(name).push(option);
   }
   return [...sections].sort(([a], [b]) => a === "Expo" ? -1 : b === "Expo" ? 1 :
     a === "Øvrige tilvalg" ? 1 : b === "Øvrige tilvalg" ? -1 : a.localeCompare(b, "nb"));
 }
+
 function PackageEditor({
   context,
   rootId,
@@ -138,13 +148,17 @@ function OptionEditor({
   audience,
   sharedPackage = false,
   sectionName = "",
+  expoSubsections = [],
 }) {
+  const savedPlacement = entry ? optionPlacement(entry) : expoSectionParts(sectionName);
+  const subsectionList = useId();
   const section = sectionName ? {id: "category", name: sectionName, description: ""} : null;
   const initial = {
     id: entry?.id || "",
     unit_ids: audience?.selected || [],
     name: entry?.name || "",
     sections: entry?.sections || (section ? [section] : []),
+    expoSubsection: savedPlacement.subsection,
     lines: entry ? optionLines(entry) : [newPackageLine(section?.id)],
     price: String((entry?.price_cents || 0) / 100),
     replace_key: entry?.replace_key || "",
@@ -167,13 +181,19 @@ function OptionEditor({
         const v = contentDraft(raw, true),
           goods = preparePackageLines(v),
           first = goods[0];
+        const subsection = raw.expoSubsection ?? savedPlacement.subsection;
+        const savedSections = sharedPackage && savedPlacement.section === "Expo" && subsection !== savedPlacement.subsection
+          ? v.sections.map(section => expoSectionParts(section.name).section === "Expo"
+            ? { ...section, name: expoSectionName(subsection) }
+            : section)
+          : v.sections;
         return save(
           "option",
           {
             id: v.id,
             name: v.name,
             ...(audience ? { unit_ids: raw.unit_ids ?? audience.selected } : {}),
-            sections: v.sections,
+            sections: savedSections,
             lines: goods,
             sku: goods.length === 1 ? first.sku : "",
             image_url: first.image_url || "",
@@ -201,6 +221,21 @@ function OptionEditor({
                 onChange={(e) => c("name", e.target.value)}
               />
             </label>
+            {sharedPackage && savedPlacement.section === "Expo" && (
+              <label>
+                Underavsnitt i Expo
+                <input
+                  list={subsectionList}
+                  maxLength={MAX_EXPO_SUBSECTION_LENGTH}
+                  value={raw.expoSubsection ?? savedPlacement.subsection}
+                  onChange={event => c("expoSubsection", event.target.value)}
+                />
+                <datalist id={subsectionList}>
+                  {expoSubsections.map(name => <option key={name} value={name}/>)}
+                </datalist>
+                <small>Velg et navn eller skriv et nytt. La feltet stå tomt for å vise tilvalget direkte under Expo.</small>
+              </label>
+            )}
             <label>
               Tilvalgspakketype
               <select
@@ -601,6 +636,10 @@ export default function BoligCatalog({
   };
   const selected = valid?.selection;
   const shared = valid?.choice_package;
+  const expoSubsections = expoSubsectionGroups(
+    (valid?.options || []).filter(option => !option.archived),
+    option => optionPlacement(option).subsection,
+  ).groups.map(group => group.name);
   const renderEntry = (entry) => (
     <article key={entry.id}>
       <h4>
@@ -817,8 +856,11 @@ export default function BoligCatalog({
                     Velg boliger for tilvalgspakken
                   </button>
                 )}
-                {choicePackageSections(valid.options).map(([name, entries]) => (
-                  <section key={name} aria-label={name} className="bolig-shared-choice-section">
+                {choicePackageSections(valid.options).map(([name, entries]) => {
+                  const { direct, groups } = name === "Expo"
+                    ? expoSubsectionGroups(entries, entry => optionPlacement(entry).subsection)
+                    : { direct: entries, groups: [] };
+                  return <section key={name} aria-label={name} className="bolig-shared-choice-section">
                     <details open={name === "Expo"}>
                       <summary>{name} · {entries.filter(option => !option.archived).length}</summary>
                       {canWrite && name !== "Øvrige tilvalg" && (
@@ -827,10 +869,18 @@ export default function BoligCatalog({
                           Legg til tilvalg i {name}
                         </button>
                       )}
-                      <div className="bolig-catalog-cards">{entries.map(renderEntry)}</div>
+                      {groups.map(group => <section key={group.name} aria-label={group.name}>
+                        <h5>{group.name}</h5>
+                        {canWrite && <button type="button" disabled={busy || loading}
+                          onClick={() => setEditing({kind: "options", sectionName: expoSectionName(group.name)})}>
+                          Legg til tilvalg i {group.name}
+                        </button>}
+                        <div className="bolig-catalog-cards">{group.entries.map(renderEntry)}</div>
+                      </section>)}
+                      {direct.length > 0 && <div className="bolig-catalog-cards">{direct.map(renderEntry)}</div>}
                     </details>
-                  </section>
-                ))}
+                  </section>;
+                })}
               </>
             ) : <>
             <h4>
@@ -896,6 +946,7 @@ export default function BoligCatalog({
                   audience={shared ? null : audience}
                   sharedPackage={!!shared}
                   sectionName={editing.sectionName}
+                  expoSubsections={expoSubsections}
                   packages={valid.packages}
                   busy={busy || loading}
                   save={save}

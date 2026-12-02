@@ -34,3 +34,8 @@
 .bolig-included-choices label {
   margin: 0.15rem 0;
 }
+
+.bolig-choice-subsection > h4 {
+  margin: 1rem 0 0.5rem;
+  color: #214d48;
+}
