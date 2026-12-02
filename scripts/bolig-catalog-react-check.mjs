@@ -69,6 +69,7 @@ const calls = [];
 let orderDraft = null,
   holdOrderSave = false,
   releaseOrderSave;
+let retrySectionMove = false;
 let conflict = false,
   held = null;
 try {
@@ -172,6 +173,12 @@ try {
         state.revision++;
       }
       if (args.p_action === "section_order") {
+        if (retrySectionMove) {
+          retrySectionMove = false;
+          state.choice_section_order = ["Expo", "Dusjarmatur", "Elektro"];
+          state.choice_section_order_revision++;
+          return {error:{code:"PT409",message:"Rekkefølgen er endret. Hent siste versjon."}};
+        }
         assert.equal(p.order_revision, state.choice_section_order_revision ?? 0);
         state.choice_section_order = [...p.order];
         state.choice_section_order_revision = p.order_revision + 1;
@@ -647,6 +654,12 @@ try {
   assert.deepEqual(sectionNames(), ["Elektro","Expo","Dusjarmatur"], "Expo can move when the project chooses");
   await act(() => grip("Expo").dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowUp",bubbles:true})));
   assert.deepEqual(sectionNames(), ["Expo","Elektro","Dusjarmatur"]);
+  retrySectionMove = true;
+  const writesBefore = calls.filter(call => call.p_action === "section_order").length;
+  await act(() => grip("Expo").dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true})));
+  assert.deepEqual(sectionNames(), ["Dusjarmatur","Elektro","Expo"], "Replay keeps the other editor's order and our intended target");
+  assert.equal(calls.filter(call => call.p_action === "section_order").length, writesBefore + 2);
+  assert(!d.querySelector("[role=alert]"), "A recovered order conflict is not shown as an error");
   await act(() => button("Legg til tilvalg i Expo").click());
   assert(d.body.textContent.includes("Navn på tilvalg"));
   assert([...d.querySelectorAll("input")].some(node => node.value === "Expo"), "New option begins in the chosen section");

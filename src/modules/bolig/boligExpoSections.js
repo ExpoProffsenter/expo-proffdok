@@ -55,12 +55,13 @@ export function sortChoiceSections(sections, order = []) {
   });
 }
 
-export function moveChoiceSection(sections, from, to) {
+export function moveChoiceSection(sections, from, to, after) {
   const names = sections.map(([name]) => name);
   const fromIndex = names.indexOf(from);
   const toIndex = names.indexOf(to);
   if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return null;
   names.splice(fromIndex, 1);
-  names.splice(toIndex, 0, from);
+  const insertion = names.indexOf(to) + Number(after ?? (fromIndex < toIndex));
+  names.splice(insertion, 0, from);
   return names;
 }
