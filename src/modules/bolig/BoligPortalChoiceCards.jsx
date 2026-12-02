@@ -51,9 +51,9 @@ function choiceSections(cards, hasShopOffers) {
   return sections;
 }
 
-function ChoiceDisclosure({name, className, heading: Heading, children}) {
+function ChoiceDisclosure({name, className, heading: Heading, initiallyOpen = true, children}) {
   return <section aria-label={name} className={className}>
-    <details open className="bolig-choice-disclosure">
+    <details open={initiallyOpen} className="bolig-choice-disclosure">
       <summary><Heading>{name}</Heading></summary>
       {children}
     </details>
@@ -83,7 +83,8 @@ export default function BoligPortalChoiceCards({
   for (const good of base?.goods || []) {
     if (!included.has(good.key)) continue;
     const sectionName = good.section_name?.trim() || "";
-    const name = /\bflis(?:er)?\b/i.test(sectionName) || /\bflis(?:er)?\b/i.test(good.name)
+    const tile = /\b(?:prosjekt|grunnpakke)?flis(?:er)?\b/i;
+    const name = tile.test(sectionName) || tile.test(good.name)
       ? "Flis"
       : sectionName || "Inkluderte valg";
     if (!includedGroups.has(name)) includedGroups.set(name, []);
@@ -113,7 +114,7 @@ export default function BoligPortalChoiceCards({
     return <article key={offer.id} className={selected ? "selected" : ""}>
       <label className="bolig-portal-choice">
         <input type={base ? "checkbox" : "radio"} name="offer" checked={selected} disabled={disabled} onChange={selectOffer}/>
-        <span><strong>{offer.title}</strong><small>{Number(offer.total_cents) === 0 ? "Inkludert uten pristillegg" : `Pristillegg: ${money(offer.total_cents)} inkl. mva.`}</small></span>
+        <span><strong>{offer.title}</strong><span className="bolig-choice-price">{Number(offer.total_cents) === 0 ? "Inkludert uten pristillegg" : `Pristillegg: ${money(offer.total_cents)} inkl. mva.`}</span></span>
       </label>
       <details><summary>Se varer · {goods.length}</summary><PortalGoods goods={goods}/><PortalPrices items={offer.price_details}/></details>
     </article>;
@@ -129,7 +130,7 @@ export default function BoligPortalChoiceCards({
         <summary>Se grunnpakken · {baseGoods.length} {included.size ? "øvrige " : ""}varer og arbeidsposter</summary>
         <PortalGoods goods={baseGoods}/>
       </details>}
-      {[...includedGroups].map(([name, goods]) => <ChoiceDisclosure key={name} name={name} className="bolig-included-section" heading="h4">
+      {[...includedGroups].map(([name, goods]) => <ChoiceDisclosure key={name} name={name} className="bolig-included-section" heading="h4" initiallyOpen={name !== "Flis"}>
         {goods.map(good => {
           const options = included.get(good.key);
           return <fieldset key={good.key} className="bolig-included-choices" disabled={disabled || paidReplacements.has(good.key)}>

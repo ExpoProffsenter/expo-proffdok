@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Beboerens varevisning i fullskjerm ved bestillingshjelp",
+  "change": "Bestillingshjelp og prosjektlederens beboerforhåndsvisning bruker helskjerm og portalens egne stiler. Valgkontrollen ligger til venstre, pristillegget står på egen linje, og inkluderte flisvalg samles etter de øvrige grunnpakkepostene.",
+  "verification": "Chromium sammenligner faktisk plassering, størrelse og prislinje i beboersiden og bestillingshjelpen på mobil og desktop. Testen dekker også flisvalget, samtykke, ansattnavn, boligpris, lukking og skrivebeskyttet forhåndsvisning. Butikkprøven dekker lukking og bevart kladd.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer helskjerm, flisavsnitt og samtykke."},
+    "module": {"required": true, "reason": "Beskriver visningen for prosjektleder og butikk."},
+    "architecture": {"required": false, "reason": "Samme portalkomponenter, API-er og tilgangskontroll."},
+    "setup": {"required": false, "reason": "Ingen migrering eller konfigurasjon."}
+  }
+}
