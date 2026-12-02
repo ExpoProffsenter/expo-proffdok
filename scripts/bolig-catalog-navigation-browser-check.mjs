@@ -267,6 +267,23 @@ try {
   await waitForOrder(["Expo", "Elektro", "Bunnventil", "Servant og innredning"]);
   eq(await page.evaluate(() => window.__calls.filter(call => call.args.p_action === "section_order")
     .map(call => call.args.p_payload.order_revision)), [0, 1, 2, 3], "Each gesture saves once against the latest revision");
+  const source = handle("Servant og innredning");
+  await source.scrollIntoViewIfNeeded();
+  const sourceBox = await source.boundingBox();
+  const previousBox = await page.locator('[data-choice-section="Expo"]').boundingBox();
+  const nextBox = await page.locator('[data-choice-section="Elektro"]').boundingBox();
+  const gapX = nextBox.x + nextBox.width / 2;
+  const gapY = (previousBox.y + previousBox.height + nextBox.y) / 2;
+  assert(nextBox.y > previousBox.y + previousBox.height, "Fixture has a real gap between the sections");
+  await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(gapX, gapY, { steps: 10 });
+  await page.mouse.move(gapX + 1, gapY);
+  await page.locator('[data-choice-before="Elektro"].active').waitFor();
+  await page.mouse.up();
+  await waitForOrder(["Expo", "Servant og innredning", "Elektro", "Bunnventil"]);
+  eq(await page.evaluate(() => window.__calls.filter(call => call.args.p_action === "section_order").length), 5,
+    "Dropping in the gap inserts before the following heading");
   eq(await page.getByRole("alert").count(), 0, "Reordering does not leave an error");
   eq(errors, [], "No runtime errors");
   console.log(
