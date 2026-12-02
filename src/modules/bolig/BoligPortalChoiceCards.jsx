@@ -95,7 +95,7 @@ export default function BoligPortalChoiceCards({
     const sectionName = good.section_name?.trim() || "";
     const tile = /\b(?:prosjekt|grunnpakke)?flis(?:er)?\b/i;
     const name = tile.test(sectionName) || tile.test(good.name)
-      ? "Flis"
+      ? "Velg alternative grunnpakkefliser"
       : sectionName || "Inkluderte valg";
     if (!includedGroups.has(name)) includedGroups.set(name, []);
     includedGroups.get(name).push(good);
