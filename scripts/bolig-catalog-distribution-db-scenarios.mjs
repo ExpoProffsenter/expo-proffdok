@@ -231,6 +231,8 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec("reset role");
   const roleBeforeAssistance = (await db.query("select access_role from bolig_private.member_access where company_id=$1 and user_id=$2",[firm,reader])).rows[0].access_role;
   await db.query("update bolig_private.member_access set access_role='reader' where company_id=$1 and user_id=$2",[firm,reader]);
+  const readerProfile = (await db.query('select deactivated from public.profiles where id=$1',[reader])).rows[0];
+  await db.query('update public.profiles set deactivated=false where id=$1',[reader]);
   await actor(reader);
   eq((await assisted(b,"get",{})).shop_choice_sections,managerAccess.shop_choice_sections);
   await rejects(() => portal(b,"preview"),"42501");
@@ -238,6 +240,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await assisted(b,"add_shop_choice",readerItem);
   await db.exec("reset role");
   await db.query("update bolig_private.member_access set access_role=$3 where company_id=$1 and user_id=$2",[firm,reader,roleBeforeAssistance]);
+  await db.query("update public.profiles set deactivated=$2 where id=$1",[reader,readerProfile.deactivated]);
   await actor(manager);
   const reissue = publish(await batch(), [b], true);
   reissue.units[0].token = "e9".repeat(32);
