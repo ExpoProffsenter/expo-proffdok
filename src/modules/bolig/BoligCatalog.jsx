@@ -576,7 +576,7 @@ export default function BoligCatalog({
         load();
         return;
       }
-      load();
+      if (!operation.current) load();
     };
     const events = [
       "focus",
@@ -622,6 +622,28 @@ export default function BoligCatalog({
     context.enabled &&
     canEditCollaboration(context, valid.context, root.id, "edit_catalog") &&
     !root.archived;
+  const writeSectionMove = async ({from, to, after}, ticket) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const fresh = await boligCatalogRpc(context, root.id);
+      if (ticket !== generation.current) return null;
+      if (!canEditCollaboration(context, fresh.context, root.id, "edit_catalog") || !fresh.choice_package) {
+        throw Object.assign(Error("Tilgangen til tilvalgspakken er endret."), {code: "42501"});
+      }
+      setState(fresh);
+      const currentSections = sortChoiceSections(choicePackageSections(fresh.options), fresh.choice_section_order);
+      const order = moveChoiceSection(currentSections, from, to, after);
+      if (!order) throw Error("Avsnittet er endret. Dra et av avsnittene som vises nå.");
+      if (order.every((name, index) => name === currentSections[index][0])) return fresh;
+      try {
+        return await boligCatalogRpc(context, root.id, "section_order", fresh.revision, {
+          order, order_revision: fresh.choice_section_order_revision ?? 0,
+        });
+      } catch (error) {
+        if (error.code !== "PT409") throw error;
+        if (attempt === 1) throw Error("Rekkefølgen ble endret på nytt. Dra avsnittet igjen.");
+      }
+    }
+  };
   const save = async (action, payload, expected = valid.revision) => {
     if (!canWrite || loading || operation.current) return false;
     operation.current = true;
@@ -630,14 +652,10 @@ export default function BoligCatalog({
     setNotice("");
     const ticket = generation.current;
     try {
-      const value = await boligCatalogRpc(
-        context,
-        root.id,
-        action,
-        expected,
-        payload,
-      );
-      if (ticket !== generation.current) return false;
+      const value = action === "section_order"
+        ? await writeSectionMove(payload, ticket)
+        : await boligCatalogRpc(context, root.id, action, expected, payload);
+      if (!value || ticket !== generation.current) return false;
       setState(value);
       setNotice(
         action === "choose"
@@ -671,8 +689,10 @@ export default function BoligCatalog({
   const canReorder = canWrite && valid?.context.role === "manager" && sections.length > 1;
   function moveSection(from, to) {
     if (!canReorder) return;
-    const order = moveChoiceSection(sections, from, to);
-    if (order) save("section_order", {order, order_revision: valid.choice_section_order_revision ?? 0});
+    const fromIndex = sections.findIndex(([name]) => name === from);
+    const toIndex = sections.findIndex(([name]) => name === to);
+    if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex)
+      save("section_order", {from, to, after: fromIndex < toIndex});
   }
   function clearSectionDrag() {
     draggedSection.current = null;
