@@ -46,7 +46,7 @@ function CollaborationWorkspace({userId}){
   <details><summary>Hvordan legger jeg til en vare?</summary>
     <ol>
       <li>Åpne bestillingshjelpen og trykk «Legg til vare for denne boligen».</li>
-      <li>Velg Expo-avsnitt. Søk opp varen eller fyll inn varenavn, antall og pris inkl. mva.</li>
+      <li>Velg tilvalgsavsnitt. Søk opp varen eller fyll inn varenavn, antall og pris inkl. mva.</li>
       <li>Trykk «Legg til i beboerens valg». Kryss av varen sammen med kunden hvis den skal være med i bestillingen.</li>
     </ol>
   </details>

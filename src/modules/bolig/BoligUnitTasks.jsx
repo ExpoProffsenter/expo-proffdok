@@ -12,6 +12,7 @@ import {
   UserRound,
 } from "lucide-react";
 import "./boligUnitMessageIndicator.css";
+import AssistedOrder from "./BoligAssistedOrder.jsx";
 export default function BoligUnitTasks({
   unit,
   active,
@@ -24,12 +25,17 @@ export default function BoligUnitTasks({
   portalIndicator,
   progress,
   inspection,
+  assistance,
 }) {
+  const [assisting, setAssisting] = useState(false);
   const [panel, setPanel] = useState(null),
     dialog = useRef(null),
     opener = useRef(null);
   useEffect(() => {
-    if (!active) setPanel(null);
+    if (!active) {
+      setPanel(null);
+      setAssisting(false);
+    }
   }, [active]);
   useEffect(() => {
     const node = dialog.current;
@@ -51,7 +57,8 @@ export default function BoligUnitTasks({
   };
   const open = (id, e) => {
     opener.current = e.currentTarget;
-    setPanel(id);
+    if (id === "assistance") setAssisting(true);
+    else setPanel(id);
   };
   const tile = (id, Icon, title, text) => (
     <button
@@ -75,6 +82,10 @@ export default function BoligUnitTasks({
   );
   return (
     <div className="bolig-unit-task-grid">
+      {active && assistance && tile("assistance", UserRound, "Hjelp beboeren", "Se valgene, legg til varer og hjelp med bestilling")}
+      {active && assistance && assisting && <AssistedOrder
+        context={assistance.context} root={assistance.root} unit={unit}
+        onClose={() => setAssisting(false)} onConfirmed={assistance.onConfirmed}/>}
       {inspection && tile("inspection", ClipboardList, "Befaring", "Notat, bilder og Badskisse")}
       {tile(
         "rooms",
