@@ -60,6 +60,7 @@ function PackageEditor({
   entry,
   revision,
   busy,
+  checking,
   save,
   onCancel,
   audience,
@@ -83,6 +84,7 @@ function PackageEditor({
       basis={{ catalog_revision: revision }}
       initial={initial}
       busy={busy}
+      checking={checking}
       submitLabel="Lagre grunnpakke"
       onSave={(raw, basis) => {
         const v = contentDraft(raw);
@@ -145,6 +147,7 @@ function OptionEditor({
   packages,
   revision,
   busy,
+  checking,
   save,
   onCancel,
   audience,
@@ -179,6 +182,7 @@ function OptionEditor({
       basis={{ catalog_revision: revision }}
       initial={initial}
       busy={busy}
+      checking={checking}
       submitLabel={sharedPackage ? "Lagre tilvalg" : "Lagre tilvalgspakke"}
       onSave={(raw, basis) => {
         const v = contentDraft(raw, true),
@@ -315,20 +319,18 @@ function OptionEditor({
               rootId={rootId}
               base={false}
             />
-            <label>
-              Pris for hele tilvalgspakken inkl. mva.
-              <input
-                required
-                inputMode="decimal"
-                value={v.price}
-                onChange={(e) => c("price", e.target.value)}
-              />
-            </label>
-            <p>
-              Prisen gjelder alle varene og antallene i tilvalgspakken samlet.
-              Ved alternativ erstattes hele standardvarelinjen. Eventuelt
-              fratrekk vises når pakken velges på boligen.
-            </p>
+            <div className="bolig-option-price">
+              <label>
+                Pris for hele tilvalgspakken inkl. mva.
+                <input
+                  required
+                  inputMode="decimal"
+                  value={v.price}
+                  onChange={(e) => c("price", e.target.value)}
+                />
+              </label>
+              <small>Samlet pris for varene over. Eventuelt fratrekk vises når tilvalget velges på boligen.</small>
+            </div>
             {audience && (
               <BoligPackageAudience
                 units={audience.units}
@@ -821,7 +823,7 @@ export default function BoligCatalog({
           ? "Velg grunnpakke og tilvalgspakker for denne boligen. Kontroller mellomlegget og lagre et valgsutkast."
           : "Lag grunnpakkene først. Legg deretter til alternativer og tillegg i prosjektets tilvalgspakker. Velg til slutt innholdet på hver bolig nedenfor."}
       </p>
-      {error && (
+      {error && !(editing && canWrite) && (
         <p role="alert" className="bolig-error">
           {error} Kladden er beholdt.
         </p>
@@ -1008,6 +1010,7 @@ export default function BoligCatalog({
               busy={busy}
               onClose={() => setEditing(null)}
             >
+              {error && <p role="alert" className="bolig-error">{error} Kladden er beholdt.</p>}
               {editing.kind === "audience" ? (
                 <CatalogForm context={context} rootId={root.id} name="shared-choice-package"
                   basis={{catalog_revision: valid.revision}} initial={{unit_ids: shared?.unit_ids || []}}
@@ -1027,7 +1030,8 @@ export default function BoligCatalog({
                   revision={valid.revision}
                   entry={editing.entry}
                   audience={audience}
-                  busy={busy || loading}
+                  busy={busy}
+                  checking={loading}
                   save={save}
                   onCancel={() => setEditing(null)}
                 />
@@ -1043,7 +1047,8 @@ export default function BoligCatalog({
                   sectionName={editing.sectionName}
                   expoSubsections={expoSubsections}
                   packages={valid.packages}
-                  busy={busy || loading}
+                  busy={busy}
+                  checking={loading}
                   save={save}
                   onCancel={() => setEditing(null)}
                 />

@@ -1275,6 +1275,18 @@
 .bolig-option-editor fieldset {
   grid-template-columns: 1fr 1fr;
 }
+/* Let the item editor take the full row and keep the amount at input height. */
+.bolig-option-editor > fieldset > .bolig-content-editor,
+.bolig-option-price {
+  grid-column: 1 / -1;
+}
+.bolig-option-price {
+  display: grid;
+  gap: 5px;
+}
+.bolig-option-price > label {
+  width: min(100%, 19rem);
+}
 .bolig-option-editor fieldset > h4,
 .bolig-option-editor fieldset > .bolig-catalog-lookup,
 .bolig-option-editor fieldset > p,
