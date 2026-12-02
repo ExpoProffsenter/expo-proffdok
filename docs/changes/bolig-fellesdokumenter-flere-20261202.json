@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Flere felles PDF-er på inntil 10 MB per fil",
+  "change": "Prosjektleder kan velge flere PDF-er, justere dokumentnavnene og publisere filene i én operasjon. Filer som feiler kan prøves på nytt med samme dokument-ID.",
+  "verification": "Nettlesertesten dekker flere filer, 10 MB-grensen og ny innsending etter tapt svar. Databasetesten kontrollerer grensen ved eksakt størrelse og én byte over.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer valg av flere PDF-er, grensen per fil og publisering."},
+    "module": {"required": true, "reason": "Dokumenterer filgrense, ny innsending og den eksisterende varslingsflyten."},
+    "architecture": {"required": false, "reason": "Filene lagres og deles gjennom samme tilgangskontrollerte funksjon."},
+    "setup": {"required": false, "reason": "En versjonert migrering oppdaterer grensen før frontend rulles ut."}
+  }
+}

@@ -24,9 +24,12 @@ window.fetch=async(url,options)=>{const b=JSON.parse(options.body);window.__call
   if(window.__lose){window.__lose=false;throw Error('Lost response');}
  }
  return {ok:true,json:async()=>structuredClone(window.__state)};};
-const managerDocuments=[];
-window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__calls.push({name,...b});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_project_resident_documents'){
- if(b.p_action==='publish')managerDocuments.push({id:b.p_document_id,title:b.p_title});
+const managerDocuments=[];let loseDocument=true;
+window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_pdf,...request}=b;window.__calls.push({name,...request,pdfLength:p_pdf?.length});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_project_resident_documents'){
+ if(b.p_action==='publish'){
+  if(!managerDocuments.some(d=>d.id===b.p_document_id))managerDocuments.push({id:b.p_document_id,title:b.p_title});
+  if(loseDocument&&b.p_title==='Fremdrift'){loseDocument=false;throw Error('Mistet svar fra opplastingen');}
+ }
  if(b.p_action==='remove')managerDocuments.splice(managerDocuments.findIndex(d=>d.id===b.p_document_id),1);
  return {data:{root_id:'root',documents:structuredClone(managerDocuments)}};
  }if(name==='bolig_assisted_resident_order'){
@@ -104,13 +107,33 @@ try{
  await page.getByRole('button',{name:'Lukk se som beboer',exact:true}).click();
  await page.getByRole('button',{name:'Felles dokumenter til beboere',exact:true}).click();
  const projectDocs=page.getByRole('dialog',{name:'Felles dokumenter til beboere'});
- await projectDocs.getByLabel('PDF (inntil 5 MB)').setInputFiles({name:'Oppstart.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')});
+ const maxPdf=Buffer.alloc(10*1024*1024,32);
+ maxPdf.write('%PDF-1.4');
+ await projectDocs.getByLabel('PDF-er (inntil 10 MB per fil)',{exact:true}).setInputFiles([
+  {name:'Oppstart.pdf',mimeType:'application/pdf',buffer:maxPdf},
+  {name:'Plan.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')},
+  {name:'For stor.pdf',mimeType:'application/pdf',buffer:Buffer.concat([maxPdf,Buffer.from(' ')])},
+ ]);
+ await projectDocs.getByLabel('Dokumentnavn for Plan.pdf').fill('Fremdrift');
  await projectDocs.getByRole('button',{name:'Publiser til alle boliger'}).click();
- await projectDocs.getByText('Dokumentet er publisert til alle boliger.').waitFor();
- const projectUpload=await page.evaluate(()=>window.__calls.find(c=>c.name==='bolig_project_resident_documents'&&c.p_action==='publish'));
- eq(projectUpload.p_root_id,'root');eq(projectUpload.p_title,'Oppstart');
- page.once('dialog',dialog=>dialog.accept());
- await projectDocs.getByRole('button',{name:'Fjern Oppstart',exact:true}).click();
+ await projectDocs.getByText('Ett dokument er publisert til alle boliger.').waitFor();
+ await projectDocs.getByText('Mistet svar fra opplastingen').waitFor();
+ await projectDocs.getByText('Velg en PDF på inntil 10 MB.').waitFor();
+ const uploads=()=>page.evaluate(()=>window.__calls.filter(c=>c.name==='bolig_project_resident_documents'&&c.p_action==='publish'));
+ const [firstDocument,secondDocument]=await uploads();
+ eq(firstDocument.p_root_id,'root');eq(firstDocument.p_title,'Oppstart');eq(firstDocument.pdfLength,13981016);
+ eq(secondDocument.p_title,'Fremdrift');
+ await projectDocs.getByRole('button',{name:'Ta For stor.pdf ut av opplastingen'}).click();
+ await projectDocs.getByRole('button',{name:'Publiser til alle boliger'}).click();
+ await projectDocs.getByRole('button',{name:'Fjern Fremdrift',exact:true}).waitFor();
+ const retried=await uploads();
+ eq(retried.length,3);
+ eq(retried[2].p_document_id,secondDocument.p_document_id);
+ eq(await projectDocs.getByRole('list',{name:'Publiserte fellesdokumenter'}).getByRole('listitem').count(),2);
+ for(const title of ['Oppstart','Fremdrift']){
+  page.once('dialog',dialog=>dialog.accept());
+  await projectDocs.getByRole('button',{name:`Fjern ${title}`,exact:true}).click();
+ }
  await projectDocs.getByText('Ingen felles dokumenter er publisert.').waitFor();
  await projectDocs.getByRole('button',{name:'Lukk felles dokumenter til beboere'}).click();
  // Assisted mode is separate from Se som beboer and requires the resident's consent.
