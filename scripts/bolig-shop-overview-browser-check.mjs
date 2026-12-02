@@ -8,7 +8,13 @@ fs.writeFileSync(path.join(temp,'empty.jsx'),`export default function Empty(){re
 fs.writeFileSync(path.join(temp,'entry.jsx'),`import React from '${cwd}/node_modules/react/index.js';import{createRoot}from '${cwd}/node_modules/react-dom/client.js';import Page from '${cwd}/src/modules/bolig/BoligMyCollaborations.jsx';import '${cwd}/src/style.css';
 const context={user_id:'qa',company_id:'firm',company_name:'Demo butikk',publish_shop:true};
 const units=[{id:'a',number:'25',address:'Eksempelveien 10, 0001 Eksempelby',contact_name:'Kari Eksempel',contact_phone:'12345678',contact_email:'kari@example.invalid',choice_deadline_at:'2026-12-01T11:00:00Z',activities:[{id:'t',title:'Førbefaring',planned_start:'2026-12-02',planned_end:'2026-12-02',status:'planned'}]},{id:'b',number:'26',address:'Eksempelveien 12',contact_name:'Kari Eksempel',activities:[]}];
-window.rpc=async(name,args)=>name==='bolig_my_collaborations'?(args.p_root_id?{root:{id:'r',title:'Demoprosjekt'},context,units}:{projects:[{id:'r',title:'Demoprosjekt',company:'Demo'}]}):name==='bolig_assisted_resident_order'?Promise.reject(Object.assign(Error('Beboerportalen med bestilling må være aktivert for denne boligen.'),{code:'42501'})):name==='bolig_unit_inspection'?{user_id:'qa',revision:1,note:{measurements:args.p_unit==='a'?'QA måling bolig 25':'QA måling bolig 26'},photos:[]}:{context,root_id:'r',unit_id:args.p_unit_id,basis:'qa',has_base:true,portal_ready:true,documents:[],base_goods:[]};
+const publishedBase={key:'base-good',name:'Publisert grunnvare',quantity:1,unit:'stk'};
+const publishedChoice={key:'choice-good',name:'Publisert tilvalg',quantity:1,unit:'stk'};
+const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',portal:{menu_version:2,combine_base_id:'base',identity:{},offers:[
+ {id:'base',title:'Publisert grunnpakke',goods:[publishedBase],price_details:[],total_cents:0},
+ {id:'choice',title:'Publisert tilvalgspakke',goods:[publishedChoice],price_details:[],total_cents:150000}
+]}};
+window.rpc=async(name,args)=>name==='bolig_my_collaborations'?(args.p_root_id?{root:{id:'r',title:'Demoprosjekt'},context,units}:{projects:[{id:'r',title:'Demoprosjekt',company:'Demo'}]}):name==='bolig_assisted_resident_order'?args.p_unit_id==='b'?publishedPortal:Promise.reject(Object.assign(Error('Beboerportalen med bestilling må være aktivert for denne boligen.'),{code:'42501'})):name==='bolig_unit_inspection'?{user_id:'qa',revision:1,note:{measurements:args.p_unit==='a'?'QA måling bolig 25':'QA måling bolig 26'},photos:[]}:{context,root_id:'r',unit_id:args.p_unit_id,basis:'qa',has_base:args.p_unit_id!=='b',portal_ready:true,documents:[],base_goods:[]};
 createRoot(document.getElementById('app')).render(<Page userId="qa"/>);`);
 const built=await build({root:cwd,configFile:false,define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent',plugins:[react({jsxRuntime:'classic'})],resolve:{alias:[{find:'./boligCollaborationClient.js',replacement:path.join(temp,'rpc.js')},...['BoligCatalog','BoligPackageChoices','BoligCatalogLookup'].map(n=>({find:'./'+n+'.jsx',replacement:path.join(temp,'empty.jsx')}))]},build:{write:false,minify:false,lib:{entry:path.join(temp,'entry.jsx'),formats:['iife'],name:'OverviewQA',cssFileName:'overview-qa'}}});
 const out=(Array.isArray(built)?built[0]:built).output,js=out.find(x=>x.type==='chunk').code,css=out.filter(x=>x.type==='asset'&&x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
@@ -22,6 +28,17 @@ assert.equal(await inspection.getByRole('button',{name:'Lagre befaring'}).count(
 await page.getByRole('button',{name:'Legg til vare manuelt'}).click();await page.getByLabel('Varenavn',{exact:true}).fill('Usendt servant');
 await page.getByLabel('Finn bolig').fill('Eksempelveien 12');assert(await page.getByText(/er utenfor søket/).isVisible());assert.equal(await page.getByLabel('Bytt bolig').inputValue(),'a');
 await page.getByRole('button',{name:/Velg: Bolig 26/}).click();assert.equal(await page.locator('.bolig-shop-line').count(),0);
+const missingBase=page.getByRole('region',{name:'Butikktillegg'});
+await missingBase.getByRole('alert').getByText(/For å opprette et eget butikktillegg/).waitFor();
+assert.equal(await missingBase.getByText(/Grunnlag · 0/).count(),0);
+assert.equal(await missingBase.getByRole('button',{name:'Legg til vare manuelt'}).count(),0);
+const publishedPackages=page.getByRole('region',{name:'Beboerens grunnpakke og tilvalg'});
+await publishedPackages.getByRole('button',{name:'Hjelp beboeren med bestilling'}).click();
+const liveFrame=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
+await liveFrame.getByText('Dette er inkludert',{exact:true}).waitFor();
+await liveFrame.getByText('Publisert tilvalgspakke',{exact:true}).waitFor();
+await page.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
+
 await page.getByText('Befaring',{exact:true}).click();
 await inspection.getByText('QA måling bolig 26',{exact:true}).waitFor();
 assert.equal(await inspection.getByText('QA måling bolig 25',{exact:true}).count(),0,'Previous apartment inspection is absent');
@@ -49,5 +66,5 @@ for(const width of [390,1644]){
     assert.equal(await shop.getByLabel('Varenavn',{exact:true}).inputValue(),'Usendt servant');
   }
 }
-assert.deepEqual(errors,[]);console.log('PASS shop browser: actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, assistance closes by X or Escape and preserves the shop draft');
+assert.deepEqual(errors,[]);console.log('PASS shop browser: published portal visible without a shop baseline, actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, assistance closes by X or Escape and preserves the shop draft');
 }finally{await browser?.close();server.close();fs.rmSync(temp,{recursive:true,force:true});}

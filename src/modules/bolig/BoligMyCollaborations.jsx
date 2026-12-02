@@ -40,9 +40,14 @@ function CollaborationWorkspace({userId}){
  {chosen&&!matches.some(u=>u.id===chosen.id)&&<p role="status">Valgt bolig {chosen.number} · {chosen.address} · {chosen.contact_name} er utenfor søket. Velg riktig treff for å bytte.</p>}
  {query&&matches.length>0&&<div className="bolig-unit-results" aria-label="Søkeresultater">{matches.map(u=><button type="button" key={u.id} disabled={switchBlocked} aria-pressed={chosen?.id===u.id} onClick={()=>setUnit(u.id)}>{chosen?.id===u.id?'Valgt: ':'Velg: '}Bolig {u.number} · {u.address} · {u.contact_name||'Kontakt ikke registrert'}</button>)}</div>}
  {switchBlocked&&<p role="status">Vent til bildet eller publiseringen er ferdig før du bytter bolig.</p>}
+ {chosen&&data.context.publish_shop&&<section className="bolig-unit-overview" aria-label="Beboerens grunnpakke og tilvalg">
+  <h4>Beboerens grunnpakke og tilvalg</h4>
+  <p>Åpne bestillingshjelpen for å se pakkene som er publisert for bolig {chosen.number}.</p>
+  <button type="button" disabled={switchBlocked} onClick={()=>setAssistanceUnit(chosen.id)}>Hjelp beboeren med bestilling</button>
+ </section>}
  {chosen&&Object.hasOwn(chosen,'activities')&&<UnitOverview unit={chosen}/>}
  {chosen&&Object.hasOwn(chosen,'activities')&&<details key={`inspection-${chosen.id}`}><summary>Befaring</summary><BoligInspection context={data.context} root={data.root} unit={chosen}/></details>}
- {chosen&&data.context.publish_shop&&<button type="button" disabled={switchBlocked} onClick={()=>setAssistanceUnit(chosen.id)}>Hjelp beboeren med bestilling</button>}
+
  {chosen&&data.context.publish_shop&&assistanceUnit===chosen.id&&<AssistedOrder key={`assistance-${chosen.id}`} context={data.context} root={data.root} unit={chosen} onClose={()=>setAssistanceUnit(null)}/>}
  {chosen&&<ShopProposal onSwitchBlocked={setSwitchBlocked} key={`shop-${chosen.id}`} context={data.context} root={data.root} unit={chosen}/>}
  {chosen&&<BoligPackageChoices collaborationView key={chosen.id} context={data.context} root={data.root} unit={chosen}/>}
