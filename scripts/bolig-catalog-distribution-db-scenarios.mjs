@@ -194,6 +194,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261202190000_bolig_project_documents_catalog_delete.sql", "utf8"));
   await db.exec(await fs.readFile("supabase/migrations/20261202193000_bolig_choice_section_order.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261202203000_bolig_project_document_10mb.sql", "utf8"));
   await actor(manager);
   const previous = await catalog();
   eq(previous.choice_section_order, []);
@@ -220,6 +221,15 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await actor(outsider, other);
   await rejects(() => documentRpc("publish", documentId, "Brev til beboere", pdf, other), "42501");
   await actor(manager);
+  const maxDocumentId = nextId();
+  const maxBytes = 10 * 1024 * 1024;
+  const boundaryDocument = bytes => rpc(`
+    select public.bolig_project_resident_documents($1,$2,'publish',$3,'PDF ved grensen',
+      replace(encode(convert_to('%PDF-1.4','UTF8') || decode(repeat('20',$4 - 8),'hex'),'base64'),chr(10),'')) v
+  `, [firm, root, maxDocumentId, bytes]);
+  await rejects(() => boundaryDocument(maxBytes + 1), "22023");
+  eq((await boundaryDocument(maxBytes)).documents.map(doc => doc.id), [maxDocumentId]);
+  await documentRpc("remove", maxDocumentId);
   await rejects(() => documentRpc("publish", documentId, "Brev til beboere", Buffer.from("not a PDF").toString("base64")), "22023");
   const docs = await documentRpc("publish", documentId, "Brev til beboere", pdf);
   eq(docs.documents.map(doc => doc.id), [documentId]);
