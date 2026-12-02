@@ -37,9 +37,10 @@ for(const width of [390,1644]){
   const shop=page.getByRole('dialog',{name:'Demoprosjekt'});
   const opener=shop.getByRole('button',{name:'Hjelp beboeren med bestilling'});
   const assistance=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling'});
+  const assistedFrame=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
   for(const useEscape of [false,true]){
     await opener.click();
-    await assistance.getByRole('alert').getByText('Beboerportalen med bestilling må være aktivert for denne boligen.').waitFor({timeout:4000});
+    await assistedFrame.getByRole('alert').getByText('Beboerportalen med bestilling må være aktivert for denne boligen.').waitFor({timeout:4000});
     if(useEscape)await page.keyboard.press('Escape');
     else await assistance.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click({timeout:4000});
     await assistance.waitFor({state:'detached',timeout:4000});

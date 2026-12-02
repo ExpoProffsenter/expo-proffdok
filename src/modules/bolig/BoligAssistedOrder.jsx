@@ -1,10 +1,10 @@
 import React, {useEffect, useRef, useState} from "react";
 import Dialog from "./BoligEditorDialog.jsx";
+import ResidentFrame from "./BoligResidentFrame.jsx";
 import ChoiceCards, {PortalGoods, PortalPrices} from "./BoligPortalChoiceCards.jsx";
 import {combinedPortalChoice} from "./boligPortalChoices.js";
 import {agreementMoney as money} from "./boligCommerceCore.js";
 import {collaborationRpc} from "./boligCollaborationClient.js";
-import "./boligPortalPresentation.css";
 import {readBoligImage} from "./boligImages.js";
 import {signedCents} from "./boligCustomizationClient.js";
 
@@ -173,9 +173,11 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     }
   }
 
-  return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={() => {if (!sending.current) onClose();}}>
-    <div className="bolig-portal-page"><div className="bolig-resident-card">
-      <p><strong>Bolig {unitLabel}</strong></p>
+  const close = () => {if (!sending.current) onClose();};
+  return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-portal-fullscreen">
+    <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
+    <main className="bolig-resident-page bolig-portal-page"><div className="bolig-resident-card">
+      <h2>Bolig {unitLabel}</h2>
       {error && <p role="alert">{error}</p>}
       {!portal && !error && <p role="status">Henter beboerens valg …</p>}
       {portal?.confirmation && <section aria-label="Bekreftet bestilling">
@@ -190,7 +192,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         {review && selected ? <section className="bolig-portal-info">
           <h3 ref={reviewHeading} tabIndex={-1}>Kontroller sammen med beboeren</h3>
           <PortalGoods goods={selected.goods}/><PortalPrices items={selected.price_details}/>
-          <p>Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>
+          <p className="bolig-choice-total">Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>
           <form onSubmit={event => {event.preventDefault(); confirm();}}>
             {data.employee_name ? <p>Registreres av {data.employee_name}</p> : <label>Ditt fulle navn<input value={draft.staff_name} minLength={2} maxLength={120}
               disabled={busy || !!pending} onChange={event => setDraft({...draft, staff_name: event.target.value, confirmed: false})}/></label>}
@@ -229,9 +231,11 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
           </button>)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
           {selected?.conflict && <p role="alert">{selected.conflict}</p>}
+          {selected && !selected.conflict && <p className="bolig-choice-total">Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>}
           {selected && !selected.conflict && <button type="button" disabled={busy || !!priceEdit} onClick={() => setReview(true)}>Se over valget</button>}
         </>}
       </>}
-    </div></div>
+    </div></main>
+    </ResidentFrame>
   </Dialog>;
 }
