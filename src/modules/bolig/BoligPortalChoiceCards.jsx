@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {agreementMoney as money} from './boligCommerceCore.js';
 import {portalReplacementKey} from './boligPortalChoices.js';
-import {choicePlacement, expoSubsectionGroups} from './boligExpoSections.js';
+import {choicePlacement, expoSubsectionGroups, sortChoiceSections} from './boligExpoSections.js';
 import './boligPortalChoices.css';
 
 function ProductImage({good,caption=false}) {
@@ -87,8 +87,8 @@ export default function BoligPortalChoiceCards({
     const placement = choicePlacement(base ? goods.map(good => good.section_name || "") : []);
     return { offer, goods, ...placement };
   });
-  const sections = choiceSections(cards, shopOffers.length > 0);
-  const namedSections = [...sections.keys()].some(Boolean);
+  const sections = sortChoiceSections(choiceSections(cards, shopOffers.length > 0), data.choice_section_order);
+  const namedSections = sections.some(([name]) => Boolean(name));
   const orveiProject = /\borvei\b/i.test(data.identity?.company ?? "");
 
   function renderCard({ offer, goods }) {
@@ -158,7 +158,7 @@ export default function BoligPortalChoiceCards({
         ? "Se gjennom valgene før du trykker «Bekreft bestilling»."
         : "Se gjennom valgene før du trykker «Send valg til gjennomgang»."}</p>
     </section>}
-    {namedSections ? [...sections].map(([section, items]) => {
+    {namedSections ? sections.map(([section, items]) => {
       const name = section || "Øvrige tilvalg";
       const { direct, groups } = section === "Expo"
         ? expoSubsectionGroups(items, card => card.subsection)

@@ -43,3 +43,24 @@ export function expoSubsectionGroups(entries, subsectionOf) {
     groups: [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, "nb")),
   };
 }
+
+export const OTHER_CHOICE_SECTION = "Øvrige tilvalg";
+
+export function sortChoiceSections(sections, order = []) {
+  const ranks = new Map(order.map((name, index) => [name, index]));
+  return [...sections].sort(([a], [b]) => {
+    const priority = name => ranks.get(name || OTHER_CHOICE_SECTION) ??
+      (name === "Expo" ? -1 : Number.POSITIVE_INFINITY);
+    return priority(a) - priority(b) || 0;
+  });
+}
+
+export function moveChoiceSection(sections, from, to) {
+  const names = sections.map(([name]) => name);
+  const fromIndex = names.indexOf(from);
+  const toIndex = names.indexOf(to);
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return null;
+  names.splice(fromIndex, 1);
+  names.splice(toIndex, 0, from);
+  return names;
+}

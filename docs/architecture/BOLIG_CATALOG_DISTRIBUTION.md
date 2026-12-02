@@ -18,3 +18,5 @@ Yacht-variantene har hver sin grunnvare for vegg og gulv. En prosjektleder eller
 Felles PDF-er lagres én gang per prosjekt i en privat tabell. Portalen får bare dokumentets ID, tittel og publiseringstidspunkt. Nedlasting via den offentlige RPC-en krever en gyldig portallenke og et dokument i samme prosjekt. Prosjektlederrettighet i aktivt firma kreves for opplasting og fjerning. Fjerning sperrer nye nedlastinger, sletter filinnholdet og loggføres.
 
 Sletting av et tilvalg går gjennom katalogens ordinære tilgangs-, låse- og revisjonskontroll. Eventuelle katalogfordelinger og prisspesifikke Yacht-overstyringer for tilvalget fjernes i samme transaksjon. Publiserte og bekreftede versjoner beholder sine lagrede varelinjer. Grunnpakker kan ikke miste en varelinje som aktive tilvalg fortsatt erstatter.
+
+Prosjektets avsnittsrekkefølge lagres med egen revisjon på den felles tilvalgspakken. Portalen leser rekkefølgen som visningsmetadata. Endringen oppretter ingen ny meny- eller bestillingsutgave.

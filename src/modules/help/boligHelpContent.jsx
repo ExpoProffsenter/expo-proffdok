@@ -21,6 +21,7 @@ export const BOLIG_HELP_TOPICS = [
 
   {id:"commerce-resident-choice-sections",group:"packages",title:"Avsnitt under Mine valg",body:(
     <><p>Prosjektleder kan velge «Samle i én tilvalgspakke» i pakkeoppsettet og fordele hele pakken til boliger i samme operasjon. Bruk «Legg til tilvalg i» i riktig avsnitt for å registrere varer og priser. Klargjør beboerportalen etter at grunnpakke og tilvalgspakke er fordelt.</p>
+    <p>Ta tak i håndtaket ved avsnittsnavnet og dra avsnittet dit det skal stå. Rekkefølgen lagres når du slipper. Beboerne ser den samme rekkefølgen neste gang de åpner eller oppdaterer portalen.</p>
     <p>Slett et feil tilvalg fra varekortet i «Tilvalgspakke». I en grunnpakke åpner du «Rediger grunnpakke», velger «Slett vare» og lagrer. For aktive beboermenyer klargjør du valgene på nytt. Bekreftede bestillinger beholder den godkjente utgaven.</p>
     <p>For varer som ligger under Expo, åpner du «Rediger tilvalg» og velger en gruppe i «Underavsnitt i Expo». Bruk «Opprett nytt underavsnitt» for en ny gruppe eller «Direkte under Expo» for en vare uten gruppe. Klargjør valgmulighetene på nytt for å dele endringen med beboeren.</p>
     <p>For et utvidet bad i Aamodthagen kan prosjektleder eller en butikkansatt med tilgang åpne «Hjelp beboeren med bestilling» og velge «Endre Yacht-pris for denne boligen». Velg riktig vegg- eller gulvvariant og skriv inn ferdig pristillegg inkl. mva. Prisen oppdateres bare for den boligen. Prosjektleder åpner bestillingen hvis den er låst.</p>

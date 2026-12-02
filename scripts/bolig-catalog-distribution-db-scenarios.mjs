@@ -193,6 +193,26 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
 
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261202190000_bolig_project_documents_catalog_delete.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261202193000_bolig_choice_section_order.sql", "utf8"));
+  await actor(manager);
+  const previous = await catalog();
+  eq(previous.choice_section_order, []);
+  const order = ["Elektro", "Expo", "Øvrige tilvalg"];
+  await rejects(() => catalog("section_order",previous.revision,{order:["Expo","Expo"],order_revision:0}),"22023");
+  await actor(outsider,other);
+  await rejects(() => catalog("section_order",previous.revision,{order,order_revision:0},other),"42501");
+  await actor(manager);
+  const ordered = await catalog("section_order",previous.revision,{order,order_revision:0});
+  eq(ordered.revision,previous.revision,"Display order does not invalidate catalog drafts");
+  eq(ordered.choice_section_order,order);
+  eq(ordered.choice_section_order_revision,1);
+  await rejects(() => catalog("section_order",previous.revision,{order:["Expo","Elektro"],order_revision:0}),"PT409");
+  await anon();
+  const menuAfterReorder = await resident(reissue.units[0].token);
+  eq(menuAfterReorder.choice_section_order,order,"Existing resident link gets the display order");
+  eq(menuAfterReorder.menu_version,reissued.menu_version);
+  eq(menuAfterReorder.confirmation.snapshot.total_cents,1214500);
+  eq((await resident(tokens[2])).choice_section_order,[],"Unassigned housing menu keeps its established behavior");
   const documentRpc = (action, documentId, title, pdf, company = firm) =>
     rpc("select public.bolig_project_resident_documents($1,$2,$3,$4,$5,$6) v", [company, root, action, documentId, title, pdf]);
   const pdf = Buffer.from("%PDF-1.4\n synthetic document").toString("base64");

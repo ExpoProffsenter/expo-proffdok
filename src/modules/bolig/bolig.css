@@ -4960,3 +4960,14 @@
   resize: vertical;
   font: inherit;
 }
+
+
+.bolig-shared-choice-section > .bolig-section-drag-handle {
+  position: relative;
+  float: right;
+  margin: 3px 4px 0 8px;
+  cursor: grab;
+  touch-action: none;
+}
+.bolig-shared-choice-section > .bolig-section-drag-handle:active { cursor: grabbing; }
+.bolig-section-drop-target { outline: 2px solid currentColor; outline-offset: 2px; }
