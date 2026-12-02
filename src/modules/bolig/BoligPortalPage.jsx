@@ -432,7 +432,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                 )}
                 <ChoiceCards data={data} draft={draft} disabled={localDisabled || (!direct && waiting) || choicesClosed} onChange={update} shopOffers={shopOffers} onOpenShop={openAgreement}/>
                 {data.combine_base_id && !selected && <p role="alert">Et tidligere valgt tilvalg er ikke lenger tilgjengelig. <button disabled={localDisabled || (!direct && waiting) || choicesClosed} onClick={()=>update({offer_ids:[],menu_version:data.menu_version})}>Velg tilvalg på nytt</button></p>}
-                {selected?.conflict && <p role="alert">{selected.conflict}</p>}
+                {selected?.conflict && <p className="bolig-choice-alert" role="alert"><strong>Bestillingen kan ikke bekreftes ennå</strong>{selected.conflict}</p>}
                 {data.combine_base_id && (direct || !waiting) && selected && !selected.conflict && <div className="bolig-choice-total">Samlet pristillegg inkl. mva.: {money(selected.total_cents)}</div>}
                 {selected && !selected.conflict && (direct || !waiting) && !choicesClosed && (
                   <form

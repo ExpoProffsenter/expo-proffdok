@@ -1,0 +1,9 @@
+# Aamodthagen før butikkurs og oppstart
+
+Produksjonskontrollen 2. desember viste 25 aktive Yacht-tilvalg i Aamodthagen. 20 vegg- og gulvvalg hadde beholdt tekst fra klargjøringen om pris for 1 m², rabatt og manuell utfylling. Fem mosaikkvalg hadde en teknisk beskrivelse av mengde og fradrag. Teksten fantes i tilvalgskatalogen og klargjorte/publiserte øyeblikksbilder. Den ordinære offentlige varekortprojeksjonen inneholdt ikke klargjøringsteksten.
+
+Kjør `scripts/bolig-aamodthagen-yacht-copy-rollout.sql` mot godkjent prosjekt i rett miljø. Sett `app.yacht_target_root` med SET LOCAL rett etter BEGIN. Scriptet ruller tilbake som standard. Ved godkjent produksjonssetting, bekreft først prosjektets identitet og kjør prøven med rollback. Gjenta med COMMIT ved grønn prøve. Kontroller etterpå at ingen gammel tekst gjenstår og at et nytt forsøk endrer null rader. Ingen ny publisering eller ny lenke er nødvendig.
+
+Rettelsen bevarer historiske, bekreftede bestillinger. Scriptet sammenligner alle øvrige katalogfelt og hele portalraden med forventet resultat. Det kontrollerer også at instruksen er fjernet fra klargjorte og publiserte Yacht-valg. Det endrer ingen utsendingsinnstillinger. Ved tilbakeføring brukes de opprinnelige tekstene fra før-kontrollen for de samme varenumrene og flatene. En generell gjenpublisering av pakken er ikke en tilbakeføringsmetode.
+
+Sandbox-prøven endret 30 Yacht-rader og én portal i den syntetiske Aamodthagen-testen. Først kjørt med rollback, deretter lagret. Chromium kontrollerte boligvalg, butikkbistand, grunnpakke, tilvalg, aktiv/tilbakekalt beboerlenke, dokumenter, meldinger, samtykke, låst bekreftelse, fokus og mobilbredde med syntetiske data. Varsel-PDF ble testet uten utsending. Etter godkjent release verifiseres publisert SHA, faktiske pakker og tilgangsgate i produksjon og demo. Kun testbolig brukes for handlinger som oppretter en bestilling eller varsling.
