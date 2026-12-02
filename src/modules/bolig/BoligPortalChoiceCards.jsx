@@ -150,9 +150,9 @@ export default function BoligPortalChoiceCards({
   return <>
     {showAamodthagenGuidance && <section className="bolig-order-guide">
       <h3>Hvem hjelper deg med tilvalgene?</h3>
-      <p>Start gjerne med beboermøtet hos <strong>Tore Orvei AS</strong>. Prosjektets tilvalgsansvarlige eller prosjektleder hjelper deg med grunnpakken, VikingBad og øvrige tilvalg utenfor Expo-avsnittet. I visningscontaineren finner du blant annet VikingBad-produktene.</p>
-      <p><strong>Bademiljø Expo</strong> er Tore Orvei AS sin samarbeidspartner for tilvalgene i Expo-avsnittet. Hos oss får du se disse varene og resten av sortimentet i Norges største Bademiljø-butikk. Finner du noe annet du ønsker hos oss, kan vi legge det inn under Expo for boligen din.</p>
-      <p>Du er velkommen innom selv om du allerede har krysset av valg hos Tore Orvei AS. Ta med beboerlenken, så kan vi se på hva du ønsker å endre eller legge til under Expo.</p>
+      <p><strong>Tore Orvei AS</strong> hjelper deg med grunnpakken, VikingBad og tilvalg utenfor Expo-avsnittet. Ta disse spørsmålene med tilvalgsansvarlig eller prosjektleder på beboermøtet. Du kan se VikingBad-produkter i visningscontaineren.</p>
+      <p><strong>Bademiljø Expo</strong> er samarbeidspartneren til Tore Orvei AS for tilvalg i Expo-avsnittet. Besøk Norges største Bademiljø-butikk for å se varene og utforske flere muligheter. Vi kan legge til andre varer fra butikken under Expo for boligen din.</p>
+      <p><strong>Ta med beboerlenken til Expo.</strong> Har du lagret valg fra beboermøtet, kan vi hente dem opp og gå gjennom hva du vil endre eller legge til under Expo.</p>
     </section>}
     {base && <section className="bolig-choice-base" aria-labelledby={baseHeading}>
       <h3 className="bolig-choice-heading" id={baseHeading}>Grunnpakke</h3>

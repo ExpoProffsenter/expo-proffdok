@@ -434,7 +434,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                   <ol>
                     <li>Gå gjennom grunnpakken og kryss av de tilvalgene du ønsker.</li>
                     <li>Trykk <strong>Se over valget</strong> og kontroller varer og samlet pris.</li>
-                    <li>Skriv inn navnet ditt og trykk <strong>Bekreft bestilling</strong>.</li>
+                    <li>Skriv inn fullt navn, huk av for at du har kontrollert varer og pris, og trykk <strong>Bekreft bestilling</strong>.</li>
                   </ol>
                   {shared.enabled && !preview && <p>Skal du innom butikken eller vil du tenke litt til? Trykk <strong>Lagre valg til senere</strong> under valgene.</p>}
                 </section>}

@@ -74,10 +74,11 @@ try{
  await act(()=>button("Hent siste status").click());
  const meetingIntro=[...w.document.querySelectorAll(".bolig-order-guide")].find(el=>el.textContent.includes("Hvem hjelper deg")).textContent;
  assert(meetingIntro.includes("Tore Orvei AS"));
- assert(meetingIntro.includes("grunnpakken, VikingBad og øvrige tilvalg utenfor Expo-avsnittet"));
+ assert(meetingIntro.includes("grunnpakken, VikingBad og tilvalg utenfor Expo-avsnittet"));
  assert(meetingIntro.includes("Norges største Bademiljø-butikk"));
  assert(meetingIntro.includes("Ta med beboerlenken"));
  assert(w.document.body.textContent.includes("Slik gjør du når du er klar til å bestille"));
+ assert(w.document.body.textContent.includes("huk av for at du har kontrollert varer og pris"));
  state.choice_locked=true;
  await act(()=>button("Hent siste status").click());
  assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");
