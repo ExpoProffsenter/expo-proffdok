@@ -23,6 +23,15 @@ window.fetch=async(url,options)=>{const b=JSON.parse(options.body);window.__call
  return {ok:true,json:async()=>structuredClone(window.__state)};};
 window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__calls.push({name,...b});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_assisted_resident_order'){
  const portal=structuredClone(window.__state);
+ const title='FlisLab Yacht Anthracite 60 × 60 – vegg';
+ portal.offers.push({id:'yacht-wall',title,total_cents:window.__yachtPrice??853650,
+   price_details:[{id:'common/yacht',name:title,net_cents:window.__yachtPrice??853650,price_cents:1078650,deduction_cents:225000,replace_key:'grunn-10'}],
+   goods:[{...good,key:'common/yacht',name:title,sku:'91603',quantity:15,unit:'m²',section_name:'Expo / Fliser'}]});
+ if(b.p_action==='yacht_price'){
+  window.__yachtPrice=b.p_payload.net_cents;
+  portal.offers.at(-1).total_cents=window.__yachtPrice;
+  portal.menu_version++;
+ }
  if(b.p_action==='confirm'){
   portal.confirmation={...portal.confirmation,accepted_name:b.p_payload.name,version:2,snapshot:{...portal.confirmation.snapshot,assisted_confirmation:{staff_name:'QA Ansatt',resident_consented:b.p_payload.resident_consented}}};
   portal.choice_locked=true;
@@ -81,6 +90,16 @@ try{
  // Assisted mode is separate from Se som beboer and requires the resident's consent.
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
  const assistance=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling',exact:true});
+ await assistance.getByRole('button',{name:'Endre Yacht-pris for denne boligen',exact:true}).click();
+ await assistance.getByLabel('Yacht-tilvalg').selectOption('yacht-wall');
+ const amount=assistance.getByLabel('Nytt pristillegg for boligen');
+ eq(await amount.inputValue(),'8536,5','The editor opens at the current net price');
+ await amount.fill('9250,50');
+ await assistance.getByRole('button',{name:'Lagre for denne boligen',exact:true}).click();
+ await assistance.getByRole('button',{name:'Endre Yacht-pris for denne boligen',exact:true}).waitFor();
+ const priceUpdate=await page.evaluate(()=>window.__calls.find(c=>c.p_action==='yacht_price'));
+ eq(priceUpdate.p_unit_id,'unit');
+ eq(priceUpdate.p_payload.net_cents,925050);
  await assistance.getByRole('button',{name:'Se over valget',exact:true}).click();
  await assistance.getByLabel('Beboerens fulle navn').fill('QA Beboer');
  const assistedSubmit=assistance.getByRole('button',{name:'Bekreft på vegne av beboeren',exact:true});

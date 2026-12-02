@@ -33,7 +33,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   const tokens = ["a8", "b8", "c8"].map((value) => value.repeat(32));
   const line = (key, name, credit_cents) => ({ key, name, quantity: 1, unit: "stk", credit_cents });
 
-  let state = await catalog("package", 0, { name: "Standard bad", lines: [line("servant", "Standard servant", 10000)], unit_ids: [a, b] });
+  let state = await catalog("package", 0, { name: "Standard bad", lines: [line("servant", "Standard servant", 10000), line("grunn-10", "Standard veggflis", 225000), line("grunn-11", "Standard gulvflis", 43500)], unit_ids: [a, b] });
   const base = state.packages[0].id;
   eq(state.distribution[base], [a, b].sort(), "A catalog save persists the exact reviewed unit list");
   eq(state.distribution_units.length, 3);
@@ -100,6 +100,9 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq((await resident(updated.units[0].token)).offers[1].total_cents, 40000, "Explicit republish picks up the edited price");
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261202000000_bolig_single_choice_package.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261202140000_bolig_included_package_choices.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261202160000_bolig_shared_choice_capacity.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261202163000_bolig_yacht_unit_price.sql", "utf8"));
   await actor(manager);
   await rejects(() => catalog("choice_package", state.revision, {unit_ids: [b]}), "PT409");
   state = await catalog("option", state.revision, { ...optionPayload, id: option, price_cents: 50000, unit_ids: [] });
@@ -120,9 +123,17 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   state = await catalog("option", state.revision, choice);
   eq(state.choice_package.unit_ids, [b], "Adding an item preserves the package audience");
 
+  for (const [surface, replace_key, quantity] of [["vegg", "grunn-10", 15], ["gulv", "grunn-11", 3]]) {
+    const name = "FlisLab Yacht Anthracite 60 × 60 – " + surface;
+    state = await catalog("option", state.revision, {
+      name, sku: "91603", price_cents: 71910 * quantity, unit: "m²", quantity, replace_key, deduct_base: true,
+      sections: [{id: "expo", name: "Expo / Fliser"}],
+      lines: [{key: "flis", name, sku: "91603", quantity, unit: "m²", section_id: "expo"}],
+    });
+  }
   await db.exec("reset role");
   await db.query(
-    "insert into bolig_private.options (root_id,name,sku,quantity,unit,price_cents) select $1,'Testvare '||x,'QA-'||x,1,'stk',1000 from generate_series(1,90) x",
+    "insert into bolig_private.options (root_id,name,sku,quantity,unit,price_cents) select $1,'Testvare '||x,'QA-'||x,1,'stk',1000 from generate_series(1,126) x",
     [root],
   );
   await actor(outsider, other);
@@ -130,23 +141,53 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await rejects(() => db.exec("select * from bolig_private.choice_packages"), "42501");
   await actor(manager);
   const sharedBatch = await batch();
-  eq(sharedBatch.units.find((unit) => unit.id === b).offer_count, 93, "The recipient gets 92 choices in the shared package");
+  eq(sharedBatch.units.find((unit) => unit.id === b).offer_count, 131, "The recipient gets 130 choices in the shared package");
   eq(sharedBatch.units.find((unit) => unit.id === c).offer_count, 1, "A different home keeps its own menu");
   const sharedPublish = publish(sharedBatch, [b], true);
   sharedPublish.units[0].token = "f8".repeat(32);
   await batch("publish", sharedPublish);
   await anon();
   const sharedView = await resident(sharedPublish.units[0].token);
-  eq(sharedView.offers.length, 93);
+  eq(sharedView.offers.length, 131);
   const expo = sharedView.offers.find((offer) => offer.title === choice.name);
   eq(expo.goods.find((good) => good.sku === "QA-EXPO").section_name, "Expo");
   eq(expo.goods.find((good) => good.sku === "QA-EXPO").image_url, "https://example.invalid/expo.jpg");
   eq((await resident(tokens[2])).offers.length, 1);
-  const sharedAcceptance = await resident(sharedPublish.units[0].token, "confirm", {
-    request_id: nextId(), menu_version: sharedView.menu_version, changes_revision: sharedView.changes_revision,
-    offer_ids: [expo.id, ...sharedView.offers.filter((offer) => offer.title.startsWith("Testvare ")).slice(0, 12).map(offer => offer.id)],
+  const wall = sharedView.offers.find(offer => offer.title.endsWith("– vegg"));
+  const floor = sharedView.offers.find(offer => offer.title.endsWith("– gulv"));
+  eq([wall.total_cents, floor.total_cents], [853650, 172230], "Yacht credits are per bathroom surface");
+  const assisted = (unit, action, data, company = firm) =>
+    rpc("select public.bolig_assisted_resident_order($1,$2,$3,$4,$5) v", [company, root, unit, action, data]);
+  const change = {offer_id: wall.id, net_cents: 1000000, menu_version: sharedView.menu_version, changes_revision: sharedView.changes_revision};
+  await actor(outsider, other);
+  await rejects(() => assisted(b, "yacht_price", change), "42501");
+  await actor(manager);
+  await rejects(() => assisted(b, "yacht_price", {...change, offer_id: expo.id}), "22023");
+  const neighboringPortal = (await assisted(c, "get", {})).portal;
+  await rejects(() => assisted(c, "yacht_price", {...change, menu_version: neighboringPortal.menu_version, changes_revision: neighboringPortal.changes_revision}), "22023");
+  const adjusted = (await assisted(b, "yacht_price", change)).portal;
+  eq(adjusted.offers.find(offer => offer.id === wall.id).total_cents, 1000000);
+  await rejects(() => assisted(b, "yacht_price", change), "PT409");
+  await db.exec("reset role");
+  await db.query("insert into bolig_private.shop_staff_access(root_id,user_id,expires_at,created_by) values($1,$2,now()+interval '1 day',$3)", [root, outsider, manager]);
+  await actor(outsider, other);
+  eq((await assisted(b, "yacht_price", {...change, offer_id: floor.id, net_cents: 200000, menu_version: adjusted.menu_version})).portal.offers.find(offer => offer.id === floor.id).total_cents, 200000);
+  await actor(manager);
+  const reissue = publish(await batch(), [b], true);
+  reissue.units[0].token = "e9".repeat(32);
+  await batch("publish", reissue);
+  await anon();
+  const reissued = await resident(reissue.units[0].token);
+  const reissuedTiles = reissued.offers.filter(offer => offer.title.startsWith("FlisLab Yacht"));
+  eq(reissuedTiles.map(offer => offer.total_cents).sort(), [1000000, 200000], "Both adjusted prices survive a new link");
+  eq((await resident(tokens[2])).offers.length, 1, "Yacht edits only apply to the selected dwelling");
+  const sharedAcceptance = await resident(reissue.units[0].token, "confirm", {
+    request_id: nextId(), menu_version: reissued.menu_version, changes_revision: reissued.changes_revision,
+    offer_ids: [...reissuedTiles.map(offer => offer.id), reissued.offers.find(offer => offer.title === choice.name).id, ...reissued.offers.filter((offer) => offer.title.startsWith("Testvare ")).slice(0, 12).map(offer => offer.id)],
     name: "QA Beboer", confirmed: true,
   });
-  eq(sharedAcceptance.confirmation.snapshot.total_cents, 14500, "Separate prices and more than 12 selections in one package");
+  eq(sharedAcceptance.confirmation.snapshot.total_cents, 1214500, "Separate prices and more than 12 selections in one package");
+  eq(sharedAcceptance.confirmation.snapshot.goods.filter(good => good.sku === "91603").map(good => good.quantity).sort(), [15, 3], "The same SKU stays separate for wall and floor");
   await actor(manager);
+  await rejects(() => assisted(b, "yacht_price", change), "PT409");
 }
