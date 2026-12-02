@@ -1,12 +1,12 @@
 {
   "version": 1,
   "title": "Vis inngangen til publiserte pakker i butikkvisningen",
-  "change": "Bestillingshjelpen står rett etter boligvalget. Butikktillegg viser et eget, avgrenset varsel når grunnlaget mangler.",
-  "verification": "Chromium verifiserer at en aktiv portal med manglende butikkgrunnlag fortsatt kan vise publisert grunnpakke og tilvalg, og at separat butikktillegg er sperret.",
+  "change": "Bestillingshjelpen står rett etter boligvalget. Butikkansatte legger til valgbare varer i et publisert Expo-avsnitt for akkurat den boligen. Tekstveiledningen står over filmene i hjelpetemaet.",
+  "verification": "Chromium verifiserer at publiserte pakker og varetillegg fungerer fra Min side. PostgreSQL verifiserer vanlig aksept, rettigheter, boligavgrensning, pris, ny publisering og gjentakelse etter usikkert svar.",
   "documentation": {
     "help": {"required": true, "reason": "Oppdatert plassering og forskjellen på bestillingshjelp og butikktillegg."},
     "module": {"required": true, "reason": "Oppdatert butikkflyt og forutsetning."},
-    "architecture": {"required": false, "reason": "Samme tilgang, datakilder og RPC-er."},
-    "setup": {"required": false, "reason": "Ingen migrering eller konfigurasjon."}
+    "architecture": {"required": false, "reason": "Se dokumentert datakontrakt i boligmodulens README."},
+    "setup": {"required": false, "reason": "Additiv databasemigrering må kjøres før appen. Ingen ny konfigurasjon."}
   }
 }

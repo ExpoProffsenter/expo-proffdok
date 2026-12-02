@@ -6,6 +6,8 @@ import {combinedPortalChoice} from "./boligPortalChoices.js";
 import {agreementMoney as money} from "./boligCommerceCore.js";
 import {collaborationRpc} from "./boligCollaborationClient.js";
 import {readBoligImage} from "./boligImages.js";
+import Lookup from "./BoligCatalogLookup.jsx";
+import {newShopLine, shopPayload} from "./boligShopCore.js";
 import {signedCents} from "./boligCustomizationClient.js";
 
 const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
@@ -18,6 +20,11 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const [error, setError] = useState("");
   const [pending, setPending] = useState(null);
   const [priceEdit, setPriceEdit] = useState(null);
+  const [shopLine, setShopLine] = useState(null);
+  const [shopSection, setShopSection] = useState("");
+  const [shopLookup, setShopLookup] = useState(false);
+  const [shopAttempt, setShopAttempt] = useState(null);
+  const [shopNotice, setShopNotice] = useState("");
   const live = useRef(false);
   const sending = useRef(false);
   const version = useRef(null);
@@ -143,6 +150,50 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     }
   }
 
+  const shopSections = data?.shop_choice_enabled ? ["Expo", ...new Set(portal.offers
+    .filter(offer => offer.id !== portal.combine_base_id)
+    .flatMap(offer => offer.goods.map(good => good.section_name))
+    .filter(section => section?.startsWith("Expo / ")))].sort((a, b) => a.localeCompare(b, "nb")) : [];
+
+  async function saveShopChoice(event) {
+    event.preventDefault();
+    if (sending.current || !shopLine || !shopSection) return;
+    setError("");
+    let attempt = shopAttempt;
+    if (!attempt) {
+      try {
+        const line = shopPayload({title: shopLine.name, lines: [shopLine]}).lines[0];
+        attempt = {...line, section_name: shopSection, request_id: crypto.randomUUID(),
+          menu_version: portal.menu_version, changes_revision: portal.changes_revision};
+      } catch (err) {
+        setError(err.message);
+        return;
+      }
+    }
+    sending.current = true;
+    setBusy(true);
+    setShopAttempt(attempt);
+    try {
+      const next = await send("add_shop_choice", attempt);
+      if (!live.current) return;
+      version.current = [next.portal.menu_version, next.portal.changes_revision].join("/");
+      setData(next);
+      setDraft(current => ({...current, confirmed: false}));
+      setShopLine(null);
+      setShopLookup(false);
+      setShopAttempt(null);
+      setShopNotice(`${attempt.name} ligger nå under ${attempt.section_name} for bolig ${unit.number}.`);
+    } catch (err) {
+      if (!live.current) return;
+      setError(err.message);
+      if (err.code) setShopAttempt(null);
+      if (err.code === "42501") setData(null);
+    } finally {
+      sending.current = false;
+      if (live.current) setBusy(false);
+    }
+  }
+
   async function confirm() {
     if (sending.current || !portal || (!pending && !confirmReady)) return;
     sending.current = true;
@@ -179,6 +230,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     <main className="bolig-resident-page bolig-portal-page"><div className="bolig-resident-card">
       <h2>Bolig {unitLabel}</h2>
       {error && <p role="alert">{error}</p>}
+      {shopNotice && <p role="status">{shopNotice}</p>}
       {!portal && !error && <p role="status">Henter beboerens valg …</p>}
       {portal?.confirmation && <section aria-label="Bekreftet bestilling">
         <h3>Bekreftet bestilling · utgave {portal.confirmation.version}</h3>
@@ -206,6 +258,38 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             <button type="submit" disabled={busy || (!pending && !confirmReady)}>{pending && !busy ? "Prøv å bekrefte igjen" : "Bekreft på vegne av beboeren"}</button>
           </form>
         </section> : <>
+          {shopSections.length > 0 && (shopLine ? <form className="bolig-portal-info" onSubmit={saveShopChoice}>
+            <h3>Ny vare for bolig {unit.number}</h3>
+            <fieldset disabled={busy || !!shopAttempt}>
+              <legend>Varen blir et valg sammen med de andre tilvalgene.</legend>
+              <label>Expo-avsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
+                <option value="">Velg avsnitt</option>
+                {shopSections.map(section => <option key={section} value={section}>{section}</option>)}
+              </select></label>
+              <button type="button" onClick={() => setShopLookup(open => !open)}>{shopLookup ? "Skjul varesøk" : "Finn vare i din katalog"}</button>
+              {shopLookup && <Lookup context={{...context, collaboration_root: root.id}} onUse={item => {
+                setShopLine(newShopLine(item));
+                setShopLookup(false);
+              }}/>}
+              {[
+                ["name", "Varenavn", "text", true], ["sku", "Varenummer (valgfritt)", "text"],
+                ["quantity", "Antall", "decimal", true], ["unit", "Enhet", "text", true],
+                ["price", "Beboerpris per enhet (kr inkl. mva.)", "decimal", true],
+                ["installation", "Montering for hele varen (kr inkl. mva.)", "decimal"],
+              ].map(([field, label, inputMode, required]) => <label key={field}>{label}
+                <input value={shopLine[field]} inputMode={inputMode} required={required}
+                  onChange={event => setShopLine(current => ({...current, [field]: event.target.value}))}/>
+              </label>)}
+              <label>Bildelenke (valgfritt)<input type="url" value={shopLine.image_url}
+                onChange={event => setShopLine(current => ({...current, image_url: event.target.value}))}/></label>
+            </fieldset>
+            <button type="button" disabled={busy || !!shopAttempt} onClick={() => {setShopLine(null); setShopLookup(false); setError("");}}>Avbryt</button>
+            <button type="submit" disabled={busy}>{shopAttempt ? "Kontroller samme lagring igjen" : "Legg til i beboerens valg"}</button>
+          </form> : <button type="button" disabled={busy || !!priceEdit} onClick={() => {
+            setShopLine(newShopLine());
+            setShopSection("");
+            setShopNotice("");
+          }}>Legg til vare for denne boligen</button>)}
           {yachtOffers.length > 0 && (priceEdit ? <form className="bolig-portal-info" onSubmit={event => {
             event.preventDefault();
             saveYachtPrice();
@@ -226,13 +310,13 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             </label>}
             <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
             <button type="submit" disabled={busy || !priceEdit.offerId}>Lagre for denne boligen</button>
-          </form> : <button type="button" disabled={busy} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
+          </form> : <button type="button" disabled={busy || !!shopLine} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
             Endre Yacht-pris for denne boligen
           </button>)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
           {selected?.conflict && <p role="alert">{selected.conflict}</p>}
           {selected && !selected.conflict && <p className="bolig-choice-total">Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>}
-          {selected && !selected.conflict && <button type="button" disabled={busy || !!priceEdit} onClick={() => setReview(true)}>Se over valget</button>}
+          {selected && !selected.conflict && <button type="button" disabled={busy || !!priceEdit || !!shopLine} onClick={() => setReview(true)}>Se over valget</button>}
         </>}
       </>}
     </div></main>

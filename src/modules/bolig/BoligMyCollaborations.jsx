@@ -44,6 +44,13 @@ function CollaborationWorkspace({userId}){
   <h4>Beboerens grunnpakke og tilvalg</h4>
   <p>Åpne bestillingshjelpen for å se pakkene som er publisert for bolig {chosen.number}.</p>
   <button type="button" disabled={switchBlocked} onClick={()=>setAssistanceUnit(chosen.id)}>Hjelp beboeren med bestilling</button>
+  <details><summary>Hvordan legger jeg til en vare?</summary>
+    <ol>
+      <li>Åpne bestillingshjelpen og trykk «Legg til vare for denne boligen».</li>
+      <li>Velg Expo-avsnitt. Søk opp varen eller fyll inn varenavn, antall og pris inkl. mva.</li>
+      <li>Trykk «Legg til i beboerens valg». Kryss av varen sammen med kunden hvis den skal være med i bestillingen.</li>
+    </ol>
+  </details>
  </section>}
  {chosen&&Object.hasOwn(chosen,'activities')&&<UnitOverview unit={chosen}/>}
  {chosen&&Object.hasOwn(chosen,'activities')&&<details key={`inspection-${chosen.id}`}><summary>Befaring</summary><BoligInspection context={data.context} root={data.root} unit={chosen}/></details>}

@@ -173,23 +173,47 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await actor(outsider, other);
   eq((await assisted(b, "yacht_price", {...change, offer_id: floor.id, net_cents: 200000, menu_version: adjusted.menu_version})).portal.offers.find(offer => offer.id === floor.id).total_cents, 200000);
   await actor(manager);
+  await db.exec("reset role");
+  await db.exec(await fs.readFile("supabase/migrations/20261202220000_bolig_shop_unit_choices.sql", "utf8"));
+  await actor(manager);
+  const workshop = await catalog();
+  const beforeOptions = workshop.options;
+  const current = (await assisted(b, "get", {})).portal;
+  const custom = {request_id: nextId(), menu_version: current.menu_version, changes_revision: current.changes_revision,
+    name: "Ekstra håndkletørker", section_name: "Expo / Fliser", sku: "QA-STORE", unit: "stk", quantity: 2, price_cents: 10000, installation_cents: 5000};
+  await actor(outsider, other);
+  await rejects(() => assisted(c, "add_shop_choice", custom), "PT409");
+  await actor(outsider, other);
+  await rejects(() => assisted(b, "add_shop_choice", {...custom, section_name: "Elektro"}), "22023");
+  await rejects(() => assisted(b, "add_shop_choice", {...custom, menu_version: current.menu_version-1}), "PT409");
+  const withNew = (await assisted(b, "add_shop_choice", custom)).portal;
+  eq(withNew.menu_version, current.menu_version+1);
+  const offered = withNew.offers.find(offer => offer.id===custom.request_id);
+  eq(offered.total_cents,25000);
+  eq(offered.goods.filter(good=>good.section_name===custom.section_name).map(good=>good.name),[custom.name,"Montering av "+custom.name]);
+  eq((await assisted(b, "add_shop_choice", custom)).portal.menu_version,withNew.menu_version,"Lost response retry does not duplicate or advance the menu");
+  await rejects(() => assisted(b, "add_shop_choice", {...custom,price_cents:1}), "PT409");
+  await actor(manager);
+  eq((await catalog()).options,beforeOptions,"Store choice never alters the shared catalog");
   const reissue = publish(await batch(), [b], true);
   reissue.units[0].token = "e9".repeat(32);
   await batch("publish", reissue);
   await anon();
   const reissued = await resident(reissue.units[0].token);
+  eq(reissued.offers.find(offer=>offer.id===custom.request_id).total_cents,25000,"Staff choice survives republishing");
   const reissuedTiles = reissued.offers.filter(offer => offer.title.startsWith("FlisLab Yacht"));
   eq(reissuedTiles.map(offer => offer.total_cents).sort(), [1000000, 200000], "Both adjusted prices survive a new link");
   eq((await resident(tokens[2])).offers.length, 1, "Yacht edits only apply to the selected dwelling");
   const sharedAcceptance = await resident(reissue.units[0].token, "confirm", {
     request_id: nextId(), menu_version: reissued.menu_version, changes_revision: reissued.changes_revision,
-    offer_ids: [...reissuedTiles.map(offer => offer.id), reissued.offers.find(offer => offer.title === choice.name).id, ...reissued.offers.filter((offer) => offer.title.startsWith("Testvare ")).slice(0, 12).map(offer => offer.id)],
+    offer_ids: [...reissuedTiles.map(offer => offer.id), custom.request_id, reissued.offers.find(offer => offer.title === choice.name).id, ...reissued.offers.filter((offer) => offer.title.startsWith("Testvare ")).slice(0, 12).map(offer => offer.id)],
     name: "QA Beboer", confirmed: true,
   });
-  eq(sharedAcceptance.confirmation.snapshot.total_cents, 1214500, "Separate prices and more than 12 selections in one package");
+  eq(sharedAcceptance.confirmation.snapshot.total_cents, 1239500, "Separate prices and more than 12 selections in one package");
   eq(sharedAcceptance.confirmation.snapshot.goods.filter(good => good.sku === "91603").map(good => good.quantity).sort(), [15, 3], "The same SKU stays separate for wall and floor");
   await actor(manager);
   await rejects(() => assisted(b, "yacht_price", change), "PT409");
+  await rejects(() => assisted(b, "add_shop_choice", {...custom,request_id:nextId()}), "PT409");
 
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261202190000_bolig_project_documents_catalog_delete.sql", "utf8"));
@@ -212,7 +236,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   const menuAfterReorder = await resident(reissue.units[0].token);
   eq(menuAfterReorder.choice_section_order,order,"Existing resident link gets the display order");
   eq(menuAfterReorder.menu_version,reissued.menu_version);
-  eq(menuAfterReorder.confirmation.snapshot.total_cents,1214500);
+  eq(menuAfterReorder.confirmation.snapshot.total_cents,1239500);
   eq((await resident(tokens[2])).choice_section_order,[],"Unassigned housing menu keeps its established behavior");
   const documentRpc = (action, documentId, title, pdf, company = firm) =>
     rpc("select public.bolig_project_resident_documents($1,$2,$3,$4,$5,$6) v", [company, root, action, documentId, title, pdf]);

@@ -515,9 +515,10 @@ export function createHelpCenter({ Section, Grid, AppInstallGuide, EXPO_PROFFDOK
     const renderList = (items = []) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { style: { marginTop: "8px" }, children: items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: item }, index)) });
     const renderGuideContent = (item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { marginTop: "14px" }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "note", style: { marginTop: 0 }, children: item.purpose }),
+          item.key === "bolig" && (0, import_jsx_runtime.jsx)("h4",{children:"Tekstveiledning"}),
+          item.key === "bolig" && (0, import_jsx_runtime.jsxs)("div",{className:"help-bolig-guides",children:[(0,import_jsx_runtime.jsx)(BoligStartGuide,{returnLabel:"Tilbake til hjelpetemaet"}),(0,import_jsx_runtime.jsx)(BoligHelp,{returnLabel:"Tilbake til hjelpetemaet"})]}),
           ...videoGuides.filter(guide=>guide.topics.includes(item.key)).map(guide=>(0, import_jsx_runtime.jsx)(HelpVideoButton,{guide,compact:true},videoScope+guide.id)),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: "Arbeidsflyt" }),
-          item.key === "bolig" && (0, import_jsx_runtime.jsxs)("div",{className:"help-bolig-guides",children:[(0,import_jsx_runtime.jsx)(BoligStartGuide,{returnLabel:"Tilbake til hjelpetemaet"}),(0,import_jsx_runtime.jsx)(BoligHelp,{returnLabel:"Tilbake til hjelpetemaet"})]}),
           renderList(item.workflow),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: "Viktig" }),
           renderList(item.important),

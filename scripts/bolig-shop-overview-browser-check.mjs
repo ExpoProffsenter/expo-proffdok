@@ -9,12 +9,24 @@ fs.writeFileSync(path.join(temp,'entry.jsx'),`import React from '${cwd}/node_mod
 const context={user_id:'qa',company_id:'firm',company_name:'Demo butikk',publish_shop:true};
 const units=[{id:'a',number:'25',address:'Eksempelveien 10, 0001 Eksempelby',contact_name:'Kari Eksempel',contact_phone:'12345678',contact_email:'kari@example.invalid',choice_deadline_at:'2026-12-01T11:00:00Z',activities:[{id:'t',title:'Førbefaring',planned_start:'2026-12-02',planned_end:'2026-12-02',status:'planned'}]},{id:'b',number:'26',address:'Eksempelveien 12',contact_name:'Kari Eksempel',activities:[]}];
 const publishedBase={key:'base-good',name:'Publisert grunnvare',quantity:1,unit:'stk'};
-const publishedChoice={key:'choice-good',name:'Publisert tilvalg',quantity:1,unit:'stk'};
-const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',portal:{menu_version:2,combine_base_id:'base',identity:{},offers:[
+const publishedChoice={key:'choice-good',name:'Publisert tilvalg',section_name:'Expo / Dusj',quantity:1,unit:'stk'};
+const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',shop_choice_enabled:true,portal:{menu_version:2,changes_revision:0,combine_base_id:'base',identity:{},offers:[
  {id:'base',title:'Publisert grunnpakke',goods:[publishedBase],price_details:[],total_cents:0},
  {id:'choice',title:'Publisert tilvalgspakke',goods:[publishedChoice],price_details:[],total_cents:150000}
 ]}};
-window.rpc=async(name,args)=>name==='bolig_my_collaborations'?(args.p_root_id?{root:{id:'r',title:'Demoprosjekt'},context,units}:{projects:[{id:'r',title:'Demoprosjekt',company:'Demo'}]}):name==='bolig_assisted_resident_order'?args.p_unit_id==='b'?publishedPortal:Promise.reject(Object.assign(Error('Beboerportalen med bestilling må være aktivert for denne boligen.'),{code:'42501'})):name==='bolig_unit_inspection'?{user_id:'qa',revision:1,note:{measurements:args.p_unit==='a'?'QA måling bolig 25':'QA måling bolig 26'},photos:[]}:{context,root_id:'r',unit_id:args.p_unit_id,basis:'qa',has_base:args.p_unit_id!=='b',portal_ready:true,documents:[],base_goods:[]};
+window.shopAdd = null;
+window.rpc=async(name,args)=>{
+ if(name==='bolig_assisted_resident_order'&&args.p_action==='add_shop_choice'){
+  const p=args.p_payload;
+  window.shopAdd={payload:p,unit:args.p_unit_id};
+  publishedPortal.portal.menu_version++;
+  publishedPortal.portal.offers.push({id:p.request_id,title:p.name,total_cents:p.price_cents,
+   price_details:[{id:'common/'+p.request_id,name:p.name,net_cents:p.price_cents,price_cents:p.price_cents,deduction_cents:0}],
+   goods:[{key:p.request_id,name:p.name,section_name:p.section_name,quantity:p.quantity,unit:p.unit}]});
+  return publishedPortal;
+ }
+ return name==='bolig_my_collaborations'?(args.p_root_id?{root:{id:'r',title:'Demoprosjekt'},context,units}:{projects:[{id:'r',title:'Demoprosjekt',company:'Demo'}]}):name==='bolig_assisted_resident_order'?args.p_unit_id==='b'?publishedPortal:Promise.reject(Object.assign(Error('Beboerportalen med bestilling må være aktivert for denne boligen.'),{code:'42501'})):name==='bolig_unit_inspection'?{user_id:'qa',revision:1,note:{measurements:args.p_unit==='a'?'QA måling bolig 25':'QA måling bolig 26'},photos:[]}:{context,root_id:'r',unit_id:args.p_unit_id,basis:'qa',has_base:args.p_unit_id!=='b',portal_ready:true,documents:[],base_goods:[]};
+};
 createRoot(document.getElementById('app')).render(<Page userId="qa"/>);`);
 const built=await build({root:cwd,configFile:false,define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent',plugins:[react({jsxRuntime:'classic'})],resolve:{alias:[{find:'./boligCollaborationClient.js',replacement:path.join(temp,'rpc.js')},...['BoligCatalog','BoligPackageChoices','BoligCatalogLookup'].map(n=>({find:'./'+n+'.jsx',replacement:path.join(temp,'empty.jsx')}))]},build:{write:false,minify:false,lib:{entry:path.join(temp,'entry.jsx'),formats:['iife'],name:'OverviewQA',cssFileName:'overview-qa'}}});
 const out=(Array.isArray(built)?built[0]:built).output,js=out.find(x=>x.type==='chunk').code,css=out.filter(x=>x.type==='asset'&&x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
@@ -37,6 +49,17 @@ await publishedPackages.getByRole('button',{name:'Hjelp beboeren med bestilling'
 const liveFrame=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
 await liveFrame.getByText('Dette er inkludert',{exact:true}).waitFor();
 await liveFrame.getByText('Publisert tilvalgspakke',{exact:true}).waitFor();
+await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).click();
+await liveFrame.getByLabel('Expo-avsnitt').selectOption('Expo / Dusj');
+await liveFrame.getByLabel('Varenavn',{exact:true}).fill('Ekstra dusjsett');
+await liveFrame.getByLabel('Beboerpris per enhet (kr inkl. mva.)').fill('3500');
+await liveFrame.getByRole('button',{name:'Legg til i beboerens valg'}).click();
+await liveFrame.getByRole('region',{name:'Dusj',exact:true}).getByRole('checkbox',{name:/Ekstra dusjsett/}).waitFor();
+const added=await page.evaluate(()=>window.shopAdd);
+assert.equal(added.unit,'b');
+assert.equal(added.payload.section_name,'Expo / Dusj');
+assert.equal(added.payload.price_cents,350000);
+
 await page.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
 
 await page.getByText('Befaring',{exact:true}).click();
