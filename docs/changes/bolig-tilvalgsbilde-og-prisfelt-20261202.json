@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Behold bildevalg når tilvalgseditoren sjekker tilgang",
+  "change": "En bakgrunnskontroll når filvelgeren lukkes lar bildevalget fullføres og sperrer lagring fram til svaret er klart. Eventuelle lagringsfeil vises i dialogen. Tilvalgsvarene får hele bredden, med et kompakt prisfelt under.",
+  "verification": "Chromium gjenskaper filvalg mens katalogsvaret holdes tilbake, kontrollerer bildevisning før kontrollen er ferdig, lagring og ny åpning. Prisutformingen kontrolleres på desktop og mobil. Eksisterende kontroll av privat bildeopplasting og beholdt kladd inngår.",
+  "documentation": {
+    "help": {"required": false, "reason": "Samme bildevalg- og lagringsknapper."},
+    "module": {"required": false, "reason": "Ingen endring i katalogens lagringskontrakt."},
+    "architecture": {"required": false, "reason": "Samme bildeopplasting og tilgangskontroll."},
+    "setup": {"required": false, "reason": "Ingen migreringer eller konfigurasjonsendringer."}
+  }
+}

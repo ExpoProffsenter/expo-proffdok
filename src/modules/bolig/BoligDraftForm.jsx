@@ -12,6 +12,7 @@ export default function CatalogForm({
   initial,
   basis,
   busy,
+  checking = false,
   onSave,
   children,
   submitLabel,
@@ -53,6 +54,7 @@ export default function CatalogForm({
       }}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy || checking) return;
         setError("");
         if (e.currentTarget.querySelector('[data-image-uploading="true"]')) {
           setError("Vent til bildet er lastet opp før du lagrer.");
@@ -104,7 +106,7 @@ export default function CatalogForm({
         <button
           type="submit"
           disabled={
-            !!onRebase && JSON.stringify(value._basis) !== JSON.stringify(basis)
+            checking || (!!onRebase && JSON.stringify(value._basis) !== JSON.stringify(basis))
           }
         >
           {submitLabel}

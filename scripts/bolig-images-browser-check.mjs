@@ -16,13 +16,14 @@ fs.writeFileSync(
 import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';import Catalog from '${cwd}/src/modules/bolig/BoligCatalog.jsx';import '${cwd}/src/modules/bolig/bolig.css';
 const company='40000000-0000-4000-8000-000000000001',rid='40000000-0000-4000-8000-000000000002';
 const ctx={user_id:'qa',company_id:company,role:'manager',enabled:true};const root={id:rid,archived:false};
-window.__calls=[];window.__uploads=[];window.__fail=false;window.__hold=false;const files={};
+window.__calls=[];window.__uploads=[];window.__fail=false;window.__hold=false;window.__holdRead=false;const files={};
 let state={context:ctx,root_id:rid,revision:1,packages:[],options:[],selection:null,history:[]};
 window.__client={supabaseUrl:'https://qa.supabase.co',storage:{from:bucket=>({
 upload:async(path,blob,opts)=>{window.__uploads.push({bucket,path,type:blob.type,size:blob.size,opts});if(window.__hold)await new Promise(r=>window.__release=r);if(window.__fail)return {error:{message:'denied'}};files[path]=URL.createObjectURL(blob);return {data:{path}};},
 getPublicUrl:path=>({data:{publicUrl:'https://qa.supabase.co/storage/v1/object/public/'+bucket+'/'+path}}),
 createSignedUrl:async(path,seconds)=>({data:{signedUrl:files[path]}})
 })},rpc:async(name,args)=>{window.__calls.push({name,args});if(name!=='bolig_catalog')return {error:{message:'Lookup disabled in isolated test'}};
+if(window.__holdRead && args.p_action==='state')await new Promise(resolve=>window.__releaseRead=resolve);
 if(['package','option'].includes(args.p_action)){const field=args.p_action==='package'?'packages':'options',p=args.p_payload;const old=state[field].find(x=>x.id===p.id);if(old)Object.assign(old,p,{revision:old.revision+1});else state[field].push({...p,id:field+state[field].length,revision:1,archived:false});state.revision++;}return {data:structuredClone(state)};}};
 createRoot(document.getElementById('app')).render(<div className="bolig-dialog"><Catalog context={ctx} root={root}/></div>);`,
 );
@@ -212,10 +213,21 @@ try {
   await opt
     .getByLabel("Pris for hele tilvalgspakken inkl. mva.", { exact: true })
     .fill("1250");
+  await page.evaluate(() => {
+    window.__holdRead = true;
+    window.dispatchEvent(new Event("focus"));
+  });
+  await page.waitForFunction(() => !!window.__releaseRead);
   await opt
     .getByLabel("Last opp bilde for varelinje 1", { exact: true })
     .setInputFiles(imageFile);
-  await opt.locator(".bolig-upload-preview img").waitFor();
+  await opt.locator(".bolig-upload-preview img").waitFor({timeout:5000});
+  eq(await btn("Lagre tilvalgspakke").isDisabled(), true, "Save waits for access check after file picker closes");
+  await page.evaluate(() => {
+    window.__holdRead = false;
+    window.__releaseRead();
+  });
+  await page.waitForFunction(() => !document.querySelector(".bolig-option-editor button[type=submit]").disabled);
   eq(
     await opt.locator("input[type=url]").count(),
     1,
@@ -262,6 +274,16 @@ try {
   });
   await editOpt.locator(".bolig-edit-line > summary").click();
   await editOpt.locator(".bolig-upload-preview img").waitFor();
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({width, height: 900});
+    const compactPrice = await editOpt.locator(".bolig-option-price").evaluate(panel => {
+      const label = panel.querySelector("label").getBoundingClientRect();
+      const content = panel.previousElementSibling.getBoundingClientRect();
+      return label.width <= 305 && label.height <= 100 && label.top >= content.bottom;
+    });
+    eq(compactPrice, true, "Price stays compact below the items at width " + width);
+  }
+  await page.screenshot({path: path.join(temp, "compact-option-editor.png")});
   await editOpt
     .getByLabel("Last opp bilde for varelinje 1", { exact: true })
     .setInputFiles({
