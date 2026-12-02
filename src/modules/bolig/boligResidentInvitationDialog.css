@@ -1,25 +1,32 @@
-dialog.bolig-resident-invitation-dialog {
+dialog.bolig-dialog.bolig-resident-invitation-dialog {
   width: min(700px, calc(100vw - 24px));
+  height: auto;
   max-height: min(88dvh, 830px);
+  border-radius: 12px;
   padding: 0 18px 18px;
   box-sizing: border-box;
 }
 
-.bolig-resident-invitation-dialog > header {
+dialog.bolig-dialog.bolig-resident-invitation-dialog > header {
   position: sticky;
   top: 0;
   z-index: 2;
+  flex-wrap: nowrap;
   margin: 0 -18px 16px;
   padding: 14px 18px;
   background: #102531;
   color: #fff;
 }
 
-.bolig-resident-invitation-dialog > header h2 {
+dialog.bolig-dialog.bolig-resident-invitation-dialog > header h2 {
   color: inherit;
+  line-height: 1.2;
 }
 
-.bolig-resident-invitation-dialog > header button {
+dialog.bolig-dialog.bolig-resident-invitation-dialog > header button {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
   color: #fff;
   background: transparent;
   border-color: #859ba6;

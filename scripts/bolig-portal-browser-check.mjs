@@ -359,6 +359,8 @@ try {
   for (const width of [390,320]) {
     await page.setViewportSize({width,height:900});
     eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"invitation fits mobile "+width);
+    eq(await dialog.locator("header").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(16, 37, 49)","dark invitation header on mobile");
+    eq(await dialog.locator("header").evaluate(el=>getComputedStyle(el).flexWrap),"nowrap","close button shares the header row");
     eq(await invitation.frameLocator("iframe").locator("body").evaluate(el=>el.scrollWidth<=el.ownerDocument.defaultView.innerWidth),true,"mail fits mobile "+width);
   }
   eq(await invitation.frameLocator("iframe").locator("h1").evaluate(el=>el.scrollWidth<=el.clientWidth),true,"long email heading wraps instead of being clipped");
