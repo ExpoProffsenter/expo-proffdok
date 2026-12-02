@@ -24,7 +24,7 @@ window.rpc=async(name,args)=>{
   publishedPortal.portal.menu_version++;
   publishedPortal.portal.offers.push({id:p.request_id,title:p.name,total_cents:p.price_cents,
    price_details:[{id:'common/'+p.request_id,name:p.name,net_cents:p.price_cents,price_cents:p.price_cents,deduction_cents:0}],
-   goods:[{key:p.request_id,name:p.name,section_name:p.section_name,quantity:p.quantity,unit:p.unit}]});
+   goods:[{key:p.request_id,name:p.name,section_name:p.section_name,quantity:p.quantity,unit:p.unit,image_url:p.image_url}]});
   return publishedPortal;
  }
  return name==='bolig_my_collaborations'?(args.p_root_id?{root:{id:'r',title:'Demoprosjekt'},context,units}:{projects:[{id:'r',title:'Demoprosjekt',company:'Demo'}]}):name==='bolig_assisted_resident_order'?args.p_unit_id==='b'?publishedPortal:Promise.reject(Object.assign(Error('Beboerportalen med bestilling må være aktivert for denne boligen.'),{code:'42501'})):name==='bolig_unit_inspection'?{user_id:'qa',revision:1,note:{measurements:args.p_unit==='a'?'QA måling bolig 25':'QA måling bolig 26'},photos:[]}:{context:shopContext,root_id:'r',unit_id:args.p_unit_id,basis:'qa',has_base:args.p_unit_id!=='b',portal_ready:true,documents:[],base_goods:[]};
@@ -69,7 +69,13 @@ await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).cli
 await liveFrame.getByLabel('Expo-avsnitt').selectOption('Expo / Dusj');
 await liveFrame.getByLabel('Varenavn',{exact:true}).fill('Ekstra dusjsett');
 await liveFrame.getByLabel('Beboerpris per enhet (kr inkl. mva.)').fill('3500');
-await liveFrame.getByRole('button',{name:'Legg til i beboerens valg'}).click();
+const photoPicker = liveFrame.getByLabel('Last opp varebilde (valgfritt)');
+await photoPicker.setInputFiles({name:'vare.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR9sAAAAASUVORK5CYII=','base64')});
+const photoPreview = liveFrame.getByRole('img',{name:'Forhåndsvisning av varebildet'});
+await photoPreview.waitFor();
+assert.match(await photoPreview.getAttribute('src'),/^data:image\/jpeg;base64,/);
+await liveFrame.getByRole('button',{name:'Publiser som tilvalg'}).click();
+await liveFrame.getByRole('status').getByText(/Beboeren kan velge varen i portalen/).waitFor();
 const addedChoice = liveFrame.getByRole('region',{name:'Dusj',exact:true}).getByRole('checkbox',{name:/Ekstra dusjsett/});
 await addedChoice.check();
 await showerHeader.click();
@@ -81,6 +87,7 @@ const added=await page.evaluate(()=>window.shopAdd);
 assert.equal(added.unit,'b');
 assert.equal(added.payload.section_name,'Expo / Dusj');
 assert.equal(added.payload.price_cents,350000);
+assert.match(added.payload.image_url,/^data:image\/jpeg;base64,/);
 
 await page.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
 

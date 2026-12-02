@@ -2,18 +2,20 @@ import React, {useState} from 'react';
 import {agreementMoney as money} from './boligCommerceCore.js';
 import {portalReplacementKey} from './boligPortalChoices.js';
 import {choicePlacement, expoSubsectionGroups, sortChoiceSections} from './boligExpoSections.js';
+import {isBoligPhoto} from './boligImages.js';
 import './boligPortalChoices.css';
 
 function ProductImage({good,caption=false}) {
  const [failed,setFailed]=useState(false);
  if(failed)return <span className="bolig-choice-image-missing">{caption?good.name+' · ':''}Bilde utilgjengelig</span>;
+ if(isBoligPhoto(good.image_url))return <img src={good.image_url} alt={good.name} loading="lazy" onError={()=>setFailed(true)}/>;
  return <a href={good.image_url} target="_blank" rel="noreferrer" aria-label={`Se større bilde av ${good.name}`}><img src={good.image_url} alt={good.name} loading="lazy" onError={()=>setFailed(true)}/>{caption&&<span>{good.name}</span>}</a>;
 }
 export function PortalGoods({goods=[]}) {
   const groups = new Map();
   goods.forEach(g => {const key=[g.room_name,g.section_name].filter(Boolean).join(' · ') || 'Varer og arbeid';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(g);});
   return <div className="bolig-choice-goods">{[...groups].map(([name,rows])=><section key={name}><h4>{name}</h4>{rows.map(g=><article key={g.key}>
-    {g.image_url?.startsWith('https://')&&<ProductImage key={g.image_url} good={g}/>}
+    {(g.image_url?.startsWith('https://') || isBoligPhoto(g.image_url))&&<ProductImage key={g.image_url} good={g}/>}
     <div><strong>{g.name}</strong><small>{g.quantity} {g.unit}{g.sku?` · Varenr. ${g.sku}`:''}</small></div>
   </article>)}</section>)}</div>;
 }

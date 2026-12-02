@@ -106,6 +106,9 @@ try{
  assert(fixed.textContent.includes("Vegghengt toalett"));
  assert(!fixed.textContent.includes("Hvit grunnflis"));
  assert(![...w.document.querySelectorAll(".bolig-choice-section")].some(section=>section.textContent.includes("Hvit grunnflis")));
+ const warning=w.document.querySelector('[role="alert"].bolig-choice-alert');
+ assert.equal(warning.querySelector("strong").textContent,"Bestillingen kan ikke bekreftes ennå");
+ assert(warning.textContent.includes("Velg et alternativ"));
  assert(!button("Se over valget"),"A resident must choose each applicable included line");
  await act(()=>check("Hvit grunnflis").click());
  await act(()=>check("Grå grunnflis").click());

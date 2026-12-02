@@ -96,3 +96,31 @@
   outline: 3px solid #0d6e68;
   outline-offset: 2px;
 }
+
+.bolig-portal-page .bolig-choice-alert {
+  margin: 1rem 0;
+  padding: 1rem 1.125rem;
+  border: 1px solid #b45309;
+  border-inline-start-width: 5px;
+  border-radius: .6rem;
+  background: #fff4df;
+  color: #602600;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.bolig-choice-alert strong {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: 1.125rem;
+}
+.bolig-shop-photo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.bolig-shop-photo img {
+  max-width: 9rem;
+  max-height: 7rem;
+  object-fit: contain;
+}

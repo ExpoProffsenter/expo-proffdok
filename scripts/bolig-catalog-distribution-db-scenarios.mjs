@@ -175,17 +175,20 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await actor(manager);
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261202220000_bolig_shop_unit_choices.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261202221000_bolig_shop_choice_photos.sql", "utf8"));
   await actor(manager);
   const workshop = await catalog();
   const beforeOptions = workshop.options;
   const current = (await assisted(b, "get", {})).portal;
   const custom = {request_id: nextId(), menu_version: current.menu_version, changes_revision: current.changes_revision,
-    name: "Ekstra håndkletørker", section_name: "Expo / Fliser", sku: "QA-STORE", unit: "stk", quantity: 2, price_cents: 10000, installation_cents: 5000};
+    name: "Ekstra håndkletørker", section_name: "Expo / Fliser", sku: "QA-STORE", unit: "stk", quantity: 2, price_cents: 10000, installation_cents: 5000, image_url: "data:image/jpeg;base64,/9j/2Q=="};
   await actor(outsider, other);
   await rejects(() => assisted(c, "add_shop_choice", custom), "PT409");
   await actor(outsider, other);
   await rejects(() => assisted(b, "add_shop_choice", {...custom, section_name: "Elektro"}), "22023");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, menu_version: current.menu_version-1}), "PT409");
+  await rejects(() => assisted(b, "add_shop_choice", {...custom, image_url: "data:image/svg+xml;base64,PHN2Zz4="}), "22023");
+  await rejects(() => assisted(b, "add_shop_choice", {...custom, image_url: custom.image_url + "A".repeat(120000)}), "22023");
   const withNew = (await assisted(b, "add_shop_choice", custom)).portal;
   eq(withNew.menu_version, current.menu_version+1);
   const offered = withNew.offers.find(offer => offer.id===custom.request_id);
@@ -193,6 +196,12 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq(offered.goods.filter(good=>good.section_name===custom.section_name).map(good=>good.name),[custom.name,"Montering av "+custom.name]);
   eq((await assisted(b, "add_shop_choice", custom)).portal.menu_version,withNew.menu_version,"Lost response retry does not duplicate or advance the menu");
   await rejects(() => assisted(b, "add_shop_choice", {...custom,price_cents:1}), "PT409");
+  await anon();
+  const sameLink = await resident(sharedPublish.units[0].token);
+  eq(sameLink.confirmation,null,"Publishing a shop choice never selects or confirms it for the resident");
+  const residentGood = sameLink.offers.find(offer => offer.id===custom.request_id).goods.find(good => good.sku===custom.sku);
+  eq(residentGood.image_url,custom.image_url,"Existing resident link gets the uploaded image");
+  eq((await resident(tokens[2])).offers.some(offer => offer.id===custom.request_id),false);
   await actor(manager);
   eq((await catalog()).options,beforeOptions,"Store choice never alters the shared catalog");
   const reissue = publish(await batch(), [b], true);
@@ -212,6 +221,21 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq(sharedAcceptance.confirmation.snapshot.total_cents, 1239500, "Separate prices and more than 12 selections in one package");
   eq(sharedAcceptance.confirmation.snapshot.goods.filter(good => good.sku === "91603").map(good => good.quantity).sort(), [15, 3], "The same SKU stays separate for wall and floor");
   await actor(manager);
+  const managerConfirmation = (await portal(b)).portal.confirmation;
+  eq(managerConfirmation.snapshot.total_cents,1239500,"Project manager sees the confirmed price incl. VAT");
+  eq(managerConfirmation.snapshot.goods.find(good=>good.sku===custom.sku).image_url,custom.image_url);
+  eq(managerConfirmation.snapshot.price_details.find(line=>line.name===custom.name).net_cents,25000);
+  const sheet = await rpc("select public.bolig_work_order($1,$2,$3) v",[firm,root,b]);
+  eq(sheet.confirmed,true);
+  eq(sheet.goods.find(good=>good.sku===custom.sku).quantity,2);
+  eq(sheet.goods.find(good=>good.sku===custom.sku).image_url,custom.image_url);
+  eq(sheet.goods.find(good=>good.name==="Montering av "+custom.name).quantity,1);
+  const draftRpc = (action, revision, choiceRevision, payload) =>
+    rpc("select public.bolig_order_draft($1,$2,$3,$4,$5,$6,$7) v",[firm,root,b,action,revision,choiceRevision,payload]);
+  const orderBasis = (await draftRpc("get",null,null,{})).selection;
+  const position = orderBasis.snapshot.goods.findIndex(good=>good.sku===custom.sku);
+  const draftOrder = await draftRpc("save",0,orderBasis.revision,{selected_positions:[position]});
+  eq(draftOrder.draft.snapshot.goods.map(good=>[good.sku,good.quantity]),[[custom.sku,2]],"Purchase order draft draws from the accepted selection");
   await rejects(() => assisted(b, "yacht_price", change), "PT409");
   await rejects(() => assisted(b, "add_shop_choice", {...custom,request_id:nextId()}), "PT409");
 
