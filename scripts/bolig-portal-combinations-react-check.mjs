@@ -20,7 +20,7 @@ try{
  w.__key='reload';await act(()=>w.__render());const retry=[...w.document.querySelectorAll('button')].find(b=>/samme|igjen/i.test(b.textContent));assert(retry,'Pending retry recovered');await act(()=>retry.click());assert.deepEqual(calls.filter(c=>c.p_action==='request')[1],attempt);assert.equal(state.events.length,1);assert(!w.document.querySelector('.bolig-choice-total'),'Pending request must not show a fresh zero-price summary');assert(w.document.body.textContent.includes('Kontakt prosjektleder hvis du ønsker å endre'));
  assert.equal(w.document.querySelectorAll(".bolig-choice-section").length,0,"Legacy choices without sections keep the flat view");
  state.events=[];
- state.offers.find(o=>o.id==="oak").goods.forEach(g=>{g.section_name="Expo";});
+ state.offers.find(o=>o.id==="oak").goods.forEach(g=>{g.section_name="Expo / Servantmøbler";});
  state.offers.find(o=>o.id==="lights").goods.find(g=>g.key===l.id).section_name="Elektro";
  state.agreements=[
    {id:"shop-history",kind:"change",status:"accepted",version:1,created_at:"2026-11-01",snapshot:{source:"shop",reason:"Tidligere butikkjøp",shop_lines:[],delta_cents:30000}},
@@ -34,6 +34,13 @@ try{
  assert.equal(intro.querySelector("h3").textContent, "Tilvalg");
  assert.equal(intro.previousElementSibling.className, "bolig-choice-base");
  assert.equal(intro.nextElementSibling.getAttribute("aria-label"), "Expo");
+ const expo = w.document.querySelector('.bolig-choice-section[aria-label="Expo"]');
+ const furniture = expo.querySelector('[aria-label="Servantmøbler"]');
+ assert.equal(furniture.querySelector("h4").textContent, "Servantmøbler");
+ assert(furniture.contains(check("Utstyr med montering")));
+ assert.equal([...expo.querySelectorAll("label")].filter(label => label.textContent.includes("Utstyr med montering")).length,1);
+ assert(!furniture.textContent.includes("Butikkforslag for H0101"));
+
  assert(intro.textContent.includes("Send valg til gjennomgang"));
  assert(intro.textContent.includes("Ta med beboerlenken til møtet"));
  assert(!intro.textContent.includes("med Orvei eller Expo"), "Other projects use project-neutral text");
@@ -69,7 +76,9 @@ try{
  assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");
  assert(!check("Elektro"),"Locked choices remain unavailable");
  state.choice_locked=false;
- state.offers[0].goods.push({key:"common/floor",name:"Prosjektflis gulv",quantity:1,unit:"post"});
+ state.offers[0].goods[0].section_name="Flis og gulv";
+ state.offers[0].goods.push({key:"common/floor",name:"Prosjektflis gulv",quantity:1,unit:"post",section_name:"Flis og gulv"});
+ state.offers[0].goods.push({key:"common/wc",name:"Vegghengt toalett",quantity:1,unit:"stk",image_url:"https://qa.invalid/toilet.jpg"});
  const included=(id,key,name)=>({id,title:name,included_choice_key:"common/"+key,total_cents:0,
    price_details:[{id:"common/"+id,name,replace_key:key,price_cents:0,deduction_cents:0,net_cents:0,included_choice:true}],
    goods:[{key:"common/"+id,name,quantity:1,unit:"post"}]});
@@ -78,6 +87,15 @@ try{
  w.__key="included";
  await act(()=>w.__render());
  assert.equal(w.document.querySelectorAll(".bolig-choice-base input[type=radio]").length,3);
+ const baseBlock=w.document.querySelector(".bolig-choice-base");
+ const tiles=baseBlock.querySelector('[aria-label="Flis"]');
+ assert.equal(tiles.querySelectorAll('input[type="radio"]').length,3);
+ assert(baseBlock.querySelector('.bolig-choice-base-images img[alt="Vegghengt toalett"]'));
+ const fixed=baseBlock.querySelector(".bolig-base-fixed-goods");
+ assert(fixed.compareDocumentPosition(tiles) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+ assert(fixed.textContent.includes("1 øvrige varer"));
+ assert(fixed.textContent.includes("Vegghengt toalett"));
+ assert(!fixed.textContent.includes("Hvit grunnflis"));
  assert(![...w.document.querySelectorAll(".bolig-choice-section")].some(section=>section.textContent.includes("Hvit grunnflis")));
  assert(!button("Se over valget"),"A resident must choose each applicable included line");
  await act(()=>check("Hvit grunnflis").click());
