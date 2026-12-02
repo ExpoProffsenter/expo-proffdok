@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Velg lagrede underavsnitt i Expo",
+  "change": "Prosjektleder velger lagrede underavsnitt i en nedtrekksliste. Nye grupper får et eget navnefelt og blir tilgjengelige for neste vare når de er lagret.",
+  "verification": "Katalogtesten oppretter en gruppe, gjenbruker den på en annen vare, flytter en vare til en ny gruppe og kontrollerer at vareprisen beholdes.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer nedtrekkslisten og hvordan en ny gruppe opprettes."},
+    "module": {"required": true, "reason": "Beskriver den oppdaterte arbeidsflyten i katalogen."},
+    "architecture": {"required": false, "reason": "Nedtrekkslisten bruker avsnittene fra eksisterende varelinjer."},
+    "setup": {"required": false, "reason": "Endringen krever ingen konfigurasjon eller migrering."}
+  }
+}

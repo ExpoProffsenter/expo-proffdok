@@ -1,6 +1,6 @@
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
 import { Package, Plus, Pencil, EyeOff } from "lucide-react";
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   boligCatalogRpc,
   money,
@@ -151,7 +151,8 @@ function OptionEditor({
   expoSubsections = [],
 }) {
   const savedPlacement = entry ? optionPlacement(entry) : expoSectionParts(sectionName);
-  const subsectionList = useId();
+  const createSubsection = "__new_expo_subsection";
+  const availableSubsections = [...new Set([...expoSubsections, savedPlacement.subsection].filter(Boolean))];
   const section = sectionName ? {id: "category", name: sectionName, description: ""} : null;
   const initial = {
     id: entry?.id || "",
@@ -181,7 +182,11 @@ function OptionEditor({
         const v = contentDraft(raw, true),
           goods = preparePackageLines(v),
           first = goods[0];
-        const subsection = raw.expoSubsection ?? savedPlacement.subsection;
+        const selectedSubsection = raw.expoSubsection ?? savedPlacement.subsection;
+        const subsection = selectedSubsection === createSubsection ? (raw.newExpoSubsection ?? "").trim() : selectedSubsection;
+        if (selectedSubsection === createSubsection && !subsection) {
+          throw new Error("Skriv inn et navn på underavsnittet.");
+        }
         const savedSections = sharedPackage && savedPlacement.section === "Expo" && subsection !== savedPlacement.subsection
           ? v.sections.map(section => expoSectionParts(section.name).section === "Expo"
             ? { ...section, name: expoSectionName(subsection) }
@@ -222,19 +227,32 @@ function OptionEditor({
               />
             </label>
             {sharedPackage && savedPlacement.section === "Expo" && (
-              <label>
-                Underavsnitt i Expo
-                <input
-                  list={subsectionList}
-                  maxLength={MAX_EXPO_SUBSECTION_LENGTH}
-                  value={raw.expoSubsection ?? savedPlacement.subsection}
-                  onChange={event => c("expoSubsection", event.target.value)}
-                />
-                <datalist id={subsectionList}>
-                  {expoSubsections.map(name => <option key={name} value={name}/>)}
-                </datalist>
-                <small>Velg et navn eller skriv et nytt. La feltet stå tomt for å vise tilvalget direkte under Expo.</small>
-              </label>
+              <>
+                <label>
+                  Underavsnitt i Expo
+                  <select
+                    value={raw.expoSubsection ?? savedPlacement.subsection}
+                    onChange={event => c("expoSubsection", event.target.value)}
+                  >
+                    <option value="">Direkte under Expo</option>
+                    {availableSubsections.map(name => <option key={name} value={name}>{name}</option>)}
+                    {raw.expoSubsection && raw.expoSubsection !== createSubsection && !availableSubsections.includes(raw.expoSubsection)
+                      && <option value={raw.expoSubsection}>{raw.expoSubsection}</option>}
+                    <option value={createSubsection}>Opprett nytt underavsnitt</option>
+                  </select>
+                </label>
+                {raw.expoSubsection === createSubsection && (
+                  <label>
+                    Navn på nytt underavsnitt
+                    <input
+                      required
+                      maxLength={MAX_EXPO_SUBSECTION_LENGTH}
+                      value={raw.newExpoSubsection ?? ""}
+                      onChange={event => c("newExpoSubsection", event.target.value)}
+                    />
+                  </label>
+                )}
+              </>
             )}
             <label>
               Tilvalgspakketype
