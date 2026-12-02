@@ -17,7 +17,7 @@ function Fold({ title, initialOpen, children }) {
   );
 }
 function SectionBody({ group, children }) {
-  const [open, setOpen] = useState(!group.name);
+  const [open, setOpen] = useState(() => !group.name || group.lines.some(line => line.included_choices?.length));
   if (!group.id) return <>{children}</>;
   return (
     <details
@@ -206,7 +206,7 @@ export default function BoligPackageContentEditor({
                 return (
                   <Fold
                     key={line.key}
-                    initialOpen={!line.name}
+                    initialOpen={!line.name || (base && Boolean(line.included_choices?.length))}
                     title={`${line.name || "Ny vare"} · ${line.quantity} ${line.unit}`}
                   >
                     <div className="bolig-section-line-fields">
@@ -273,12 +273,12 @@ export default function BoligPackageContentEditor({
                         </label>
                       )}
                       {base && (
-                        <details>
+                        <details open={line.included_choices?.length ? true : undefined}>
                           <summary>Inkluderte alternativer for beboeren</summary>
                           <label>
-                            Ett alternativ per linje
+                            Varenavn i beboerportalen (ett per linje)
                             <textarea
-                              rows={4}
+                              rows={Math.min(8, Math.max(4, line.included_choices?.length || 0))}
                               value={line.included_choices_input ?? line.included_choices?.join("\n") ?? ""}
                               onChange={(e) => patch(line.key, { included_choices_input: e.target.value })}
                             />

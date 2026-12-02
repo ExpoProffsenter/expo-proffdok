@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Underavsnitt for Expo i den felles tilvalgspakken",
+  "change": "Prosjektlederen oppretter eller velger et underavsnitt for hvert Expo-tilvalg. Pakkeoppsettet og beboerportalen viser de samme underavsnittene, med én plassering per tilvalg. Lagringen bruker eksisterende avsnittsnavn, tilvalgs-ID og publiseringsflyt. I grunnpakken vises øvrige varer før det egne flisavsnittet. Prosjektleder ser de konkrete flisnavnene ved åpning av den lagrede pakken.",
+  "verification": "Katalog-React dekker nytt underavsnitt, flytting av eksisterende tilvalg med beholdt pris og forhåndsvalg når et tilvalg legges inn i gruppen. Beboer-React dekker underavsnitt under Expo, entydig vareplassering, eget butikkforslag og eksisterende valg og priser. Katalogprøven kontrollerer at lagrede flisnavn vises uten å åpne flere felter. Portalprøven kontrollerer bilder og øvrige grunnvarer før flisvalget.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser hvor prosjektleder velger underavsnitt og hvordan visningen oppdateres."},
+    "module": {"required": true, "reason": "Dokumenterer avsnittets plassering i katalog og portal."},
+    "architecture": {"required": false, "reason": "Bruker eksisterende katalog, avsnitt og publiserte øyeblikksbilder."},
+    "setup": {"required": false, "reason": "Ingen endret konfigurasjon eller lagringsmodell."}
+  }
+}

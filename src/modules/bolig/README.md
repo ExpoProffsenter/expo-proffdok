@@ -137,3 +137,7 @@ Migrasjonen `20261125172116_bolig_resident_direct_confirmation.sql` er kompatibe
 ### Inkluderte alternativer i grunnpakken
 
 Prosjektleder kan skrive ett alternativ per linje under «Inkluderte alternativer for beboeren» på en grunnpakkevare. Når boligen får den felles tilvalgspakken, vises disse valgene under «Dette er inkludert». Beboeren velger ett alternativ per grunnvare, med mindre et valgt tilvalg erstatter den. Den valgte varen følger bestillingen til samme pris som grunnpakken. Ved endringer må prosjektleder klargjøre beboerens valgmuligheter på nytt.
+
+### Underavsnitt i Expo
+
+I den felles tilvalgspakken kan prosjektleder fylle ut «Underavsnitt i Expo» når et Expo-tilvalg redigeres eller opprettes. Samme navn samler varene på ett sted i pakkeoppsettet og under Expo i beboerportalen. Tomt felt legger varen direkte under Expo. Nye grupper opprettes når det første tilvalget lagres. Eksisterende beboermenyer viser ny gruppering neste gang de klargjøres.
