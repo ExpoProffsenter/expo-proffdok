@@ -171,6 +171,11 @@ try {
         state.packages.push({ ...p, id: "p2", revision: 1, archived: false });
         state.revision++;
       }
+      if (args.p_action === "section_order") {
+        assert.equal(p.order_revision, state.choice_section_order_revision ?? 0);
+        state.choice_section_order = [...p.order];
+        state.choice_section_order_revision = p.order_revision + 1;
+      }
       if (args.p_action === "choice_package") {
         state.choice_package = { name: "Tilvalg", unit_ids: p.unit_ids };
         state.revision++;
@@ -183,6 +188,10 @@ try {
         const current = state.options.findIndex(option => option.id === p.id);
         if (current < 0) state.options.push(savedOption);
         else state.options.splice(current, 1, savedOption);
+        state.revision++;
+      }
+      if (args.p_action === "delete_option") {
+        state.options = state.options.filter(entry => entry.id !== args.p_payload.id);
         state.revision++;
       }
       if (args.p_action === "choose") {
@@ -624,6 +633,20 @@ try {
   assert.deepEqual(calls.findLast(call => call.p_action === "choice_package").p_payload.unit_ids, ["unit-a"]);
   assert(d.body.textContent.includes("3 tilvalg · 1 bolig"));
   assert.deepEqual([...d.querySelectorAll(".bolig-shared-choice-section")].map(node => node.getAttribute("aria-label")), ["Expo", "Dusjarmatur", "Elektro"]);
+  const sectionNames = () => [...d.querySelectorAll(".bolig-shared-choice-section")].map(node => node.getAttribute("aria-label"));
+  const dragEvent = type => {
+    const event = new w.Event(type, {bubbles:true,cancelable:true});
+    Object.defineProperty(event, "dataTransfer", {value:{setData() {}}});
+    return event;
+  };
+  const grip = name => d.querySelector(`[data-choice-section="${name}"] .bolig-section-drag-handle`);
+  await act(() => grip("Elektro").dispatchEvent(dragEvent("dragstart")));
+  await act(() => d.querySelector('[data-choice-section="Dusjarmatur"]').dispatchEvent(dragEvent("drop")));
+  assert.deepEqual(sectionNames(), ["Expo","Elektro","Dusjarmatur"], "Drag reorders top-level headings");
+  await act(() => grip("Expo").dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true})));
+  assert.deepEqual(sectionNames(), ["Elektro","Expo","Dusjarmatur"], "Expo can move when the project chooses");
+  await act(() => grip("Expo").dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowUp",bubbles:true})));
+  assert.deepEqual(sectionNames(), ["Expo","Elektro","Dusjarmatur"]);
   await act(() => button("Legg til tilvalg i Expo").click());
   assert(d.body.textContent.includes("Navn på tilvalg"));
   assert([...d.querySelectorAll("input")].some(node => node.value === "Expo"), "New option begins in the chosen section");
@@ -650,6 +673,13 @@ try {
   await act(() => button("Legg til tilvalg i Dusj").click());
   assert.equal(field("Underavsnitt i Expo").value, "Dusj");
   await act(() => button("Lukk tilvalgspakkeredigering").click());
+  w.confirm = () => false;
+  await act(() => button("Slett Expo-valg").click());
+  assert(!calls.some(call => call.p_action === "delete_option"), "Cancelling deletion makes no write");
+  w.confirm = () => true;
+  await act(() => button("Slett Expo-valg").click());
+  assert.equal(calls.findLast(call => call.p_action === "delete_option").p_payload.id, "x");
+  assert(!d.body.textContent.includes("Expo-valg"), "Deleted option is gone from the catalog");
   const includedNames=["SOLE Grey 19,7 × 19,7 cm","VB Unit One Hvit Gulv Matt 20 × 20 cm (3171 UT01)"];
   state.packages.push({id:"p-tiles",name:"Grunnpakke med flis",revision:1,archived:false,
     sections:[{id:"tiles",name:"Flis og gulv"}],

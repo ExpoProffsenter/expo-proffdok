@@ -50,6 +50,13 @@ try{
  assert(w.document.querySelector('[aria-label="Expo"]').textContent.includes("Butikkforslag for H0101"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Tidligere butikkjøp"));
  assert(!w.document.querySelector('[aria-label="Expo"]').textContent.includes("Prosjektets endringsavtale"));
+ state.choice_section_order=["Elektro","Expo","Øvrige tilvalg"];
+ await act(()=>button("Hent siste status").click());
+ assert.deepEqual([...w.document.querySelectorAll(".bolig-choice-section")].map(section=>section.getAttribute("aria-label")),["Elektro","Expo","Øvrige tilvalg"]);
+ assert.equal(state.menu_version,2,"Display order doesn't change the published menu version");
+ state.choice_section_order=["Expo","Øvrige tilvalg","Elektro"];
+ await act(()=>button("Hent siste status").click());
+ assert.deepEqual([...w.document.querySelectorAll(".bolig-choice-section")].map(section=>section.getAttribute("aria-label")),["Expo","Øvrige tilvalg","Elektro"]);
  const beforeOpen=calls.length;
  await act(()=>button("Se butikkforslaget").click());
  assert.equal(w.document.querySelector('[aria-current="page"]').textContent.trim().startsWith("Avtaler"),true);

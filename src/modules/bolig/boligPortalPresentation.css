@@ -66,6 +66,7 @@
 .bolig-portal-page .bolig-portal-offers .selected .bolig-portal-choice { padding-top: 12px; }
 .bolig-portal-page .bolig-portal-choice strong { font-size: 18px; }
 .bolig-portal-page .bolig-portal-document { gap: 16px; padding: 19px 0; }
+.bolig-portal-page button.bolig-portal-document { width: 100%; background: transparent; border-radius: 0; text-align: left; }
 .bolig-portal-page .bolig-portal-document:hover { text-decoration: underline; }
 .bolig-portal-page .bolig-portal-message { border-radius: 15px 15px 15px 4px; }
 .bolig-portal-page .bolig-portal-message.resident { border-radius: 15px 15px 4px 15px; }

@@ -378,7 +378,7 @@ export default function BoligPackageContentEditor({
                           }
                         >
                           <Trash2 size={15} />
-                          Fjern vare
+                          Slett vare
                         </button>
                       </div>
                     </div>

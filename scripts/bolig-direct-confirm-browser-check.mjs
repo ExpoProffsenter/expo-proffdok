@@ -7,6 +7,7 @@ const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'bolig-direct-
 let checks=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
 fs.writeFileSync(entry,`
 import React from '${root}/node_modules/react/index.js';import {createRoot} from '${root}/node_modules/react-dom/client.js';
+import ProjectDocuments from '${root}/src/modules/bolig/BoligProjectDocuments.jsx';
 import Page from '${root}/src/modules/bolig/BoligPortalPage.jsx';import Manager from '${root}/src/modules/bolig/BoligPortalManager.jsx';
 import publicCss from '${root}/src/modules/bolig/boligResident.css?inline';import appCss from '${root}/src/style.css?inline';import boligCss from '${root}/src/modules/bolig/bolig.css?inline';import commerceCss from '${root}/src/modules/bolig/boligCommerce.css?inline';import {unitStatus} from '${root}/src/modules/bolig/BoligBuildingOverview.jsx';window.__unitStatus=unitStatus;
 const context={user_id:'manager',company_id:'company',role:'manager',enabled:true};
@@ -14,14 +15,21 @@ const baseGood={key:'common/base',name:'Standard servant',sku:'BASE',quantity:1,
 const good={...baseGood,key:'common/oak',name:'Eikeservant med montering',sku:'OAK'};
 const price={id:'common/oak',name:'Eikeservant med montering',net_cents:25000,price_cents:35000,deduction_cents:10000,replace_key:'base'};
 window.__state={id:'portal',direct_confirmation:true,choice_locked:false,changes_revision:0,confirmation:null,confirmation_mail:[],combine_base_id:'base',menu_version:1,expires_at:'2027-12-01',choice_deadline:'2027-11-30',choice_deadline_time:'12:00',choice_deadline_at:'2027-11-30T11:00:00Z',choices_closed:false,identity:{project:'Aamodthagen QA',company:'Orvei QA',unit:'H0101',block:'Bygg A',address:'QA gate 7'},offers:[{id:'base',title:'Grunnpakke',total_cents:0,goods:[baseGood],price_details:[]},{id:'oak',title:'Eik med montering',total_cents:25000,goods:[good],price_details:[price]}],agreements:[],events:[],documents:[],messaging_enabled:false,offers_draft:[],revoked:false};
+window.__state.project_documents=[{id:'shared-info',title:'Felles oppstartsbrev'}];
 window.__calls=[];window.__deny=false;window.__lose=false;let revision=1;
 window.fetch=async(url,options)=>{const b=JSON.parse(options.body);window.__calls.push(b);if(window.__deny)return {ok:false,json:async()=>({code:'42501',message:'Tilgangen er tilbakekalt'})};
+ if(url.endsWith('/bolig_resident_project_document'))return {ok:true,json:async()=>({id:b.p_document_id,title:'Felles oppstartsbrev',pdf:'JVBERi0xLjQK'})};
  if(b.p_action==='confirm'){
   if(!window.__state.confirmation){const selected=b.p_payload.offer_ids.includes('oak');const doc={id:'accepted',kind:'choice',status:'accepted',version:1,revision:1,created_at:'2026-11-25T17:00:00Z',accepted_at:'2026-11-25T17:00:00Z',accepted_name:b.p_payload.name,snapshot:{source:'resident',identity:window.__state.identity,goods:selected?[good]:[baseGood],price_details:selected?[price]:[],total_cents:selected?25000:0,reason:b.p_payload.body,selected_offer_ids:b.p_payload.offer_ids}};window.__state.confirmation=doc;window.__state.agreements=[doc];window.__state.choice_locked=true;window.__state.changes_revision++;window.__state.confirmation_mail=[{kind:'resident',status:'paused'},{kind:'manager',status:'paused'}];}
   if(window.__lose){window.__lose=false;throw Error('Lost response');}
  }
  return {ok:true,json:async()=>structuredClone(window.__state)};};
-window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__calls.push({name,...b});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_assisted_resident_order'){
+const managerDocuments=[];
+window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__calls.push({name,...b});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_project_resident_documents'){
+ if(b.p_action==='publish')managerDocuments.push({id:b.p_document_id,title:b.p_title});
+ if(b.p_action==='remove')managerDocuments.splice(managerDocuments.findIndex(d=>d.id===b.p_document_id),1);
+ return {data:{root_id:'root',documents:structuredClone(managerDocuments)}};
+ }if(name==='bolig_assisted_resident_order'){
  const portal=structuredClone(window.__state);
  const title='FlisLab Yacht Anthracite 60 × 60 – vegg';
  portal.offers.push({id:'yacht-wall',title,total_cents:window.__yachtPrice??853650,
@@ -38,7 +46,7 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{window.__c
  }
  return {data:{user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
  }if(b.p_action==='reopen'){window.__state.choice_locked=false;window.__state.changes_until=b.p_payload.deadline+'T11:00:00Z';window.__state.changes_revision++;revision++;}return {data:{context,root_id:'root',unit_id:'unit',revision,choice_revision:2,components:[],packages:[],options:[],contact:{name:'QA Beboer',email:'qa@example.invalid'},portal:structuredClone(window.__state)}};}};
-const css=document.createElement('style');document.head.append(css);const app=createRoot(document.getElementById('app'));window.__show=mode=>{css.textContent=mode==='manager'?appCss+'\\n'+boligCss+'\\n'+commerceCss:publicCss;app.render(mode==='manager'?<div className="bolig-unit-dialog" style={{maxWidth:720,width:'100%'}}><Manager context={context} root={{id:'root'}} unit={{id:'unit',number:'H0101'}}/></div>:<Page/>);};window.__show(new URL(location.href).searchParams.get('mode'));
+const css=document.createElement('style');document.head.append(css);const app=createRoot(document.getElementById('app'));window.__show=mode=>{css.textContent=mode==='manager'?appCss+'\\n'+boligCss+'\\n'+commerceCss:publicCss;app.render(mode==='manager'?<div className="bolig-unit-dialog" style={{maxWidth:720,width:'100%'}}><ProjectDocuments context={context} root={{id:'root'}}/><Manager context={context} root={{id:'root'}} unit={{id:'unit',number:'H0101'}}/></div>:<Page/>);};window.__show(new URL(location.href).searchParams.get('mode'));
 `);
 let server,browser,page;
 try{
@@ -49,6 +57,13 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844}});await context.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1')?route.continue():route.request().url()==='https://qa.invalid/product.png'?route.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(root,'public/expo-logo.png'))}):route.abort());
  page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const url='http://127.0.0.1:'+server.address().port;await page.goto(url+'/#portal='+'a'.repeat(64));await page.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();
+ await page.getByRole('button',{name:'Dokumenter',exact:true}).click();
+ await page.getByRole('heading',{name:'Felles for prosjektet',exact:true}).waitFor();
+ const commonDownload=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Felles oppstartsbrev Last ned PDF'}).click();
+ eq((await commonDownload).suggestedFilename(),'Felles oppstartsbrev.pdf');
+ eq(await page.evaluate(()=>window.__calls.some(call=>call.p_document_id==='shared-info')),true);
+ await page.getByRole('button',{name:'Mine valg',exact:true}).click();
  eq(await page.getByText('Ingen ekstra kostnad',{exact:false}).isVisible(),true);await page.getByRole('checkbox',{name:'Eik med montering'}).check();await page.getByRole('button',{name:'Se over valget',exact:true}).click();
  eq(await page.getByRole('button',{name:'Bekreft bestilling',exact:true}).isDisabled(),true);eq(await page.getByText('Eikeservant med montering',{exact:true}).last().isVisible(),true);eq(await page.getByText('Kontroller før du sender',{exact:true}).evaluate(n=>n===n.ownerDocument.activeElement),true);
  await page.getByRole('textbox',{name:'Fullt navn'}).fill('QA Beboer');await page.getByRole('checkbox',{name:'Jeg har gjennomgått'}).check();eq(await page.getByRole('button',{name:'Bekreft bestilling',exact:true}).isEnabled(),true);
@@ -87,6 +102,17 @@ try{
  eq(await page.evaluate(()=>window.__calls.length),previewCalls,'Exploring and forced preview submit perform no RPC');
  eq(await page.evaluate(()=>window.__state.confirmation.version),1,'Preview preserves accepted version');
  await page.getByRole('button',{name:'Lukk se som beboer',exact:true}).click();
+ await page.getByRole('button',{name:'Felles dokumenter til beboere',exact:true}).click();
+ const projectDocs=page.getByRole('dialog',{name:'Felles dokumenter til beboere'});
+ await projectDocs.getByLabel('PDF (inntil 5 MB)').setInputFiles({name:'Oppstart.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')});
+ await projectDocs.getByRole('button',{name:'Publiser til alle boliger'}).click();
+ await projectDocs.getByText('Dokumentet er publisert til alle boliger.').waitFor();
+ const projectUpload=await page.evaluate(()=>window.__calls.find(c=>c.name==='bolig_project_resident_documents'&&c.p_action==='publish'));
+ eq(projectUpload.p_root_id,'root');eq(projectUpload.p_title,'Oppstart');
+ page.once('dialog',dialog=>dialog.accept());
+ await projectDocs.getByRole('button',{name:'Fjern Oppstart',exact:true}).click();
+ await projectDocs.getByText('Ingen felles dokumenter er publisert.').waitFor();
+ await projectDocs.getByRole('button',{name:'Lukk felles dokumenter til beboere'}).click();
  // Assisted mode is separate from Se som beboer and requires the resident's consent.
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
  const assistance=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling',exact:true});

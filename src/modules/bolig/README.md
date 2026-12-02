@@ -143,3 +143,12 @@ Prosjektleder kan skrive ett alternativ per linje under «Inkluderte alternative
 I den felles tilvalgspakken kan prosjektleder velge en eksisterende gruppe fra nedtrekkslisten «Underavsnitt i Expo». Velg «Opprett nytt underavsnitt» og skriv inn navnet for å opprette en gruppe når varen lagres. Gruppen kan deretter velges på andre Expo-varer. Velg «Direkte under Expo» for en vare uten underavsnitt. Eksisterende beboermenyer viser ny gruppering neste gang de klargjøres.
 
 For Aamodthagen ligger Yacht-veggflis og Yacht-gulvflis under «Fliser». Hver flate kan erstatte sin egen grunnflis og får sitt eget grunnpakkefradrag. Standardprisene bygger på 15 m² vegg og 3 m² gulv. Etter at boligmenyen er publisert, kan prosjektleder og butikkansatte med prosjekttilgang åpne «Hjelp beboeren med bestilling», velge «Endre Yacht-pris for denne boligen» og lagre nytt pristillegg inkl. mva. for én variant. Prisen oppdateres på beboerlenken med en gang. En låst bestilling må åpnes før du kan justere prisen.
+
+
+### Felles dokumenter til beboere
+
+Prosjektleder åpner «Oppsett → Bygg og boliger → Felles dokumenter til beboere» og publiserer PDF-er på inntil 5 MB. En PDF vises i dokumentfanen på alle aktive beboerlenker i prosjektet, også lenker som klargjøres senere. «Fjern fra portalen» fjerner filen fra prosjektet. Gyldig beboerlenke og riktig prosjekt sjekkes ved hver nedlasting.
+
+Prosjektleder kan slette et tilvalg fra varekortet i pakkeoppsettet. Varelinjer i en grunnpakke slettes i pakkeredigeringen og lagres sammen med de øvrige varene. En aktiv tilvalgsreferanse må endres eller slettes før den tilsvarende grunnvaren fjernes. Klargjør aktuelle beboermenyer på nytt for å dele endringer. Bekreftede bestillinger beholder historiske varelinjer og priser.
+
+Prosjektleder kan dra avsnittene i tilvalgspakken med håndtaket ved avsnittsnavnet. Expo står først til prosjektleder legger det et annet sted. Rekkefølgen lagres på prosjektet og vises på eksisterende beboerlenker ved neste innlasting. Vareinnhold og bestillingshistorikk berøres ikke.

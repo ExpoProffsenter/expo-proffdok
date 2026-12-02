@@ -1,5 +1,5 @@
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
-import { Package, Plus, Pencil, EyeOff } from "lucide-react";
+import { Package, Plus, Pencil, EyeOff, Trash2, GripVertical } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import {
   boligCatalogRpc,
@@ -34,6 +34,8 @@ import {
   expoSectionParts,
   expoSubsectionGroups,
   MAX_EXPO_SUBSECTION_LENGTH,
+  sortChoiceSections,
+  moveChoiceSection,
 } from "./boligExpoSections.js";
 const CATALOG_EVENT = "expo-proffdok-bolig-catalog";
 
@@ -524,6 +526,8 @@ export default function BoligCatalog({
   const setEditing = (next) => {
     setEditPointer(next ? { kind: next.kind, id: next.entry?.id || "", sectionName: next.sectionName || "" } : null);
   };
+  const draggedSection = useRef(null);
+  const [dropSection, setDropSection] = useState(null);
   const [state, setState] = useState(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -658,6 +662,20 @@ export default function BoligCatalog({
     (valid?.options || []).filter(option => !option.archived),
     option => optionPlacement(option).subsection,
   ).groups.map(group => group.name);
+  const sections = sortChoiceSections(
+    choicePackageSections(valid?.options || []),
+    valid?.choice_section_order,
+  );
+  const canReorder = canWrite && valid?.context.role === "manager" && sections.length > 1;
+  function moveSection(from, to) {
+    if (!canReorder) return;
+    const order = moveChoiceSection(sections, from, to);
+    if (order) save("section_order", {order, order_revision: valid.choice_section_order_revision ?? 0});
+  }
+  function clearSectionDrag() {
+    draggedSection.current = null;
+    setDropSection(null);
+  }
   const renderEntry = (entry) => (
     <article key={entry.id}>
       <h4>
@@ -751,6 +769,17 @@ export default function BoligCatalog({
             {entry.archived ? "Gjenopprett" : "Skjul"}{" "}
             {entry.name}
           </button>
+          {tab === "options" && valid.context.role === "manager" && <button
+            type="button" className="bolig-quiet-action" disabled={busy || loading}
+            onClick={() => {
+              if (window.confirm(`Slette «${entry.name}» fra tilvalgspakken? Dette kan ikke angres. Allerede publiserte valg må klargjøres på nytt.`)) {
+                save("delete_option", { id: entry.id });
+              }
+            }}
+          >
+            <Trash2 size={15} />
+            Slett {entry.name}
+          </button>}
         </div>
       )}
     </article>
@@ -874,11 +903,59 @@ export default function BoligCatalog({
                     Velg boliger for tilvalgspakken
                   </button>
                 )}
-                {choicePackageSections(valid.options).map(([name, entries]) => {
+                {sections.map(([name, entries], index) => {
                   const { direct, groups } = name === "Expo"
                     ? expoSubsectionGroups(entries, entry => optionPlacement(entry).subsection)
                     : { direct: entries, groups: [] };
-                  return <section key={name} aria-label={name} className="bolig-shared-choice-section">
+                  return <section key={name} aria-label={name} data-choice-section={name}
+                    className={`bolig-shared-choice-section${dropSection === name ? " bolig-section-drop-target" : ""}`}
+                    onDragOver={(event) => {
+                      if (!draggedSection.current || draggedSection.current === name) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      setDropSection(name);
+                    }}
+                    onDrop={(event) => {
+                      if (!draggedSection.current) return;
+                      event.preventDefault();
+                      moveSection(draggedSection.current, name);
+                      clearSectionDrag();
+                    }}>
+                    {canReorder && <button type="button" className="bolig-section-drag-handle"
+                      draggable={!busy && !loading} disabled={busy || loading}
+                      title={`Dra ${name} for å endre rekkefølgen`}
+                      aria-label={`Flytt avsnitt ${name}. Bruk pil opp eller pil ned.`}
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData("text/plain", name);
+                        event.dataTransfer.effectAllowed = "move";
+                        draggedSection.current = name;
+                      }}
+                      onDragEnd={clearSectionDrag}
+                      onPointerDown={(event) => {
+                        if (event.pointerType !== "touch") return;
+                        draggedSection.current = name;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                      }}
+                      onPointerMove={(event) => {
+                        if (event.pointerType !== "touch" || draggedSection.current !== name) return;
+                        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-choice-section]");
+                        setDropSection(target?.dataset.choiceSection === name ? null : target?.dataset.choiceSection);
+                      }}
+                      onPointerUp={(event) => {
+                        if (event.pointerType !== "touch") return;
+                        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-choice-section]");
+                        moveSection(name, target?.dataset.choiceSection);
+                        clearSectionDrag();
+                      }}
+                      onPointerCancel={clearSectionDrag}
+                      onKeyDown={(event) => {
+                        if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+                        event.preventDefault();
+                        const target = sections[index + (event.key === "ArrowUp" ? -1 : 1)];
+                        moveSection(name, target?.[0]);
+                      }}>
+                      <GripVertical size={18} aria-hidden="true" />
+                    </button>}
                     <details open={name === "Expo"}>
                       <summary>{name} · {entries.filter(option => !option.archived).length}</summary>
                       {canWrite && name !== "Øvrige tilvalg" && (
