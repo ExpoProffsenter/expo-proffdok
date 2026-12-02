@@ -21,10 +21,16 @@ export const BOLIG_HELP_TOPICS = [
 
   {id:"commerce-resident-choice-sections",group:"packages",title:"Avsnitt under Mine valg",body:(
     <><p>Prosjektleder kan velge «Samle i én tilvalgspakke» i pakkeoppsettet og fordele hele pakken til boliger i samme operasjon. Bruk «Legg til tilvalg i» i riktig avsnitt for å registrere varer og priser. Klargjør beboerportalen etter at grunnpakke og tilvalgspakke er fordelt.</p>
+    <p>Ta tak i håndtaket ved avsnittsnavnet og dra avsnittet dit det skal stå. Rekkefølgen lagres når du slipper. Beboerne ser den samme rekkefølgen neste gang de åpner eller oppdaterer portalen.</p>
+    <p>Slett et feil tilvalg fra varekortet i «Tilvalgspakke». I en grunnpakke åpner du «Rediger grunnpakke», velger «Slett vare» og lagrer. For aktive beboermenyer klargjør du valgene på nytt. Bekreftede bestillinger beholder den godkjente utgaven.</p>
     <p>For varer som ligger under Expo, åpner du «Rediger tilvalg» og velger en gruppe i «Underavsnitt i Expo». Bruk «Opprett nytt underavsnitt» for en ny gruppe eller «Direkte under Expo» for en vare uten gruppe. Klargjør valgmulighetene på nytt for å dele endringen med beboeren.</p>
     <p>For et utvidet bad i Aamodthagen kan prosjektleder eller en butikkansatt med tilgang åpne «Hjelp beboeren med bestilling» og velge «Endre Yacht-pris for denne boligen». Velg riktig vegg- eller gulvvariant og skriv inn ferdig pristillegg inkl. mva. Prisen oppdateres bare for den boligen. Prosjektleder åpner bestillingen hvis den er låst.</p>
     <p>For valg som er inkludert, åpner du varelinjen i grunnpakken. Under «Inkluderte alternativer for beboeren» skriver du ett alternativ per linje. Lagre pakken og klargjør portalen. Beboeren velger under «Dette er inkludert», og valget følger bestillingen. Hvis et tilvalg erstatter grunnvaren, holder det å velge tilvalget.</p>
     <p>Under «Tilvalg» forklarer portalen hvordan beboeren velger, kontrollerer pris og går videre. Beboeren får også beskjed om å ta med beboerlenken til møtet og at det er mulig å få hjelp. Expo vises først. «Se varer» viser varelinjer og tilgjengelige bilder. Et aktivt butikkforslag for boligen åpnes via «Se butikkforslaget». Beboeren tar stilling til forslaget under Avtaler.</p></>
   )},
 
+  {id:"resident-project-documents",group:"packages",title:"Del felles dokumenter med beboerne",body:(
+    <><p>Åpne «Oppsett», velg «Bygg og boliger» og trykk «Felles dokumenter til beboere». Velg en PDF på inntil 5 MB og trykk «Publiser til alle boliger». Beboerne finner den under «Dokumenter» på den vanlige lenken sin.</p>
+    <p>Hvis du la inn feil fil, bruk «Fjern fra portalen». Da kan beboerne ikke lenger laste den ned fra portalen. Legg inn riktig fil på samme sted.</p></>
+  )},
 ];
