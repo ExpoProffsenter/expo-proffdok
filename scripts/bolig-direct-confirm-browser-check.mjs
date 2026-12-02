@@ -73,7 +73,27 @@ try{
  eq(await page.evaluate(()=>window.__calls.some(call=>call.p_document_id==='shared-info')),true);
  await page.getByRole('button',{name:'Mine valg',exact:true}).click();
  eq(await page.getByText('Ingen ekstra kostnad',{exact:false}).isVisible(),true);
+ const baseRegion=page.getByRole('region',{name:'Grunnpakke',exact:true});
+ const upgradesRegion=page.getByRole('region',{name:'Tilvalg',exact:true});
+ eq(await baseRegion.getByText('Inkludert i boligen',{exact:true}).isVisible(),true);
+ eq(await upgradesRegion.getByText('Expo',{exact:true}).isVisible(),true);
+ eq(await baseRegion.getByText('Expo',{exact:true}).count(),0);
+ eq(await baseRegion.evaluate(node=>{
+   const next=node.nextElementSibling;
+   return next.classList.contains('bolig-choice-upgrades') && getComputedStyle(node).backgroundColor===getComputedStyle(next).backgroundColor && next.getBoundingClientRect().top-node.getBoundingClientRect().bottom>=20;
+ }),true,'Separate panels with consistent palette and visible gap');
+ await page.getByRole('heading',{name:'Grunnpakke',exact:true}).scrollIntoViewIfNeeded();
+ await page.screenshot({path:path.join(tmp,'resident-choice-panels.png')});
  const oakChoice=page.getByRole('checkbox',{name:'Eik med montering'});
+ const expoSummary=page.locator('.bolig-choice-section[aria-label="Expo"] > details > summary');
+ const furnitureSummary=page.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary');
+ eq(await page.locator('.bolig-resident-card details[open]').count(),0,'Resident starts with every choice section collapsed');
+ eq(await page.locator('.bolig-choice-base-images').isVisible(),false,'Base images stay inside the closed package');
+ eq(await expoSummary.evaluate(n=>n.getBoundingClientRect().height>=56),true,'Accordion has a large touch target');
+ await expoSummary.click();
+ eq(await oakChoice.isVisible(),false,'Expo subsection still closed when Expo opens');
+ await furnitureSummary.click();
+
  const choiceLayout = element => element.evaluate(input => {
   const label=input.closest('label'), name=label.querySelector('strong') || label.querySelector('span'), price=label.querySelector('.bolig-choice-price');
   const mark=input.getBoundingClientRect(), title=name.getBoundingClientRect();
@@ -82,8 +102,7 @@ try{
  });
  const residentLayout=await choiceLayout(oakChoice);
  eq(residentLayout,{display:'flex',size:21,left:true,price:'16px',onOwnLine:true},'Readable price and left checkbox in the resident portal');
- const expoSummary=page.locator('.bolig-choice-section[aria-label="Expo"] > details > summary');
- const furnitureSummary=page.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary');
+
  await oakChoice.check();
  await furnitureSummary.press('Enter');
  eq(await oakChoice.isVisible(),false,'Keyboard can fold an Expo subsection');
@@ -118,6 +137,9 @@ try{
  await page.getByRole('button',{name:'Se som beboer',exact:true}).click();
  await frame.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();
  const previewCalls=await page.evaluate(()=>window.__calls.length);
+ eq(await frame.locator('.bolig-resident-card details[open]').count(),0,'Manager preview uses the same initial collapsed sections');
+ await frame.locator('.bolig-choice-section[aria-label="Expo"] > details > summary').click();
+ await frame.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary').click();
  eq(await frame.getByRole('checkbox',{name:'Eik med montering'}).isEnabled(),true);
  eq(await frame.getByRole('checkbox',{name:'Eik med montering'}).evaluate(n=>n.checked),true,'Preview seeds the same previously confirmed options as the resident');
  await frame.getByRole('checkbox',{name:'Eik med montering'}).check();
@@ -167,9 +189,12 @@ try{
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
  const assistanceShell=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling',exact:true});
  const assistance=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
- eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.width===innerWidth && rect.height===innerHeight;}),true,'Assistance fills the viewport');
+ await assistance.locator('.bolig-choice-section[aria-label="Expo"] > details > summary').click();
+ await assistance.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary').click();
+ eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.width===Math.min(820,innerWidth) && rect.right===innerWidth && rect.height===innerHeight;}),true,'Assistance uses the right-hand workspace');
  eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'The app CSS cannot change the assisted choice layout');
  await page.setViewportSize({width:1366,height:900});
+ eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.x===innerWidth-820 && rect.width===820;}),true,'Main app remains visible beside assistance');
  eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'Desktop assistance keeps the same control alignment and price');
  await page.setViewportSize({width:390,height:844});
  const tileGroup=assistance.locator('.bolig-included-section[aria-label="Flis"]');
@@ -204,7 +229,7 @@ try{
  eq(helperCall.p_unit_id,'unit');eq(helperCall.p_payload.resident_consented,true);eq(helperCall.p_payload.name,'QA Beboer');
  await assistanceShell.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
  // Switching back to resident after reopen retains the old receipt and seeds previous options.
- await page.evaluate(()=>window.__show('public'));await page.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();eq(await page.getByRole('checkbox',{name:'Eik med montering'}).isChecked(),true);eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).isVisible(),true);eq(await page.getByText('Denne bekreftelsen gjelder frem til',{exact:false}).isVisible(),true);
+ await page.evaluate(()=>window.__show('public'));await page.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();await expoSummary.click();await furnitureSummary.click();eq(await page.getByRole('checkbox',{name:'Eik med montering'}).isChecked(),true);eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).isVisible(),true);eq(await page.getByText('Denne bekreftelsen gjelder frem til',{exact:false}).isVisible(),true);
  await page.evaluate(()=>{window.__deny=true;});await page.getByRole('button',{name:'Hent siste status',exact:true}).click();await page.getByRole('heading',{name:'Portalen kan ikke åpnes'}).waitFor();eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).count(),0,'Revoked access removes frozen details');eq(errors,[]);
  console.log('PASS direct confirmation Chromium: '+checks+' assertions; one confirmation, price review, explicit name/approval, lost response exact retry, locked receipt, mobile, read-only iframe preview, per-unit reopening, prefilled previous choices and revoked access. Artifacts: '+tmp);
 }catch(e){if(page)console.error((await page.locator('body').innerText()).slice(-2500));throw e;}finally{await browser?.close();await new Promise(r=>server?server.close(r):r());}

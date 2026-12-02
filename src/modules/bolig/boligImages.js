@@ -17,8 +17,12 @@ export function boligImagePath(value, client = getAppSupabaseClient()) {
   } catch {}
   return null;
 }
+export function isBoligPhoto(value) {
+  return typeof value === "string" && value.length <= 120000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(value);
+}
 export async function readBoligImage(value) {
   if (!value) return "";
+  if (isBoligPhoto(value)) return value;
   const client = getAppSupabaseClient(),
     path = boligImagePath(value, client);
   if (!path) return /^https:\/\//.test(value) ? value : "";

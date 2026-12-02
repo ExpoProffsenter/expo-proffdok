@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Vis beboervalg med lukkede avsnitt",
+  "change": "Beboerens grunnpakke og navngitte valgavsnitt starter lukket. Store avsnittsknapper viser navn, antall valg og en tydelig pil.",
+  "verification": "Chromium tester lukket start, Expo-underavsnitt, tastatur, beholdte valg, pris og forhåndsvisningen. React tester øvrig portaloppførsel.",
+  "documentation": {
+    "help": {"required": true, "reason": "Veiledningen forklarer hvordan avsnitt åpnes."},
+    "module": {"required": false, "reason": "Samme vareavsnitt, ordre og datakontrakt."},
+    "architecture": {"required": false, "reason": "Avgrenset visningsendring."},
+    "setup": {"required": false, "reason": "Ingen migrering eller konfigurasjon."}
+  }
+}
