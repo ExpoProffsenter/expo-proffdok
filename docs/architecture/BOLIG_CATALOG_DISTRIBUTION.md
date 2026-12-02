@@ -24,3 +24,9 @@ Prosjektets avsnittsrekkefølge lagres med egen revisjon på den felles tilvalgs
 ## Lesende valgark for boligen
 
 `bolig_resident_portal` støtter lesingen `choice_sheet` for prosjektleder og interne lesere i prosjektfirmaet. Den avviser supportøkter og boliger utenfor aktivt prosjekt. En aktiv publisert meny bruker de fryste tilbudene, med boligspesifikke tillegg. Uten aktiv meny gjenbruker utskriften den samme beregningen som klargjøring av en distribuert meny, inkludert grunnpakkefradrag, inkluderte alternativer og pris per bolig. Den private forhåndsvisningen har ingen skrivegren. Utskriftsdata inneholder ingen kontaktopplysninger, meldinger eller lenke. Profil og logo hentes via eksisterende firmaprofiltjeneste. Ved tilbakeføring kan klienten rulles tilbake uten endringer i eksisterende portaler eller bestillinger.
+
+## Gyldighet og innsyn i bestillingshjelpen
+
+Portalens serverlagrede utløp tar hensyn til boligens bestillingsfrist, planlagte overtakelsesaktivitet og dato for faktisk overtakelse i boligens overtakelsesvurdering. Planaktiviteter med navn «Overtakelse» eller «Overtagelse» (også med «Planlagt» foran) identifiseres som milepæl. Frist for portaltilgang regnes med norsk kalender og dekker sju hele dager etter overtakelsen. Utløp kan forlenges for aktive lenker uten å endre lenkens token. Tilbakekalte og utløpte lenker reaktiveres ikke automatisk. Bekreftelse og kladd bruker bestillingsfrist som før.
+
+Bestillingshjelp validerer eksisterende supportøkt og krever samsvar med prosjektfirmaet. Gjeldende selskap, prosjekt, bolig og rettigheter sjekkes på samme måte som i egne økter. Support tillater bare serverhandlingen get og returnerer read_only. Ingen støttehandling kan lagre kladd, endre priser, publisere varer eller bekrefte en bestilling.

@@ -167,3 +167,9 @@ Beboeren kan folde sammen avsnitt og underavsnitt ved å trykke på avsnittsnavn
 «Lagre valg til senere» deler avkrysningene for den valgte boligen mellom beboerlenken og bestillingshjelpen. Lagringen registrerer ingen bestilling og sender ingen e-post. En nyere lagring må åpnes før en eldre enhet kan erstatte den eller bestille. Åpne valg beholdes når menyen justeres, men beboeren må kontrollere tilgjengelige varer og priser på nytt. Etter bekreftelse vises den låste bestillingen.
 
 Bestillingspåminnelser kan aktiveres per prosjekt etter QA og godkjent utsendingsoppsett. De sendes én gang per bolig og frist til kontaktens registrerte e-post to kalenderdager før fristen i norsk tid. De krever aktiv beboerlenke og at boligen mangler en bekreftet bestilling. Meldingen ber beboeren åpne invitasjonen de allerede har fått; portallenken lagres ikke på nytt. Alle prosjekter starter med påminnelsene av.
+
+## Gyldighet for beboerlenker og innsyn fra support
+
+Klargjøring og fornyelse viser beregnet gyldighetsdato, bolig og mottaker. Ved fornyelse erstatter opprettelsen den gamle lenken. Utsending gjøres i neste steg. Grunnpakke og tilvalg kan åpnes ved behov i dialogen.
+
+Tilgang varer minst 30 dager ved opprettelse, minst gjennom bestillingsfristen og minst sju kalenderdager etter boligens planlagte eller registrerte overtakelse. Endringer i plan, faktisk overtakelse eller bestillingsfrist kan forlenge en aktiv lenke. Utløpte og tilbakekalte lenker åpnes gjennom ordinær fornyelse. Bestillingsfristen styrer fortsatt når beboeren kan endre og bekrefte valg. Validert supportøkt kan åpne bestillingshjelpen skrivebeskyttet med samme firma- og boligkontroll som vanlig.

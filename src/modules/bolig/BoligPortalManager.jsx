@@ -1,3 +1,4 @@
+import "./boligResidentInvitationDialog.css";
 import "./boligDirectConfirmation.css";
 import Preview from "./BoligPortalPreview.jsx";
 import AssistedOrder from "./BoligAssistedOrder.jsx";
@@ -230,6 +231,7 @@ export default function BoligPortalManager({
     setInvite({
       token: reminder ? null : newResidentToken(),
       reminder,
+      renewal: Boolean(data.portal && !data.portal.revoked),
       combine_base_id: data.portal?.combine_base_id || null,
       revision: data.revision,
     });
@@ -253,6 +255,10 @@ export default function BoligPortalManager({
       ? draft.url
       : "";
   const link = invite?.token ? portalUrl(invite.token) : currentUrl;
+  const inviteOffers = (invite?.published ? data?.portal?.offers : data?.portal?.offers_draft) || [];
+  const inviteBase = invite?.published ? data?.portal?.combine_base_id : invite?.combine_base_id;
+  const includedOffers = inviteOffers.filter(offer => offer.id === inviteBase || offer.included_choice_key);
+  const otherOffers = inviteOffers.filter(offer => offer.id !== inviteBase && !offer.included_choice_key);
   return (
     <section
       className="bolig-commerce bolig-portal-manager"
@@ -750,9 +756,10 @@ export default function BoligPortalManager({
           title={
             invite.reminder
               ? "Påminnelse til beboeren"
-              : "Invitasjon til beboerportalen"
+              : invite.renewal && !invite.published ? "Forny beboerlenke" : "Invitasjon til beboerportalen"
           }
           busy={busy || mailBusy}
+          className="bolig-resident-invitation-dialog"
           onClose={() => setInvite(null)}
         >
           {!invite.published &&
@@ -764,37 +771,44 @@ export default function BoligPortalManager({
               </p>
             )}
           {error && <p role="alert">{error}</p>}
-          <p>
-            Mottaker:{" "}
-            <strong>
-              {data.contact.name} · {data.contact.email}
-            </strong>
-          </p>
-          {!invite.published && (
-            <p>
-              {invite.reminder
-                ? "Send påminnelsen på e-post her, eller kopier teksten og del den selv."
-                : "En ny lenke er gyldig i 30 dager og erstatter tidligere portaltilgang. Gjennomgå valgmulighetene før du lager lenken."}
-            </p>
-          )}
-          {!invite.reminder &&
-            (invite.published
-              ? data.portal?.offers || []
-              : data.portal?.offers_draft || []
-            ).map((o) => (
-              <p key={o.id}>
-                {o.title} · {money(o.total_cents)} inkl. mva.
-              </p>
-            ))}
+          <dl className="bolig-invitation-facts">
+            <div><dt>Bolig</dt><dd>{[unit.number, unit.address].filter(Boolean).join(" · ")}</dd></div>
+            <div><dt>Mottaker</dt><dd><strong>{data.contact.name}</strong><br/>{data.contact.email}</dd></div>
+            {!invite.reminder && (invite.published ? data.portal?.expires_at : data.new_link_expires_at) &&
+              <div><dt>Gyldig til</dt><dd>{portalStamp(invite.published ? data.portal.expires_at : data.new_link_expires_at)}</dd></div>}
+          </dl>
+          {!invite.published && <p className="bolig-invitation-note">
+            {invite.reminder
+              ? "Send påminnelsen på e-post her, eller kopier teksten."
+              : invite.renewal
+                ? "Den gamle lenken slutter å virke når du oppretter den nye. Du sender den nye lenken i neste steg."
+                : "Kontroller mottaker og valgmuligheter. Du sender lenken i neste steg."}
+          </p>}
+          {!invite.reminder && inviteOffers.length > 0 && <details className="bolig-invitation-details">
+            <summary>Se grunnpakke og tilvalg · {inviteOffers.length} valg</summary>
+            {includedOffers.length > 0 && <section>
+              <h3>Inkludert i grunnpakken</h3>
+              <ul>{includedOffers.map(o => <li key={o.id}>{o.title}</li>)}</ul>
+            </section>}
+            {otherOffers.length > 0 && <section>
+              <h3>{inviteBase ? "Tilvalg" : "Pakkeløsninger"}</h3>
+              <ul>{otherOffers.map(o => <li key={o.id}><span>{o.title}</span><strong>{money(o.total_cents)} inkl. mva.</strong></li>)}</ul>
+            </section>}
+          </details>}
           {!invite.published && (
             <>
-              {!invite.reminder && <label>Hvordan skal beboeren velge?
+              {!invite.reminder && <details className="bolig-invitation-details">
+                <summary>Valgmåte</summary>
+                <label>Hvordan skal beboeren velge?
                 <select value={invite.combine_base_id || ''} onChange={e=>{setReviewed(false);setInvite({...invite,combine_base_id:e.target.value});}}>
                   <option value="">Ett ferdig pakkealternativ</option>
                   {(data.portal?.offers_draft||[]).filter(o=>Number(o.total_cents)===0).map(o=><option key={o.id} value={o.id}>Kombiner tilvalg – grunnpakke: {o.title}</option>)}
                 </select>
                 <small>Ved kombinering beholdes grunnpakken. Beboeren kan kombinere de delte tilvalgspakkene. Legg nødvendig montering i samme tilvalgspakke. Uforenlige erstatninger sperres automatisk.</small>
-              </label>}
+              </label>
+              </details>}
+              <details className="bolig-invitation-details" open={invite.reminder || undefined}>
+                <summary>Forhåndsvis invitasjonstekst</summary>
               <label>
                 Forhåndsvisning
                 <textarea
@@ -808,6 +822,8 @@ export default function BoligPortalManager({
                   )}
                 />
               </label>
+              </details>
+              <div className="bolig-invitation-actions">
               {!invite.reminder && (
                 <label className="bolig-commerce-check">
                   <input
@@ -853,9 +869,10 @@ export default function BoligPortalManager({
                     })
                   }
                 >
-                  Lag portaltilgang
+                  {invite.renewal ? "Opprett ny lenke" : "Lag portaltilgang"}
                 </button>
               )}
+              </div>
             </>
           )}
           {(invite.reminder || invite.published) &&
