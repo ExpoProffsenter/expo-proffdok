@@ -4,13 +4,13 @@ Prosjektleder og Expo skal kunne endre ferdig pristillegg på én bolig ved utvi
 
 ## Standardpris inkl. mva.
 
-15 m² vegg med 2 250 kr i grunnfratrekk og 3 m² gulv med 435 kr i grunnfratrekk. Fratrekkene gjelder én gang per flate. Tabellen bygger på de eksisterende Yacht-prisene i prosjektkatalogen, som har 10 % flisrabatt.
+15 m² vegg med 2 250 kr i grunnfratrekk og 3 m² gulv med 435 kr i grunnfratrekk. Fratrekkene gjelder én gang per flate. Tabellen bygger på de eksisterende Yacht-prisene i prosjektkatalogen, som har 10 % flisrabatt. Pristillegget for hver variant rundes opp til nærmeste hele krone.
 
 | Format | Pris per m² | Vegg | Gulv |
 | --- | ---: | ---: | ---: |
-| 60 × 60 | 719,10 kr | 8 536,50 kr | 1 722,30 kr |
-| 30 × 30 | 764,10 kr | 9 211,50 kr | 1 857,30 kr |
-| 5 × 5 mosaikk | 2 241,00 kr | 31 365,00 kr | 6 288,00 kr |
+| 60 × 60 | 719,10 kr | 8 537 kr | 1 723 kr |
+| 30 × 30 | 764,10 kr | 9 212 kr | 1 858 kr |
+| 5 × 5 mosaikk | 2 241,00 kr | 31 365 kr | 6 288 kr |
 
 ## Utrulling
 

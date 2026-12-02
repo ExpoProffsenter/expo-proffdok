@@ -26,7 +26,7 @@ begin
    area:=case surface when 'vegg' then 15 else 3 end;
    key_name:=case surface when 'vegg' then 'grunn-10' else 'grunn-11' end;
    payload:=jsonb_set(jsonb_set(jsonb_set(item,'{sections,0,name}','"Expo / Fliser"'),'{lines,0,quantity}',to_jsonb(area)),'{lines,0,name}',to_jsonb((item#>>'{lines,0,name}')||' – '||surface))||jsonb_build_object(
-    'name',(item->>'name')||' – '||surface,'quantity',area,'price_cents',area*(wanted->>1)::bigint,'replace_key',key_name,'deduct_base',true);
+    'name',(item->>'name')||' – '||surface,'quantity',area,'price_cents',((area*(wanted->>1)::bigint+99)/100)*100,'replace_key',key_name,'deduct_base',true);
    if surface='gulv' then payload:=payload-'id';end if;
    state:=public.bolig_catalog(r.company_id,r.id,'option',(state->>'revision')::bigint,payload);
   end loop;
@@ -35,7 +35,7 @@ begin
  select md5(jsonb_agg(to_jsonb(o) order by o.id)::text) into after_other from bolig_private.options o where o.root_id=r.id and o.name not like 'FlisLab Yacht %';
  if after_other is distinct from before_other or exists(
   select 1 from jsonb_array_elements(rows) a cross join (values ('vegg','grunn-10',15),('gulv','grunn-11',3)) targets(name,base_key,area_m2)
-  where (select count(*) from bolig_private.options o where o.root_id=r.id and not o.archived and o.sku=a->>0 and o.name=(a->>2)||' – '||targets.name and o.replace_key=targets.base_key and o.deduct_base and o.price_cents=targets.area_m2*(a->>1)::bigint and o.quantity=targets.area_m2 and o.sections#>>'{0,name}'='Expo / Fliser') <> 1
+  where (select count(*) from bolig_private.options o where o.root_id=r.id and not o.archived and o.sku=a->>0 and o.name=(a->>2)||' – '||targets.name and o.replace_key=targets.base_key and o.deduct_base and o.price_cents=((targets.area_m2*(a->>1)::bigint+99)/100)*100 and o.quantity=targets.area_m2 and o.sections#>>'{0,name}'='Expo / Fliser') <> 1
  ) then raise exception 'Yacht variant verification failed';end if;
 end $yacht$;
 select count(*) as yacht_variants, count(*) filter (where o.replace_key='grunn-10') as wall, count(*) filter (where o.replace_key='grunn-11') as floor from bolig_private.options o where o.root_id=nullif(current_setting('app.yacht_target_root',true),'')::uuid and not o.archived and o.name like 'FlisLab Yacht %';
