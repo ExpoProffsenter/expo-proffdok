@@ -76,7 +76,9 @@ try{
  assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");
  assert(!check("Elektro"),"Locked choices remain unavailable");
  state.choice_locked=false;
- state.offers[0].goods.push({key:"common/floor",name:"Prosjektflis gulv",quantity:1,unit:"post"});
+ state.offers[0].goods[0].section_name="Flis og gulv";
+ state.offers[0].goods.push({key:"common/floor",name:"Prosjektflis gulv",quantity:1,unit:"post",section_name:"Flis og gulv"});
+ state.offers[0].goods.push({key:"common/wc",name:"Vegghengt toalett",quantity:1,unit:"stk",image_url:"https://qa.invalid/toilet.jpg"});
  const included=(id,key,name)=>({id,title:name,included_choice_key:"common/"+key,total_cents:0,
    price_details:[{id:"common/"+id,name,replace_key:key,price_cents:0,deduction_cents:0,net_cents:0,included_choice:true}],
    goods:[{key:"common/"+id,name,quantity:1,unit:"post"}]});
@@ -85,6 +87,15 @@ try{
  w.__key="included";
  await act(()=>w.__render());
  assert.equal(w.document.querySelectorAll(".bolig-choice-base input[type=radio]").length,3);
+ const baseBlock=w.document.querySelector(".bolig-choice-base");
+ const tiles=baseBlock.querySelector('[aria-label="Flis"]');
+ assert.equal(tiles.querySelectorAll('input[type="radio"]').length,3);
+ assert(baseBlock.querySelector('.bolig-choice-base-images img[alt="Vegghengt toalett"]'));
+ const fixed=baseBlock.querySelector(".bolig-base-fixed-goods");
+ assert(fixed.compareDocumentPosition(tiles) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+ assert(fixed.textContent.includes("1 øvrige varer"));
+ assert(fixed.textContent.includes("Vegghengt toalett"));
+ assert(!fixed.textContent.includes("Hvit grunnflis"));
  assert(![...w.document.querySelectorAll(".bolig-choice-section")].some(section=>section.textContent.includes("Hvit grunnflis")));
  assert(!button("Se over valget"),"A resident must choose each applicable included line");
  await act(()=>check("Hvit grunnflis").click());

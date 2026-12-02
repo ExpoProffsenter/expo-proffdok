@@ -20,9 +20,16 @@
 .bolig-choice-intro h3{margin:0 0 8px}
 .bolig-choice-intro p{margin:6px 0}
 
+.bolig-included-section {
+  margin-top: 1rem;
+}
+.bolig-included-section > h4 {
+  margin: 0 0 0.65rem;
+  color: #214d48;
+}
 .bolig-included-choices {
   min-inline-size: 0;
-  margin: 1rem 0;
+  margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border, #c5d4cf);
   border-radius: 0.75rem;
@@ -31,8 +38,15 @@
   padding: 0 0.3rem;
   font-weight: 700;
 }
-.bolig-included-choices label {
-  margin: 0.15rem 0;
+.bolig-resident-card .bolig-included-choices .bolig-portal-choice {
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.3;
+  min-height: 36px;
+  overflow-wrap: anywhere;
 }
 
 .bolig-choice-subsection > h4 {
