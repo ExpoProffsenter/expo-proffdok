@@ -30,7 +30,7 @@ export const BOLIG_HELP_TOPICS = [
   )},
 
   {id:"resident-project-documents",group:"packages",title:"Del felles dokumenter med beboerne",body:(
-    <><p>Åpne «Oppsett», velg «Bygg og boliger» og trykk «Felles dokumenter til beboere». Velg en PDF på inntil 5 MB og trykk «Publiser til alle boliger». Beboerne finner den under «Dokumenter» på den vanlige lenken sin.</p>
+    <><p>Åpne «Oppsett», velg «Bygg og boliger» og trykk «Felles dokumenter til beboere». Velg én eller flere PDF-er på inntil 10 MB per fil. Juster dokumentnavnene ved behov og trykk «Publiser til alle boliger». Beboerne finner filene under «Dokumenter» på den vanlige lenken sin. Publisering av dokumentene sender ingen varsler.</p>
     <p>Hvis du la inn feil fil, bruk «Fjern fra portalen». Da kan beboerne ikke lenger laste den ned fra portalen. Legg inn riktig fil på samme sted.</p></>
   )},
 ];

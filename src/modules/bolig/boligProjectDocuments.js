@@ -1,6 +1,6 @@
 import { getAppSupabaseClient } from "../access/appSupabaseClientRegistry.js";
 
-export const MAX_PROJECT_PDF_BYTES = 5 * 1024 * 1024;
+export const MAX_PROJECT_PDF_BYTES = 10 * 1024 * 1024;
 
 export async function projectDocumentRpc(context, rootId, action, fields = {}) {
   const client = getAppSupabaseClient();
@@ -19,7 +19,7 @@ export async function projectDocumentRpc(context, rootId, action, fields = {}) {
 
 export function readProjectPdf(file) {
   if (!file?.name.toLowerCase().endsWith(".pdf") || file.size > MAX_PROJECT_PDF_BYTES) {
-    return Promise.reject(Error("Velg en PDF på inntil 5 MB."));
+    return Promise.reject(Error("Velg en PDF på inntil 10 MB."));
   }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
