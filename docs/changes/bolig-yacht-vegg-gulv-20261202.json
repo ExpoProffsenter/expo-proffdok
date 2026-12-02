@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Yacht for vegg og gulv med justerbar boligpris",
+  "change": "Vegg- og gulvvarianter erstatter hver sin grunnflis. I en åpen boligmeny kan prosjektleder og butikkansatte med tilgang endre Yacht-pristillegget for én bolig. En delt tilvalgspakke kan publisere opptil 150 tilvalg.",
+  "verification": "Boligdatabasetesten dekker 130 felles tilvalg, to flater for samme varenummer, fratrekkene, prisendring for begge rollene, tilgangsavslag og prisen ved fornyelse av lenke. Nettlesertesten bruker prisdialogen før assistert bestilling.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser hvor ansatte endrer prisen for boligen."},
+    "module": {"required": true, "reason": "Forklarer standardareal, endrede priser og låste bestillinger."},
+    "architecture": {"required": true, "reason": "Prisen festes til utgaven gjennom eksisterende boligmeny og assistert bestilling."},
+    "setup": {"required": false, "reason": "De to versjonerte boligdatabasemigreringene installeres før appen."}
+  }
+}

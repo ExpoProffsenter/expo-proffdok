@@ -6,6 +6,7 @@ import {agreementMoney as money} from "./boligCommerceCore.js";
 import {collaborationRpc} from "./boligCollaborationClient.js";
 import "./boligPortalPresentation.css";
 import {readBoligImage} from "./boligImages.js";
+import {signedCents} from "./boligCustomizationClient.js";
 
 const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
 
@@ -16,6 +17,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(null);
+  const [priceEdit, setPriceEdit] = useState(null);
   const live = useRef(false);
   const sending = useRef(false);
   const version = useRef(null);
@@ -66,6 +68,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
           const ids = prior?.snapshot.selected_offer_ids ?? [];
           setDraft({...initialDraft, name: prior?.accepted_name ?? "", offer_ids: ids, offer_id: ids[0] ?? ""});
           setReview(false);
+          setPriceEdit(null);
           version.current = nextVersion;
         }
         setData(next);
@@ -99,6 +102,46 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const closed = portal?.choices_closed || (portal?.choice_deadline_at && Date.now() >= Date.parse(portal.choice_deadline_at));
   const confirmReady = !!selected && !selected.conflict && !!portal && !portal.choice_locked && !closed &&
     draft.confirmed && draft.name.trim().length >= 2 && !!(data.employee_name || draft.staff_name.trim().length >= 2);
+
+  const yachtOffers = portal?.combine_base_id ? portal.offers.filter(offer =>
+    offer.title.startsWith("FlisLab Yacht ") && offer.price_details?.length === 1 &&
+    ["grunn-10", "grunn-11"].includes(offer.price_details[0].replace_key) &&
+    offer.goods.some(good => good.section_name === "Expo / Fliser")
+  ) : [];
+
+  async function saveYachtPrice() {
+    if (sending.current || !priceEdit?.offerId) return;
+    let netCents;
+    try {
+      netCents = signedCents(priceEdit.amount);
+      if (netCents < 0) throw Error("Skriv inn et pristillegg på 0 kr eller mer.");
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await send("yacht_price", {
+        offer_id: priceEdit.offerId, net_cents: netCents,
+        menu_version: portal.menu_version, changes_revision: portal.changes_revision,
+      });
+      if (!live.current) return;
+      version.current = [next.portal.menu_version, next.portal.changes_revision].join("/");
+      setData(next);
+      setDraft(current => ({...current, confirmed: false}));
+      setReview(false);
+      setPriceEdit(null);
+    } catch (err) {
+      if (!live.current) return;
+      setError(err.message);
+      if (err.code === "42501") setData(null);
+    } finally {
+      sending.current = false;
+      if (live.current) setBusy(false);
+    }
+  }
 
   async function confirm() {
     if (sending.current || !portal || (!pending && !confirmReady)) return;
@@ -161,9 +204,32 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             <button type="submit" disabled={busy || (!pending && !confirmReady)}>{pending && !busy ? "Prøv å bekrefte igjen" : "Bekreft på vegne av beboeren"}</button>
           </form>
         </section> : <>
+          {yachtOffers.length > 0 && (priceEdit ? <form className="bolig-portal-info" onSubmit={event => {
+            event.preventDefault();
+            saveYachtPrice();
+          }}>
+            <h3>Endre Yacht-pris for bolig {unit.number}</h3>
+            <label>Yacht-tilvalg
+              <select required value={priceEdit.offerId} disabled={busy} onChange={event => {
+                const offer = yachtOffers.find(item => item.id === event.target.value);
+                setPriceEdit({offerId: offer?.id || "", amount: offer ? String(offer.total_cents / 100).replace(".", ",") : ""});
+              }}>
+                <option value="">Velg vegg- eller gulvflis</option>
+                {yachtOffers.map(offer => <option key={offer.id} value={offer.id}>{offer.title}</option>)}
+              </select>
+            </label>
+            {priceEdit.offerId && <label>Nytt pristillegg for boligen (kr inkl. mva.)
+              <input required inputMode="decimal" value={priceEdit.amount} disabled={busy}
+                onChange={event => setPriceEdit({...priceEdit, amount: event.target.value})}/>
+            </label>}
+            <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
+            <button type="submit" disabled={busy || !priceEdit.offerId}>Lagre for denne boligen</button>
+          </form> : <button type="button" disabled={busy} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
+            Endre Yacht-pris for denne boligen
+          </button>)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
           {selected?.conflict && <p role="alert">{selected.conflict}</p>}
-          {selected && !selected.conflict && <button type="button" onClick={() => setReview(true)}>Se over valget</button>}
+          {selected && !selected.conflict && <button type="button" disabled={busy || !!priceEdit} onClick={() => setReview(true)}>Se over valget</button>}
         </>}
       </>}
     </div></div>

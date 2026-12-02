@@ -141,3 +141,5 @@ Prosjektleder kan skrive ett alternativ per linje under «Inkluderte alternative
 ### Underavsnitt i Expo
 
 I den felles tilvalgspakken kan prosjektleder velge en eksisterende gruppe fra nedtrekkslisten «Underavsnitt i Expo». Velg «Opprett nytt underavsnitt» og skriv inn navnet for å opprette en gruppe når varen lagres. Gruppen kan deretter velges på andre Expo-varer. Velg «Direkte under Expo» for en vare uten underavsnitt. Eksisterende beboermenyer viser ny gruppering neste gang de klargjøres.
+
+For Aamodthagen ligger Yacht-veggflis og Yacht-gulvflis under «Fliser». Hver flate kan erstatte sin egen grunnflis og får sitt eget grunnpakkefradrag. Standardprisene bygger på 15 m² vegg og 3 m² gulv. Etter at boligmenyen er publisert, kan prosjektleder og butikkansatte med prosjekttilgang åpne «Hjelp beboeren med bestilling», velge «Endre Yacht-pris for denne boligen» og lagre nytt pristillegg inkl. mva. for én variant. Prisen oppdateres på beboerlenken med en gang. En låst bestilling må åpnes før du kan justere prisen.
