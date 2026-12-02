@@ -381,5 +381,49 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq(state.packages.find(entry => entry.id===base).lines.some(line => line.key==="servant"), false);
   await anon();
   eq((await resident(tokens[0])).confirmation.snapshot.total_cents, 27000, "An already confirmed option survives catalog deletion");
+  await db.exec("reset role");
+  await db.exec(await fs.readFile("supabase/migrations/20261203204000_bolig_resident_choice_sheet.sql", "utf8"));
+  await actor(manager);
+  const printPortal = (company, projectId, unitId, action = "choice_sheet") =>
+    rpc("select public.bolig_resident_portal($1,$2,$3,$4,'{}') v", [company, projectId, unitId, action]);
+  const publishedSheet = (await printPortal(firm, root, b)).sheet;
+  eq(publishedSheet.offers.map(o => [o.title, o.total_cents]),
+    menuAfterReorder.offers.map(o => [o.title, o.total_cents]), "Paper uses the approved published prices and store additions");
+  eq(publishedSheet.choice_section_order, order);
+  eq(Object.keys(publishedSheet).sort(), ["address","choice_section_order","combine_base_id","deadline","number","offers","project"]);
+
+  const paper = await call("create_plan", null, null, {
+    request_id: nextId(), title: "Papirvalg uten e-post eller lenke", reference: "QA-PAPER",
+    buildings: [{name:"Bygg B", building_type:"multi", address:"QA 2", house_floors:1,
+      entrances:[{address:"QA 2",counts:[1]}]}],
+  });
+  const paperRoot = paper.root.id;
+  const paperUnit = paper.units[0].id;
+  const paperCatalog = (action, revision, input) =>
+    rpc("select public.bolig_catalog($1,$2,$3,$4,$5) v", [firm,paperRoot,action,revision,input]);
+  const paperBase = await paperCatalog("package", 0, {name:"Grunnpakke på papir",
+    lines:[{...line("grunn-10","Standard veggflis",225000),included_choices:["Vegg A","Vegg B"]}],
+    unit_ids:[paperUnit]});
+  const withOption = await paperCatalog("option", paperBase.revision, {name:"Tilvalgsflis",
+    price_cents:305000,quantity:1,unit:"stk",replace_key:"grunn-10",deduct_base:true});
+  await paperCatalog("choice_package", withOption.revision, {unit_ids:[paperUnit]});
+  const paperView = (await printPortal(firm,paperRoot,paperUnit)).sheet;
+  eq(paperView.address,"QA 2");
+  eq(paperView.offers.map(o=>[o.title,o.total_cents]), [["Grunnpakke på papir",0],["Vegg A",0],["Vegg B",0],["Tilvalgsflis",80000]]);
+  eq(paperView.offers.filter(o=>o.included_choice_key).length,2);
+  eq((await printPortal(firm,paperRoot,paperUnit,"get")).portal,null,"Printing makes no portal, invitation or draft");
+  await db.exec("reset role");
+  await db.query("update bolig_private.member_access set access_role='reader' where company_id=$1 and user_id=$2",[firm,reader]);
+  await db.query("update public.profiles set deactivated=false where id=$1",[reader]);
+  await actor(reader);
+  eq((await printPortal(firm,paperRoot,paperUnit)).sheet.offers.map(o=>o.title),paperView.offers.map(o=>o.title));
+  await rejects(() => printPortal(firm,paperRoot,b), "42501");
+  await actor(outsider,other);
+  await rejects(() => printPortal(other,paperRoot,paperUnit), "42501");
+  await anon();
+  await rejects(() => printPortal(firm,paperRoot,paperUnit), "42501");
+  await db.exec("reset role");
+  await db.query("update bolig_private.member_access set access_role=$3 where company_id=$1 and user_id=$2",[firm,reader,roleBeforeAssistance]);
+  await db.query("update public.profiles set deactivated=$2 where id=$1",[reader,readerProfile.deactivated]);
   await actor(manager);
 }

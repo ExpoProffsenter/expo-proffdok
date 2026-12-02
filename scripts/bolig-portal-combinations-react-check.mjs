@@ -96,7 +96,7 @@ try{
  await act(()=>w.__render());
  assert.equal(w.document.querySelectorAll(".bolig-choice-base input[type=radio]").length,3);
  const baseBlock=w.document.querySelector(".bolig-choice-base");
- const tiles=baseBlock.querySelector('[aria-label="Flis"]');
+ const tiles=baseBlock.querySelector('[aria-label="Velg alternative grunnpakkefliser"]');
  assert.equal(tiles.querySelectorAll('input[type="radio"]').length,3);
  assert(baseBlock.querySelector('.bolig-choice-base-images img[alt="Vegghengt toalett"]'));
  const fixed=baseBlock.querySelector(".bolig-base-fixed-goods");

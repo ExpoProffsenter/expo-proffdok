@@ -1,3 +1,4 @@
+import { buildResidentChoiceSheet } from "../src/modules/bolig/boligResidentChoiceSheet.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -245,6 +246,28 @@ await assert.rejects(
 );
 checks++;
 eq(saved, 2, "Changed member prevents download of entire common notice");
+const sheetPath = "/tmp/bolig-pilot-valgark.pdf";
+const baseOffer = {id:"base", title:"Grunnpakke", goods:[
+  {key:"wall",name:"Prosjektflis vegg",quantity:1,unit:"post"},
+  {key:"sink",name:"Servant",quantity:1,unit:"stk"},
+]};
+const paper = buildResidentChoiceSheet(JsPDF, {
+  profile: {companyName:"QA Rørlegger"},
+  logo: `data:image/png;base64,${fs.readFileSync("public/expo-logo.png").toString("base64")}`,
+  sheet: {project:"QA Boligprosjekt",number:"H0101",address:"QA 2",deadline:"2027-07-18T10:00:00Z",
+    combine_base_id:"base", offers:[baseOffer,
+      {id:"wall-choice",title:"Grå grunnflis",goods:[],included_choice_key:"wall",total_cents:0},
+      ...Array.from({length:53}, (_,x)=>({id:`opt-${x}`,title:`Yacht flis alternativ ${x}`,total_cents:185800,
+        goods:[{key:`good-${x}`,name:`Yacht flis alternativ ${x}`,sku:"91601",quantity:3,unit:"m²",section_name:"Expo / Fliser"}]}))]},
+});
+fs.writeFileSync(sheetPath, Buffer.from(paper.output("arraybuffer")));
+const printText = execFileSync("pdftotext", ["-layout",sheetPath,"-"], {encoding:"utf8"});
+for (const phrase of ["H0101","QA Boligprosjekt","Grå grunnflis","Servant","18.07.2027","12:00","91601","1 858,00","Yacht flis alternativ 52"]) {
+  eq(printText.replace(/\s/g," ").includes(phrase), true, phrase);
+}
+eq(paper.getNumberOfPages()>1,true,"Choice sheet flows across A4 pages");
+eq(String(paper.output()).includes("/Subtype /Image"),true,"Choice sheet embeds the company logo");
+eq((printText.match(/Valgark for gjennomgang/g)||[]).length,paper.getNumberOfPages());
 console.log(
   `PASS resident notice PDF: ${checks} assertions; actual text/privacy/pagination/draft, fresh read, changed plan, scope and revoked access. ${path}`,
 );

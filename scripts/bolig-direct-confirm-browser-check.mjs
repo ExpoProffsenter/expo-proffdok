@@ -26,7 +26,11 @@ window.fetch=async(url,options)=>{const b=JSON.parse(options.body);window.__call
  }
  return {ok:true,json:async()=>structuredClone(window.__state)};};
 const managerDocuments=[];let loseDocument=true;
-window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_pdf,...request}=b;window.__calls.push({name,...request,pdfLength:p_pdf?.length});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='bolig_project_resident_documents'){
+window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_pdf,...request}=b;window.__calls.push({name,...request,pdfLength:p_pdf?.length});if(window.__deny)return {data:null,error:{code:'42501',message:'Tilgangen er tilbakekalt'}};if(name==='work_profile_company_profile')return {data:{companyId:context.company_id,companyName:'QA AS',logoUrl:'https://qa.invalid/product.png'}};
+ if(b.p_action==='choice_sheet')return {data:{context,root_id:'root',unit_id:'unit',sheet:{
+  project:'QA Boligprosjekt',number:'H0101',address:'QA gate 7',deadline:'2027-12-02T11:00:00Z',
+  combine_base_id:window.__state.combine_base_id,offers:structuredClone(window.__state.offers)}}};
+ if(name==='bolig_project_resident_documents'){
  if(b.p_action==='publish'){
   if(!managerDocuments.some(d=>d.id===b.p_document_id))managerDocuments.push({id:b.p_document_id,title:b.p_title});
   if(loseDocument&&b.p_title==='Fremdrift'){loseDocument=false;throw Error('Mistet svar fra opplastingen');}
@@ -65,7 +69,17 @@ try{
  const output=(Array.isArray(bundle)?bundle[0]:bundle).output,js=output.find(f=>f.type==='chunk').code,css=output.filter(f=>f.fileName.endsWith('.css')).map(f=>f.source).join('\n');
  server=http.createServer((req,res)=>{res.setHeader('Content-Type',req.url.startsWith('/app.js')?'application/javascript':'text/html');res.end(req.url.startsWith('/app.js')?js:'<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script src="/app.js"></script></html>');});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
- const context=await browser.newContext({viewport:{width:390,height:844}});await context.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1')?route.continue():route.request().url()==='https://qa.invalid/product.png'?route.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(root,'public/expo-logo.png'))}):route.abort());
+ const context=await browser.newContext({viewport:{width:390,height:844}});await context.route('**/*',route=>{
+  const url=route.request().url();
+  if(url.startsWith('http://127.0.0.1'))return route.continue();
+  const headers={'Access-Control-Allow-Origin':'*'};
+  if(url==='https://qa.invalid/product.png')return route.fulfill({headers,contentType:'image/png',body:fs.readFileSync(path.join(root,'public/expo-logo.png'))});
+  if(url==='https://esm.sh/jspdf@2.5.1') {
+   const umd=fs.readFileSync(new URL('./qa/node_modules/jspdf/dist/jspdf.umd.min.js',import.meta.url),'utf8');
+   return route.fulfill({headers,contentType:'application/javascript',body:umd+'\nexport const jsPDF=globalThis.jspdf.jsPDF;'});
+  }
+  return route.abort();
+ });
  page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const url='http://127.0.0.1:'+server.address().port;await page.goto(url+'/#portal='+'a'.repeat(64));await page.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();
  await page.getByRole('button',{name:'Dokumenter',exact:true}).click();
@@ -140,6 +154,17 @@ try{
  await page.emulateMedia({media:'screen'});
  // Read-only preview uses identical page component in an isolated document.
  await page.evaluate(()=>window.__show('manager'));await page.getByRole('heading',{name:'Beboerens bestilling',exact:true}).waitFor();eq(await page.locator('.bolig-direct-confirmation-panel').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true,'Actual internal style stack: confirmation panel has no overflow');eq(await page.getByText('Innsendte valg går til gjennomgang',{exact:false}).count(),0,'Old double-check instruction is gone');eq(await page.evaluate(()=>window.__unitStatus({}, {resident_confirmed:true,resident_choice_locked:true,catalog_changed:true}, 'choice').label),'Bekreftet og låst');await page.getByRole('button',{name:'Se som beboer',exact:true}).click();const frame=page.frameLocator('iframe[title="Beboerens portal – skrivebeskyttet"]');await frame.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).waitFor();eq(await frame.getByRole('button',{name:'Skriv ut bestillingsbekreftelse'}).isDisabled(),true);eq(await frame.getByText('QA gate 7',{exact:true}).first().isVisible(),true);
+ await page.getByRole('button',{name:'Lukk se som beboer',exact:true}).click();
+ const paperDownload=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Skriv ut grunnpakke og tilvalg',exact:true}).click();
+ const downloadedPaper=await paperDownload;
+ eq(downloadedPaper.suggestedFilename(),'Grunnpakke og tilvalg - bolig H0101.pdf');
+ const paperPath=path.join(tmp,'choice-sheet.pdf');
+ await downloadedPaper.saveAs(paperPath);
+ eq(execFileSync('pdftotext',[paperPath,'-'],{encoding:'utf8'}).includes('QA Boligprosjekt'),true);
+ eq(execFileSync('pdfimages',['-list',paperPath],{encoding:'utf8'}).includes('image'),true,'Choice sheet embeds logo from the active company');
+ eq(await page.evaluate(()=>window.__calls.filter(call=>call.p_action==='choice_sheet').length),1);
+ await page.getByRole('button',{name:'Se som beboer',exact:true}).click();
  await frame.getByRole('button',{name:'Mine valg',exact:true}).click();const before=await page.evaluate(()=>window.__calls.length);await frame.getByRole('button',{name:'Avtaler',exact:true}).click();eq(await page.evaluate(()=>window.__calls.length),before,'Preview navigation performs no mutation');await page.screenshot({path:path.join(tmp,'manager-preview.png'),fullPage:true});
  await page.getByRole('button',{name:'Lukk se som beboer',exact:true}).click();await page.getByLabel('Ny frist for denne boligen').fill('31.02.2027');eq(await page.getByRole('button',{name:'Åpne for endringer',exact:true}).isDisabled(),true,'Invalid Norwegian calendar date cannot reopen');await page.getByLabel('Ny frist for denne boligen').fill('02.12.2027');await page.getByRole('button',{name:'Åpne for endringer',exact:true}).click();await page.getByText('Endringsfrist:',{exact:false}).waitFor();const reopen=await page.evaluate(()=>window.__calls.find(c=>c.p_action==='reopen'));eq(reopen.p_payload.deadline,'2027-12-02');eq(typeof reopen.p_payload.request_id,'string');
  // Manager may explore local choices and review, while all sends remain disabled.
@@ -206,7 +231,7 @@ try{
  eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.x===innerWidth-820 && rect.width===820;}),true,'Main app remains visible beside assistance');
  eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'Desktop assistance keeps the same control alignment and price');
  await page.setViewportSize({width:390,height:844});
- const tileGroup=assistance.locator('.bolig-included-section[aria-label="Flis"]');
+ const tileGroup=assistance.locator('.bolig-included-section[aria-label="Velg alternative grunnpakkefliser"]');
  const floorChoice=tileGroup.getByRole('radio',{name:'QA Grunnflis'});
  eq(await floorChoice.isVisible(),false,'Included tiles start folded');
  await tileGroup.locator('summary').click();

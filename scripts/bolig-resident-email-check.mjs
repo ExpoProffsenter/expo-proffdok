@@ -79,6 +79,15 @@ const eq = (a, b, m) => {
   assert.deepEqual(a, b, m);
   checks++;
 };
+for (const shared_household of [false, true]) {
+  const mail = residentLinkMail({...snapshot, shared_household}, token);
+  for (const part of [mail.html, mail.text]) {
+    eq(part.includes("Ta vare på denne e-posten."), true);
+    eq(part.includes("Lenken gjelder bare din bolig"), true);
+    eq(part.includes("Kontakt prosjektleder hvis du mister lenken."), true);
+    eq(part.includes("De registrerte eierne av samme bolig bruker samme lenke."), shared_household);
+  }
+}
 const request = (extra = {}) =>
   new Request("https://qa.invalid", {
     method: "POST",

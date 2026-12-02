@@ -20,3 +20,7 @@ Felles PDF-er lagres én gang per prosjekt i en privat tabell. Portalen får bar
 Sletting av et tilvalg går gjennom katalogens ordinære tilgangs-, låse- og revisjonskontroll. Eventuelle katalogfordelinger og prisspesifikke Yacht-overstyringer for tilvalget fjernes i samme transaksjon. Publiserte og bekreftede versjoner beholder sine lagrede varelinjer. Grunnpakker kan ikke miste en varelinje som aktive tilvalg fortsatt erstatter.
 
 Prosjektets avsnittsrekkefølge lagres med egen revisjon på den felles tilvalgspakken. Portalen leser rekkefølgen som visningsmetadata. Endringen oppretter ingen ny meny- eller bestillingsutgave.
+
+## Lesende valgark for boligen
+
+`bolig_resident_portal` støtter lesingen `choice_sheet` for prosjektleder og interne lesere i prosjektfirmaet. Den avviser supportøkter og boliger utenfor aktivt prosjekt. En aktiv publisert meny bruker de fryste tilbudene, med boligspesifikke tillegg. Uten aktiv meny gjenbruker utskriften den samme beregningen som klargjøring av en distribuert meny, inkludert grunnpakkefradrag, inkluderte alternativer og pris per bolig. Den private forhåndsvisningen har ingen skrivegren. Utskriftsdata inneholder ingen kontaktopplysninger, meldinger eller lenke. Profil og logo hentes via eksisterende firmaprofiltjeneste. Ved tilbakeføring kan klienten rulles tilbake uten endringer i eksisterende portaler eller bestillinger.

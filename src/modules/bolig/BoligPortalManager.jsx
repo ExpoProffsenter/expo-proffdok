@@ -21,6 +21,7 @@ import { agreementMoney as money } from "./boligCommerceCore.js";
 import Dialog from "./BoligEditorDialog.jsx";
 import ResidentInvitation from "./BoligResidentInvitation.jsx";
 import { PACKAGE_CHOICES_EVENT } from "./boligPackageChoicesClient.js";
+import { downloadResidentChoiceSheet } from "./boligResidentChoiceSheet.mjs";
 const parseDeadline=value=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);if(!m)return "";const iso=`${m[3]}-${m[2]}-${m[1]}`,date=new Date(iso+"T12:00:00Z");return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso?iso:"";};
 const initial = {
   title: "",
@@ -55,7 +56,9 @@ export default function BoligPortalManager({
     [preview, setPreview] = useState(false),
     [assisting, setAssisting] = useState(false),
     [reviewed, setReviewed] = useState(false),
-    [mailBusy, setMailBusy] = useState(false);
+    [mailBusy, setMailBusy] = useState(false),
+    [printing, setPrinting] = useState(false),
+    [printError, setPrintError] = useState("");
   const latest = useRef(draft),
     alive = useRef(false),
     epoch = useRef(0),
@@ -231,6 +234,20 @@ export default function BoligPortalManager({
       revision: data.revision,
     });
   };
+  const canPrint = !messagesOnly && !root.archived && context.enabled &&
+    ["manager", "reader"].includes(data?.context.role);
+  const print = async () => {
+    setPrinting(true);
+    setPrintError("");
+    const isCurrent = () => alive.current && currentScope.current === scope;
+    try {
+      await downloadResidentChoiceSheet({ context, root, unit, isCurrent });
+    } catch (e) {
+      if (isCurrent()) setPrintError(e.message);
+    } finally {
+      if (isCurrent()) setPrinting(false);
+    }
+  };
   const currentUrl =
     draft.url && draft.url_menu_version === data?.portal?.menu_version
       ? draft.url
@@ -265,6 +282,12 @@ export default function BoligPortalManager({
           {preview && data.portal && <Preview state={data.portal} onClose={()=>setPreview(false)}/>}
           {assisting && writable && <AssistedOrder context={context} root={root} unit={unit} onClose={()=>setAssisting(false)} onConfirmed={load}/>}
           <div hidden={messagesOnly}>
+            {canPrint && <div className="bolig-commerce-actions">
+              <button type="button" disabled={printing || loading || busy} onClick={print}>
+                {printing ? "Lager valgark …" : "Skriv ut grunnpakke og tilvalg"}
+              </button>
+              {printError && <p role="alert">{printError}</p>}
+            </div>}
             {data.portal?.direct_confirmation && <section className="bolig-direct-confirmation-panel">
               <h3>Beboerens bestilling</h3>
               {writable && <button type="button" disabled={disabled} onClick={()=>setPreview(true)}>Se som beboer</button>}
