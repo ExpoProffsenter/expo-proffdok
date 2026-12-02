@@ -51,6 +51,15 @@ function choiceSections(cards, hasShopOffers) {
   return sections;
 }
 
+function ChoiceDisclosure({name, className, heading: Heading, children}) {
+  return <section aria-label={name} className={className}>
+    <details open className="bolig-choice-disclosure">
+      <summary><Heading>{name}</Heading></summary>
+      {children}
+    </details>
+  </section>;
+}
+
 export default function BoligPortalChoiceCards({
   data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true,
 }) {
@@ -120,8 +129,7 @@ export default function BoligPortalChoiceCards({
         <summary>Se grunnpakken · {baseGoods.length} {included.size ? "øvrige " : ""}varer og arbeidsposter</summary>
         <PortalGoods goods={baseGoods}/>
       </details>}
-      {[...includedGroups].map(([name, goods]) => <section key={name} className="bolig-included-section" aria-label={name}>
-        <h4>{name}</h4>
+      {[...includedGroups].map(([name, goods]) => <ChoiceDisclosure key={name} name={name} className="bolig-included-section" heading="h4">
         {goods.map(good => {
           const options = included.get(good.key);
           return <fieldset key={good.key} className="bolig-included-choices" disabled={disabled || paidReplacements.has(good.key)}>
@@ -137,7 +145,7 @@ export default function BoligPortalChoiceCards({
                 </label>)}
           </fieldset>;
         })}
-      </section>)}
+      </ChoiceDisclosure>)}
     </section>}
     {base && cards.length > 0 && <section className="bolig-choice-intro" aria-labelledby="bolig-choice-intro-heading">
       <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
@@ -153,7 +161,7 @@ export default function BoligPortalChoiceCards({
             : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
         {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
       </>}
-      <p>Huk av tilvalgene du ønsker. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
+      <p>Huk av tilvalgene du ønsker. Trykk på avsnittsnavnet for å folde sammen eller åpne avsnittet. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
       <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation
         ? "Se gjennom valgene før du trykker «Bekreft bestilling»."
         : "Se gjennom valgene før du trykker «Send valg til gjennomgang»."}</p>
@@ -163,15 +171,13 @@ export default function BoligPortalChoiceCards({
       const { direct, groups } = section === "Expo"
         ? expoSubsectionGroups(items, card => card.subsection)
         : { direct: items, groups: [] };
-      return <section key={section} className="bolig-choice-section" aria-label={name}>
-        <h3>{name}</h3>
+      return <ChoiceDisclosure key={section} name={name} className="bolig-choice-section" heading="h3">
         {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
-        {groups.map(group => <section key={group.name} className="bolig-choice-subsection" aria-label={group.name}>
-          <h4>{group.name}</h4>
+        {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading="h4">
           <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
-        </section>)}
+        </ChoiceDisclosure>)}
         {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}
-      </section>;
+      </ChoiceDisclosure>;
     }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>}
   </>;
 }

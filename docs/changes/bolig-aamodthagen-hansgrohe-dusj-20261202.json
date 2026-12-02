@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "To Hansgrohe-tilvalg under Expo / Dusj i Aamodthagen",
+  "change": "Legger til NRF 4244212 og 4245153 med Elis priser, Hansgrohes produktbilder og den norske bruks- og vedlikeholdsdokumentasjonen fra NOBB. Dusjtermostat og dusjsett kan velges sammen.",
+  "verification": "Begge bildene og PDF-ene svarte HTTP 200 og PDF-ene dekker riktig produsentnummer. Sandbox-katalogen har begge varer. En testpublisering med tilbakerulling verifiserte plassering, priser, bilde og FDV på begge varelinjene og samlet pristillegg på 5 280 kr.",
+  "documentation": {
+    "help": {"required": false, "reason": "Bruker den ordinære tilvalgsflyten."},
+    "module": {"required": false, "reason": "En avgrenset prosjektkatalogendring uten ny funksjon."},
+    "architecture": {"required": false, "reason": "Skriver varene via den eksisterende katalogfunksjonen."},
+    "setup": {"required": false, "reason": "Ingen migrering. Skriptet kjøres bare for godkjente prosjekt-ID-er."}
+  }
+}

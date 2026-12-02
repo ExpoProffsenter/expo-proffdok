@@ -152,3 +152,5 @@ Prosjektleder åpner «Oppsett → Bygg og boliger → Felles dokumenter til beb
 Prosjektleder kan slette et tilvalg fra varekortet i pakkeoppsettet. Varelinjer i en grunnpakke slettes i pakkeredigeringen og lagres sammen med de øvrige varene. En aktiv tilvalgsreferanse må endres eller slettes før den tilsvarende grunnvaren fjernes. Klargjør aktuelle beboermenyer på nytt for å dele endringer. Bekreftede bestillinger beholder historiske varelinjer og priser.
 
 Prosjektleder kan dra avsnittene i tilvalgspakken med håndtaket ved avsnittsnavnet. Expo står først til prosjektleder legger det et annet sted. Rekkefølgen lagres på prosjektet og vises på eksisterende beboerlenker ved neste innlasting. Vareinnhold og bestillingshistorikk berøres ikke.
+
+Beboeren kan folde sammen avsnitt og underavsnitt ved å trykke på avsnittsnavnet. Valg og samlet pristillegg beholdes. Det samme gjelder for inkluderte valg som «Flis» i grunnpakken. Yacht-mosaikk til dusj i Aamodthagen er et separat tillegg for 1 m² uten grunnpakkefradrag og kan velges sammen med vanlig gulvflis.

@@ -121,5 +121,22 @@ try{
  await act(()=>check("Utstyr med montering").click());
  assert(check("Grå grunnflis"),"Included choices are available again after removing a replacement");
  assert(!button("Se over valget"));
+ const tileOffer=(id,name,quantity,price,deduction,replaces)=>({
+   id,title:name,total_cents:price-deduction,
+   goods:[{key:"common/"+id,name,quantity,unit:"m²",section_name:"Expo / Fliser"}],
+   price_details:[{id:"common/"+id,name,price_cents:price,deduction_cents:deduction,net_cents:price-deduction,replace_key:replaces}],
+ });
+ state.offers.push(
+   tileOffer("floor30","Yacht 30 × 30 – gulv",3,229300,43500,"floor"),
+   tileOffer("mosaic5","Yacht 5 × 5 – mosaikk",1,224100,0,""),
+ );
+ await act(()=>button("Hent siste status").click());
+ await act(()=>check("Grå grunnflis").click());
+ await act(()=>check("Yacht 30 × 30 – gulv").click());
+ await act(()=>check("Yacht 5 × 5 – mosaikk").click());
+ assert(check("Yacht 30 × 30 – gulv").checked && check("Yacht 5 × 5 – mosaikk").checked);
+ assert(w.document.querySelector(".bolig-choice-total").textContent.includes("4 099"));
+ await act(()=>button("Se over valget").click());
+ assert(button("Bekreft bestilling").closest("section").textContent.includes("Yacht 5 × 5 – mosaikk"));
  deny=true;await act(()=>button('Hent siste status').click());assert(!w.document.querySelector('.bolig-choice-base'),'Revoked content removed');console.log('PASS combined portal React: independent choices, images, deduplication, conflict, changed menu, reload retry, one event and revoked access');
 }finally{await act(()=>w.__dispose());dom.window.close();fs.rmSync(temp,{recursive:true,force:true});}

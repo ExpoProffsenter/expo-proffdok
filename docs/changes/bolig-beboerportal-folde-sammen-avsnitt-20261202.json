@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Sammenleggbare avsnitt og Yacht-mosaikk som dusjsonevalg",
+  "change": "Beboeren kan folde sammen og åpne avsnitt via avsnittsnavnet. Yacht-mosaikk i Aamodthagen klargjøres som eget tilvalg for 1 m² til 2 241 kr, slik at den kan kombineres med gulvflis.",
+  "verification": "Nettleserprøven dekker klikk, tastatur og bevart valg og beløp. React-prøven dekker kombinert gulv og mosaikk. En rollback-test i Sandbox bekrefter varene, totalen og fortsatt sperre for to helgulvsvalg.",
+  "documentation": {
+    "help": {"required": true, "reason": "Beskriver hvordan beboeren bruker avsnittene."},
+    "module": {"required": true, "reason": "Dokumenterer bevart valgstatus når avsnitt foldes sammen."},
+    "architecture": {"required": false, "reason": "Bruker vanlig HTML og samme valg- og portalflyt."},
+    "setup": {"required": false, "reason": "Ingen migrering. Den avgrensede katalogjusteringen dokumenteres i QA-planen."}
+  }
+}
