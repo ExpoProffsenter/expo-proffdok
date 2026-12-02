@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import Dialog from "./BoligEditorDialog.jsx";
 import ResidentFrame from "./BoligResidentFrame.jsx";
 import ChoiceCards, {PortalGoods, PortalPrices} from "./BoligPortalChoiceCards.jsx";
+import SharedChoices, {useBoligSharedChoices} from "./BoligSharedChoices.jsx";
 import {combinedPortalChoice} from "./boligPortalChoices.js";
 import {agreementMoney as money} from "./boligCommerceCore.js";
 import {collaborationRpc} from "./boligCollaborationClient.js";
@@ -33,6 +34,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const version = useRef(null);
   const reviewHeading = useRef(null);
   const portal = data?.portal;
+  const shared = useBoligSharedChoices(portal, setDraft, setReview);
+  const refreshPortal = useRef(null);
   const unitLabel = [unit.number, unit.address].filter(Boolean).join(" · ");
 
   async function send(action, payload = {}) {
@@ -76,7 +79,9 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         if (version.current !== nextVersion) {
           const prior = nextPortal.choice_locked ? null : nextPortal.confirmation;
           const ids = prior?.snapshot.selected_offer_ids ?? [];
-          setDraft({...initialDraft, name: prior?.accepted_name ?? "", offer_ids: ids, offer_id: ids[0] ?? ""});
+          if (!nextPortal.choice_draft || version.current === null) {
+            setDraft({...initialDraft, name: prior?.accepted_name ?? "", offer_ids: ids, offer_id: ids[0] ?? ""});
+          }
           setReview(false);
           setPriceEdit(null);
           version.current = nextVersion;
@@ -89,12 +94,14 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         setError(err.message);
       }
     }
+    refreshPortal.current = refresh;
     refresh();
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     const timer = window.setInterval(refresh, 20000);
     return () => {
       live.current = false;
+      refreshPortal.current = null;
       ++request;
       window.clearInterval(timer);
       window.removeEventListener("focus", refresh);
@@ -110,7 +117,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const selected = portal?.combine_base_id ? combinedPortalChoice(portal, draft.offer_ids)
     : portal?.offers.find(offer => offer.id === draft.offer_id);
   const closed = portal?.choices_closed || (portal?.choice_deadline_at && Date.now() >= Date.parse(portal.choice_deadline_at));
-  const confirmReady = !!selected && !selected.conflict && !!portal && !portal.choice_locked && !closed &&
+  const confirmReady = !shared.remoteChanged && !!selected && !selected.conflict && !!portal && !portal.choice_locked && !closed &&
     draft.confirmed && draft.name.trim().length >= 2 && !!(data.employee_name || draft.staff_name.trim().length >= 2);
 
   const yachtOffers = portal?.combine_base_id ? portal.offers.filter(offer =>
@@ -118,6 +125,28 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     ["grunn-10", "grunn-11"].includes(offer.price_details[0].replace_key) &&
     offer.goods.some(good => good.section_name === "Expo / Fliser")
   ) : [];
+
+  async function saveChoiceDraft() {
+    if (sending.current || shared.remoteChanged) return;
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    setShopNotice("");
+    try {
+      const next = await send("save_choice_draft", {...shared.payload(draft), request_id: crypto.randomUUID()});
+      if (!live.current) return;
+      shared.accept(next.portal.choice_draft, next.portal.menu_version);
+      setData(next);
+      setShopNotice("Valgene er lagret på boligen. Beboeren kan fortsette med samme lenke.");
+    } catch (err) {
+      if (!live.current) return;
+      setError(err.message);
+      if (err.code === "42501") setData(null);
+    } finally {
+      sending.current = false;
+      if (live.current) setBusy(false);
+    }
+  }
 
   async function saveYachtPrice() {
     if (sending.current || !priceEdit?.offerId) return;
@@ -221,6 +250,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     setError("");
     const attempt = pending ?? {
       request_id: crypto.randomUUID(), menu_version: portal.menu_version, changes_revision: portal.changes_revision,
+      ...(shared.enabled ? {draft_revision: shared.revision} : {}),
       ...(portal.combine_base_id ? {offer_ids: draft.offer_ids} : {offer_id: draft.offer_id}),
       confirmed: true, resident_consented: true, name: draft.name, staff_name: draft.staff_name,
     };
@@ -261,7 +291,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
       {portal && !portal.choice_locked && closed && <p>Bestillingsfristen er utløpt. Prosjektleder kan åpne boligen for endringer.</p>}
       {portal && !portal.choice_locked && !closed && <>
         {!portal.offers.length && <p>Prosjektleder har ikke publisert valgene for boligen ennå.</p>}
-        {review && selected ? <section className="bolig-portal-info">
+        {review && selected && !shared.remoteChanged ? <section className="bolig-portal-info">
           <h3 ref={reviewHeading} tabIndex={-1}>Kontroller sammen med beboeren</h3>
           <PortalGoods goods={selected.goods}/><PortalPrices items={selected.price_details}/>
           <p className="bolig-choice-total">Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>
@@ -341,10 +371,15 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
           </form> : <button className="bolig-assisted-tool" type="button" disabled={busy || !!shopLine} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
             Endre Yacht-pris for denne boligen
           </button>)}
-          <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>
+          <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy || shared.remoteChanged} onChange={choice => {
+            shared.markEdited();
+            setDraft({...draft, ...choice, confirmed: false});
+          }}/>
+          <SharedChoices shared={shared} disabled={busy || !!priceEdit || !!shopLine} closed={closed}
+            onSave={saveChoiceDraft} onRefresh={() => refreshPortal.current?.()}/>
           {selected?.conflict && <p className="bolig-choice-alert" role="alert"><strong>Bestillingen kan ikke bekreftes ennå</strong>{selected.conflict}</p>}
           {selected && !selected.conflict && <p className="bolig-choice-total">Samlet pristillegg {money(selected.total_cents)} inkl. mva.</p>}
-          {selected && !selected.conflict && <button type="button" disabled={busy || !!priceEdit || !!shopLine} onClick={() => setReview(true)}>Se over valget</button>}
+          {selected && !selected.conflict && !shared.remoteChanged && <button type="button" disabled={busy || !!priceEdit || !!shopLine} onClick={() => setReview(true)}>Se over valget</button>}
         </>}
       </>}
     </div></main>

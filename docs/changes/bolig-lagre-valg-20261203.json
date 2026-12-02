@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Lagre beboervalg for senere bestilling",
+  "change": "Avkrysninger følger boligen mellom beboerportalen og bestillingshjelpen. Begge viser arbeidsdelingen mellom Tore Orvei AS og Bademiljø Expo i Aamodthagen. Beboeren får synlig frist og bestillingssteg. Prosjekter kan få en engangspåminnelse for ubekreftet bestilling to dager før fristen.",
+  "verification": "Database- og nettlesertest dekker delt kladd, samtidige skrivere, avgrensning per bolig, ordre, frist og påminnelse med syntetiske mottakere.",
+  "documentation": {
+    "help": {"required": true, "reason": "Hjelp beskriver hvordan valg lagres og åpnes igjen."},
+    "module": {"required": true, "reason": "Klargjør status, frist og utsendingsforutsetninger."},
+    "architecture": {"required": false, "reason": "Delt kladd gjenbruker samme beboer- og medarbeidertilgang."},
+    "setup": {"required": false, "reason": "Legg inn de to migreringene, oppdater Edge Function bolig-confirmation-email og aktiver bare valgt prosjekt ved godkjent release."}
+  }
+}

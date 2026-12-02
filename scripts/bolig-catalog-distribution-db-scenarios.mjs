@@ -176,6 +176,8 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261202220000_bolig_shop_unit_choices.sql", "utf8"));
   await db.exec(await fs.readFile("supabase/migrations/20261202221000_bolig_shop_choice_photos.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261203200000_bolig_shared_choice_drafts.sql","utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261203201000_bolig_choice_deadline_reminders.sql","utf8"));
   await actor(manager);
   const workshop = await catalog();
   const beforeOptions = workshop.options;
@@ -213,11 +215,42 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   const reissuedTiles = reissued.offers.filter(offer => offer.title.startsWith("FlisLab Yacht"));
   eq(reissuedTiles.map(offer => offer.total_cents).sort(), [1000000, 200000], "Both adjusted prices survive a new link");
   eq((await resident(tokens[2])).offers.length, 1, "Yacht edits only apply to the selected dwelling");
+  const residentToken = reissue.units[0].token;
+  const savedDraft = {request_id: nextId(), menu_version:reissued.menu_version, changes_revision:reissued.changes_revision,
+    offer_ids:[custom.request_id],draft_revision:null};
+  await rejects(() => resident(residentToken,"save_choice_draft",{...savedDraft,offer_ids:[nextId()]}),"22023");
+  const residentDraft = await resident(residentToken,"save_choice_draft",savedDraft);
+  eq(residentDraft.choice_draft.offer_ids,[custom.request_id]);
+  eq(residentDraft.confirmation,null,"A saved draft is not an order");
+  eq(residentDraft.confirmation_mail,[],"A saved draft does not queue receipts");
+  await actor(outsider,other);
+  eq((await assisted(b,"get",{})).portal.choice_draft,residentDraft.choice_draft,"Staff sees resident selections");
+  const assistedDraft={...savedDraft,request_id:nextId(),draft_revision:savedDraft.request_id,offer_ids:reissuedTiles.map(x=>x.id)};
+  await assisted(b,"save_choice_draft",assistedDraft);
+  await anon();
+  eq((await resident(residentToken)).choice_draft.offer_ids,assistedDraft.offer_ids,"Same link sees the shop's saved choices");
+  eq((await resident(tokens[2])).choice_draft,null,"Another dwelling cannot read the draft");
+  await rejects(() => resident(residentToken,"save_choice_draft",{...savedDraft,request_id:nextId()}),"PT409");
+  await rejects(() => resident(residentToken,"confirm",{...savedDraft,request_id:nextId(),name:"QA Beboer",confirmed:true}),"PT409");
+  await db.exec("reset role");
+  await db.query("update bolig_private.roots set choice_deadline_reminders=true where id=$1",[root]);
+  await db.query("update bolig_private.confirmation_mail_settings set enabled=true,enabled_since=now()-interval '1 day',test_root=$1,test_recipient='qa-reminder@example.invalid'",[root]);
+  await db.query("update bolig_private.units set choice_deadline=(now() at time zone 'Europe/Oslo')::date+2 where id=$1",[b]);
+  await db.query("update bolig_private.roots set choice_deadline_time='00:00' where id=$1",[root]);
+  const reminder = await rpc("select bolig_private.reserve_choice_deadline_reminder() v",[]);
+  eq(reminder.kind,"choice_deadline");
+  eq(reminder.to,"qa-reminder@example.invalid");
+  eq(await rpc("select public.bolig_confirmation_worker_validate($1,$2) v",[reminder.id,reminder.attempt]),true);
+  eq(await rpc("select public.bolig_confirmation_worker_finish($1,$2,true) v",[reminder.id,reminder.attempt]),true);
+  eq(await rpc("select bolig_private.reserve_choice_deadline_reminder() v",[]),null,"Reminder sends once per deadline");
+  await db.query("update bolig_private.confirmation_mail_settings set enabled=false");
+  await anon();
   const sharedAcceptance = await resident(reissue.units[0].token, "confirm", {
     request_id: nextId(), menu_version: reissued.menu_version, changes_revision: reissued.changes_revision,
     offer_ids: [...reissuedTiles.map(offer => offer.id), custom.request_id, reissued.offers.find(offer => offer.title === choice.name).id, ...reissued.offers.filter((offer) => offer.title.startsWith("Testvare ")).slice(0, 12).map(offer => offer.id)],
-    name: "QA Beboer", confirmed: true,
+    name: "QA Beboer", confirmed: true, draft_revision: assistedDraft.request_id,
   });
+  eq(sharedAcceptance.choice_draft,null,"Confirmation closes the working draft");
   eq(sharedAcceptance.confirmation.snapshot.total_cents, 1239500, "Separate prices and more than 12 selections in one package");
   eq(sharedAcceptance.confirmation.snapshot.goods.filter(good => good.sku === "91603").map(good => good.quantity).sort(), [15, 3], "The same SKU stays separate for wall and floor");
   await actor(manager);

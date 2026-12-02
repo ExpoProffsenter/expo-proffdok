@@ -156,3 +156,10 @@ Prosjektleder kan slette et tilvalg fra varekortet i pakkeoppsettet. Varelinjer 
 Prosjektleder kan dra avsnittene i tilvalgspakken med håndtaket ved avsnittsnavnet. Expo står først til prosjektleder legger det et annet sted. Rekkefølgen lagres på prosjektet og vises på eksisterende beboerlenker ved neste innlasting. Vareinnhold og bestillingshistorikk berøres ikke.
 
 Beboeren kan folde sammen avsnitt og underavsnitt ved å trykke på avsnittsnavnet. Valg og samlet pristillegg beholdes. Det samme gjelder for inkluderte valg som «Flis» i grunnpakken. Yacht-mosaikk til dusj i Aamodthagen er et separat tillegg for 1 m² uten grunnpakkefradrag og kan velges sammen med vanlig gulvflis.
+
+
+### Lagrede beboervalg og bestillingsfrist
+
+«Lagre valg til senere» deler avkrysningene for den valgte boligen mellom beboerlenken og bestillingshjelpen. Lagringen registrerer ingen bestilling og sender ingen e-post. En nyere lagring må åpnes før en eldre enhet kan erstatte den eller bestille. Åpne valg beholdes når menyen justeres, men beboeren må kontrollere tilgjengelige varer og priser på nytt. Etter bekreftelse vises den låste bestillingen.
+
+Bestillingspåminnelser kan aktiveres per prosjekt etter QA og godkjent utsendingsoppsett. De sendes én gang per bolig og frist til kontaktens registrerte e-post to kalenderdager før fristen i norsk tid. De krever aktiv beboerlenke og at boligen mangler en bekreftet bestilling. Meldingen ber beboeren åpne invitasjonen de allerede har fått; portallenken lagres ikke på nytt. Alle prosjekter starter med påminnelsene av.

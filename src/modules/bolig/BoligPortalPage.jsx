@@ -10,6 +10,7 @@ import {
 import Summary from "./BoligAgreementSummary.jsx";
 import { residentProjectPdf, saveProjectPdf } from "./boligProjectDocuments.js";
 import ChoiceCards, {PortalGoods, PortalPrices, PortalShopOffers} from "./BoligPortalChoiceCards.jsx";
+import SharedChoices, {useBoligSharedChoices} from "./BoligSharedChoices.jsx";
 import {combinedPortalChoice} from "./boligPortalChoices.js";
 import {
   agreementMoney as money,
@@ -49,6 +50,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
     [review, setReview] = useState(null),
     [agreement, setAgreement] = useState(null),
     [notice, setNotice] = useState("");
+  const shared = useBoligSharedChoices(data, setDraft, setReview);
   async function downloadProjectDocument(document) {
     setDocumentDownload({ id: document.id, error: "" });
     try {
@@ -83,6 +85,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
     try {
       save(next);
       setDraft(next);
+      if ("offer_id" in fields || "offer_ids" in fields) shared.markEdited();
       if (!keepReview) setReview(null);
     } catch (e) {
       setError(e.message);
@@ -210,12 +213,15 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
       save(cleaned, null);
       setPending(null);
       setDraft(cleaned);
+      if (attempt.action === "save_choice_draft") shared.accept(next.choice_draft, next.menu_version);
       setData(next);
       setReview(null);
       setAgreement(null);
       setNotice(
         attempt.action === "confirm"
           ? "Bestillingen er bekreftet og låst. Kvitteringen finner du under Mine valg og Avtaler."
+          : attempt.action === "save_choice_draft"
+          ? "Valgene er lagret på boligen. Du kan fortsette med samme beboerlenke."
           : attempt.action === "request"
           ? "Valget er sendt til prosjektleder for gjennomgang."
           : attempt.action === "message"
@@ -415,10 +421,23 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
               </section>}
               {!locked && <section className="bolig-resident-card">
                 <h2 tabIndex={-1} ref={choicesHeading} style={{scrollMarginTop:90}}>Velg det som passer deg</h2>
-                {data.choice_deadline && <p role="status"><strong>Bestillingsfrist: {displayDate(data.choice_deadline)} ({data.choice_deadline_time?`kl. ${data.choice_deadline_time}`:'til slutten av dagen'}, norsk tid).</strong> {choicesClosed ? "Fristen er utløpt. Kontakt prosjektleder for ny frist. Avtaler og dokumenter er fortsatt tilgjengelige." : "Send nye tilvalg før fristen."}</p>}
+                {data.choice_deadline && <div className="bolig-resident-deadline">
+                  <h3>Bestillingsfrist</h3>
+                  <strong>{data.choice_deadline_at ? portalStamp(data.choice_deadline_at) : displayDate(data.choice_deadline)}{!data.choice_deadline_at && data.choice_deadline_time ? ` kl. ${data.choice_deadline_time}` : ""} (norsk tid)</strong>
+                  <p>{choicesClosed ? "Fristen er utløpt. Kontakt prosjektleder for ny frist." : "Bestillingen må være bekreftet innen fristen."}</p>
+                </div>}
                 <p>
                   {direct ? "Velg grunnpakke og eventuelle tilvalg. Se gjennom varer og pris før du bekrefter bestillingen." : "Prosjektleder har klargjort disse valgmulighetene for boligen din. Send ønsket til gjennomgang. Du får en egen avtale å svare på."}
                 </p>
+                {direct && data.offers.length > 0 && !choicesClosed && <section className="bolig-order-guide">
+                  <h3>Slik gjør du når du er klar til å bestille</h3>
+                  <ol>
+                    <li>Gå gjennom grunnpakken og kryss av de tilvalgene du ønsker.</li>
+                    <li>Trykk <strong>Se over valget</strong> og kontroller varer og samlet pris.</li>
+                    <li>Skriv inn navnet ditt og trykk <strong>Bekreft bestilling</strong>.</li>
+                  </ol>
+                  {shared.enabled && !preview && <p>Skal du innom butikken eller vil du tenke litt til? Trykk <strong>Lagre valg til senere</strong> under valgene.</p>}
+                </section>}
                 {!data.offers.length && (
                   <p>
                     Prosjektleder har ikke delt valgmuligheter ennå. Du kan
@@ -430,11 +449,13 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                     Et valg venter på gjennomgang. {data.messaging_enabled === false ? "Kontakt prosjektleder hvis du ønsker å endre det. Kontaktinformasjon finner du under Meldinger." : "Send en melding hvis du ønsker å endre det."}
                   </p>
                 )}
-                <ChoiceCards data={data} draft={draft} disabled={localDisabled || (!direct && waiting) || choicesClosed} onChange={update} shopOffers={shopOffers} onOpenShop={openAgreement}/>
+                <ChoiceCards data={data} draft={draft} disabled={localDisabled || shared.remoteChanged || (!direct && waiting) || choicesClosed} onChange={update} shopOffers={shopOffers} onOpenShop={openAgreement}/>
+                {!preview && <SharedChoices shared={shared} disabled={localDisabled}
+                  closed={choicesClosed} onSave={() => run("save_choice_draft", shared.payload(draft))} onRefresh={load}/>}
                 {data.combine_base_id && !selected && <p role="alert">Et tidligere valgt tilvalg er ikke lenger tilgjengelig. <button disabled={localDisabled || (!direct && waiting) || choicesClosed} onClick={()=>update({offer_ids:[],menu_version:data.menu_version})}>Velg tilvalg på nytt</button></p>}
                 {selected?.conflict && <p className="bolig-choice-alert" role="alert"><strong>Bestillingen kan ikke bekreftes ennå</strong>{selected.conflict}</p>}
                 {data.combine_base_id && (direct || !waiting) && selected && !selected.conflict && <div className="bolig-choice-total">Samlet pristillegg inkl. mva.: {money(selected.total_cents)}</div>}
-                {selected && !selected.conflict && (direct || !waiting) && !choicesClosed && (
+                {selected && !selected.conflict && !shared.remoteChanged && (direct || !waiting) && !choicesClosed && (
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -456,7 +477,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                     </button>
                   </form>
                 )}
-                {review === "request" && selected && !selected.conflict && !choicesClosed && (
+                {review === "request" && selected && !selected.conflict && !shared.remoteChanged && !choicesClosed && (
                   <section className="bolig-portal-info">
                     <h3 ref={reviewHeading} tabIndex={-1} style={{scrollMarginTop:90}}>Kontroller før du sender</h3>
                     <PortalGoods goods={selected.goods}/>
@@ -476,6 +497,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
                         run(direct ? "confirm" : "request", {
                           ...(data.combine_base_id ? {offer_ids:draft.offer_ids || []} : {offer_id: selected.id}),
                           menu_version: draft.menu_version ?? data.menu_version,
+                          ...(shared.enabled ? {draft_revision: shared.revision} : {}),
                           ...(direct ? {changes_revision:data.changes_revision,name:draft.name,confirmed:draft.confirmed} : {}),
                           body: draft.body,
                         })

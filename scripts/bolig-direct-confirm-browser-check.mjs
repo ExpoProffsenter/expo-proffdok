@@ -14,13 +14,14 @@ const context={user_id:'manager',company_id:'company',role:'manager',enabled:tru
 const baseGood={key:'common/base',name:'Standard servant',sku:'BASE',quantity:1,unit:'stk',room_name:'Bad',image_url:'https://qa.invalid/product.png'};
 const good={...baseGood,key:'common/oak',name:'Eikeservant med montering',sku:'OAK',section_name:'Expo / Servantmøbler'};
 const price={id:'common/oak',name:'Eikeservant med montering',net_cents:25000,price_cents:35000,deduction_cents:10000,replace_key:'base'};
-window.__state={id:'portal',direct_confirmation:true,choice_locked:false,changes_revision:0,confirmation:null,confirmation_mail:[],combine_base_id:'base',menu_version:1,expires_at:'2027-12-01',choice_deadline:'2027-11-30',choice_deadline_time:'12:00',choice_deadline_at:'2027-11-30T11:00:00Z',choices_closed:false,identity:{project:'Aamodthagen QA',company:'Orvei QA',unit:'H0101',block:'Bygg A',address:'QA gate 7'},offers:[{id:'base',title:'Grunnpakke',total_cents:0,goods:[baseGood],price_details:[]},{id:'oak',title:'Eik med montering',total_cents:25000,goods:[good],price_details:[price]}],agreements:[],events:[],documents:[],messaging_enabled:false,offers_draft:[],revoked:false};
+window.__state={id:'portal',direct_confirmation:true,choice_draft_enabled:true,choice_draft:null,choice_locked:false,changes_revision:0,confirmation:null,confirmation_mail:[],combine_base_id:'base',menu_version:1,expires_at:'2027-12-01',choice_deadline:'2027-11-30',choice_deadline_time:'12:00',choice_deadline_at:'2027-11-30T11:00:00Z',choices_closed:false,identity:{project:'Aamodthagen QA',company:'Tore Orvei AS',unit:'H0101',block:'Bygg A',address:'QA gate 7'},offers:[{id:'base',title:'Grunnpakke',total_cents:0,goods:[baseGood],price_details:[]},{id:'oak',title:'Eik med montering',total_cents:25000,goods:[good],price_details:[price]}],agreements:[],events:[],documents:[],messaging_enabled:false,offers_draft:[],revoked:false};
 window.__state.project_documents=[{id:'shared-info',title:'Felles oppstartsbrev'}];
 window.__calls=[];window.__deny=false;window.__lose=false;let revision=1;
 window.fetch=async(url,options)=>{const b=JSON.parse(options.body);window.__calls.push(b);if(window.__deny)return {ok:false,json:async()=>({code:'42501',message:'Tilgangen er tilbakekalt'})};
  if(url.endsWith('/bolig_resident_project_document'))return {ok:true,json:async()=>({id:b.p_document_id,title:'Felles oppstartsbrev',pdf:'JVBERi0xLjQK'})};
+ if(b.p_action==='save_choice_draft')window.__state.choice_draft={revision:b.p_payload.request_id,menu_changed:false,offer_ids:b.p_payload.offer_ids};
  if(b.p_action==='confirm'){
-  if(!window.__state.confirmation){const selected=b.p_payload.offer_ids.includes('oak');const doc={id:'accepted',kind:'choice',status:'accepted',version:1,revision:1,created_at:'2026-11-25T17:00:00Z',accepted_at:'2026-11-25T17:00:00Z',accepted_name:b.p_payload.name,snapshot:{source:'resident',identity:window.__state.identity,goods:selected?[good]:[baseGood],price_details:selected?[price]:[],total_cents:selected?25000:0,reason:b.p_payload.body,selected_offer_ids:b.p_payload.offer_ids}};window.__state.confirmation=doc;window.__state.agreements=[doc];window.__state.choice_locked=true;window.__state.changes_revision++;window.__state.confirmation_mail=[{kind:'resident',status:'paused'},{kind:'manager',status:'paused'}];}
+  if(!window.__state.confirmation){const selected=b.p_payload.offer_ids.includes('oak');const doc={id:'accepted',kind:'choice',status:'accepted',version:1,revision:1,created_at:'2026-11-25T17:00:00Z',accepted_at:'2026-11-25T17:00:00Z',accepted_name:b.p_payload.name,snapshot:{source:'resident',identity:window.__state.identity,goods:selected?[good]:[baseGood],price_details:selected?[price]:[],total_cents:selected?25000:0,reason:b.p_payload.body,selected_offer_ids:b.p_payload.offer_ids}};window.__state.confirmation=doc;window.__state.agreements=[doc];window.__state.choice_locked=true;window.__state.choice_draft=null;window.__state.changes_revision++;window.__state.confirmation_mail=[{kind:'resident',status:'paused'},{kind:'manager',status:'paused'}];}
   if(window.__lose){window.__lose=false;throw Error('Lost response');}
  }
  return {ok:true,json:async()=>structuredClone(window.__state)};};
@@ -33,6 +34,7 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
  if(b.p_action==='remove')managerDocuments.splice(managerDocuments.findIndex(d=>d.id===b.p_document_id),1);
  return {data:{root_id:'root',documents:structuredClone(managerDocuments)}};
  }if(name==='bolig_assisted_resident_order'){
+ if(b.p_action==='save_choice_draft')window.__state.choice_draft={revision:b.p_payload.request_id,menu_changed:false,offer_ids:b.p_payload.offer_ids};
  const portal=structuredClone(window.__state);
  const includedTile={key:'common/floor',name:'Prosjektflis gulv',quantity:1,unit:'post',section_name:'Prosjektflis'};
  portal.offers[0].goods.push(includedTile);
@@ -51,6 +53,7 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
  if(b.p_action==='confirm'){
   portal.confirmation={...portal.confirmation,accepted_name:b.p_payload.name,version:2,snapshot:{...portal.confirmation.snapshot,assisted_confirmation:{staff_name:'QA Ansatt',resident_consented:b.p_payload.resident_consented}}};
   portal.choice_locked=true;
+  window.__state.choice_draft=null;
  }
  return {data:{user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
  }if(b.p_action==='reopen'){window.__state.choice_locked=false;window.__state.changes_until=b.p_payload.deadline+'T11:00:00Z';window.__state.changes_revision++;revision++;}return {data:{context,root_id:'root',unit_id:'unit',revision,choice_revision:2,components:[],packages:[],options:[],contact:{name:'QA Beboer',email:'qa@example.invalid'},portal:structuredClone(window.__state)}};}};
@@ -113,6 +116,12 @@ try{
  eq(await page.locator('.bolig-choice-total').textContent().then(t=>t.includes('250,00')),true,'A folded selection remains in the total');
  await expoSummary.click();
  eq(await oakChoice.isChecked(),true,'Reopening the section preserves the selection');
+ eq(await page.getByRole('heading',{name:'Bestillingsfrist',exact:true}).isVisible(),true);
+ eq(await page.getByRole('heading',{name:'Slik gjør du når du er klar til å bestille',exact:true}).isVisible(),true);
+ await page.getByRole('button',{name:'Lagre valg til senere',exact:true}).click();
+ await page.getByText('Lagret – ikke bestilt',{exact:true}).waitFor();
+ eq(await page.evaluate(()=>window.__state.choice_draft.offer_ids),['oak']);
+ eq(await page.evaluate(()=>window.__calls.filter(c=>c.p_action==='confirm').length),0);
  await page.getByRole('button',{name:'Se over valget',exact:true}).click();
  eq(await page.getByRole('button',{name:'Bekreft bestilling',exact:true}).isDisabled(),true);eq(await page.getByText('Eikeservant med montering',{exact:true}).last().isVisible(),true);eq(await page.getByText('Kontroller før du sender',{exact:true}).evaluate(n=>n===n.ownerDocument.activeElement),true);
  await page.getByRole('textbox',{name:'Fullt navn'}).fill('QA Beboer');await page.getByRole('checkbox',{name:'Jeg har gjennomgått'}).check();eq(await page.getByRole('button',{name:'Bekreft bestilling',exact:true}).isEnabled(),true);
@@ -217,6 +226,14 @@ try{
  eq(priceUpdate.p_payload.net_cents,925050);
  if(!await floorChoice.isVisible()) await tileGroup.locator('summary').click();
  await floorChoice.check();
+ eq(await assistance.getByRole('heading',{name:'Hvem hjelper deg med tilvalgene?',exact:true}).isVisible(),true);
+ await assistance.getByRole('button',{name:'Lagre valg til senere',exact:true}).click();
+ await assistance.getByText('Lagret – ikke bestilt',{exact:true}).waitFor();
+ eq(await page.evaluate(()=>window.__state.choice_draft.offer_ids.sort()),['floor','oak']);
+ await assistanceShell.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
+ await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
+ await tileGroup.locator('summary').click();
+ eq(await floorChoice.isChecked(),true,'Reopening the staff view shows the shared selection');
  await assistance.getByRole('button',{name:'Se over valget',exact:true}).click();
  await assistance.getByLabel('Beboerens fulle navn').fill('QA Beboer');
  const assistedSubmit=assistance.getByRole('button',{name:'Bekreft på vegne av beboeren',exact:true});
