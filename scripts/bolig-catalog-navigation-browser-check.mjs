@@ -16,7 +16,20 @@ fs.writeFileSync(
 import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';import Entry from '${cwd}/src/modules/bolig/BoligEntry.jsx';
 const ctx={user_id:'qa',company_id:'firm',role:'manager',enabled:true,licensed:true};const root={id:'root',company_id:'firm',title:'Eksempelprosjekt',reference:'QA',revision:1,archived:false};
 const line={key:'sink',name:'Servant',sku:'S1',quantity:1,unit:'stk',credit_cents:null};
+const sectionNames=['Expo','Bunnventil','Servant og innredning','Elektro'];
+const sharedOptions=sectionNames.map((name,index)=>({id:'section-'+index,name,quantity:1,unit:'stk',price_cents:10000,revision:1,sections:[{id:'s',name}],lines:[{key:'line-'+index,name,section_id:'s',section_name:name,quantity:1,unit:'stk'}]}));
+let orderRevision=0, order=[];
 window.__calls=[];window.__client={rpc:async(name,args)=>{window.__calls.push({name,args});if(name==='bolig_workspace'){if(args.p_action==='context')return {data:ctx};if(args.p_action==='list')return {data:{context:ctx,roots:[root]}};if(args.p_action==='get')return {data:{context:ctx,root,blocks:[],entrances:[],units:[]}};}
+if(name==='bolig_catalog'&&window.__shared){
+ if(args.p_action==='section_order'){
+  if(window.__holdOrder){window.__holdOrder=false;await new Promise(resolve=>window.__releaseOrder=resolve);}
+  if(args.p_payload.order_revision!==orderRevision)return {error:{code:'PT409',message:'Rekkefølgen er endret'}};
+  order=args.p_payload.order;orderRevision++;
+ }
+ const snapshot={context:ctx,root_id:'root',revision:1,packages:[],options:sharedOptions,choice_package:{unit_ids:[]},choice_section_order:order,choice_section_order_revision:orderRevision,distribution_units:[],selection:null,history:[]};
+ if(args.p_action==='state'&&window.__holdRead){window.__holdRead=false;await new Promise(resolve=>window.__releaseRead=resolve);}
+ return {data:structuredClone(snapshot)};
+}
 if(name==='bolig_catalog')return {data:{context:ctx,root_id:'root',revision:1,packages:[{id:'p1',name:'Bad standard',lines:[line],revision:1,archived:false}],options:[{id:'o1',name:'Ekstra speil',sku:'M1',quantity:1,unit:'stk',price_cents:10000,replace_key:'',deduct_base:false,revision:1,archived:false}],selection:null,history:[]}};
 if(name==='bolig_overview')return {data:{context:ctx,root_id:'root',units:[]}};
 return {error:{code:'42501',message:'Katalogoppslag er ikke aktivert i denne isolerte prøven.'}};}};
@@ -228,6 +241,33 @@ try {
     0,
     "No previous editor reopens above project home",
   );
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.evaluate(() => { window.__shared = true; });
+  await btn("Åpne Eksempelprosjekt").click();
+  await nav.getByRole("button", { name: "Grunnpakker og tilvalgspakker", exact: true }).click();
+  await btn("Tilvalgspakke").click();
+  const handle = name => page.getByRole("button", { name: `Flytt avsnitt ${name}. Bruk pil opp eller pil ned.`, exact: true });
+  const dropTarget = name => page.locator(`[data-choice-section="${name}"] > details > summary`);
+  const waitForOrder = expected => page.waitForFunction(order =>
+    JSON.stringify([...document.querySelectorAll("[data-choice-section]")].map(node => node.dataset.choiceSection)) === JSON.stringify(order), expected);
+  await page.evaluate(() => { window.__holdOrder = true; });
+  await handle("Bunnventil").dragTo(dropTarget("Servant og innredning"));
+  await page.waitForFunction(() => typeof window.__releaseOrder === "function");
+  eq(await handle("Elektro").isEnabled(), true, "A second drag can start before the first save finishes");
+  await handle("Elektro").dragTo(dropTarget("Expo"));
+  await page.evaluate(() => window.__releaseOrder());
+  await waitForOrder(["Elektro", "Expo", "Servant og innredning", "Bunnventil"]);
+  await page.evaluate(() => { window.__holdRead = true; });
+  await btn("Hent siste pakker og valg").click();
+  await page.waitForFunction(() => typeof window.__releaseRead === "function");
+  await handle("Bunnventil").dragTo(dropTarget("Servant og innredning"));
+  await waitForOrder(["Elektro", "Expo", "Bunnventil", "Servant og innredning"]);
+  await page.evaluate(() => window.__releaseRead());
+  await handle("Expo").press("ArrowUp");
+  await waitForOrder(["Expo", "Elektro", "Bunnventil", "Servant og innredning"]);
+  eq(await page.evaluate(() => window.__calls.filter(call => call.args.p_action === "section_order")
+    .map(call => call.args.p_payload.order_revision)), [0, 1, 2, 3], "Each gesture saves once against the latest revision");
+  eq(await page.getByRole("alert").count(), 0, "Reordering does not leave an error");
   eq(errors, [], "No runtime errors");
   console.log(
     "PASS actual project catalog navigation Chromium: " +
