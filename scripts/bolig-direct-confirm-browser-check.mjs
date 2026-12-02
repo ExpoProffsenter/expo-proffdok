@@ -34,6 +34,11 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
  return {data:{root_id:'root',documents:structuredClone(managerDocuments)}};
  }if(name==='bolig_assisted_resident_order'){
  const portal=structuredClone(window.__state);
+ const includedTile={key:'common/floor',name:'Prosjektflis gulv',quantity:1,unit:'post',section_name:'Prosjektflis'};
+ portal.offers[0].goods.push(includedTile);
+ portal.offers.push({id:'floor',title:'QA Grunnflis',included_choice_key:includedTile.key,total_cents:0,
+   goods:[{...includedTile,key:'common/qa-floor',name:'QA Grunnflis'}],
+   price_details:[{id:'common/qa-floor',name:'QA Grunnflis',net_cents:0,price_cents:0,deduction_cents:0,replace_key:'floor',included_choice:true}]});
  const title='FlisLab Yacht Anthracite 60 × 60 – vegg';
  portal.offers.push({id:'yacht-wall',title,total_cents:window.__yachtPrice??853650,
    price_details:[{id:'common/yacht',name:title,net_cents:window.__yachtPrice??853650,price_cents:1078650,deduction_cents:225000,replace_key:'grunn-10'}],
@@ -69,6 +74,14 @@ try{
  await page.getByRole('button',{name:'Mine valg',exact:true}).click();
  eq(await page.getByText('Ingen ekstra kostnad',{exact:false}).isVisible(),true);
  const oakChoice=page.getByRole('checkbox',{name:'Eik med montering'});
+ const choiceLayout = element => element.evaluate(input => {
+  const label=input.closest('label'), name=label.querySelector('strong') || label.querySelector('span'), price=label.querySelector('.bolig-choice-price');
+  const mark=input.getBoundingClientRect(), title=name.getBoundingClientRect();
+  return {display:getComputedStyle(label).display, size:mark.width, left:mark.right<=title.left,
+    price:price ? getComputedStyle(price).fontSize : null, onOwnLine:price ? price.getBoundingClientRect().top>=title.bottom : null};
+ });
+ const residentLayout=await choiceLayout(oakChoice);
+ eq(residentLayout,{display:'flex',size:21,left:true,price:'16px',onOwnLine:true},'Readable price and left checkbox in the resident portal');
  const expoSummary=page.locator('.bolig-choice-section[aria-label="Expo"] > details > summary');
  const furnitureSummary=page.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary');
  await oakChoice.check();
@@ -152,7 +165,21 @@ try{
  await projectDocs.getByRole('button',{name:'Lukk felles dokumenter til beboere'}).click();
  // Assisted mode is separate from Se som beboer and requires the resident's consent.
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
- const assistance=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling',exact:true});
+ const assistanceShell=page.getByRole('dialog',{name:'Hjelp beboeren med bestilling',exact:true});
+ const assistance=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
+ eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.width===innerWidth && rect.height===innerHeight;}),true,'Assistance fills the viewport');
+ eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'The app CSS cannot change the assisted choice layout');
+ await page.setViewportSize({width:1366,height:900});
+ eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'Desktop assistance keeps the same control alignment and price');
+ await page.setViewportSize({width:390,height:844});
+ const tileGroup=assistance.locator('.bolig-included-section[aria-label="Flis"]');
+ const floorChoice=tileGroup.getByRole('radio',{name:'QA Grunnflis'});
+ eq(await floorChoice.isVisible(),false,'Included tiles start folded');
+ await tileGroup.locator('summary').click();
+ eq(await choiceLayout(floorChoice),{display:'flex',size:21,left:true,price:null,onOwnLine:null});
+ await tileGroup.locator('summary').press('Escape');
+ await assistanceShell.waitFor({state:'detached'});
+ await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
  await assistance.getByRole('button',{name:'Endre Yacht-pris for denne boligen',exact:true}).click();
  await assistance.getByLabel('Yacht-tilvalg').selectOption('yacht-wall');
  const amount=assistance.getByLabel('Nytt pristillegg for boligen');
@@ -163,6 +190,8 @@ try{
  const priceUpdate=await page.evaluate(()=>window.__calls.find(c=>c.p_action==='yacht_price'));
  eq(priceUpdate.p_unit_id,'unit');
  eq(priceUpdate.p_payload.net_cents,925050);
+ if(!await floorChoice.isVisible()) await tileGroup.locator('summary').click();
+ await floorChoice.check();
  await assistance.getByRole('button',{name:'Se over valget',exact:true}).click();
  await assistance.getByLabel('Beboerens fulle navn').fill('QA Beboer');
  const assistedSubmit=assistance.getByRole('button',{name:'Bekreft på vegne av beboeren',exact:true});
@@ -173,7 +202,7 @@ try{
  eq(await assistance.getByText('Registrert av QA Ansatt. Beboeren bekreftet samtykke.').isVisible(),true);
  const helperCall=await page.evaluate(()=>window.__calls.find(c=>c.name==='bolig_assisted_resident_order'&&c.p_action==='confirm'));
  eq(helperCall.p_unit_id,'unit');eq(helperCall.p_payload.resident_consented,true);eq(helperCall.p_payload.name,'QA Beboer');
- await assistance.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
+ await assistanceShell.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
  // Switching back to resident after reopen retains the old receipt and seeds previous options.
  await page.evaluate(()=>window.__show('public'));await page.getByRole('heading',{name:'Velg det som passer deg'}).waitFor();eq(await page.getByRole('checkbox',{name:'Eik med montering'}).isChecked(),true);eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).isVisible(),true);eq(await page.getByText('Denne bekreftelsen gjelder frem til',{exact:false}).isVisible(),true);
  await page.evaluate(()=>{window.__deny=true;});await page.getByRole('button',{name:'Hent siste status',exact:true}).click();await page.getByRole('heading',{name:'Portalen kan ikke åpnes'}).waitFor();eq(await page.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).count(),0,'Revoked access removes frozen details');eq(errors,[]);

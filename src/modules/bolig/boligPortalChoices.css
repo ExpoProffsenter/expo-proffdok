@@ -9,6 +9,8 @@
 .bolig-choice-goods img{width:80px;height:80px;object-fit:contain;border-radius:8px;background:white}.bolig-choice-goods a{flex-shrink:0}
 .bolig-choice-prices{margin:12px 0}.bolig-choice-prices>div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #dce6e1;padding:10px 0}.bolig-choice-prices dd{margin:0;text-align:right;min-width:100px}
 .bolig-choice-prices dt{min-width:0;overflow-wrap:anywhere}.bolig-choice-total{padding:16px;background:#edf5f1;border-radius:12px;margin:16px 0;font-weight:700}
+.bolig-portal-page .bolig-choice-price {margin-top:6px;font-size:1rem;font-weight:700;color:#214d48}
+.bolig-portal-page .bolig-resident-card > .bolig-choice-total {font-size:1rem;color:#173e43;margin:16px 0}
 @media(max-width:600px){.bolig-choice-prices>div{display:block}.bolig-choice-prices dd{text-align:left;margin-top:8px}.bolig-choice-goods img{width:64px;height:64px}}
 
 .bolig-portal-page .bolig-choice-section{margin:20px 0 24px}
