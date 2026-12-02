@@ -11,7 +11,7 @@ w.fetch=async(url,opts)=>{assert(!url.includes('/functions/'),'No email side eff
 w.eval((Array.isArray(b)?b[0]:b).output.find(x=>x.type==='chunk').code);
 const act=w.__act,button=t=>[...w.document.querySelectorAll('button')].find(b=>b.textContent.trim()===t),check=t=>[...w.document.querySelectorAll('label')].find(l=>l.textContent.includes(t))?.querySelector('input');
 try{
- await act(()=>w.__render());assert(w.document.body.textContent.includes('Dette er inkludert'));assert.equal(w.document.querySelectorAll('input[type=radio]').length,0);assert(w.document.querySelector('.bolig-choice-base-images img[src="https://qa.invalid/image.jpg"]'),'Base image remains in the package details');assert(w.document.querySelector('.bolig-choice-base details img[src="https://qa.invalid/image.jpg"]'),'Full base list retains image');assert.equal(w.document.querySelector('.bolig-choice-base-images a').href,baseGood.image_url);
+ await act(()=>w.__render());const basePanel=w.document.querySelector('.bolig-choice-base'), upgradesPanel=w.document.querySelector('.bolig-choice-upgrades');assert.equal(w.document.getElementById(basePanel.getAttribute('aria-labelledby')).textContent,'Grunnpakke');assert.equal(w.document.getElementById(upgradesPanel.getAttribute('aria-labelledby')).textContent,'Tilvalg');assert(basePanel.nextElementSibling===upgradesPanel);assert.equal(w.document.querySelectorAll('input[type=radio]').length,0);assert(w.document.querySelector('.bolig-choice-base-images img[src="https://qa.invalid/image.jpg"]'),'Base image remains in the package details');assert(w.document.querySelector('.bolig-choice-base details img[src="https://qa.invalid/image.jpg"]'),'Full base list retains image');assert.equal(w.document.querySelector('.bolig-choice-base-images a').href,baseGood.image_url);
  await act(()=>check('Utstyr med montering').click());await act(()=>check('Elektro').click());assert(check('Utstyr med montering').checked);assert(check('Elektro').checked);assert(w.document.querySelector('.bolig-choice-total').textContent.includes('9 200'));
  await act(()=>check('Alt samlet').click());assert(w.document.querySelector('.bolig-choice-total').textContent.includes('9 200'),'Overlapping bundle does not double charge');
  await act(()=>check('Annet skap').click());assert(w.document.querySelector('[role=alert]').textContent.includes('erstatter samme'));assert(!button('Se over valget'));await act(()=>check('Annet skap').click());
@@ -32,12 +32,12 @@ try{
  assert.deepEqual([...w.document.querySelectorAll(".bolig-choice-section")].map(section=>section.getAttribute("aria-label")),["Expo","Elektro","Øvrige tilvalg"]);
  const intro=w.document.querySelector(".bolig-choice-intro");
  assert.equal(intro.querySelector("h3").textContent, "Tilvalg");
- assert.equal(intro.previousElementSibling.className, "bolig-choice-base");
+ assert.equal(intro.parentElement.previousElementSibling.className, "bolig-choice-base");
  assert.equal(intro.nextElementSibling.getAttribute("aria-label"), "Expo");
  const expo = w.document.querySelector('.bolig-choice-section[aria-label="Expo"]');
  assert.equal(expo.querySelector("details").open,false);
  const furniture = expo.querySelector('[aria-label="Servantmøbler"]');
- assert.equal(furniture.querySelector("h4").textContent, "Servantmøbler");
+ assert.equal(furniture.querySelector("h5").textContent, "Servantmøbler");
  assert.equal(furniture.querySelector("details").open,false);
  assert(furniture.contains(check("Utstyr med montering")));
  assert.equal([...expo.querySelectorAll("label")].filter(label => label.textContent.includes("Utstyr med montering")).length,1);

@@ -1,4 +1,28 @@
-.bolig-choice-base{border:1px solid #b7cec4;border-radius:14px;padding:16px;margin-bottom:18px;background:#f2f8f4}
+.bolig-choice-base,
+.bolig-choice-upgrades {
+  border: 1px solid;
+  border-inline-start-width: 4px;
+  border-radius: 14px;
+  padding: clamp(14px, 2.25vw, 22px);
+}
+.bolig-choice-base {
+  border-color: #b7cec4;
+  border-inline-start-color: #4e806e;
+  margin-bottom: 24px;
+  background: #f2f8f4;
+}
+.bolig-choice-upgrades {
+  border-color: #c1d5e0;
+  border-inline-start-color: #34748a;
+  background: #f3f8fb;
+}
+.bolig-choice-heading {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: #163e4f;
+}
+.bolig-portal-page .bolig-choice-upgrades > .bolig-choice-section:last-child { margin-bottom: 0; }
 .bolig-choice-base-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,160px));gap:12px;margin:12px 0 16px}
 .bolig-choice-base-images a{min-width:0;color:#214d48;font-size:.85rem;overflow-wrap:anywhere}
 .bolig-choice-base-images img{display:block;width:100%;height:110px;object-fit:contain;background:white;border-radius:8px;margin-bottom:6px}
@@ -17,8 +41,6 @@
 .bolig-portal-page .bolig-choice-section .bolig-portal-offers{margin:0 0 12px}
 .bolig-portal-page .bolig-choice-shop .bolig-portal-event{padding:16px}
 
-.bolig-choice-intro{border-top:1px solid #dce6e1;margin:20px 0 0;padding-top:16px}
-.bolig-choice-intro h3{margin:0 0 8px}
 .bolig-choice-intro p{margin:6px 0}
 
 .bolig-included-section {
@@ -65,9 +87,10 @@
 }
 .bolig-portal-page .bolig-choice-disclosure > summary::-webkit-details-marker {display: none}
 .bolig-portal-page .bolig-choice-disclosure > summary::before {content: none}
-.bolig-portal-page .bolig-choice-disclosure > summary > :is(h3, h4) {
+.bolig-portal-page .bolig-choice-disclosure > summary > :is(h3, h4, h5) {
   min-width: 0;
   margin: 0;
+  font-size: 1.05rem;
   color: inherit;
   overflow-wrap: anywhere;
 }
@@ -97,7 +120,7 @@
   outline-offset: 2px;
 }
 
-.bolig-portal-page .bolig-choice-alert {
+.bolig-portal-page .bolig-resident-card .bolig-choice-alert {
   margin: 1rem 0;
   padding: 1rem 1.125rem;
   border: 1px solid #b45309;
@@ -123,4 +146,17 @@
   max-width: 9rem;
   max-height: 7rem;
   object-fit: contain;
+}
+
+:root:has(.bolig-assisted-page) { background: #fff; }
+.bolig-portal-page.bolig-assisted-page { padding: 20px 24px 32px; }
+.bolig-assisted-page > .bolig-resident-card {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+.bolig-assisted-tool { margin: 0 8px 12px 0; }
+@media (max-width: 620px) {
+  .bolig-portal-page.bolig-assisted-page { padding-inline: 16px; }
 }

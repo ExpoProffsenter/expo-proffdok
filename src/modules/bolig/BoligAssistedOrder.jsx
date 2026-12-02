@@ -9,6 +9,7 @@ import {readBoligImage} from "./boligImages.js";
 import Lookup from "./BoligCatalogLookup.jsx";
 import {newShopLine, shopPayload, shopPhoto} from "./boligShopCore.js";
 import {signedCents} from "./boligCustomizationClient.js";
+import "./boligCollaboration.css";
 
 const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
 
@@ -244,9 +245,9 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   }
 
   const close = () => {if (!sending.current) onClose();};
-  return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-portal-fullscreen">
+  return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
     <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
-    <main className="bolig-resident-page bolig-portal-page"><div className="bolig-resident-card">
+    <main className="bolig-resident-page bolig-portal-page bolig-assisted-page"><div className="bolig-resident-card">
       <h2>Bolig {unitLabel}</h2>
       {error && <p className="bolig-choice-alert" role="alert"><strong>Kontroller før du fortsetter</strong>{error}</p>}
       {shopNotice && <p role="status">{shopNotice}</p>}
@@ -311,7 +312,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             </fieldset>
             <button type="button" disabled={busy || photoBusy || !!shopAttempt} onClick={() => {setShopLine(null); setShopLookup(false); setError("");}}>Avbryt</button>
             <button type="submit" disabled={busy || photoBusy}>{shopAttempt ? "Kontroller samme lagring igjen" : "Publiser som tilvalg"}</button>
-          </form> : <button type="button" disabled={busy || !!priceEdit} onClick={() => {
+          </form> : <button className="bolig-assisted-tool" type="button" disabled={busy || !!priceEdit} onClick={() => {
             setShopLine(newShopLine());
             setShopSection("");
             setShopNotice("");
@@ -337,7 +338,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             </label>}
             <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
             <button type="submit" disabled={busy || !priceEdit.offerId}>Lagre for denne boligen</button>
-          </form> : <button type="button" disabled={busy || !!shopLine} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
+          </form> : <button className="bolig-assisted-tool" type="button" disabled={busy || !!shopLine} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
             Endre Yacht-pris for denne boligen
           </button>)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy} onChange={choice => setDraft({...draft, ...choice, confirmed: false})}/>

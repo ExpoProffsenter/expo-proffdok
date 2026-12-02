@@ -73,6 +73,17 @@ try{
  eq(await page.evaluate(()=>window.__calls.some(call=>call.p_document_id==='shared-info')),true);
  await page.getByRole('button',{name:'Mine valg',exact:true}).click();
  eq(await page.getByText('Ingen ekstra kostnad',{exact:false}).isVisible(),true);
+ const baseRegion=page.getByRole('region',{name:'Grunnpakke',exact:true});
+ const upgradesRegion=page.getByRole('region',{name:'Tilvalg',exact:true});
+ eq(await baseRegion.getByText('Inkludert i boligen',{exact:true}).isVisible(),true);
+ eq(await upgradesRegion.getByText('Expo',{exact:true}).isVisible(),true);
+ eq(await baseRegion.getByText('Expo',{exact:true}).count(),0);
+ eq(await baseRegion.evaluate(node=>{
+   const next=node.nextElementSibling;
+   return next.classList.contains('bolig-choice-upgrades') && getComputedStyle(node).backgroundColor!==getComputedStyle(next).backgroundColor;
+ }),true,'Visually distinct base package and paid options');
+ await page.getByRole('heading',{name:'Grunnpakke',exact:true}).scrollIntoViewIfNeeded();
+ await page.screenshot({path:path.join(tmp,'resident-choice-panels.png')});
  const oakChoice=page.getByRole('checkbox',{name:'Eik med montering'});
  const expoSummary=page.locator('.bolig-choice-section[aria-label="Expo"] > details > summary');
  const furnitureSummary=page.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary');
@@ -180,9 +191,10 @@ try{
  const assistance=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
  await assistance.locator('.bolig-choice-section[aria-label="Expo"] > details > summary').click();
  await assistance.locator('.bolig-choice-subsection[aria-label="Servantmøbler"] > details > summary').click();
- eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.width===innerWidth && rect.height===innerHeight;}),true,'Assistance fills the viewport');
+ eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.width===Math.min(820,innerWidth) && rect.right===innerWidth && rect.height===innerHeight;}),true,'Assistance uses the right-hand workspace');
  eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'The app CSS cannot change the assisted choice layout');
  await page.setViewportSize({width:1366,height:900});
+ eq(await assistanceShell.evaluate(dialog=>{const rect=dialog.getBoundingClientRect();return rect.x===innerWidth-820 && rect.width===820;}),true,'Main app remains visible beside assistance');
  eq(await choiceLayout(assistance.getByRole('checkbox',{name:'Eik med montering'})),residentLayout,'Desktop assistance keeps the same control alignment and price');
  await page.setViewportSize({width:390,height:844});
  const tileGroup=assistance.locator('.bolig-included-section[aria-label="Flis"]');

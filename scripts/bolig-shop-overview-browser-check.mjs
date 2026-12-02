@@ -52,7 +52,13 @@ assert.equal(await missingBase.getByRole('button',{name:'Legg til vare manuelt'}
 const publishedPackages=page.getByRole('region',{name:'Beboerens grunnpakke og tilvalg'});
 await publishedPackages.getByRole('button',{name:'Hjelp beboeren med bestilling'}).click();
 const liveFrame=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
-await liveFrame.getByText('Dette er inkludert',{exact:true}).waitFor();
+const basePanel=liveFrame.getByRole('region',{name:'Grunnpakke',exact:true});
+const upgradesPanel=liveFrame.getByRole('region',{name:'Tilvalg',exact:true});
+await basePanel.getByText('Inkludert i boligen',{exact:true}).waitFor();
+assert(await upgradesPanel.getByText('Expo',{exact:true}).isVisible());
+assert.notEqual(await basePanel.evaluate(node=>getComputedStyle(node).backgroundColor),await upgradesPanel.evaluate(node=>getComputedStyle(node).backgroundColor));
+assert.equal(await basePanel.getByText('Expo',{exact:true}).count(),0);
+if(process.env.SHOP_MANAGER_CONTEXT !== '1') await page.screenshot({path:'/tmp/bolig-assisted-choice-panels.png'});
 const expoHeader=liveFrame.locator('.bolig-choice-section[aria-label="Expo"] > details > summary');
 const showerHeader=liveFrame.locator('.bolig-choice-subsection[aria-label="Dusj"] > details > summary');
 const tileHeader=liveFrame.locator('.bolig-choice-subsection[aria-label="Fliser"] > details > summary');
@@ -89,7 +95,8 @@ assert.equal(added.payload.section_name,'Expo / Dusj');
 assert.equal(added.payload.price_cents,350000);
 assert.match(added.payload.image_url,/^data:image\/jpeg;base64,/);
 
-await page.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
+await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).press('Escape');
+await page.getByRole('dialog',{name:'Hjelp beboeren med bestilling'}).waitFor({state:'detached'});
 
 await page.getByText('Befaring',{exact:true}).click();
 await inspection.getByText('QA måling bolig 26',{exact:true}).waitFor();
@@ -101,7 +108,7 @@ for(const width of [320,390,1363]){await page.setViewportSize({width,height:900}
 await page.getByLabel('Beboerpris per enhet (kr inkl. mva.)',{exact:true}).fill('2500');
 for(const width of [320,390,1363]){await page.setViewportSize({width,height:900});if(await page.getByRole('button',{name:'Kontroller beboerens forslag'}).count())await page.getByRole('button',{name:'Kontroller beboerens forslag'}).click();else await page.getByRole('heading',{name:'Kontroller før publisering'}).evaluate(n=>n.focus());const receiver=await page.getByText(/Mottaker: bolig/).boundingBox();assert(receiver&&receiver.y>=0&&receiver.y+receiver.height<=900,'Receiver must remain visible after review focus at '+width+'px');}
 const price=page.locator('.bolig-commerce-price');assert.equal(await price.evaluate(n=>getComputedStyle(n).display),'grid','Direct shop entry must load the agreement price layout without opening the manager module');const goodsStyles=await page.locator('.bolig-agreement-goods').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).listStyleType));assert(goodsStyles.length>0);assert(goodsStyles.every(style=>style==='none'),'Every agreement goods list must load direct-entry styles');
-for(const width of [390,1644]){
+for(const width of [320,390,1644]){
   await page.setViewportSize({width,height:900});
   const shop=page.getByRole('dialog',{name:'Demoprosjekt'});
   const opener=shop.getByRole('button',{name:'Hjelp beboeren med bestilling'});
@@ -110,6 +117,13 @@ for(const width of [390,1644]){
   for(const useEscape of [false,true]){
     await opener.click();
     await assistedFrame.getByRole('alert').getByText('Beboerportalen med bestilling må være aktivert for denne boligen.').waitFor({timeout:4000});
+    const previous = await shop.boundingBox(), current = await assistance.boundingBox();
+    assert.deepEqual(current, previous, 'Assistance has the same right-hand popup dimensions as the home overview');
+    assert.equal(current.x,Math.max(0,width-820));
+    const header = assistance.locator('header');
+    assert.equal(await header.evaluate(node=>getComputedStyle(node).backgroundColor),'rgb(16, 33, 43)');
+    assert(await assistance.evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    assert(await assistedFrame.locator('body').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
     if(useEscape)await page.keyboard.press('Escape');
     else await assistance.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click({timeout:4000});
     await assistance.waitFor({state:'detached',timeout:4000});
@@ -118,5 +132,5 @@ for(const width of [390,1644]){
     assert.equal(await shop.getByLabel('Varenavn',{exact:true}).inputValue(),'Usendt servant');
   }
 }
-assert.deepEqual(errors,[]);console.log('PASS combined shop browser: collapsed Expo sections, preserved separation, priced addition without a shop baseline, actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, assistance closes by X or Escape and preserves the shop draft');
+assert.deepEqual(errors,[]);console.log('PASS combined shop browser: collapsed Expo sections, preserved separation, priced addition without a shop baseline, actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, right-hand popup matches the housing overview, and X or Escape closes it and preserves the shop draft');
 }finally{await browser?.close();server.close();fs.rmSync(temp,{recursive:true,force:true});}

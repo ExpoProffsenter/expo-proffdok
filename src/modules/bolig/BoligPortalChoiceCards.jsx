@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useId, useState} from 'react';
 import {agreementMoney as money} from './boligCommerceCore.js';
 import {portalReplacementKey} from './boligPortalChoices.js';
 import {choicePlacement, expoSubsectionGroups, sortChoiceSections} from './boligExpoSections.js';
@@ -71,6 +71,8 @@ function ChoiceDisclosure({name, className, heading: Heading, count, children}) 
 export default function BoligPortalChoiceCards({
   data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true,
 }) {
+  const baseHeading = useId();
+  const upgradesHeading = useId();
   const base = data.offers.find(offer => offer.id === data.combine_base_id);
   const baseline = new Set(base?.goods.map(good => good.key) || []);
   const included = new Map();
@@ -128,9 +130,25 @@ export default function BoligPortalChoiceCards({
     </article>;
   }
 
+  const choiceList = namedSections ? sections.map(([section, items]) => {
+    const name = section || "Øvrige tilvalg";
+    const { direct, groups } = section === "Expo"
+      ? expoSubsectionGroups(items, card => card.subsection)
+      : { direct: items, groups: [] };
+    return <ChoiceDisclosure key={section} name={name} className="bolig-choice-section" heading={base ? "h4" : "h3"} count={items.length + (section === "Expo" ? shopOffers.length : 0)}>
+      {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
+      {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading={base ? "h5" : "h4"} count={group.entries.length}>
+        <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
+      </ChoiceDisclosure>)}
+      {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}
+    </ChoiceDisclosure>;
+  }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>;
+
   return <>
-    {base && <section className="bolig-choice-base">
-      <h3>Dette er inkludert</h3><p>{base.title} · Ingen ekstra kostnad</p>
+    {base && <section className="bolig-choice-base" aria-labelledby={baseHeading}>
+      <h3 className="bolig-choice-heading" id={baseHeading}>Grunnpakke</h3>
+      <p><strong>Inkludert i boligen</strong> · Ingen ekstra kostnad</p>
+      {base.title && base.title.trim().toLocaleLowerCase("nb") !== "grunnpakke" && <p>{base.title}</p>}
       {baseGoods.length > 0 && <details className="bolig-base-fixed-goods">
         <summary>Se grunnpakken · {baseGoods.length} {included.size ? "øvrige " : ""}varer og arbeidsposter</summary>
         {baseImages.length > 0 && <div className="bolig-choice-base-images" aria-label="Bilder fra grunnpakken">
@@ -156,39 +174,31 @@ export default function BoligPortalChoiceCards({
         })}
       </ChoiceDisclosure>)}
     </section>}
-    {base && cards.length > 0 && <section className="bolig-choice-intro" aria-labelledby="bolig-choice-intro-heading">
-      <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
-      <p>Trykk på et avsnitt for å åpne det. Huk av tilvalgene du ønsker.</p>
-      {showMeetingGuidance && <details>
-        <summary>Trenger du hjelp med tilvalgene?</summary>
-        <p><strong>Ta med beboerlenken til møtet</strong><br/>
-          Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {orveiProject ? "med Orvei eller Expo" : "om tilvalgene"}. Finner du ikke lenken? Vi hjelper deg.</p>
-        <p>Du trenger ikke å ha valgt noe på forhånd.
-          {orveiProject
-            ? " Hos Bademiljø Expo, Norges største Bademiljø-butikk, hjelper vi deg med hele butikkens sortiment, inkludert fliser, tilbehør, kroker og knagger. Finner du noe du ønsker, kan vi legge varen til under «Expo» for boligen din. Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene."
-            : " Vi kan gå gjennom varer og priser sammen med deg."}
-          {data.direct_confirmation && (orveiProject
-            ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."
-            : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
-        {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
-        <p>Trykk på «Se varer» for detaljer og bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
-      </details>}
-      <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation
-        ? "Se gjennom valgene før du trykker «Bekreft bestilling»."
-        : "Se gjennom valgene før du trykker «Send valg til gjennomgang»."}</p>
-    </section>}
-    {namedSections ? sections.map(([section, items]) => {
-      const name = section || "Øvrige tilvalg";
-      const { direct, groups } = section === "Expo"
-        ? expoSubsectionGroups(items, card => card.subsection)
-        : { direct: items, groups: [] };
-      return <ChoiceDisclosure key={section} name={name} className="bolig-choice-section" heading="h3" count={items.length + (section === "Expo" ? shopOffers.length : 0)}>
-        {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
-        {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading="h4" count={group.entries.length}>
-          <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
-        </ChoiceDisclosure>)}
-        {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}
-      </ChoiceDisclosure>;
-    }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>}
+    {base && sections.length > 0 ? <section className="bolig-choice-upgrades" aria-labelledby={upgradesHeading}>
+      <div className="bolig-choice-intro">
+        <h3 className="bolig-choice-heading" id={upgradesHeading}>Tilvalg</h3>
+        <p>Åpne et avsnitt for å se hvilke varer du kan legge til eller bytte til, og hva de koster.</p>
+        {showMeetingGuidance && <details>
+          <summary>Trenger du hjelp med tilvalgene?</summary>
+          <p><strong>Ta med beboerlenken til møtet</strong><br/>
+            Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {orveiProject ? "med Orvei eller Expo" : "om tilvalgene"}. Finner du ikke lenken? Vi hjelper deg.</p>
+          <p>Du trenger ikke å ha valgt noe på forhånd.
+            {orveiProject
+              ? " Hos Bademiljø Expo, Norges største Bademiljø-butikk, hjelper vi deg med hele butikkens sortiment, inkludert fliser, tilbehør, kroker og knagger. Finner du noe du ønsker, kan vi legge varen til under «Expo» for boligen din. Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene."
+              : " Vi kan gå gjennom varer og priser sammen med deg."}
+            {data.direct_confirmation && (orveiProject
+              ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."
+              : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
+          {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
+          <p>Trykk på «Se varer» for detaljer og bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
+        </details>}
+        <p>{showMeetingGuidance
+          ? <>Trykk «Se over valget» for å kontrollere varene og samlet pris. {data.direct_confirmation
+            ? "Trykk deretter «Bekreft bestilling»."
+            : "Trykk deretter «Send valg til gjennomgang»."}</>
+          : "Trykk «Se over valget» for å kontrollere varene og samlet pris sammen med beboeren."}</p>
+      </div>
+      {choiceList}
+    </section> : choiceList}
   </>;
 }
