@@ -160,3 +160,18 @@
 @media (max-width: 620px) {
   .bolig-portal-page.bolig-assisted-page { padding-inline: 16px; }
 }
+
+.bolig-order-guide,
+.bolig-choice-draft {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid #88aab8;
+  border-radius: 12px;
+  background: #f1f6f8;
+}
+.bolig-order-guide h3,
+.bolig-resident-deadline h3 { margin: 0 0 .5rem; }
+.bolig-order-guide ol { padding-inline-start: 1.4rem; }
+.bolig-order-guide p:last-child,
+.bolig-resident-deadline p:last-child { margin-bottom: 0; }
+.bolig-choice-draft button { margin: .25rem .5rem .25rem 0; }

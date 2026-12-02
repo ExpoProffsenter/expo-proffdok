@@ -109,7 +109,10 @@ export default function BoligPortalChoiceCards({
   });
   const sections = sortChoiceSections(choiceSections(cards, shopOffers.length > 0), data.choice_section_order);
   const namedSections = sections.some(([name]) => Boolean(name));
-  const orveiProject = /\borvei\b/i.test(data.identity?.company ?? "");
+  const {company = "", project = ""} = data.identity ?? {};
+  const orveiProject = /\baamodthagen\b/i.test(project) && /\btore orvei as\b/i.test(company);
+  const aamodthagenTestProject = project === "TEST – Aamodthagen · Granåsvegen 14" && company === "Expo Proffsenter";
+  const showAamodthagenGuidance = orveiProject || aamodthagenTestProject;
 
   function renderCard({ offer, goods }) {
     const selected = base ? chosenIds.includes(offer.id) : draft.offer_id === offer.id;
@@ -145,6 +148,12 @@ export default function BoligPortalChoiceCards({
   }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>;
 
   return <>
+    {showAamodthagenGuidance && <section className="bolig-order-guide">
+      <h3>Hvem hjelper deg med tilvalgene?</h3>
+      <p><strong>Tore Orvei AS</strong> hjelper deg med grunnpakken, VikingBad og tilvalg utenfor Expo-avsnittet. Ta disse spørsmålene med tilvalgsansvarlig eller prosjektleder på beboermøtet. Du kan se VikingBad-produkter i visningscontaineren.</p>
+      <p><strong>Bademiljø Expo</strong> er samarbeidspartneren til Tore Orvei AS for tilvalg i Expo-avsnittet. Besøk Norges største Bademiljø-butikk for å se varene og utforske flere muligheter. Vi kan legge til andre varer fra butikken under Expo for boligen din.</p>
+      <p><strong>Ta med beboerlenken til Expo.</strong> Har du lagret valg fra beboermøtet, kan vi hente dem opp og gå gjennom hva du vil endre eller legge til under Expo.</p>
+    </section>}
     {base && <section className="bolig-choice-base" aria-labelledby={baseHeading}>
       <h3 className="bolig-choice-heading" id={baseHeading}>Grunnpakke</h3>
       <p><strong>Inkludert i boligen</strong> · Ingen ekstra kostnad</p>
@@ -178,19 +187,10 @@ export default function BoligPortalChoiceCards({
       <div className="bolig-choice-intro">
         <h3 className="bolig-choice-heading" id={upgradesHeading}>Tilvalg</h3>
         <p>Åpne et avsnitt for å se hvilke varer du kan legge til eller bytte til, og hva de koster.</p>
-        {showMeetingGuidance && <details>
+        {showMeetingGuidance && !showAamodthagenGuidance && <details>
           <summary>Trenger du hjelp med tilvalgene?</summary>
-          <p><strong>Ta med beboerlenken til møtet</strong><br/>
-            Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {orveiProject ? "med Orvei eller Expo" : "om tilvalgene"}. Finner du ikke lenken? Vi hjelper deg.</p>
-          <p>Du trenger ikke å ha valgt noe på forhånd.
-            {orveiProject
-              ? " Hos Bademiljø Expo, Norges største Bademiljø-butikk, hjelper vi deg med hele butikkens sortiment, inkludert fliser, tilbehør, kroker og knagger. Finner du noe du ønsker, kan vi legge varen til under «Expo» for boligen din. Ta kontakt med Orvei hvis du ønsker hjelp med de øvrige tilvalgene."
-              : " Vi kan gå gjennom varer og priser sammen med deg."}
-            {data.direct_confirmation && (orveiProject
-              ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."
-              : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
-          {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
-          <p>Trykk på «Se varer» for detaljer og bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
+          <p><strong>Ta med beboerlenken til møtet</strong><br/>Vi kan gå gjennom varer og priser sammen med deg.</p>
+          <p>Trykk på «Se varer» for detaljer og bilder. Velg ett alternativ per standardvare du vil bytte ut.</p>
         </details>}
         <p>{showMeetingGuidance
           ? <>Trykk «Se over valget» for å kontrollere varene og samlet pris. {data.direct_confirmation
