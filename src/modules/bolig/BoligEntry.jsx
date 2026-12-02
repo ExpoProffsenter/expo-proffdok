@@ -1141,6 +1141,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                           key={unit.id + ":tasks:" + ctx.role}
                           unit={unit}
                           active={view === "overview"}
+                          assistance={ctx.enabled && ["manager","reader"].includes(ctx.role) && !record.root.archived ? {context:ctx,root:record.root} : null}
                           inspection={<BoligInspection context={ctx} root={record.root} unit={unit} editable={ctx.role === "manager"} />}
                           progress={<BoligProgress key={`${ctx.user_id}/${ctx.company_id}/${record.root.id}/${unit.id}`} context={ctx} root={record.root} unit={unit}/>}
                           portalIndicator={<UnitDialogueIndicator context={ctx} root={record.root} unit={unit}/>}

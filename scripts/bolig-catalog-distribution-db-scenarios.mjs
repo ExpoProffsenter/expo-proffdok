@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 
-export default async function ({ db, call, actor, eq, rejects, id, firm, other, manager, outsider }) {
+export default async function ({ db, call, actor, eq, rejects, id, firm, other, manager, reader, outsider }) {
   await db.exec("reset role");
   await db.exec(await fs.readFile("supabase/migrations/20261125192900_bolig_catalog_distribution.sql", "utf8"));
   await actor(manager);
@@ -166,6 +166,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
     rpc("select public.bolig_assisted_resident_order($1,$2,$3,$4,$5) v", [company, root, unit, action, data]);
   const change = {offer_id: wall.id, net_cents: 1000000, menu_version: sharedView.menu_version, changes_revision: sharedView.changes_revision};
   await actor(outsider, other);
+  await rejects(() => assisted(b, "get", {}), "42501");
   await rejects(() => assisted(b, "yacht_price", change), "42501");
   await actor(manager);
   await rejects(() => assisted(b, "yacht_price", {...change, offer_id: expo.id}), "22023");
@@ -185,6 +186,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec(await fs.readFile("supabase/migrations/20261203200000_bolig_shared_choice_drafts.sql","utf8"));
   await db.exec(await fs.readFile("supabase/migrations/20261203201000_bolig_choice_deadline_reminders.sql","utf8"));
   await db.exec(await fs.readFile("supabase/migrations/20261203202000_bolig_project_assisted_choice_sections.sql", "utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261203203000_bolig_shared_resident_assistance.sql", "utf8"));
   await actor(manager);
   const workshop = await catalog();
   const beforeOptions = workshop.options;
@@ -197,8 +199,7 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await actor(outsider, other);
   await rejects(() => assisted(c, "add_shop_choice", custom), "PT409");
   await actor(outsider, other);
-  eq((await assisted(b,"get",{})).shop_choice_sections,["Expo","Expo / Fliser"],"External store access lists Expo only");
-  await rejects(() => assisted(b, "add_shop_choice", {...custom, section_name: "Elektro"}), "22023");
+  eq((await assisted(b,"get",{})).shop_choice_sections,managerAccess.shop_choice_sections,"Store staff use the same published sections as the project manager");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, menu_version: current.menu_version-1}), "PT409");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, image_url: "data:image/svg+xml;base64,PHN2Zz4="}), "22023");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, image_url: custom.image_url + "A".repeat(120000)}), "22023");
@@ -221,6 +222,23 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await rejects(() => assisted(b,"add_shop_choice",{...managerItem,section_name:"Ukatalogisert avsnitt"}),"22023");
   const withElectrical=(await assisted(b,"add_shop_choice",managerItem)).portal;
   eq(withElectrical.offers.find(o=>o.id===managerItem.request_id).goods.some(g=>g.sku===managerItem.sku&&g.section_name==="Elektro"),true);
+  await actor(outsider, other);
+  const storeItem={...managerItem,request_id:nextId(),sku:"QA-LYS-STORE",menu_version:withElectrical.menu_version};
+  const withStoreItem=(await assisted(b,"add_shop_choice",storeItem)).portal;
+  eq(withStoreItem.offers.find(o=>o.id===storeItem.request_id).goods.some(g=>g.sku===storeItem.sku&&g.section_name==="Elektro"),true);
+  await actor(reader);
+  await rejects(() => assisted(b,"get",{}),"42501");
+  await db.exec("reset role");
+  const roleBeforeAssistance = (await db.query("select access_role from bolig_private.member_access where company_id=$1 and user_id=$2",[firm,reader])).rows[0].access_role;
+  await db.query("update bolig_private.member_access set access_role='reader' where company_id=$1 and user_id=$2",[firm,reader]);
+  await actor(reader);
+  eq((await assisted(b,"get",{})).shop_choice_sections,managerAccess.shop_choice_sections);
+  await rejects(() => portal(b,"preview"),"42501");
+  const readerItem={...managerItem,request_id:nextId(),sku:"QA-LYS-READER",menu_version:withStoreItem.menu_version};
+  await assisted(b,"add_shop_choice",readerItem);
+  await db.exec("reset role");
+  await db.query("update bolig_private.member_access set access_role=$3 where company_id=$1 and user_id=$2",[firm,reader,roleBeforeAssistance]);
+  await actor(manager);
   const reissue = publish(await batch(), [b], true);
   reissue.units[0].token = "e9".repeat(32);
   await batch("publish", reissue);
@@ -229,6 +247,8 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq(reissued.offers.find(offer=>offer.id===custom.request_id).total_cents,25000,"Staff choice survives republishing");
   eq(reissued.offers.find(o=>o.id===managerItem.request_id).total_cents,25000,"Resident gets the manager's dwelling-specific choice");
   eq((await resident(tokens[2])).offers.some(o=>o.id===managerItem.request_id),false,"The item does not leak to a different dwelling");
+  eq(reissued.offers.find(o=>o.id===readerItem.request_id).total_cents,25000,"Resident gets the reader's dwelling-specific choice");
+  eq((await resident(tokens[2])).offers.some(o=>o.id===readerItem.request_id),false);
   const reissuedTiles = reissued.offers.filter(offer => offer.title.startsWith("FlisLab Yacht"));
   eq(reissuedTiles.map(offer => offer.total_cents).sort(), [1000000, 200000], "Both adjusted prices survive a new link");
   eq((await resident(tokens[2])).offers.length, 1, "Yacht edits only apply to the selected dwelling");
