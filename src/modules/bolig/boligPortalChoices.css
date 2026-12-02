@@ -6,15 +6,15 @@
   padding: clamp(14px, 2.25vw, 22px);
 }
 .bolig-choice-base {
-  border-color: #b7cec4;
-  border-inline-start-color: #4e806e;
+  border-color: #88aab8;
+  border-inline-start-color: #4b7484;
   margin-bottom: 24px;
-  background: #f2f8f4;
+  background: #f1f6f8;
 }
 .bolig-choice-upgrades {
-  border-color: #c1d5e0;
-  border-inline-start-color: #34748a;
-  background: #f3f8fb;
+  border-color: #88aab8;
+  border-inline-start-color: #4b7484;
+  background: #f1f6f8;
 }
 .bolig-choice-heading {
   margin: 0 0 8px;

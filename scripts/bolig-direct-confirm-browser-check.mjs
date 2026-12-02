@@ -80,8 +80,8 @@ try{
  eq(await baseRegion.getByText('Expo',{exact:true}).count(),0);
  eq(await baseRegion.evaluate(node=>{
    const next=node.nextElementSibling;
-   return next.classList.contains('bolig-choice-upgrades') && getComputedStyle(node).backgroundColor!==getComputedStyle(next).backgroundColor;
- }),true,'Visually distinct base package and paid options');
+   return next.classList.contains('bolig-choice-upgrades') && getComputedStyle(node).backgroundColor===getComputedStyle(next).backgroundColor && next.getBoundingClientRect().top-node.getBoundingClientRect().bottom>=20;
+ }),true,'Separate panels with consistent palette and visible gap');
  await page.getByRole('heading',{name:'Grunnpakke',exact:true}).scrollIntoViewIfNeeded();
  await page.screenshot({path:path.join(tmp,'resident-choice-panels.png')});
  const oakChoice=page.getByRole('checkbox',{name:'Eik med montering'});

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "Vis inngangen til publiserte pakker i butikkvisningen",
-  "change": "Bestillingshjelpen står rett etter boligvalget for både butikkansatte og prosjektledere i Min side. Bestillingshjelpen bruker boligoversiktens sidevindu med lukkede avsnitt ved åpning. Grunnpakke og tilvalg vises i egne felt både for beboeren og i bestillingshjelpen. Administrasjon av fellespakker gjøres i prosjektet. Butikkansatte legger til valgbare varer i et publisert Expo-avsnitt for akkurat den boligen. Varebilder lastes opp fra enheten og varselet ved valgkonflikt er tydeligere. Tekstveiledningen står over filmene i hjelpetemaet.",
+  "change": "Bestillingshjelpen står rett etter boligvalget for både butikkansatte og prosjektledere i Min side. Bestillingshjelpen bruker boligoversiktens sidevindu med lukkede avsnitt ved åpning. Grunnpakke og tilvalg vises i egne felt med samme palett som boligoversikten. Klargjøringstekst for Yacht fjernes fra katalogen og publiserte valg i Aamodthagen ved en kontrollert, prosjektspesifikk tekstoppdatering. Administrasjon av fellespakker gjøres i prosjektet. Butikkansatte legger til valgbare varer i et publisert Expo-avsnitt for akkurat den boligen. Varebilder lastes opp fra enheten og varselet ved valgkonflikt er tydeligere. Tekstveiledningen står over filmene i hjelpetemaet.",
   "verification": "Chromium verifiserer at publiserte pakker og varetillegg fungerer fra Min side. PostgreSQL verifiserer vanlig aksept, rettigheter, boligavgrensning, pris, bilde, bestillingsgrunnlag, ny publisering og gjentakelse etter usikkert svar.",
   "documentation": {
     "help": {"required": true, "reason": "Oppdatert plassering og forskjellen på bestillingshjelp og butikktillegg."},
