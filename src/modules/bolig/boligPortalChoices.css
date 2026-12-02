@@ -50,24 +50,49 @@
   margin-top: 0.75rem;
 }
 .bolig-portal-page .bolig-choice-disclosure > summary {
-  display: list-item;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #c5d4cf;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid #a6c2b7;
+  border-radius: 10px;
   background: #edf5f1;
-  color: #214d48;
+  color: #173e36;
   cursor: pointer;
+  list-style: none;
 }
+.bolig-portal-page .bolig-choice-disclosure > summary::-webkit-details-marker {display: none}
+.bolig-portal-page .bolig-choice-disclosure > summary::before {content: none}
 .bolig-portal-page .bolig-choice-disclosure > summary > :is(h3, h4) {
-  display: inline;
+  min-width: 0;
   margin: 0;
   color: inherit;
+  overflow-wrap: anywhere;
+}
+.bolig-choice-disclosure-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+.bolig-choice-count {font-size: .9rem; font-weight: 600; white-space: nowrap}
+.bolig-choice-chevron {
+  display: block;
+  inline-size: .65rem;
+  block-size: .65rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 .bolig-portal-page .bolig-choice-disclosure[open] > summary {
   margin-bottom: 10px;
+  background: #e0eee7;
 }
+.bolig-choice-disclosure[open] > summary .bolig-choice-chevron {transform: rotate(225deg)}
+.bolig-portal-page .bolig-choice-disclosure > summary:hover {background: #e0eee7}
 .bolig-portal-page .bolig-choice-disclosure > summary:focus-visible {
-  outline: 2px solid #0d6e68;
+  outline: 3px solid #0d6e68;
   outline-offset: 2px;
 }

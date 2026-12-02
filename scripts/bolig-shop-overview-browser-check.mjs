@@ -13,7 +13,8 @@ const publishedBase={key:'base-good',name:'Publisert grunnvare',quantity:1,unit:
 const publishedChoice={key:'choice-good',name:'Publisert tilvalg',section_name:'Expo / Dusj',quantity:1,unit:'stk'};
 const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',shop_choice_enabled:true,portal:{menu_version:2,changes_revision:0,combine_base_id:'base',identity:{},offers:[
  {id:'base',title:'Publisert grunnpakke',goods:[publishedBase],price_details:[],total_cents:0},
- {id:'choice',title:'Publisert tilvalgspakke',goods:[publishedChoice],price_details:[],total_cents:150000}
+ {id:'choice',title:'Publisert tilvalgspakke',goods:[publishedChoice],price_details:[],total_cents:150000},
+ {id:'tiles',title:'Publisert gulvflis',goods:[{...publishedChoice,key:'tile-good',section_name:'Expo / Fliser'}],price_details:[],total_cents:250000}
 ]}};
 window.shopAdd = null;
 window.rpc=async(name,args)=>{
@@ -52,13 +53,30 @@ const publishedPackages=page.getByRole('region',{name:'Beboerens grunnpakke og t
 await publishedPackages.getByRole('button',{name:'Hjelp beboeren med bestilling'}).click();
 const liveFrame=page.frameLocator('iframe[title="Beboerens valg – bestillingshjelp"]');
 await liveFrame.getByText('Dette er inkludert',{exact:true}).waitFor();
+const expoHeader=liveFrame.locator('.bolig-choice-section[aria-label="Expo"] > details > summary');
+const showerHeader=liveFrame.locator('.bolig-choice-subsection[aria-label="Dusj"] > details > summary');
+const tileHeader=liveFrame.locator('.bolig-choice-subsection[aria-label="Fliser"] > details > summary');
+assert.equal(await liveFrame.locator('.bolig-resident-card details[open]').count(),0,'All choice sections begin closed in the same assisted view');
+await expoHeader.click();
+assert.equal(await liveFrame.getByRole('checkbox',{name:/Publisert tilvalgspakke/}).isVisible(),false);
+await tileHeader.click();
+assert(await liveFrame.getByRole('region',{name:'Fliser',exact:true}).getByRole('checkbox',{name:/Publisert gulvflis/}).isVisible());
+assert.equal(await liveFrame.getByRole('region',{name:'Fliser',exact:true}).getByRole('checkbox',{name:/Publisert tilvalgspakke/}).count(),0);
+await tileHeader.click();
+await showerHeader.click();
 await liveFrame.getByText('Publisert tilvalgspakke',{exact:true}).waitFor();
 await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).click();
 await liveFrame.getByLabel('Expo-avsnitt').selectOption('Expo / Dusj');
 await liveFrame.getByLabel('Varenavn',{exact:true}).fill('Ekstra dusjsett');
 await liveFrame.getByLabel('Beboerpris per enhet (kr inkl. mva.)').fill('3500');
 await liveFrame.getByRole('button',{name:'Legg til i beboerens valg'}).click();
-await liveFrame.getByRole('region',{name:'Dusj',exact:true}).getByRole('checkbox',{name:/Ekstra dusjsett/}).waitFor();
+const addedChoice = liveFrame.getByRole('region',{name:'Dusj',exact:true}).getByRole('checkbox',{name:/Ekstra dusjsett/});
+await addedChoice.check();
+await showerHeader.click();
+assert.equal(await addedChoice.isVisible(),false);
+assert((await liveFrame.locator('.bolig-choice-total').innerText()).includes('3 500,00'));
+await showerHeader.click();
+assert(await addedChoice.isChecked());
 const added=await page.evaluate(()=>window.shopAdd);
 assert.equal(added.unit,'b');
 assert.equal(added.payload.section_name,'Expo / Dusj');
@@ -93,5 +111,5 @@ for(const width of [390,1644]){
     assert.equal(await shop.getByLabel('Varenavn',{exact:true}).inputValue(),'Usendt servant');
   }
 }
-assert.deepEqual(errors,[]);console.log('PASS shop browser: published portal visible without a shop baseline, actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, assistance closes by X or Escape and preserves the shop draft');
+assert.deepEqual(errors,[]);console.log('PASS combined shop browser: collapsed Expo sections, preserved separation, priced addition without a shop baseline, actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, assistance closes by X or Escape and preserves the shop draft');
 }finally{await browser?.close();server.close();fs.rmSync(temp,{recursive:true,force:true});}

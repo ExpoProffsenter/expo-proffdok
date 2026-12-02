@@ -51,10 +51,16 @@ function choiceSections(cards, hasShopOffers) {
   return sections;
 }
 
-function ChoiceDisclosure({name, className, heading: Heading, initiallyOpen = true, children}) {
+function ChoiceDisclosure({name, className, heading: Heading, count, children}) {
   return <section aria-label={name} className={className}>
-    <details open={initiallyOpen} className="bolig-choice-disclosure">
-      <summary><Heading>{name}</Heading></summary>
+    <details className="bolig-choice-disclosure">
+      <summary>
+        <Heading>{name}</Heading>
+        <span className="bolig-choice-disclosure-meta">
+          {count > 0 && <span className="bolig-choice-count">{count} valg</span>}
+          <span className="bolig-choice-chevron" aria-hidden="true"/>
+        </span>
+      </summary>
       {children}
     </details>
   </section>;
@@ -123,14 +129,14 @@ export default function BoligPortalChoiceCards({
   return <>
     {base && <section className="bolig-choice-base">
       <h3>Dette er inkludert</h3><p>{base.title} · Ingen ekstra kostnad</p>
-      {baseImages.length > 0 && <div className="bolig-choice-base-images" aria-label="Bilder fra grunnpakken">
-        {baseImages.map(good => <ProductImage key={good.key + good.image_url} good={good} caption/>)}
-      </div>}
       {baseGoods.length > 0 && <details className="bolig-base-fixed-goods">
         <summary>Se grunnpakken · {baseGoods.length} {included.size ? "øvrige " : ""}varer og arbeidsposter</summary>
+        {baseImages.length > 0 && <div className="bolig-choice-base-images" aria-label="Bilder fra grunnpakken">
+          {baseImages.map(good => <ProductImage key={good.key + good.image_url} good={good} caption/>)}
+        </div>}
         <PortalGoods goods={baseGoods}/>
       </details>}
-      {[...includedGroups].map(([name, goods]) => <ChoiceDisclosure key={name} name={name} className="bolig-included-section" heading="h4" initiallyOpen={name !== "Flis"}>
+      {[...includedGroups].map(([name, goods]) => <ChoiceDisclosure key={name} name={name} className="bolig-included-section" heading="h4" count={goods.length}>
         {goods.map(good => {
           const options = included.get(good.key);
           return <fieldset key={good.key} className="bolig-included-choices" disabled={disabled || paidReplacements.has(good.key)}>
@@ -150,7 +156,9 @@ export default function BoligPortalChoiceCards({
     </section>}
     {base && cards.length > 0 && <section className="bolig-choice-intro" aria-labelledby="bolig-choice-intro-heading">
       <h3 id="bolig-choice-intro-heading">Tilvalg</h3>
-      {showMeetingGuidance && <>
+      <p>Trykk på et avsnitt for å åpne det. Huk av tilvalgene du ønsker.</p>
+      {showMeetingGuidance && <details>
+        <summary>Trenger du hjelp med tilvalgene?</summary>
         <p><strong>Ta med beboerlenken til møtet</strong><br/>
           Ha beboerlenken klar, gjerne på mobilen, når du skal i møte {orveiProject ? "med Orvei eller Expo" : "om tilvalgene"}. Finner du ikke lenken? Vi hjelper deg.</p>
         <p>Du trenger ikke å ha valgt noe på forhånd.
@@ -161,8 +169,8 @@ export default function BoligPortalChoiceCards({
             ? " Orvei kan også hjelpe deg med å registrere hele bestillingen etter at du har gitt samtykke."
             : " Hvis du ønsker det, kan vi også registrere bestillingen for deg etter at du har gitt samtykke.")}</p>
         {orveiProject && <p>VikingBad-produkter er dessverre ikke utstilt hos Bademiljø Expo.</p>}
-      </>}
-      <p>Huk av tilvalgene du ønsker. Trykk på avsnittsnavnet for å folde sammen eller åpne avsnittet. Åpne «Se varer» for å se innhold og tilgjengelige bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
+        <p>Trykk på «Se varer» for detaljer og bilder. Varer som går igjen i flere valg, telles bare én gang. Velg ett alternativ per standardvare du vil bytte ut.</p>
+      </details>}
       <p>Kontroller samlet pristillegg nederst og trykk «Se over valget». {data.direct_confirmation
         ? "Se gjennom valgene før du trykker «Bekreft bestilling»."
         : "Se gjennom valgene før du trykker «Send valg til gjennomgang»."}</p>
@@ -172,9 +180,9 @@ export default function BoligPortalChoiceCards({
       const { direct, groups } = section === "Expo"
         ? expoSubsectionGroups(items, card => card.subsection)
         : { direct: items, groups: [] };
-      return <ChoiceDisclosure key={section} name={name} className="bolig-choice-section" heading="h3">
+      return <ChoiceDisclosure key={section} name={name} className="bolig-choice-section" heading="h3" count={items.length + (section === "Expo" ? shopOffers.length : 0)}>
         {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
-        {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading="h4">
+        {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading="h4" count={group.entries.length}>
           <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
         </ChoiceDisclosure>)}
         {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}

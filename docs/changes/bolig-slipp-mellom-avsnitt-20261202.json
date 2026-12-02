@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Slipp avsnitt i mellomrommet der de skal settes inn",
+  "change": "Mellomrommet mellom avsnittene i tilvalgspakken tar imot slipp og viser en strek der avsnittet settes inn. Den eksisterende lagringen av rekkefølgen brukes.",
+  "verification": "Med dagens kode ble musebevegelsen mellom to avsnitt avvist. Chromium kontrollerer at mellomrommet markeres, at varen settes inn foran neste overskrift, og at fire tidligere muse- og tastaturflyttinger fortsatt lagres.",
+  "documentation": {
+    "help": {"required": false, "reason": "Samme håndtak og plassering. Appen viser slippstedet visuelt."},
+    "module": {"required": false, "reason": "Rettelsen endrer pekeflaten for eksisterende sortering."},
+    "architecture": {"required": false, "reason": "Bruker samme lagring, rettigheter og versjonskontroll."},
+    "setup": {"required": false, "reason": "Ingen migrering eller miljøkonfigurasjon."}
+  }
+}
