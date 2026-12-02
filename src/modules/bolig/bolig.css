@@ -3539,7 +3539,18 @@ dialog.bolig-portal-fullscreen > p { flex: none; margin: 0; padding: 8px 16px; }
   color: #e0edf4;
 }
 .bolig-shared-choice-section {
-  margin-block: 0.75rem;
+  margin-block: 0;
+}
+.bolig-section-gap {
+  height: 0.75rem;
+  align-content: center;
+}
+.bolig-section-gap.active::after {
+  content: "";
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: #006b7a;
 }
 .bolig-shared-choice-section summary {
   cursor: pointer;
