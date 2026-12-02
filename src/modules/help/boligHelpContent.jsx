@@ -21,6 +21,7 @@ export const BOLIG_HELP_TOPICS = [
 
   {id:"commerce-resident-choice-sections",group:"packages",title:"Avsnitt under Mine valg",body:(
     <><p>Prosjektleder kan velge «Samle i én tilvalgspakke» i pakkeoppsettet og fordele hele pakken til boliger i samme operasjon. Bruk «Legg til tilvalg i» i riktig avsnitt for å registrere varer og priser. Klargjør beboerportalen etter at grunnpakke og tilvalgspakke er fordelt.</p>
+    <p>For valg som er inkludert, åpner du varelinjen i grunnpakken. Under «Inkluderte alternativer for beboeren» skriver du ett alternativ per linje. Lagre pakken og klargjør portalen. Beboeren velger under «Dette er inkludert», og valget følger bestillingen. Hvis et tilvalg erstatter grunnvaren, holder det å velge tilvalget.</p>
     <p>Under «Tilvalg» forklarer portalen hvordan beboeren velger, kontrollerer pris og går videre. Beboeren får også beskjed om å ta med beboerlenken til møtet og at det er mulig å få hjelp. Expo vises først. «Se varer» viser varelinjer og tilgjengelige bilder. Et aktivt butikkforslag for boligen åpnes via «Se butikkforslaget». Beboeren tar stilling til forslaget under Avtaler.</p></>
   )},
 

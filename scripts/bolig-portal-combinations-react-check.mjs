@@ -68,5 +68,33 @@ try{
  await act(()=>button("Hent siste status").click());
  assert(button("Se butikkforslaget"),"Shop offer remains reachable when the choices are locked");
  assert(!check("Elektro"),"Locked choices remain unavailable");
+ state.choice_locked=false;
+ state.offers[0].goods.push({key:"common/floor",name:"Prosjektflis gulv",quantity:1,unit:"post"});
+ const included=(id,key,name)=>({id,title:name,included_choice_key:"common/"+key,total_cents:0,
+   price_details:[{id:"common/"+id,name,replace_key:key,price_cents:0,deduction_cents:0,net_cents:0,included_choice:true}],
+   goods:[{key:"common/"+id,name,quantity:1,unit:"post"}]});
+ state.offers.push(included("white","base","Hvit grunnflis"),included("grey","base","Grå grunnflis"),included("floor-variant","floor","Gulvflis"));
+ w.sessionStorage.clear();
+ w.__key="included";
+ await act(()=>w.__render());
+ assert.equal(w.document.querySelectorAll(".bolig-choice-base input[type=radio]").length,3);
+ assert(![...w.document.querySelectorAll(".bolig-choice-section")].some(section=>section.textContent.includes("Hvit grunnflis")));
+ assert(!button("Se over valget"),"A resident must choose each applicable included line");
+ await act(()=>check("Hvit grunnflis").click());
+ await act(()=>check("Grå grunnflis").click());
+ assert(!check("Hvit grunnflis").checked);
+ assert(check("Grå grunnflis").checked);
+ await act(()=>check("Gulvflis").click());
+ assert(w.document.querySelector(".bolig-choice-total").textContent.includes("0"));
+ await act(()=>check("Utstyr med montering").click());
+ assert(!check("Grå grunnflis"),"A paid replacement hides only the matching included choices");
+ assert(check("Gulvflis").checked);
+ await act(()=>button("Se over valget").click());
+ const review=button("Bekreft bestilling").closest("section");
+ assert(review.querySelector(".bolig-choice-goods").textContent.includes("Gulvflis"));
+ assert(!review.querySelector(".bolig-choice-prices").textContent.includes("Gulvflis"));
+ await act(()=>check("Utstyr med montering").click());
+ assert(check("Grå grunnflis"),"Included choices are available again after removing a replacement");
+ assert(!button("Se over valget"));
  deny=true;await act(()=>button('Hent siste status').click());assert(!w.document.querySelector('.bolig-choice-base'),'Revoked content removed');console.log('PASS combined portal React: independent choices, images, deduplication, conflict, changed menu, reload retry, one event and revoked access');
 }finally{await act(()=>w.__dispose());dom.window.close();fs.rmSync(temp,{recursive:true,force:true});}

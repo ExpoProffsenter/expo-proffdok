@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Valg av inkluderte varer i grunnpakken",
+  "change": "Prosjektleder kan registrere inkluderte alternativer på en grunnvare. Beboeren velger under grunnpakken, og varen følger den fryste bestillingen. Et tilvalg som erstatter samme grunnvare oppfyller valget. Alternativene lagres på grunnvarelinjen og bruker ingen av de 120 tilvalgsplassene.",
+  "verification": "Rollback-test på faktisk Sandbox med syntetisk prosjekt: 12 inkluderte valg og 115 tilvalg i samme portal, avvist manglende og dobbelt valg, riktig vare ved betalt erstatning, beboerbekreftelse med to spesifikke fliser og 0 kr. React-test dekker egen plassering i grunnpakken, radiovalg, erstattet linje, gjennomgang og eksisterende portal.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer oppsett og valg i portalen."},
+    "module": {"required": true, "reason": "Dokumenterer grunnvarelinjer og publisering."},
+    "architecture": {"required": false, "reason": "Bygger på eksisterende fryste valg, tilgangskontroll og bestillingsflyt."},
+    "setup": {"required": false, "reason": "Ingen endringer i installasjon eller generell konfigurasjon."}
+  }
+}

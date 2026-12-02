@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {agreementMoney as money} from './boligCommerceCore.js';
+import {portalReplacementKey} from './boligPortalChoices.js';
 import './boligPortalChoices.css';
 
 function ProductImage({good,caption=false}) {
@@ -16,6 +17,7 @@ export function PortalGoods({goods=[]}) {
   </article>)}</section>)}</div>;
 }
 export function PortalPrices({items=[]}) {
+  items = items.filter(item => !item.included_choice);
   if(!items.length)return null;
   return <dl className="bolig-choice-prices">{items.map(o=><div key={o.id}><dt>{o.name}{o.replace_key&&<small>Erstatter en vare i grunnpakken</small>}</dt><dd>{money(o.net_cents)}<small>{Number(o.deduction_cents)>0?`${money(o.price_cents)} − ${money(o.deduction_cents)} for inkludert grunnvare`:'Tillegg til grunnpakken'}</small></dd></div>)}</dl>;
 }
@@ -53,8 +55,23 @@ export default function BoligPortalChoiceCards({
 }) {
   const base = data.offers.find(offer => offer.id === data.combine_base_id);
   const baseline = new Set(base?.goods.map(good => good.key) || []);
-  const baseImages = (base?.goods || []).filter(good => good.image_url?.startsWith("https://")).slice(0, 4);
-  const cards = data.offers.filter(offer => offer.id !== base?.id).map(offer => {
+  const included = new Map();
+  const chosenIds = draft.offer_ids || [];
+  const paidReplacements = new Set();
+  if (base) {
+    for (const offer of data.offers) {
+      const key = offer.included_choice_key;
+      if (key) {
+        if (!included.has(key)) included.set(key, []);
+        included.get(key).push(offer);
+      } else if (chosenIds.includes(offer.id)) {
+        for (const price of offer.price_details || []) paidReplacements.add(portalReplacementKey(price));
+      }
+    }
+  }
+  const baseGoods = (base?.goods || []).filter(good => !included.has(good.key));
+  const baseImages = baseGoods.filter(good => good.image_url?.startsWith("https://")).slice(0, 4);
+  const cards = data.offers.filter(offer => offer.id !== base?.id && !(base && offer.included_choice_key)).map(offer => {
     const goods = base ? offer.goods.filter(good => !baseline.has(good.key)) : offer.goods;
     const sections = new Set(goods.map(good => good.section_name?.trim() || ""));
     const singleSection = base && sections.size === 1 ? [...sections][0] : "";
@@ -66,11 +83,12 @@ export default function BoligPortalChoiceCards({
   const orveiProject = /\borvei\b/i.test(data.identity?.company ?? "");
 
   function renderCard({ offer, goods }) {
-    const chosenIds = draft.offer_ids || [];
     const selected = base ? chosenIds.includes(offer.id) : draft.offer_id === offer.id;
     function selectOffer() {
+      const replaces = new Set((offer.price_details || []).map(portalReplacementKey));
+      const replacedChoices = new Set(data.offers.filter(option => option.included_choice_key && replaces.has(option.included_choice_key)).map(option => option.id));
       const choice = base
-        ? { offer_ids: selected ? chosenIds.filter(id => id !== offer.id) : [...chosenIds, offer.id] }
+        ? { offer_ids: selected ? chosenIds.filter(id => id !== offer.id) : [...chosenIds.filter(id => !replacedChoices.has(id)), offer.id] }
         : { offer_id: offer.id };
       onChange({ ...choice, menu_version: data.menu_version });
     }
@@ -89,7 +107,22 @@ export default function BoligPortalChoiceCards({
       {baseImages.length > 0 && <div className="bolig-choice-base-images" aria-label="Bilder fra grunnpakken">
         {baseImages.map(good => <ProductImage key={good.key + good.image_url} good={good} caption/>)}
       </div>}
-      <details><summary>Se grunnpakken · {base.goods.length} varer og arbeidsposter</summary><PortalGoods goods={base.goods}/></details>
+      {base.goods.filter(good => included.has(good.key)).map(good => {
+        const options = included.get(good.key);
+        return <fieldset key={good.key} className="bolig-included-choices" disabled={disabled || paidReplacements.has(good.key)}>
+          <legend>{good.name}</legend>
+          {paidReplacements.has(good.key)
+            ? <p>Du har valgt et tilvalg som erstatter denne grunnvaren.</p>
+            : options.map(option => <label key={option.id} className="bolig-portal-choice">
+                <input type="radio" name={good.key} checked={chosenIds.includes(option.id)} onChange={() => {
+                  const otherIds = new Set(options.map(entry => entry.id));
+                  onChange({offer_ids: [...chosenIds.filter(id => !otherIds.has(id)), option.id], menu_version: data.menu_version});
+                }}/>
+                <span>{option.title}</span>
+              </label>)}
+        </fieldset>;
+      })}
+      <details><summary>Se grunnpakken · {base.goods.length} varer og arbeidsposter</summary><PortalGoods goods={baseGoods}/></details>
     </section>}
     {base && cards.length > 0 && <section className="bolig-choice-intro" aria-labelledby="bolig-choice-intro-heading">
       <h3 id="bolig-choice-intro-heading">Tilvalg</h3>

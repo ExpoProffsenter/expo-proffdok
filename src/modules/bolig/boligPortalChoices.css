@@ -19,3 +19,18 @@
 .bolig-choice-intro{border-top:1px solid #dce6e1;margin:20px 0 0;padding-top:16px}
 .bolig-choice-intro h3{margin:0 0 8px}
 .bolig-choice-intro p{margin:6px 0}
+
+.bolig-included-choices {
+  min-inline-size: 0;
+  margin: 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #c5d4cf);
+  border-radius: 0.75rem;
+}
+.bolig-included-choices legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+.bolig-included-choices label {
+  margin: 0.15rem 0;
+}
