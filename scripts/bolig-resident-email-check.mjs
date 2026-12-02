@@ -85,7 +85,7 @@ for (const shared_household of [false, true]) {
     eq(part.includes("Ta vare på denne e-posten."), true);
     eq(part.includes("Lenken gjelder bare din bolig"), true);
     eq(part.includes("Kontakt prosjektleder hvis du mister lenken."), true);
-    eq(part.includes("Registrerte eiere av samme bolig bruker samme lenke."), shared_household);
+    eq(part.includes("De registrerte eierne av samme bolig bruker samme lenke."), shared_household);
   }
 }
 const request = (extra = {}) =>
