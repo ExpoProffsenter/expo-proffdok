@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Valgark på boligen og tydeligere beboerinvitasjon",
+  "change": "Interne brukere med boligtilgang kan hente et firmaprofilert valgark fra Beboerportal på boligen, også før beboerlenken er opprettet. Se grunnpakken står først, med Velg alternative grunnpakkefliser under. Beboerinvitasjonen ber mottakeren ta vare på den boligspesifikke lenken.",
+  "verification": "Databasescenarier for lesetilgang og prisgrunnlag med og uten publisert lenke, A4-utskrift med flere sider, e-postmal for én og flere eiere, og beboerens og butikkens grunnpakkevisning.",
+  "documentation": {
+    "help": {"required": true, "reason": "Knapp og grunnflisvalget forklares."},
+    "module": {"required": true, "reason": "Beskriver valgarkets plassering og tilgang."},
+    "architecture": {"required": true, "reason": "Dokumenterer lesende portalhandling og gjenbrukt menyutregning."},
+    "setup": {"required": false, "reason": "Eksisterende oppsett brukes. Migreringen og ny versjon av bolig-resident-link-email installeres gjennom vanlig release."}
+  }
+}

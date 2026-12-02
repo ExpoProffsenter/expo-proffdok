@@ -120,6 +120,10 @@ Sales viser tekst mellom postene i kundevisning og i tilbuds-/aksept-/kontrakts-
 Boligens Bestilling og levering → Til håndverkeren i boligen → Skriv ut leveranseoversikt lager et prisfritt A4-ark med automatisk én/to kolonner etter vareantall fra den aksepterte boligavtalen og aksepterte endringer/butikktillegg. Bilder hentes fra samme låste pakkeutgave. Uten akseptert grunnavtale kan siste innsendte beboervalg vises, tydelig merket som ikke akseptert. Prosjektledertilgang kontrolleres på server ved åpning og rett før utskrift. Manglende bilder merkes. Funksjonen sender eller endrer ingen bestilling. Se docs/architecture/BOLIG_WORK_ORDER_PRINT.md.
 
 
+## Valgark til beboer
+
+Åpne boligen og velg **Beboerportal → Skriv ut grunnpakke og tilvalg**. Prosjektleder og interne brukere med Lesetilgang kan hente PDF med boligens frist, firmalogo, inkluderte valg og pristillegg inkl. mva. Valgarket kan hentes for en bolig med tildelte pakker før beboerlenken er opprettet. Utskriften oppretter ingen lenke eller bestilling og sender ingen e-post. Beboerinvitasjonen ber mottakeren ta vare på e-posten og forklarer at lenken gjelder boligen.
+
 ## Direkte bestillingsbekreftelse i beboerportalen
 
 Beboeren velger blant publiserte, fryste pakker og tilvalg, kontrollerer varer/pris og bekrefter én gang med navn og avkryssing. Det opprettes atomisk en ny `choice_versions`-utgave, en akseptert `commercial_documents`-utgave og to uavhengige e-postkvitteringer. Ingen prosjektledergodkjenning eller leverandørsending inngår. Bekreftet innhold vises låst i både prosjekt og portal, med bilder fra samme utgave.
