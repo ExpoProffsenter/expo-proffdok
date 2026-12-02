@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Behold flere flyttinger i tilvalgspakken",
+  "change": "Prosjektleder kan dra neste avsnitt mens en flytting lagres. Flyttingene lagres i rekkefølge, mens en eldre bakgrunnslesing ikke kan overskrive den nye plasseringen.",
+  "verification": "Chromium gjenskaper at den andre flyttingen sperres på gjeldende produksjonskode. Med rettelsen lagres fire flyttinger via mus og tastatur, også under en forsinket lagring og en forsinket kataloglesing. Katalogens React-prøve dekker samtidig flytting fra en annen prosjektleder.",
+  "documentation": {
+    "help": {"required": false, "reason": "De samme håndtakene og tastene brukes til flytting."},
+    "module": {"required": false, "reason": "Samme lagrede avsnittsrekkefølge, katalogtilgang og beboervisning."},
+    "architecture": {"required": false, "reason": "Bruker eksisterende katalogfunksjon og revisjoner."},
+    "setup": {"required": false, "reason": "Ingen migrering eller konfigurasjonsendring."}
+  }
+}
