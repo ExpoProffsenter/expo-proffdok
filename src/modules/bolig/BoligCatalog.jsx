@@ -529,14 +529,16 @@ export default function BoligCatalog({
     setEditPointer(next ? { kind: next.kind, id: next.entry?.id || "", sectionName: next.sectionName || "" } : null);
   };
   const draggedSection = useRef(null);
+  const pendingSectionMoves = useRef([]);
   const [dropSection, setDropSection] = useState(null);
   const [state, setState] = useState(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false);
+    [savingAction, setSavingAction] = useState(null);
+  const busy = savingAction != null;
   const generation = useRef(0),
-    operation = useRef(false);
+    operation = useRef(null);
   const load = async (clear = false) => {
     const ticket = ++generation.current;
     if (clear) setState(null);
@@ -576,7 +578,7 @@ export default function BoligCatalog({
         load();
         return;
       }
-      if (!operation.current) load();
+      if (!operation.current && draggedSection.current == null) load();
     };
     const events = [
       "focus",
@@ -645,22 +647,34 @@ export default function BoligCatalog({
     }
   };
   const save = async (action, payload, expected = valid.revision) => {
-    if (!canWrite || loading || operation.current) return false;
-    operation.current = true;
-    setBusy(true);
+    const reordering = action === "section_order";
+    if (!canWrite || (loading && !reordering) || operation.current) return false;
+    operation.current = action;
+    setSavingAction(action);
     setError("");
     setNotice("");
-    const ticket = generation.current;
+    // An older background read must not replace the order saved by an explicit move.
+    const ticket = reordering ? ++generation.current : generation.current;
+    if (reordering) setLoading(false);
     try {
-      const value = action === "section_order"
-        ? await writeSectionMove(payload, ticket)
-        : await boligCatalogRpc(context, root.id, action, expected, payload);
+      let value;
+      if (reordering) {
+        for (let move = payload; move; move = pendingSectionMoves.current.shift()) {
+          value = await writeSectionMove(move, ticket);
+          if (!value || ticket !== generation.current) return false;
+          setState(value);
+        }
+      } else {
+        value = await boligCatalogRpc(context, root.id, action, expected, payload);
+      }
       if (!value || ticket !== generation.current) return false;
-      setState(value);
+      if (!reordering) setState(value);
       setNotice(
         action === "choose"
           ? "Boligvalget er lagret som utkast. Tidligere versjoner er beholdt."
-          : "Lagret i prosjektet. Tidligere boligvalg er uendret.",
+          : reordering
+            ? "Avsnittsrekkefølgen er lagret."
+            : "Lagret i prosjektet. Tidligere boligvalg er uendret.",
       );
       setEditing(null);
       window.dispatchEvent(new CustomEvent(CATALOG_EVENT));
@@ -672,8 +686,9 @@ export default function BoligCatalog({
       }
       return false;
     } finally {
-      operation.current = false;
-      setBusy(false);
+      if (reordering) pendingSectionMoves.current = [];
+      operation.current = null;
+      setSavingAction(null);
     }
   };
   const selected = valid?.selection;
@@ -687,12 +702,18 @@ export default function BoligCatalog({
     valid?.choice_section_order,
   );
   const canReorder = canWrite && valid?.context.role === "manager" && sections.length > 1;
+  const savingSectionOrder = savingAction === "section_order";
   function moveSection(from, to) {
     if (!canReorder) return;
     const fromIndex = sections.findIndex(([name]) => name === from);
     const toIndex = sections.findIndex(([name]) => name === to);
-    if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex)
-      save("section_order", {from, to, after: fromIndex < toIndex});
+    if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+    const move = {from, to, after: fromIndex < toIndex};
+    if (operation.current === "section_order") {
+      pendingSectionMoves.current.push(move);
+    } else {
+      save("section_order", move);
+    }
   }
   function clearSectionDrag() {
     draggedSection.current = null;
@@ -853,6 +874,7 @@ export default function BoligCatalog({
           {notice}
         </p>
       )}
+      {savingSectionOrder && <p role="status" className="bolig-notice">Lagrer avsnittsrekkefølgen …</p>}
       <button type="button" disabled={busy || loading} onClick={() => load()}>
         {loading
           ? "Henter pakker og tilvalgspakker …"
@@ -944,7 +966,7 @@ export default function BoligCatalog({
                       clearSectionDrag();
                     }}>
                     {canReorder && <button type="button" className="bolig-section-drag-handle"
-                      draggable={!busy && !loading} disabled={busy || loading}
+                      draggable={!busy || savingSectionOrder} disabled={busy && !savingSectionOrder}
                       title={`Dra ${name} for å endre rekkefølgen`}
                       aria-label={`Flytt avsnitt ${name}. Bruk pil opp eller pil ned.`}
                       onDragStart={(event) => {
