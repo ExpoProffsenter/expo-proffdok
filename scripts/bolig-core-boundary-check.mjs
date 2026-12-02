@@ -71,6 +71,7 @@ const integrations = new Set([
   "vite.config.js",
   "supabase/functions/_shared/supplier-order-email.mjs",
   "scripts/project-mobile-header-browser-check.mjs",
+  "scripts/housing-catalog-editor-workspace-browser-check.mjs",
   "scripts/people-module-access-react-check.mjs",
   "scripts/time-registration-db-check.mjs",
   "scripts/fixtures/rpc-retry-legacy-migrations.json",
