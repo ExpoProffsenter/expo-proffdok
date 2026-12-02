@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Flytt avsnitt med siste lagrede rekkefølge",
+  "change": "Ved dra og slipp leser appen nyeste rekkefølge før den flytter avsnittet. En konflikt under lagring prøves igjen som én flytting mot siste rekkefølge.",
+  "verification": "Katalogtesten simulerer samtidig flytting fra en annen prosjektleder og kontrollerer at begge endringene bevares.",
+  "documentation": {
+    "help": {"required": false, "reason": "Samme dra-og-slipp-håndtak og brukerflyt."},
+    "module": {"required": false, "reason": "Samme kataloghandling og lagringskontrakt."},
+    "architecture": {"required": false, "reason": "Eksisterende revisjonsvern brukes."},
+    "setup": {"required": false, "reason": "Ingen migrering eller ny konfigurasjon."}
+  }
+}
