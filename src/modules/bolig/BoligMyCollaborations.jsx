@@ -43,7 +43,7 @@ function CollaborationWorkspace({userId}){
  {chosen&&Object.hasOwn(chosen,'activities')&&<UnitOverview unit={chosen}/>}
  {chosen&&Object.hasOwn(chosen,'activities')&&<details key={`inspection-${chosen.id}`}><summary>Befaring</summary><BoligInspection context={data.context} root={data.root} unit={chosen}/></details>}
  {chosen&&data.context.publish_shop&&<button type="button" disabled={switchBlocked} onClick={()=>setAssistanceUnit(chosen.id)}>Hjelp beboeren med bestilling</button>}
- {chosen&&data.context.publish_shop&&assistanceUnit===chosen.id&&<AssistedOrder key={chosen.id} context={data.context} root={data.root} unit={chosen} onClose={()=>setAssistanceUnit(null)}/>}
+ {chosen&&data.context.publish_shop&&assistanceUnit===chosen.id&&<AssistedOrder key={`assistance-${chosen.id}`} context={data.context} root={data.root} unit={chosen} onClose={()=>setAssistanceUnit(null)}/>}
  {chosen&&<ShopProposal onSwitchBlocked={setSwitchBlocked} key={`shop-${chosen.id}`} context={data.context} root={data.root} unit={chosen}/>}
  {chosen&&<BoligPackageChoices collaborationView key={chosen.id} context={data.context} root={data.root} unit={chosen}/>}
  </>}

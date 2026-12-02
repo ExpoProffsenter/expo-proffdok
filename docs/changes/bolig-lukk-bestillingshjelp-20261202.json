@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Lukk bestillingshjelpen i butikkvisningen",
+  "change": "Bestillingshjelpen og pakkevisningen har hver sin React-nøkkel for samme bolig. Popupen fjernes riktig når butikken lukker den.",
+  "verification": "Gjenskapt i Chromium med inaktiv beboerportal. Testet X og Escape på mobil og PC, fokus tilbake til åpningsknappen og bevart boligvalg og usendt butikktillegg.",
+  "documentation": {
+    "help": {"required": false, "reason": "Gjenoppretter forventet funksjon for lukkeknappen."},
+    "architecture": {"required": false, "reason": "Rettelsen gjelder identiteten til to eksisterende komponenter i samme visning."},
+    "setup": {"required": false, "reason": "Ingen endring i oppsett."},
+    "module": {"required": false, "reason": "Samme tilgang, portalstatus og bestillingsflyt."}
+  }
+}
