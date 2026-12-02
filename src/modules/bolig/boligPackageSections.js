@@ -53,8 +53,9 @@ export function contentDraft(value, option = false) {
 export function preparePackageLines(value, credit) {
   return packageGroups(value.sections, value.lines)
     .flatMap((g) => g.lines)
-    .map(({ credit: amount, ...line }) => ({
+    .map(({ credit: amount, included_choices_input: input, ...line }) => ({
       ...line,
+      ...(credit && typeof input === "string" ? { included_choices: input.split("\n").map(value => value.trim()).filter(Boolean) } : {}),
       section_id: line.section_id || "",
       quantity: Number(line.quantity),
       credit_cents:

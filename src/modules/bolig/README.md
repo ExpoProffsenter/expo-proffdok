@@ -133,3 +133,7 @@ Migrasjonen `20261125172116_bolig_resident_direct_confirmation.sql` er kompatibe
 ### Del pakker med flere boliger
 
 Åpne grunnpakken eller tilvalgspakken og velg boliger under «Gjelder for». Bruk «Velg alle bygg» for hele prosjektet, eller velg bygg og stamme med filtre. Enkeltboliger kan tas ut før lagring. Samme valg finnes når beboerlenker klargjøres. Ved klargjøring av beboerlenker får hver bolig de pakkene som er valgt for den. Se [arkitektur og utrulling](../../../docs/architecture/BOLIG_CATALOG_DISTRIBUTION.md).
+
+### Inkluderte alternativer i grunnpakken
+
+Prosjektleder kan skrive ett alternativ per linje under «Inkluderte alternativer for beboeren» på en grunnpakkevare. Når boligen får den felles tilvalgspakken, vises disse valgene under «Dette er inkludert». Beboeren velger ett alternativ per grunnvare, med mindre et valgt tilvalg erstatter den. Den valgte varen følger bestillingen til samme pris som grunnpakken. Ved endringer må prosjektleder klargjøre beboerens valgmuligheter på nytt.
