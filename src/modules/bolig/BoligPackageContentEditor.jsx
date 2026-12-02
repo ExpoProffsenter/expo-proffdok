@@ -272,6 +272,19 @@ export default function BoligPackageContentEditor({
                           </small>
                         </label>
                       )}
+                      {base && (
+                        <details>
+                          <summary>Inkluderte alternativer for beboeren</summary>
+                          <label>
+                            Ett alternativ per linje
+                            <textarea
+                              rows={4}
+                              value={line.included_choices_input ?? line.included_choices?.join("\n") ?? ""}
+                              onChange={(e) => patch(line.key, { included_choices_input: e.target.value })}
+                            />
+                          </label>
+                        </details>
+                      )}
                       <label>
                         Avsnitt for vare {n}
                         <select

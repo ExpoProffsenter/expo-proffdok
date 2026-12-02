@@ -1,3 +1,8 @@
+export function portalReplacementKey(item) {
+  const scope = item.id.slice(0, item.id.lastIndexOf('/') + 1);
+  return item.replace_key ? scope + item.replace_key : '';
+}
+
 export function combinedPortalChoice(data, ids = []) {
   const base = data.offers.find(o => o.id === data.combine_base_id);
   if (!base) return null;
@@ -8,9 +13,8 @@ export function combinedPortalChoice(data, ids = []) {
   for (const offer of offers) {
     for (const item of offer.price_details || []) {
       if (prices.has(item.id)) continue;
-      const prefix = item.id.slice(0, item.id.lastIndexOf('/') + 1);
-      if (item.replace_key) {
-        const key = prefix + item.replace_key;
+      const key = portalReplacementKey(item);
+      if (key) {
         if (replaced.has(key)) return { conflict: 'To valgte alternativer erstatter samme vare. Velg ett av dem.' };
         replaced.set(key, item.id);
       }
@@ -18,8 +22,14 @@ export function combinedPortalChoice(data, ids = []) {
     }
     offer.goods.filter(g => !baseline.has(g.key)).forEach(g => added.set(g.key, g));
   }
+  const missing = data.offers.find(offer => offer.included_choice_key && !replaced.has(offer.included_choice_key));
+  if (missing) {
+    const name = base.goods.find(good => good.key === missing.included_choice_key)?.name;
+    return { conflict: name ? `Velg et alternativ for «${name}» i grunnpakken.` : 'Velg de inkluderte alternativene i grunnpakken.' };
+  }
+  const extras = offers.filter(offer => !offer.included_choice_key);
   return {
-    id: base.id, title: offers.length ? offers.map(o => o.title).join(' + ') : base.title,
+    id: base.id, title: extras.length ? extras.map(o => o.title).join(' + ') : base.title,
     total_cents: [...prices.values()].reduce((sum, o) => sum + Number(o.net_cents), 0),
     goods: [...base.goods.filter(g => !replaced.has(g.key)), ...added.values()],
     price_details: [...prices.values()], selected_offer_ids: ids,

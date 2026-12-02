@@ -19,6 +19,9 @@ export const BOLIG_HELP_TOPICS = [
     <p>Et avvik trenger fortsatt de vanlige opplysningene og eventuell dokumentasjon. «Lukket avvik» vises når det lagrede avviket kan følges opp. Bruk «Lagre kontroll» i Bolig eller «Lagre sjekkliste» i UE-portalen. Et valg alene lagrer eller fullfører ikke kontrollen.</p></>
   )},
 
+  {id:"commerce-included-package-choices",group:"packages",title:"Valg av inkluderte varer i grunnpakken",body:(
+    <p>Rediger grunnpakken og åpne den aktuelle varelinjen. Under «Inkluderte alternativer for beboeren» skriver du ett alternativ per linje. Lagre pakken og klargjør beboerens valgmuligheter. Beboeren velger under «Dette er inkludert». Valget følger bestillingen. Hvis et tilvalg erstatter grunnvaren, trengs bare valget av tilvalget.</p>
+  )},
   {id:"commerce-resident-choice-sections",group:"packages",title:"Avsnitt under Mine valg",body:(
     <><p>Prosjektleder kan velge «Samle i én tilvalgspakke» i pakkeoppsettet og fordele hele pakken til boliger i samme operasjon. Bruk «Legg til tilvalg i» i riktig avsnitt for å registrere varer og priser. Klargjør beboerportalen etter at grunnpakke og tilvalgspakke er fordelt.</p>
     <p>Under «Tilvalg» forklarer portalen hvordan beboeren velger, kontrollerer pris og går videre. Beboeren får også beskjed om å ta med beboerlenken til møtet og at det er mulig å få hjelp. Expo vises først. «Se varer» viser varelinjer og tilgjengelige bilder. Et aktivt butikkforslag for boligen åpnes via «Se butikkforslaget». Beboeren tar stilling til forslaget under Avtaler.</p></>
