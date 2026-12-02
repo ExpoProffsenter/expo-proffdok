@@ -109,7 +109,10 @@ export default function BoligPortalChoiceCards({
   });
   const sections = sortChoiceSections(choiceSections(cards, shopOffers.length > 0), data.choice_section_order);
   const namedSections = sections.some(([name]) => Boolean(name));
-  const orveiProject = /\btore orvei as\b/i.test(data.identity?.company ?? "") && /\baamodthagen\b/i.test(data.identity?.project ?? "");
+  const {company = "", project = ""} = data.identity ?? {};
+  const orveiProject = /\baamodthagen\b/i.test(project) && /\btore orvei as\b/i.test(company);
+  const aamodthagenTestProject = project === "TEST – Aamodthagen · Granåsvegen 14" && company === "Expo Proffsenter";
+  const showAamodthagenGuidance = orveiProject || aamodthagenTestProject;
 
   function renderCard({ offer, goods }) {
     const selected = base ? chosenIds.includes(offer.id) : draft.offer_id === offer.id;
@@ -145,7 +148,7 @@ export default function BoligPortalChoiceCards({
   }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>;
 
   return <>
-    {orveiProject && <section className="bolig-order-guide">
+    {showAamodthagenGuidance && <section className="bolig-order-guide">
       <h3>Hvem hjelper deg med tilvalgene?</h3>
       <p>Start gjerne med beboermøtet hos <strong>Tore Orvei AS</strong>. Prosjektets tilvalgsansvarlige eller prosjektleder hjelper deg med grunnpakken, VikingBad og øvrige tilvalg utenfor Expo-avsnittet. I visningscontaineren finner du blant annet VikingBad-produktene.</p>
       <p><strong>Bademiljø Expo</strong> er Tore Orvei AS sin samarbeidspartner for tilvalgene i Expo-avsnittet. Hos oss får du se disse varene og resten av sortimentet i Norges største Bademiljø-butikk. Finner du noe annet du ønsker hos oss, kan vi legge det inn under Expo for boligen din.</p>
@@ -184,7 +187,7 @@ export default function BoligPortalChoiceCards({
       <div className="bolig-choice-intro">
         <h3 className="bolig-choice-heading" id={upgradesHeading}>Tilvalg</h3>
         <p>Åpne et avsnitt for å se hvilke varer du kan legge til eller bytte til, og hva de koster.</p>
-        {showMeetingGuidance && !orveiProject && <details>
+        {showMeetingGuidance && !showAamodthagenGuidance && <details>
           <summary>Trenger du hjelp med tilvalgene?</summary>
           <p><strong>Ta med beboerlenken til møtet</strong><br/>Vi kan gå gjennom varer og priser sammen med deg.</p>
           <p>Trykk på «Se varer» for detaljer og bilder. Velg ett alternativ per standardvare du vil bytte ut.</p>
