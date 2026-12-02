@@ -21,7 +21,7 @@ begin
  if state#>>'{context,role}' is distinct from 'manager' or state->>'root_id' is distinct from r.id::text then raise exception 'Wrong project scope';end if;
  for wanted in select value from jsonb_array_elements(rows) loop
   select o into strict item from jsonb_array_elements(state->'options') o where o->>'sku'=wanted->>0 and o->>'archived'='false' and o->>'name'=wanted->>2;
-  if item->'price_cents' is distinct from wanted->1 or item->>'unit'<>'m²' or (item->>'quantity')::numeric<>1 or jsonb_array_length(item->'sections')<>1 or jsonb_array_length(item->'lines')<>1 or coalesce(item->>'replace_key','')<>'' or item->'deduct_base' is distinct from 'false'::jsonb then raise exception 'Yacht source changed: %',wanted->>0;end if;
+  if (item->>'price_cents')::bigint is distinct from (case when current_setting('app.yacht_source_list_prices',true)='true' then ((wanted->>1)::bigint * 10) / 9 else (wanted->>1)::bigint end) or item->>'unit'<>'m²' or (item->>'quantity')::numeric<>1 or jsonb_array_length(item->'sections')<>1 or jsonb_array_length(item->'lines')<>1 or coalesce(item->>'replace_key','')<>'' or item->'deduct_base' is distinct from 'false'::jsonb then raise exception 'Yacht source changed: %',wanted->>0;end if;
   foreach surface in array array['vegg','gulv'] loop
    area:=case surface when 'vegg' then 15 else 3 end;
    key_name:=case surface when 'vegg' then 'grunn-10' else 'grunn-11' end;
