@@ -140,4 +140,4 @@ Prosjektleder kan skrive ett alternativ per linje under «Inkluderte alternative
 
 ### Underavsnitt i Expo
 
-I den felles tilvalgspakken kan prosjektleder fylle ut «Underavsnitt i Expo» når et Expo-tilvalg redigeres eller opprettes. Samme navn samler varene på ett sted i pakkeoppsettet og under Expo i beboerportalen. Tomt felt legger varen direkte under Expo. Nye grupper opprettes når det første tilvalget lagres. Eksisterende beboermenyer viser ny gruppering neste gang de klargjøres.
+I den felles tilvalgspakken kan prosjektleder velge en eksisterende gruppe fra nedtrekkslisten «Underavsnitt i Expo». Velg «Opprett nytt underavsnitt» og skriv inn navnet for å opprette en gruppe når varen lagres. Gruppen kan deretter velges på andre Expo-varer. Velg «Direkte under Expo» for en vare uten underavsnitt. Eksisterende beboermenyer viser ny gruppering neste gang de klargjøres.
