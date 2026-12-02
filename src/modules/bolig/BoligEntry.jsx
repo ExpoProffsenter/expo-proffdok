@@ -35,6 +35,7 @@ import BoligRooms from "./BoligRooms.jsx";
 import { BoligVisualSetup } from "./BoligVisualWorkspace.jsx";
 import BoligBuildingOverview from "./BoligBuildingOverview.jsx";
 import BoligResidentBatch from "./BoligResidentBatch.jsx";
+import BoligProjectDocuments from "./BoligProjectDocuments.jsx";
 import BoligPreparation from "./BoligPreparation.jsx";
 import BoligAdditionalContacts from "./BoligAdditionalContacts.jsx";
 import BoligResidentImport from "./BoligResidentImport.jsx";
@@ -710,6 +711,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                       <div className="bolig-setup-resident-tools" aria-label="Beboere og bestillingsfrister">
                       <BoligResidentImport context={ctx} record={record} onChanged={() => fetchRecord(record.root.id, true)} />
                       <BoligResidentBatch context={ctx} record={record} onChanged={() => fetchRecord(record.root.id, true)} />
+                      {canWrite && <BoligProjectDocuments key={ctx.company_id + ":" + ctx.user_id + ":" + record.root.id} context={ctx} root={record.root} />}
                       </div>
                       <BoligPreparation
                         key={

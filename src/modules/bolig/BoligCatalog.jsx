@@ -1,5 +1,5 @@
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
-import { Package, Plus, Pencil, EyeOff } from "lucide-react";
+import { Package, Plus, Pencil, EyeOff, Trash2 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import {
   boligCatalogRpc,
@@ -751,6 +751,17 @@ export default function BoligCatalog({
             {entry.archived ? "Gjenopprett" : "Skjul"}{" "}
             {entry.name}
           </button>
+          {tab === "options" && valid.context.role === "manager" && <button
+            type="button" className="bolig-quiet-action" disabled={busy || loading}
+            onClick={() => {
+              if (window.confirm(`Slette «${entry.name}» fra tilvalgspakken? Dette kan ikke angres. Allerede publiserte valg må klargjøres på nytt.`)) {
+                save("delete_option", { id: entry.id });
+              }
+            }}
+          >
+            <Trash2 size={15} />
+            Slett {entry.name}
+          </button>}
         </div>
       )}
     </article>

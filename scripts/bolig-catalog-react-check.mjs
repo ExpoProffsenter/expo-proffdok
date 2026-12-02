@@ -185,6 +185,10 @@ try {
         else state.options.splice(current, 1, savedOption);
         state.revision++;
       }
+      if (args.p_action === "delete_option") {
+        state.options = state.options.filter(entry => entry.id !== args.p_payload.id);
+        state.revision++;
+      }
       if (args.p_action === "choose") {
         if (p.choice_revision !== (state.selection?.revision || 0))
           return {
@@ -650,6 +654,13 @@ try {
   await act(() => button("Legg til tilvalg i Dusj").click());
   assert.equal(field("Underavsnitt i Expo").value, "Dusj");
   await act(() => button("Lukk tilvalgspakkeredigering").click());
+  w.confirm = () => false;
+  await act(() => button("Slett Expo-valg").click());
+  assert(!calls.some(call => call.p_action === "delete_option"), "Cancelling deletion makes no write");
+  w.confirm = () => true;
+  await act(() => button("Slett Expo-valg").click());
+  assert.equal(calls.findLast(call => call.p_action === "delete_option").p_payload.id, "x");
+  assert(!d.body.textContent.includes("Expo-valg"), "Deleted option is gone from the catalog");
   const includedNames=["SOLE Grey 19,7 × 19,7 cm","VB Unit One Hvit Gulv Matt 20 × 20 cm (3171 UT01)"];
   state.packages.push({id:"p-tiles",name:"Grunnpakke med flis",revision:1,archived:false,
     sections:[{id:"tiles",name:"Flis og gulv"}],

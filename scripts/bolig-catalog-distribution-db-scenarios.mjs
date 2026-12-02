@@ -190,4 +190,45 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq(sharedAcceptance.confirmation.snapshot.goods.filter(good => good.sku === "91603").map(good => good.quantity).sort(), [15, 3], "The same SKU stays separate for wall and floor");
   await actor(manager);
   await rejects(() => assisted(b, "yacht_price", change), "PT409");
+
+  await db.exec("reset role");
+  await db.exec(await fs.readFile("supabase/migrations/20261202190000_bolig_project_documents_catalog_delete.sql", "utf8"));
+  const documentRpc = (action, documentId, title, pdf, company = firm) =>
+    rpc("select public.bolig_project_resident_documents($1,$2,$3,$4,$5,$6) v", [company, root, action, documentId, title, pdf]);
+  const pdf = Buffer.from("%PDF-1.4\n synthetic document").toString("base64");
+  const documentId = nextId();
+  await actor(outsider, other);
+  await rejects(() => documentRpc("publish", documentId, "Brev til beboere", pdf, other), "42501");
+  await actor(manager);
+  await rejects(() => documentRpc("publish", documentId, "Brev til beboere", Buffer.from("not a PDF").toString("base64")), "22023");
+  const docs = await documentRpc("publish", documentId, "Brev til beboere", pdf);
+  eq(docs.documents.map(doc => doc.id), [documentId]);
+  eq((await documentRpc("publish", documentId, "Brev til beboere", pdf)).documents.length, 1, "Upload retry is idempotent");
+  await anon();
+  for (const token of [reissue.units[0].token, tokens[2]]) {
+    const view = await resident(token);
+    eq(view.project_documents.map(doc => doc.id), [documentId], "One project document works on two existing links");
+    eq(view.project_documents[0].pdf, undefined, "Portal state only includes metadata");
+    eq((await rpc("select public.bolig_resident_project_document($1,$2) v", [token, documentId])).pdf, pdf);
+  }
+  await rejects(() => rpc("select public.bolig_resident_project_document($1,$2) v", ["ff".repeat(32), documentId]), "42501");
+  await actor(manager);
+  eq((await documentRpc("remove", documentId)).documents.length, 0);
+  await anon();
+  eq((await resident(tokens[2])).project_documents, []);
+  await rejects(() => rpc("select public.bolig_resident_project_document($1,$2) v", [tokens[2], documentId]), "42501");
+
+  await actor(manager);
+  state = await catalog();
+  const includedPackage = state.packages.find(entry => entry.id === base);
+  const remainingLines = includedPackage.lines.filter(line => line.key!=="servant");
+  await rejects(() => catalog("package", state.revision, {...includedPackage, lines:remainingLines}), "22023");
+  await rejects(() => catalog("delete_option", state.revision - 1, {id:option}), "PT409");
+  state = await catalog("delete_option", state.revision, {id:option});
+  eq(state.options.some(entry => entry.id===option), false, "Deleted option is absent even from hidden items");
+  state = await catalog("package", state.revision, {...includedPackage, lines:remainingLines});
+  eq(state.packages.find(entry => entry.id===base).lines.some(line => line.key==="servant"), false);
+  await anon();
+  eq((await resident(tokens[0])).confirmation.snapshot.total_cents, 27000, "An already confirmed option survives catalog deletion");
+  await actor(manager);
 }

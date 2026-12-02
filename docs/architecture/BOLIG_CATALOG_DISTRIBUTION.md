@@ -11,3 +11,10 @@ Installer migrasjonen før appversjonen. Den oppretter ingen tildelinger og endr
 ## Pris per bolig for Yacht-flis
 
 Yacht-variantene har hver sin grunnvare for vegg og gulv. En prosjektleder eller en butikkansatt med aktiv bistandstilgang kan justere Yacht-pristillegget i en åpen, publisert boligmeny. Serveren kontrollerer bolig, tilvalg, menyutgave, frist og bestillingslås. Den lagrer pristillegget per bolig og katalogtilvalg, oppdaterer den publiserte menyen og øker menyutgaven. En fornyet beboerlenke henter det samme pristillegget. Det private prisregisteret er utilgjengelig for direkte klientoppslag. En delt pakke kan publisere inntil 150 felles tilvalg og inntil 30 inkluderte alternativer.
+
+
+## Felles dokumenter og sletting i pakkeoppsettet
+
+Felles PDF-er lagres én gang per prosjekt i en privat tabell. Portalen får bare dokumentets ID, tittel og publiseringstidspunkt. Nedlasting via den offentlige RPC-en krever en gyldig portallenke og et dokument i samme prosjekt. Prosjektlederrettighet i aktivt firma kreves for opplasting og fjerning. Fjerning sperrer nye nedlastinger, sletter filinnholdet og loggføres.
+
+Sletting av et tilvalg går gjennom katalogens ordinære tilgangs-, låse- og revisjonskontroll. Eventuelle katalogfordelinger og prisspesifikke Yacht-overstyringer for tilvalget fjernes i samme transaksjon. Publiserte og bekreftede versjoner beholder sine lagrede varelinjer. Grunnpakker kan ikke miste en varelinje som aktive tilvalg fortsatt erstatter.

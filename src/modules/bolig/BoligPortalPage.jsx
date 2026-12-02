@@ -8,6 +8,7 @@ import {
   portalStatus,
 } from "./boligPortalClient.js";
 import Summary from "./BoligAgreementSummary.jsx";
+import { residentProjectPdf, saveProjectPdf } from "./boligProjectDocuments.js";
 import ChoiceCards, {PortalGoods, PortalPrices, PortalShopOffers} from "./BoligPortalChoiceCards.jsx";
 import {combinedPortalChoice} from "./boligPortalChoices.js";
 import {
@@ -29,6 +30,7 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
     operating = useRef(false),
     current = useRef(null);
   const [failedLogo, setFailedLogo] = useState(null);
+  const [documentDownload, setDocumentDownload] = useState({ id: null, error: "" });
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -47,6 +49,16 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
     [review, setReview] = useState(null),
     [agreement, setAgreement] = useState(null),
     [notice, setNotice] = useState("");
+  async function downloadProjectDocument(document) {
+    setDocumentDownload({ id: document.id, error: "" });
+    try {
+      saveProjectPdf(await residentProjectPdf(token.current, document.id));
+      setDocumentDownload({ id: null, error: "" });
+    } catch (err) {
+      setDocumentDownload({ id: null, error: err.message });
+    }
+  }
+
   const choicesHeading=useRef(null), requestsHeading=useRef(null), reviewHeading=useRef(null);
   useEffect(()=>{if(review){reviewHeading.current?.focus({preventScroll:true});reviewHeading.current?.scrollIntoView?.({block:"start",behavior:"auto"});}},[review]);
   const selectedAgreement=useRef(null);
@@ -623,7 +635,20 @@ export default function BoligPortalPage({preview = false, previewData = null}) {
           )}
           {tab === "documents" && (
             <section className="bolig-resident-card">
-              <h2>Dokumenter til boligen</h2>
+              <h2>Dokumenter</h2>
+              {!!data.project_documents?.length && <section aria-label="Felles for prosjektet">
+                <h3>Felles for prosjektet</h3>
+                {documentDownload.error && <p role="alert">{documentDownload.error}</p>}
+                {data.project_documents.map(document => <button
+                  type="button" className="bolig-portal-document" key={document.id}
+                  disabled={preview || !!documentDownload.id}
+                  onClick={() => downloadProjectDocument(document)}
+                >
+                  {document.title}
+                  <span>{documentDownload.id === document.id ? "Laster ned …" : "Last ned PDF"}</span>
+                </button>)}
+              </section>}
+              <h3>Dokumenter til boligen</h3>
               <p>
                 Her finner du dokumentlenkene prosjektleder har delt med deg.
               </p>
