@@ -123,6 +123,12 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   state = await catalog("option", state.revision, choice);
   eq(state.choice_package.unit_ids, [b], "Adding an item preserves the package audience");
 
+  state = await catalog("option", state.revision, {
+    name:"QA Lys", sku:"QA-LYS", price_cents:50000, unit:"stk", quantity:1, deduct_base:false,
+    sections:[{id:"electro",name:"Elektro"}],
+    lines:[{...line("lys","QA Lys",null),sku:"QA-LYS",section_id:"electro"}],
+  });
+
   for (const [surface, replace_key, quantity] of [["vegg", "grunn-10", 15], ["gulv", "grunn-11", 3]]) {
     const name = "FlisLab Yacht Anthracite 60 × 60 – " + surface;
     state = await catalog("option", state.revision, {
@@ -141,14 +147,14 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await rejects(() => db.exec("select * from bolig_private.choice_packages"), "42501");
   await actor(manager);
   const sharedBatch = await batch();
-  eq(sharedBatch.units.find((unit) => unit.id === b).offer_count, 131, "The recipient gets 130 choices in the shared package");
+  eq(sharedBatch.units.find((unit) => unit.id === b).offer_count, 132, "The recipient gets 131 choices in the shared package");
   eq(sharedBatch.units.find((unit) => unit.id === c).offer_count, 1, "A different home keeps its own menu");
   const sharedPublish = publish(sharedBatch, [b], true);
   sharedPublish.units[0].token = "f8".repeat(32);
   await batch("publish", sharedPublish);
   await anon();
   const sharedView = await resident(sharedPublish.units[0].token);
-  eq(sharedView.offers.length, 131);
+  eq(sharedView.offers.length, 132);
   const expo = sharedView.offers.find((offer) => offer.title === choice.name);
   eq(expo.goods.find((good) => good.sku === "QA-EXPO").section_name, "Expo");
   eq(expo.goods.find((good) => good.sku === "QA-EXPO").image_url, "https://example.invalid/expo.jpg");
@@ -178,15 +184,20 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec(await fs.readFile("supabase/migrations/20261202221000_bolig_shop_choice_photos.sql", "utf8"));
   await db.exec(await fs.readFile("supabase/migrations/20261203200000_bolig_shared_choice_drafts.sql","utf8"));
   await db.exec(await fs.readFile("supabase/migrations/20261203201000_bolig_choice_deadline_reminders.sql","utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261203202000_bolig_project_assisted_choice_sections.sql", "utf8"));
   await actor(manager);
   const workshop = await catalog();
   const beforeOptions = workshop.options;
-  const current = (await assisted(b, "get", {})).portal;
+  const managerAccess = await assisted(b, "get", {});
+  eq(managerAccess.shop_choice_sections.includes("Elektro"),true);
+  eq(managerAccess.shop_choice_sections.includes("Øvrige tilvalg"),true);
+  const current = managerAccess.portal;
   const custom = {request_id: nextId(), menu_version: current.menu_version, changes_revision: current.changes_revision,
     name: "Ekstra håndkletørker", section_name: "Expo / Fliser", sku: "QA-STORE", unit: "stk", quantity: 2, price_cents: 10000, installation_cents: 5000, image_url: "data:image/jpeg;base64,/9j/2Q=="};
   await actor(outsider, other);
   await rejects(() => assisted(c, "add_shop_choice", custom), "PT409");
   await actor(outsider, other);
+  eq((await assisted(b,"get",{})).shop_choice_sections,["Expo","Expo / Fliser"],"External store access lists Expo only");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, section_name: "Elektro"}), "22023");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, menu_version: current.menu_version-1}), "PT409");
   await rejects(() => assisted(b, "add_shop_choice", {...custom, image_url: "data:image/svg+xml;base64,PHN2Zz4="}), "22023");
@@ -206,12 +217,18 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   eq((await resident(tokens[2])).offers.some(offer => offer.id===custom.request_id),false);
   await actor(manager);
   eq((await catalog()).options,beforeOptions,"Store choice never alters the shared catalog");
+  const managerItem={...custom,request_id:nextId(),name:"Ekstra vegglampe",sku:"QA-LYS-MANAGER",section_name:"Elektro",menu_version:withNew.menu_version};
+  await rejects(() => assisted(b,"add_shop_choice",{...managerItem,section_name:"Ukatalogisert avsnitt"}),"22023");
+  const withElectrical=(await assisted(b,"add_shop_choice",managerItem)).portal;
+  eq(withElectrical.offers.find(o=>o.id===managerItem.request_id).goods.some(g=>g.sku===managerItem.sku&&g.section_name==="Elektro"),true);
   const reissue = publish(await batch(), [b], true);
   reissue.units[0].token = "e9".repeat(32);
   await batch("publish", reissue);
   await anon();
   const reissued = await resident(reissue.units[0].token);
   eq(reissued.offers.find(offer=>offer.id===custom.request_id).total_cents,25000,"Staff choice survives republishing");
+  eq(reissued.offers.find(o=>o.id===managerItem.request_id).total_cents,25000,"Resident gets the manager's dwelling-specific choice");
+  eq((await resident(tokens[2])).offers.some(o=>o.id===managerItem.request_id),false,"The item does not leak to a different dwelling");
   const reissuedTiles = reissued.offers.filter(offer => offer.title.startsWith("FlisLab Yacht"));
   eq(reissuedTiles.map(offer => offer.total_cents).sort(), [1000000, 200000], "Both adjusted prices survive a new link");
   eq((await resident(tokens[2])).offers.length, 1, "Yacht edits only apply to the selected dwelling");

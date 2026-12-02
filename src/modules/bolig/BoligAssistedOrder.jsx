@@ -182,10 +182,10 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     }
   }
 
-  const shopSections = data?.shop_choice_enabled ? ["Expo", ...new Set(portal.offers
+  const shopSections = data?.shop_choice_sections ?? (data?.shop_choice_enabled ? ["Expo", ...new Set(portal.offers
     .filter(offer => offer.id !== portal.combine_base_id)
     .flatMap(offer => offer.goods.map(good => good.section_name))
-    .filter(section => section?.startsWith("Expo / ")))].sort((a, b) => a.localeCompare(b, "nb")) : [];
+    .filter(section => section?.startsWith("Expo / ")))].sort((a, b) => a.localeCompare(b, "nb")) : []);
 
   async function chooseShopPhoto(event) {
     const file = event.target.files?.[0];
@@ -312,7 +312,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             <h3>Ny vare for bolig {unit.number}</h3>
             <fieldset disabled={busy || photoBusy || !!shopAttempt}>
               <legend>Beboeren kan velge varen på sin eksisterende beboerlenke.</legend>
-              <label>Expo-avsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
+              <label>Tilvalgsavsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
                 <option value="">Velg avsnitt</option>
                 {shopSections.map(section => <option key={section} value={section}>{section}</option>)}
               </select></label>

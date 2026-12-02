@@ -11,9 +11,10 @@ const context=${process.env.SHOP_MANAGER_CONTEXT === '1' ? "{user_id:'qa',compan
 const units=[{id:'a',number:'25',address:'Eksempelveien 10, 0001 Eksempelby',contact_name:'Kari Eksempel',contact_phone:'12345678',contact_email:'kari@example.invalid',choice_deadline_at:'2026-12-01T11:00:00Z',activities:[{id:'t',title:'Førbefaring',planned_start:'2026-12-02',planned_end:'2026-12-02',status:'planned'}]},{id:'b',number:'26',address:'Eksempelveien 12',contact_name:'Kari Eksempel',activities:[]}];
 const publishedBase={key:'base-good',name:'Publisert grunnvare',quantity:1,unit:'stk'};
 const publishedChoice={key:'choice-good',name:'Publisert tilvalg',section_name:'Expo / Dusj',quantity:1,unit:'stk'};
-const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',shop_choice_enabled:true,portal:{menu_version:2,changes_revision:0,combine_base_id:'base',identity:{},offers:[
+const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',shop_choice_enabled:true,shop_choice_sections:context.role==='manager'?['Expo','Expo / Dusj','Expo / Fliser','Elektro']:['Expo','Expo / Dusj','Expo / Fliser'],portal:{menu_version:2,changes_revision:0,combine_base_id:'base',identity:{},offers:[
  {id:'base',title:'Publisert grunnpakke',goods:[publishedBase],price_details:[],total_cents:0},
  {id:'choice',title:'Publisert tilvalgspakke',goods:[publishedChoice],price_details:[],total_cents:150000},
+ {id:'electro',title:'Publisert lampe',goods:[{...publishedChoice,key:'lamp-good',section_name:'Elektro'}],price_details:[],total_cents:50000},
  {id:'tiles',title:'Publisert gulvflis',goods:[{...publishedChoice,key:'tile-good',section_name:'Expo / Fliser'}],price_details:[],total_cents:250000}
 ]}};
 window.shopAdd = null;
@@ -74,7 +75,11 @@ await tileHeader.click();
 await showerHeader.click();
 await liveFrame.getByText('Publisert tilvalgspakke',{exact:true}).waitFor();
 await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).click();
-await liveFrame.getByLabel('Expo-avsnitt').selectOption('Expo / Dusj');
+const manager = process.env.SHOP_MANAGER_CONTEXT === '1';
+const addSection = manager ? 'Elektro' : 'Expo / Dusj';
+const sectionField = liveFrame.getByLabel('Tilvalgsavsnitt');
+assert.equal(await sectionField.locator('option[value="Elektro"]').count(),manager ? 1 : 0);
+await sectionField.selectOption(addSection);
 await liveFrame.getByLabel('Varenavn',{exact:true}).fill('Ekstra dusjsett');
 await liveFrame.getByLabel('Beboerpris per enhet (kr inkl. mva.)').fill('3500');
 const photoPicker = liveFrame.getByLabel('Last opp varebilde (valgfritt)');
@@ -84,16 +89,19 @@ await photoPreview.waitFor();
 assert.match(await photoPreview.getAttribute('src'),/^data:image\/jpeg;base64,/);
 await liveFrame.getByRole('button',{name:'Publiser som tilvalg'}).click();
 await liveFrame.getByRole('status').getByText(/Beboeren kan velge varen i portalen/).waitFor();
-const addedChoice = liveFrame.getByRole('region',{name:'Dusj',exact:true}).getByRole('checkbox',{name:/Ekstra dusjsett/});
+const addedRegion=liveFrame.getByRole('region',{name:manager?'Elektro':'Dusj',exact:true});
+const addedHeader=manager?addedRegion.locator('summary').first():showerHeader;
+if(manager) await addedHeader.click();
+const addedChoice = addedRegion.getByRole('checkbox',{name:/Ekstra dusjsett/});
 await addedChoice.check();
-await showerHeader.click();
+await addedHeader.click();
 assert.equal(await addedChoice.isVisible(),false);
 assert((await liveFrame.locator('.bolig-choice-total').innerText()).includes('3 500,00'));
-await showerHeader.click();
+await addedHeader.click();
 assert(await addedChoice.isChecked());
 const added=await page.evaluate(()=>window.shopAdd);
 assert.equal(added.unit,'b');
-assert.equal(added.payload.section_name,'Expo / Dusj');
+assert.equal(added.payload.section_name,addSection);
 assert.equal(added.payload.price_cents,350000);
 assert.match(added.payload.image_url,/^data:image\/jpeg;base64,/);
 
