@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "7 118 nye FDV-lenker for komplette Kermi-radiatorer",
+  "change": "Kobler Kermi Profil, Plan og Line i ABK-katalogen til Kermis engelske drifts- og vedlikeholdsråd for blant annet rengjøring og lufting. Oppslaget bruker leverandør og eksakt varenummer.",
+  "verification": "Varenummer, modellbetegnelse og dimensjon ble kontrollert mot aktiv katalog. Utvalget omfatter komplette panelradiatorer i standardutførelse. Hygienevarianter, konvektorer, viftemodeller og smådeler er utelatt. Databasetesten kontrollerer treff for alle tre familier og utelukkelse av samme nummer hos en annen leverandør og en hygienevariant. Tilbakeføring avgrenses til rader med dette varenummeret, denne leverandøren og denne URL-en.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene vises i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}

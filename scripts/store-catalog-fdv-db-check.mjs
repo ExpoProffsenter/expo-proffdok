@@ -96,6 +96,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203223000_catalog_fdv_fibo_oso.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203224500_catalog_fdv_dansani_scandtap.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203230000_catalog_fdv_complete_furniture.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203231500_catalog_fdv_kermi_panel_radiators.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -262,6 +263,11 @@ try {
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "XV971500000", description: "XViu metallben reservedel" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "10000", description: "SERVANTBATTERI Vector Black" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
+    { ...batchItem, supplier_name: "ABK", supplier_product_number: "5240304", description: "RADIATOR LINE K 10-305X1005" },
+    { ...batchItem, supplier_name: "ABK", supplier_product_number: "5410304", description: "RADIATOR PLAN V (H) 10-305X1005" },
+    { ...batchItem, supplier_name: "ABK", supplier_product_number: "5503304", description: "RADIATOR PROFIL VMULTI 12-300X1000" },
+    { ...batchItem, supplier_name: "ABK", supplier_product_number: "5452304", description: "RADIATOR PLAN K HYGIENE 20-305X1105" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "5240304", description: "RADIATOR LINE K 10-305X1005" },
   ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
@@ -272,13 +278,17 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 43);
+  assert.equal(exactRows.length, 48);
+  const kermiDoc = "https://www.kermi.com/en/de/guide/knowledge/faqs/";
   const exactDocuments = {
+    "abk:5240304": kermiDoc,
+    "abk:5410304": kermiDoc,
+    "abk:5503304": kermiDoc,
     "duravit:0738450041": duravitDoc,
     "duravit:BR410200707": "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
     "tapwell:9423589": "https://www.tapwell.no/produkter/kjokken/kjokkenbatteri/arm/arm180-kitchen-mixer",
