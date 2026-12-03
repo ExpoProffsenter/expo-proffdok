@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "671 nye FDV-treff for Fibo og OSO",
+  "change": "Kobler 651 aktive varelinjer fra Fibo og 20 varelinjer fra OSO til produsentenes egne PDF-er. Fibo har separate dokumenter der produsenten skiller mellom produktgruppene. OSO er koblet på eksakt NRF i de norske manualene.",
+  "verification": "Alle 671 leverandør- og varenummerpar er aktive og mangler effektiv FDV. Fibo-gruppene er kontrollert mot produsentens FDV-dokumenter, katalogteksten og representative produktkort. OSO-manualene oppgir de aktive varenumrene. Databasetesten dekker vanlige paneler, brannpanel, benkeplate, glass, grossistens OSO-treff og en artikkel uten treff. Tilbakeføring avgrenses til rader med samme leverandør, varenummer og URL.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene åpnes i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag med eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Eksisterende katalog og konfigurasjon gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Ingen endring i grensesnitt eller tilganger."
+    }
+  }
+}

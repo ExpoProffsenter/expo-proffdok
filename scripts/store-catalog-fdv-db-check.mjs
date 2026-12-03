@@ -93,6 +93,7 @@ try {
   await db.exec(geberitHansgrohe);
   await db.exec(geberitHansgrohe);
   await db.exec(await readFile("supabase/migrations/20261203220000_catalog_fdv_oras_hoiax.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203223000_catalog_fdv_fibo_oso.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -237,6 +238,16 @@ try {
     { ...batchItem, supplier_name: "Høiax", supplier_product_number: "8025212", description: "Titanium Extreme ECO 200 Cl" },
     { ...batchItem, supplier_name: "Oras Direkte", supplier_product_number: "1365165", description: "Oras Aurelia dusjkran i krom" },
     { ...batchItem, supplier_name: "Oras Direkte", supplier_product_number: "1365168", description: "Oras Aurelia dusjpakke i børstet stål" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "0089M00", description: "BADEROMSP 0089M00 ABERDEEN" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "102283-E", description: "SKJØTEPROFIL TODELT ALU 2400" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "0145KM00", description: "KJØKKENPL 0145KM00S SOFT CEMENT" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "130057", description: "BENKEPL HELTRE EIK GR-OLJET 30-PF" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "400550", description: "GLASSPLATE HERDET KLART 700MM" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "890085", description: "BRANNPANEL 0085 S" },
+    { ...batchItem, supplier_name: "Grossister", supplier_product_number: "8004022", description: "CHARGE R2.2 WIFI STRØMSTYRING 16A OSO" },
+    { ...batchItem, supplier_name: "OSO Energy", supplier_product_number: "8004022", description: "CHARGE R2.2 - 16A/1X230V, WIFI HVI" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "890085", description: "BRANNPANEL 0085 S" },
+    { ...batchItem, supplier_name: "Fibo", supplier_product_number: "400594", description: "VOKSSTIFTE FIBO CLICK WAX" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
   ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
@@ -248,12 +259,12 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 22);
+  assert.equal(exactRows.length, 32);
   const exactDocuments = {
     "duravit:0738450041": duravitDoc,
     "duravit:BR410200707": "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
@@ -270,6 +281,14 @@ try {
     "høiax:8025212": "https://webservice.hoiax.no/WebService/Attachments/Article/pdf/5781-TD_Titanium_Extreme_ECO_2026.pdf",
     "oras direkte:1365165": "https://www.oras.com/datasheet/4760/no/fdv",
     "oras direkte:1365168": "https://shop.oras.com/en/products/4769-80",
+    "fibo:0089M00": "https://fibo.no/content/uploads/2023/06/FDV-Fibo-Wall-System-NO.pdf",
+    "fibo:102283-E": "https://fibo.no/content/uploads/2023/06/FDV-Fibo-Wall-System-NO.pdf",
+    "fibo:0145KM00": "https://fibo.no/content/uploads/2023/06/FDV-Fibo-Wall-System-NO.pdf",
+    "fibo:130057": "https://fibo.no/content/uploads/2023/08/FDV-Fibo-Worktops-NO-0823.pdf",
+    "fibo:400550": "https://fibo.no/content/uploads/2023/08/FDV-Fibo-Herdet-Glassplate-NO-0823.pdf",
+    "fibo:890085": "https://fibo.no/content/uploads/2025/04/FDV-Fibo-Fire-Rated-Panel-NO-0425-LQ.pdf",
+    "grossister:8004022": "https://osoenergy.no/wp-content/uploads/2025/03/11002369-02-Manual-OSO-Charge-R2.2-NO.pdf",
+    "oso energy:8004022": "https://osoenergy.no/wp-content/uploads/2025/03/11002369-02-Manual-OSO-Charge-R2.2-NO.pdf",
     "geberit direkte:1387220": "https://catalog.geberit.no/no-NO/product/PRO_942494",
     "grossister:1387946": "https://catalog.geberit.no/no-NO/product/PRO_3790003",
     "grossister:4244212": "https://assets.hansgrohe.com/mam/celum/celum_assets/16__hrgh1364_pdf.pdf",
