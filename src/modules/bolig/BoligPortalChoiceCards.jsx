@@ -69,7 +69,7 @@ function ChoiceDisclosure({name, className, heading: Heading, count, subtitle, c
 }
 
 export default function BoligPortalChoiceCards({
-  data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true, renderOfferAction,
+  data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true, renderOfferAction, expoTilesNotice,
 }) {
   const baseHeading = useId();
   const upgradesHeading = useId();
@@ -144,6 +144,7 @@ export default function BoligPortalChoiceCards({
       subtitle={isExpo ? "Varer fra Bademiljø Expo" : hasExpoSection ? "Via prosjektleder" : undefined}>
       {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
       {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading={base ? "h5" : "h4"} count={group.entries.length}>
+        {isExpo && group.name === "Fliser" && expoTilesNotice && <p>{expoTilesNotice}</p>}
         <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
       </ChoiceDisclosure>)}
       {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}

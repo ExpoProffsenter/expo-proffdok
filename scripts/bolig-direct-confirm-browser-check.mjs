@@ -252,8 +252,11 @@ try{
  const yachtEdit=assistance.getByRole('button',{name:/Juster pristillegg for FlisLab Yacht Anthracite/});
  eq(await yachtEdit.isVisible(),false,'Yacht pricing stays inside its collapsed section');
  await assistance.getByRole('region',{name:'Expo',exact:true}).locator('summary').first().click();
- await assistance.getByRole('region',{name:'Fliser',exact:true}).locator('summary').first().click();
+ const expoTiles=assistance.getByRole('region',{name:'Fliser',exact:true});
+ await expoTiles.locator('summary').first().click();
+ eq(await expoTiles.getByText(/Hvis beboeren velger «Utvidelse av bad», eller badet er større enn standard, må du justere pristillegget/).isVisible(),true,'Both cases are visible before opening the price editor');
  await yachtEdit.click();
+ eq(await expoTiles.getByText(/Beregn for boligens faktiske flisareal/).isVisible(),true);
  const amount=assistance.getByLabel('Nytt pristillegg for boligen');
  eq(await amount.inputValue(),'8536,5','The editor opens at the current net price');
  await amount.fill('9250,50');

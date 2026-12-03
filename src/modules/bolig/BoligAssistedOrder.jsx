@@ -390,12 +390,15 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy || shared.remoteChanged} onChange={choice => {
             shared.markEdited();
             setDraft({...draft, ...choice, confirmed: false});
-          }} renderOfferAction={offer => yachtOffers.some(item => item.id === offer.id) && (
+          }} expoTilesNotice={yachtOffers.length > 0
+            ? "Yacht: Hvis beboeren velger «Utvidelse av bad», eller badet er større enn standard, må du justere pristillegget før bestillingen bekreftes."
+            : undefined}
+          renderOfferAction={offer => yachtOffers.some(item => item.id === offer.id) && (
             priceEdit?.offerId === offer.id ? <form className="bolig-choice-offer-action" onSubmit={event => {
               event.preventDefault();
               saveYachtPrice();
             }}>
-              <p>Bruk dette når flisarealet avviker fra standard. Skriv inn ferdig pristillegg etter fratrekk for grunnpakken.</p>
+              <p>Beregn for boligens faktiske flisareal. Skriv inn ferdig pristillegg etter fratrekk for grunnpakken.</p>
               <label>Nytt pristillegg for boligen (kr inkl. mva.)
                 <input required inputMode="decimal" value={priceEdit.amount} disabled={busy}
                   onChange={event => setPriceEdit({...priceEdit, amount: event.target.value})}/>
