@@ -95,6 +95,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203220000_catalog_fdv_oras_hoiax.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203223000_catalog_fdv_fibo_oso.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203224500_catalog_fdv_dansani_scandtap.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203230000_catalog_fdv_complete_furniture.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -253,6 +254,12 @@ try {
     { ...batchItem, supplier_name: "Dansani 42%", supplier_product_number: "S510-103", description: "SP.SKAP AMBI 2D" },
     { ...batchItem, supplier_name: "Scandtap AB", supplier_product_number: "10000", description: "SERVANTBATTERI Vector Black" },
     { ...batchItem, supplier_name: "Scandtap AB", supplier_product_number: "46001", description: "SERVANT Solid R1" },
+    { ...batchItem, supplier_name: "Duravit", supplier_product_number: "BR1320L0707", description: "Brioso semi-tall cabinet individual" },
+    { ...batchItem, supplier_name: "Duravit", supplier_product_number: "XV1305LB107", description: "XViu semi-tall cabinet glass door" },
+    { ...batchItem, supplier_name: "INR Norge", supplier_product_number: "372611H", description: "HØYSKAP CARVE 30/30" },
+    { ...batchItem, supplier_name: "Svedbergs", supplier_product_number: "26160350", description: "INTRO HØYSKAP 160X40" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "BR1320L0707", description: "Brioso semi-tall cabinet" },
+    { ...batchItem, supplier_name: "Duravit", supplier_product_number: "XV971500000", description: "XViu metallben reservedel" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "10000", description: "SERVANTBATTERI Vector Black" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
   ]);
@@ -265,12 +272,12 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 37);
+  assert.equal(exactRows.length, 43);
   const exactDocuments = {
     "duravit:0738450041": duravitDoc,
     "duravit:BR410200707": "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
@@ -299,6 +306,10 @@ try {
     "dansani 42%:S510-103": "https://mediabank.dansani.dk/cdn/xZcnth/m502.pdf#page=6",
     "scandtap ab:10000": "https://scandtap.com/wp-content/uploads/2021/11/FDV-10000-Primy-2021.pdf",
     "scandtap ab:46001": "https://scandtap.com/wp-content/uploads/2023/09/FDV-40000-Scandtap-2023.pdf",
+    "duravit:BR1320L0707": "https://www.duravit.se/dimg/6553987.pdf#page=30",
+    "duravit:XV1305LB107": "https://www.duravit.se/dimg/6553987.pdf#page=30",
+    "inr norge:372611H": "https://www.inr.no/support/vedlikehold-bad/vedlikehold-rengjoring-baderomsmobler/",
+    "svedbergs:26160350": "https://prosjekt.svedbergs.no/globalassets/svedbergsimport/documents/104/104075.pdf#page=3",
     "geberit direkte:1387220": "https://catalog.geberit.no/no-NO/product/PRO_942494",
     "grossister:1387946": "https://catalog.geberit.no/no-NO/product/PRO_3790003",
     "grossister:4244212": "https://assets.hansgrohe.com/mam/celum/celum_assets/16__hrgh1364_pdf.pdf",

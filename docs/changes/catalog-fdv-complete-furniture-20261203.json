@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "7 869 nye FDV-lenker for komplette baderomsmøbler",
+  "change": "Kobler 7 535 Duravit-varer, 138 INR-varer og 196 Svedbergs-varer til produsentenes vedlikeholdsveiledninger. Duravit-PDF-en åpner på norsk del. Hver kobling er låst til leverandør og varenummer.",
+  "verification": "Varene er kontrollert mot aktiv produksjonskatalog, produsentenes dokumenterte møbeltyper og eksisterende effektiv FDV. Utvalget omfatter komplette møbler. Smådeler, reservedeler og usikre servantkombinasjoner er utelatt. Databasetesten omfatter alle tre produsenter og negative treff for reservedel og annen leverandør. Tilbakeføring avgrenses til nye rader med samme leverandør, varenummer og URL.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene vises i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}
