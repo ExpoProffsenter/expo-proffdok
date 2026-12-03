@@ -39,6 +39,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const reviewHeading = useRef(null);
   const portal = data?.portal;
   const readOnly = data?.read_only === true;
+  const showTileDiscount = portal?.identity?.company === "Tore Orvei AS"
+    && portal.identity.project === "Aamodthagen boligsameie";
   const shared = useBoligSharedChoices(portal, setDraft, setReview);
   const refreshPortal = useRef(null);
   const unitLabel = [unit.number, unit.address].filter(Boolean).join(" · ");
@@ -365,10 +367,18 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
                 ["quantity", "Antall", "decimal", true], ["unit", "Enhet", "text", true],
                 ["price", "Beboerpris per enhet (kr inkl. mva.)", "decimal", true],
                 ["installation", "Montering for hele varen (kr inkl. mva.)", "decimal"],
-              ].map(([field, label, inputMode, required]) => <label key={field}>{label}
-                <input value={shopLine[field]} inputMode={inputMode} required={required}
-                  onChange={event => setShopLine(current => ({...current, [field]: event.target.value}))}/>
-              </label>)}
+              ].map(([field, label, inputMode, required]) => <React.Fragment key={field}>
+                {field === "price" && showTileDiscount && <p id="aamodthagen-flisrabatt">
+                  <strong>Aamodthagen · flisrabatt</strong><br/>
+                  Gi beboeren 10 % rabatt på veiledende flispris. Legg inn ferdig beboerpris inkl. mva. etter rabatt.
+                  Rabatten gjelder flisvaren. Montering prises separat.
+                </p>}
+                <label>{label}
+                  <input value={shopLine[field]} inputMode={inputMode} required={required}
+                    aria-describedby={field === "price" && showTileDiscount ? "aamodthagen-flisrabatt" : undefined}
+                    onChange={event => setShopLine(current => ({...current, [field]: event.target.value}))}/>
+                </label>
+              </React.Fragment>)}
               <label>Last opp varebilde (valgfritt)
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseShopPhoto}/>
               </label>
