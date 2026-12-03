@@ -133,6 +133,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     ["grunn-10", "grunn-11"].includes(offer.price_details[0].replace_key) &&
     offer.goods.some(good => good.section_name === "Expo / Fliser")
   ) : [];
+  const baseGoods = portal?.offers.find(offer => offer.id === portal.combine_base_id)?.goods ?? [];
+  const baseGoodKeys = new Set(baseGoods.map(good => good.key));
 
   async function saveChoiceDraft() {
     if (sending.current || shared.remoteChanged) return;
@@ -406,12 +408,11 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             : undefined}
           renderOfferAction={offer => {
             if (!yachtOffers.some(item => item.id === offer.id)) return null;
-            const tile = offer.goods.find(good => good.name === offer.title && /^m[²2]$/i.test(good.unit?.trim()));
-            const area = Number(tile?.quantity);
+            const tiles = offer.goods.filter(good => !baseGoodKeys.has(good.key)
+              && good.section_name === "Expo / Fliser" && /^m[²2]$/i.test(good.unit?.trim()));
+            const area = tiles.length === 1 ? Number(tiles[0].quantity) : 0;
             return <div className="bolig-choice-offer-action">
-              {Number.isFinite(area) && area > 0
-                ? <p><strong>Mengde i prisgrunnlaget:</strong> {formatQuantity(area)} m²</p>
-                : <p>Flismengde i prisgrunnlaget er ikke oppgitt.</p>}
+              {Number.isFinite(area) && area > 0 && <p><strong>Mengde i prisgrunnlaget:</strong> {formatQuantity(area)} m²</p>}
               {priceEdit?.offerId === offer.id ? <form onSubmit={event => {
                   event.preventDefault();
                   saveYachtPrice();

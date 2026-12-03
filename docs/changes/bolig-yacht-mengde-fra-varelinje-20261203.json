@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Vis Yacht-mengden når tittelen inneholder rabatttekst",
+  "change": "Bestillingshjelpen henter arealet fra det valgte tilvalgets flislinje i stedet for å sammenligne varenavn og valgtittel. Grunnpakkens varelinjer holdes utenfor oppslaget. Hvis mengden ikke kan knyttes entydig til en flislinje, utelates mengderaden.",
+  "verification": "Chromium-scenario med rabatttekst i valgtittelen, umarkert varenavn og en grunnflis med en annen mengde. Kontrollerer riktig m² før og under prisjustering og samme prislagring.",
+  "documentation": {
+    "help": {"required": false, "reason": "Visningsrettelsen gjenoppretter oppførselen som Hjelp allerede beskriver."},
+    "module": {"required": false, "reason": "Eksisterende komponentkontrakt."},
+    "architecture": {"required": false, "reason": "Samme publiserte varelinjer og samme prislagring."},
+    "setup": {"required": false, "reason": "Bruker eksisterende vareoppsett."}
+  }
+}

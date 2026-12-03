@@ -46,9 +46,11 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
    goods:[{...includedTile,key:'common/qa-floor',name:'QA Grunnflis'}],
    price_details:[{id:'common/qa-floor',name:'QA Grunnflis',net_cents:0,price_cents:0,deduction_cents:0,replace_key:'floor',included_choice:true}]});
  const title='FlisLab Yacht Anthracite 60 × 60 – vegg';
- portal.offers.push({id:'yacht-wall',title,total_cents:window.__yachtPrice??853650,
+ const baseTile={key:'common/base-tile',name:'Standard gulvflis',sku:'BASE-TILE',quantity:3,unit:'m²',section_name:'Expo / Fliser'};
+ portal.offers[0].goods.push(baseTile);
+ portal.offers.push({id:'yacht-wall',title:title+' (inkl. 10 % rabatt)',total_cents:window.__yachtPrice??853650,
    price_details:[{id:'common/yacht',name:title,net_cents:window.__yachtPrice??853650,price_cents:1078650,deduction_cents:225000,replace_key:'grunn-10'}],
-   goods:[{...good,key:'common/yacht',name:title,sku:'91603',quantity:15,unit:'m²',section_name:'Expo / Fliser'}]});
+   goods:[baseTile,{...good,key:'common/yacht',name:title,sku:'91603',quantity:15,unit:'m²',section_name:'Expo / Fliser'}]});
  if(b.p_action==='yacht_price'){
   window.__yachtPrice=b.p_payload.net_cents;
   portal.offers.at(-1).total_cents=window.__yachtPrice;
