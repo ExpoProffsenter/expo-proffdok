@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "FDV for Thermia Mega Eco og fem varmepumper fra ABK",
+  "change": "Kobler sju Thermia Mega Eco-varenumre til Thermias svenske brukerhåndbok. Kobler tre Toshiba Multi G3-varenumre og to NIBE S735C-varenumre til norske produsentmanualer. Bevarer eksisterende lenker.",
+  "verification": "Fire dokumenter ble lastet ned og åpnet. Thermias norske datablad bekrefter Mega Eco-varenumrene og produsentens dokumentbank fører Eco-variantene under Mega E. Modelltekst og norsk språk ble kontrollert i Toshiba- og NIBE-manualene.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Endringen gjelder FDV-innhold i den eksisterende varekatalogen."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Endringen gjelder FDV-innhold i den eksisterende varekatalogen."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Endringen gjelder FDV-innhold i den eksisterende varekatalogen."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder FDV-innhold i den eksisterende varekatalogen."
+    }
+  }
+}
