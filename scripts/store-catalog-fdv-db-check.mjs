@@ -89,6 +89,9 @@ try {
   await db.exec(await readFile("supabase/migrations/20261201210000_catalog_fdv_tece_korsbakken_flexit.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201220000_catalog_fdv_tece_korsbakken_more.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261201230000_catalog_fdv_more_verified_manufacturer_articles.sql", "utf8"));
+  const geberitHansgrohe = await readFile("supabase/migrations/20261203213000_catalog_fdv_geberit_hansgrohe.sql", "utf8");
+  await db.exec(geberitHansgrohe);
+  await db.exec(geberitHansgrohe);
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -226,6 +229,11 @@ try {
     { ...batchItem, supplier_name: "Duravit", supplier_product_number: "720269620000000", description: "Sustano dusjkar" },
     { ...batchItem, supplier_name: "Korsbakken", supplier_product_number: "00661", description: "Classic bolleservant" },
     { ...batchItem, supplier_name: "TECE", supplier_product_number: "5115701", description: "UNIPEX rør-i-rør" },
+    { ...batchItem, supplier_name: "Geberit Direkte", supplier_product_number: "1387220", description: "AquaClean Sela dusjtoalett" },
+    { ...batchItem, supplier_name: "Grossister", supplier_product_number: "1387946", description: "Geberit Duofix Omega" },
+    { ...batchItem, supplier_name: "Grossister", supplier_product_number: "4244212", description: "Hansgrohe Ecostat 1001 CL" },
+    { ...batchItem, supplier_name: "Hansgrohe AS", supplier_product_number: "26014670", description: "Hansgrohe Raindance Select S 120" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
   ]);
   assert.equal(await cordel(id(1)), null, "URL-feltene vises først etter aktivering");
   await db.exec(`reset role; update public.internal_store_catalog_imports set status='active' where id='${id(12)}';`);
@@ -236,12 +244,12 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 14);
+  assert.equal(exactRows.length, 19);
   const exactDocuments = {
     "duravit:0738450041": duravitDoc,
     "duravit:BR410200707": "https://pro.duravit.us/pro/html/default/402880943a1b6e1b013a1bd282eb0051.us-en.html?product=5383456&nser=0942&ncat=furniture",
@@ -255,6 +263,10 @@ try {
     "duravit:720269620000000": "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6904939&nser=1120&ncat=showers",
     "korsbakken:00661": "https://www.korsbakken.no/api/documents/22974",
     "tece:5115701": "https://shop.tece.no/ProductDocuments/8027830195531/NO/Forvaltning%2C%20drift%20og%20vedlikehold.pdf",
+    "geberit direkte:1387220": "https://catalog.geberit.no/no-NO/product/PRO_942494",
+    "grossister:1387946": "https://catalog.geberit.no/no-NO/product/PRO_3790003",
+    "grossister:4244212": "https://assets.hansgrohe.com/mam/celum/celum_assets/16__hrgh1364_pdf.pdf",
+    "hansgrohe as:26014670": "https://www.hansgrohe.no/articledetail-raindance-select-s-handdusj-120-3jet-powderrain-26014670",
   };
   for (const item of exactRows) {
     const key = `${item.supplier_key}:${item.supplier_product_number}`;

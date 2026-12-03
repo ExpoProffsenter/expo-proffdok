@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "33 kontrollerte FDV-koblinger for Geberit og Hansgrohe",
+  "change": "Kobler Geberit AquaClean og Duofix, Hansgrohe Ecostat og Talis E samt en Raindance hånddusj til produsentens dokumentasjon i Prissøk og tilhørende FDV-flyt.",
+  "verification": "33 eksakte varenummer er kontrollert mot aktiv produksjonskatalog. ÅVP-treff fra arkiverte importer er utelatt. Databaseprøven dekker Geberit Direkte, Grossister og Hansgrohe AS, feil leverandør og overstyring. Tilbakeføring kan avgrenses til koblingene fra migreringen med samme leverandør, varenummer og URL.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Eksisterende FDV-flyt åpner dokumentene."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende FDV-prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Eksisterende katalog og konfigurasjon gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Ingen endring i grensesnitt eller tilganger."
+    }
+  }
+}
