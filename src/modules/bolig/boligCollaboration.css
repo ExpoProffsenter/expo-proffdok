@@ -5,6 +5,7 @@ dialog.bolig-collaboration-dialog[open]{display:flex;flex-direction:column}
 .bolig-collaboration-dialog>header h2{font-size:25px;line-height:1.2;margin:0;color:#fff;overflow-wrap:anywhere}
 .bolig-collaboration-dialog>header button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:transparent;color:#fff;border:1px solid #8aabb8;border-radius:6px}
 .bolig-collaboration-dialog > .bolig-resident-frame { flex: 1; width: 100%; height: auto; min-height: 0; border: 0; }
+.bolig-collaboration-dialog > .bolig-portal-preview-note { flex: none; margin: 0; padding: 12px 24px; background: #edf5f7; }
 .bolig-collaboration-body{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:20px 24px;background:#fff;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.45}
 .bolig-collaboration-body>button{align-self:flex-start}
 .bolig-collaboration-body>label{display:grid;gap:6px;font-weight:650;min-width:0}

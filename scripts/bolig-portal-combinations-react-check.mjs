@@ -108,6 +108,7 @@ try{
  const warning=w.document.querySelector('[role="alert"].bolig-choice-alert');
  assert.equal(warning.querySelector("strong").textContent,"Bestillingen kan ikke bekreftes ennå");
  assert(warning.textContent.includes("Velg et alternativ"));
+ assert(!warning.textContent.includes("tilvalgsflis fra Expo"),"Unrelated replacements do not promise an Expo tile");
  assert(!button("Se over valget"),"A resident must choose each applicable included line");
  await act(()=>check("Hvit grunnflis").click());
  await act(()=>check("Grå grunnflis").click());
@@ -134,10 +135,16 @@ try{
    tileOffer("floor30","Yacht 30 × 30 – gulv",3,229300,43500,"floor"),
    tileOffer("mosaic5","Yacht 5 × 5 – mosaikk",1,224100,0,""),
  );
- await act(()=>button("Hent siste status").click());
+ w.sessionStorage.clear();
+ w.__key="expo-tile-warning";
+ await act(()=>w.__render());
  await act(()=>check("Grå grunnflis").click());
- await act(()=>check("Yacht 30 × 30 – gulv").click());
+ assert(w.document.querySelector('[role="alert"].bolig-choice-alert')?.textContent.includes(
+   "For «Prosjektflis gulv», velg enten en grunnpakkeflis eller en tilvalgsflis fra Expo."
+ ));
  await act(()=>check("Yacht 5 × 5 – mosaikk").click());
+ assert(!button("Se over valget"),"Mosaic without a replacement key does not fulfil the required floor choice");
+ await act(()=>check("Yacht 30 × 30 – gulv").click());
  assert(check("Yacht 30 × 30 – gulv").checked && check("Yacht 5 × 5 – mosaikk").checked);
  assert(w.document.querySelector(".bolig-choice-total").textContent.includes("4 099"));
  await act(()=>button("Se over valget").click());

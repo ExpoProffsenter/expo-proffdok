@@ -1,3 +1,5 @@
+import {expoSectionParts} from './boligExpoSections.js';
+
 export function portalReplacementKey(item) {
   const scope = item.id.slice(0, item.id.lastIndexOf('/') + 1);
   return item.replace_key ? scope + item.replace_key : '';
@@ -24,8 +26,21 @@ export function combinedPortalChoice(data, ids = []) {
   }
   const missing = data.offers.find(offer => offer.included_choice_key && !replaced.has(offer.included_choice_key));
   if (missing) {
-    const name = base.goods.find(good => good.key === missing.included_choice_key)?.name;
-    return { conflict: name ? `Velg et alternativ for «${name}» i grunnpakken.` : 'Velg de inkluderte alternativene i grunnpakken.' };
+    const key = missing.included_choice_key;
+    const name = base.goods.find(good => good.key === key)?.name;
+    if (!name) return { conflict: 'Velg de inkluderte alternativene i grunnpakken.' };
+    const canChooseExpoTile = data.offers.some(offer =>
+      offer.id !== base.id && !offer.included_choice_key
+      && offer.price_details?.some(item => portalReplacementKey(item) === key)
+      && offer.goods.some(good => {
+        const {section, subsection} = expoSectionParts(good.section_name || '');
+        return !baseline.has(good.key) && section === 'Expo' && subsection.toLowerCase() === 'fliser';
+      })
+    );
+    const conflict = canChooseExpoTile
+      ? `For «${name}», velg enten en grunnpakkeflis eller en tilvalgsflis fra Expo.`
+      : `Velg et alternativ for «${name}» i grunnpakken.`;
+    return { conflict };
   }
   const extras = offers.filter(offer => !offer.included_choice_key);
   return {
