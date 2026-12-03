@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Vis prosjektlederens vareknapp i support",
+  "change": "Bestillingshjelpen viser Legg til vare for denne boligen i support når knappen er tilgjengelig for prosjektlederen. Supportknappen er deaktivert.",
+  "verification": "Chromium-scenarioet kontrollerer at prosjektleder kan åpne vareskjemaet og at support ser den samme knappen uten å åpne skjemaet eller sende et kall.",
+  "documentation": {
+    "help": {"required": true, "reason": "Beskriver at vareknappen er synlig og deaktivert i support."},
+    "module": {"required": false, "reason": "Ingen ny tilgang eller arbeidsflyt."},
+    "architecture": {"required": false, "reason": "Eksisterende serverkontroll og dataflyt."},
+    "setup": {"required": false, "reason": "Samme bolig- og pakkeoppsett."}
+  }
+}

@@ -61,7 +61,7 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
   portal.choice_locked=true;
   window.__state.choice_draft=null;
  }
- return {data:{read_only:!!window.__supportRead,user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
+ return {data:{read_only:!!window.__supportRead,shop_choice_enabled:!!portal.combine_base_id,user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
  }if(b.p_action==='reopen'){window.__state.choice_locked=false;window.__state.changes_until=b.p_payload.deadline+'T11:00:00Z';window.__state.changes_revision++;revision++;}return {data:{context,root_id:'root',unit_id:'unit',revision,choice_revision:2,components:[],packages:[],options:[],contact:{name:'QA Beboer',email:'qa@example.invalid'},portal:structuredClone(window.__state)}};}};
 const css=document.createElement('style');document.head.append(css);const app=createRoot(document.getElementById('app'));window.__show=mode=>{css.textContent=mode==='manager'?appCss+'\\n'+boligCss+'\\n'+commerceCss:publicCss;app.render(mode==='manager'?<div className="bolig-unit-dialog" style={{maxWidth:720,width:'100%'}}><ProjectDocuments context={context} root={{id:'root'}}/><Manager context={context} root={{id:'root'}} unit={{id:'unit',number:'H0101'}}/></div>:<Page/>);};window.__show(new URL(location.href).searchParams.get('mode'));
 `);
@@ -253,8 +253,12 @@ try{
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
  await assistance.getByText(/Skrivebeskyttet visning i supportmodus/).waitFor();
  eq(await assistance.getByRole('button',{name:'Lagre valg til senere'}).count(),0);
- eq(await assistance.getByRole('button',{name:'Legg til vare for denne boligen'}).count(),0);
+ const addProduct=assistance.getByRole('button',{name:'Legg til vare for denne boligen',exact:true});
+ eq(await addProduct.isVisible(),true,'Support sees the add-product button for an eligible dwelling');
+ eq(await addProduct.isDisabled(),true,'The add-product button is disabled in support');
  const supportCalls=await page.evaluate(()=>window.__calls.length);
+ await addProduct.evaluate(button=>button.click());
+ eq(await assistance.getByRole('button',{name:'Publiser som tilvalg'}).count(),0);
  await assistance.getByRole('region',{name:'Expo',exact:true}).locator('summary').first().click();
  await assistance.getByRole('region',{name:'Fliser',exact:true}).locator('summary').first().click();
  eq(await assistance.getByText('Mengde i prisgrunnlaget: 15 m²',{exact:true}).isVisible(),true);
@@ -270,6 +274,9 @@ try{
  await assistanceShell.waitFor({state:'detached'});
  await page.evaluate(()=>window.__supportRead=false);
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
+ await addProduct.click();
+ eq(await assistance.getByRole('button',{name:'Publiser som tilvalg'}).isEnabled(),true,'Project manager can open the regular product editor');
+ await assistance.getByRole('button',{name:'Avbryt',exact:true}).click();
  const yachtEdit=assistance.getByRole('button',{name:/Juster pristillegg for FlisLab Yacht Anthracite/});
  eq(await yachtEdit.isVisible(),false,'Yacht pricing stays inside its collapsed section');
  await assistance.getByRole('region',{name:'Expo',exact:true}).locator('summary').first().click();
