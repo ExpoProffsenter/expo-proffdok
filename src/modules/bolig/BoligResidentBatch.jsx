@@ -78,6 +78,7 @@ function BatchDialog({context,root,onClose,onChanged}){
  const canPublish=selected.every(u=>u.contacts?.[0]?.name?.trim().length>=2&&validResidentEmail(u.contacts?.[0]?.email));
  return <Dialog title="Beboerlenker og frister samlet" busy={busy} onClose={onClose} className="bolig-preparation-dialog bolig-resident-batch">
  <div className="bolig-preparation-body">
+ {draft.mode==='links'&&<p>Uten overtakelsesdato gjelder nye lenker i minst 90 dager. Med overtakelsesdato gjelder de minst ut den sjuende dagen etter overtakelse. Lenken er alltid gyldig gjennom bestillingsfristen.</p>}
  {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
  {!data?<><p>Oversikten må hentes med gyldig prosjektledertilgang.</p><button disabled={busy} onClick={load}>Hent siste oversikt</button></>:<>
  {!draft.prepared&&<fieldset disabled={locked}><label>Handling<select value={draft.mode} onChange={e=>change({mode:e.target.value})}><option value="links">Klargjør og send beboerlenker</option><option value="deadline">Sett bestillingsfrist</option>{Object.hasOwn(data,'deadline_time')&&<option value="time">Klokkeslett for hele prosjektet</option>}</select></label>

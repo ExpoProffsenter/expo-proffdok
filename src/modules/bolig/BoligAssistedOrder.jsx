@@ -34,11 +34,13 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const version = useRef(null);
   const reviewHeading = useRef(null);
   const portal = data?.portal;
+  const readOnly = data?.read_only === true;
   const shared = useBoligSharedChoices(portal, setDraft, setReview);
   const refreshPortal = useRef(null);
   const unitLabel = [unit.number, unit.address].filter(Boolean).join(" · ");
 
   async function send(action, payload = {}) {
+    if (readOnly && action !== "get") throw Error("Bestillingshjelpen er skrivebeskyttet i supportmodus.");
     const next = await collaborationRpc("bolig_assisted_resident_order", {
       p_company_id: context.company_id, p_root_id: root.id, p_unit_id: unit.id,
       p_action: action, p_payload: payload,
@@ -288,8 +290,12 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         {portal.confirmation.snapshot.assisted_confirmation && <p>Registrert av {portal.confirmation.snapshot.assisted_confirmation.staff_name}. Beboeren bekreftet samtykke.</p>}
         {portal.choice_locked && <p>Bestillingen er låst. Prosjektleder kan åpne boligen for endringer.</p>}
       </section>}
-      {portal && !portal.choice_locked && closed && <p>Bestillingsfristen er utløpt. Prosjektleder kan åpne boligen for endringer.</p>}
-      {portal && !portal.choice_locked && !closed && <>
+      {portal && readOnly && <>
+        <p className="bolig-portal-info">Skrivebeskyttet visning i supportmodus.</p>
+        <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled onChange={() => {}}/>
+      </>}
+      {portal && !readOnly && !portal.choice_locked && closed && <p>Bestillingsfristen er utløpt. Prosjektleder kan åpne boligen for endringer.</p>}
+      {portal && !readOnly && !portal.choice_locked && !closed && <>
         {!portal.offers.length && <p>Prosjektleder har ikke publisert valgene for boligen ennå.</p>}
         {review && selected && !shared.remoteChanged ? <section className="bolig-portal-info">
           <h3 ref={reviewHeading} tabIndex={-1}>Kontroller sammen med beboeren</h3>
