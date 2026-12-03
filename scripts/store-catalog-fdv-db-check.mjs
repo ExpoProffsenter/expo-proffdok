@@ -102,6 +102,28 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203235500_catalog_fdv_expansion_vessels_and_radiators.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203235900_catalog_fdv_thermia_nordic.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261204100000_catalog_fdv_thermia_mega_abk_heat_pumps.sql", "utf8"));
+  const abkMigration = await readFile("supabase/migrations/20261204101500_catalog_fdv_abk_heat_pump_manuals.sql", "utf8");
+  await db.exec(abkMigration);
+  await db.exec(abkMigration);
+  const abkManuals = [
+    { description: "Toshiba Digital Inverter RAV-GM1401ATJP-E1", numbers: ["106359"], url: "https://www.toshibavarmepumper.no/globalassets/inriver/resources/r106359-installasjonsmanual-toshiba-rav-gm1401atjp-e1.pdf" },
+    { description: "Toshiba ESTIA HWT-1101XWHT9W-E / HWT-1101HRW-E", numbers: ["320065"], url: "https://www.toshibavarmepumper.no/globalassets/inriver/resources/r320041-installasjonsmanual-toshiba-estia-innedel.pdf" },
+    { description: "NIBE F372 3x230 V / 3x400 V", numbers: ["520001","520002"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/890853/storage/ODkwODUzLzAvbWFzdGVyLy8vNDk5NjM1Nzgw" },
+    { description: "NIBE F110", numbers: ["520009"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/879774/storage/ODc5Nzc0LzAvbWFzdGVyLy8vNDk4NDk1MzA3" },
+    { description: "NIBE SMO 20", numbers: ["520255"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/849973/storage/ODQ5OTczLzAvbWFzdGVy" },
+    { description: "NIBE SMO 40", numbers: ["520256"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/877123/storage/ODc3MTIzLzAvbWFzdGVy" },
+    { description: "NIBE F1145-17", numbers: ["521215"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/36090/storage/MDM2MDkwLzAvbWFzdGVy" },
+    { description: "NIBE VVM 225 R EM", numbers: ["523179","523960","523962"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/849364/storage/ODQ5MzY0LzAvbWFzdGVyLy8vNDk2OTIxMDQ4" },
+    { description: "NIBE F1345-40 / F1345-60 uten kuldebærerpumpe", numbers: ["523243","523244"], url: "https://installer.nibe.eu/download/18.7a0d4d117d0b32b7fde07/1637152118008/F1345%20Installer%20Manual.pdf" },
+    { description: "NIBE HBS 05-12 / HBS 05-16", numbers: ["523258","523259"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/38612/storage/MDM4NjEyLzAvbWFzdGVy" },
+    { description: "NIBE SMO S40", numbers: ["523996"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/849021/storage/ODQ5MDIxLzAvbWFzdGVyLy8vNDk2ODc1NTA5" },
+    { description: "NIBE VVM S320 R EM, inkludert 3x400 V NL", numbers: ["523998","523999","524100"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/121229/storage/MTIxMjI5LzAvbWFzdGVyLy8vNDk2ODY1NTE2" },
+    { description: "NIBE MT-WH21-026-F", numbers: ["524444"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/28157/storage/MDI4MTU3LzAvbWFzdGVy" },
+    { description: "NIBE F1355-43", numbers: ["526128"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/26957/storage/MDI2OTU3LzAvbWFzdGVy" },
+    { description: "NIBE S735-4 / S735-7", numbers: ["534382","534385","534388","534389"], url: "https://assetstore.nibe.se/hcms/v2.3/entity/document/893123/storage/ODkzMTIzLzAvbWFzdGVyLy8vNTAxMDE5NTYx" },
+    { description: "alpha innotec PWZSV 122H3S / 162H3S", numbers: ["610006","610007"], url: "https://www.alphainnotec.no/globalassets/inriver/resources/r610007-brukermanual-alpha-innotec-pwzsv-h1-h3--serie.pdf" },
+    { description: "alpha innotec SWCV 92H3", numbers: ["610012"], url: "https://www.alphainnotec.no/globalassets/inriver/resources/r610013-brukermanual-alpha-innotec-swcv-h3.pdf" },
+  ];
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -284,6 +306,10 @@ try {
     { ...batchItem, supplier_name: "abk", supplier_product_number: "106310", description: "TOSHIBA MULTISPLITT 2M18G3 UTEDEL" },
     { ...batchItem, supplier_name: "abk", supplier_product_number: "106315", description: "TOSHIBA MULTISPLITT 3M26G3 UTEDEL" },
     { ...batchItem, supplier_name: "abk", supplier_product_number: "528037", description: "NIBE S735C-7 AVTREKKSVARMEPUMPE" },
+    ...abkManuals.flatMap(({ description, numbers }) => numbers.map(supplier_product_number => ({
+      ...batchItem, supplier_name: "ABK", supplier_product_number, description,
+    }))),
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "520001", description: "NIBE F372" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "106310", description: "MULTISPLITT 2M18G3 UTEDEL" },
     { ...batchItem, supplier_name: "thermia", supplier_product_number: "202770", description: "ATLAS 12 230V" },
     { ...batchItem, supplier_name: "thermia", supplier_product_number: "203645", description: "CALIBRA ECO 8 400V" },
@@ -313,6 +339,20 @@ try {
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
     where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c', '202770', '526131', '8522023', '5111513', '9042328', '8562386', '5310304', '5601164', '600055', '5112105', '4401173', '4410562', '8402603', '8402226', '8377716', '203645', '208302', '207847', '205850', '106310', '106315', '528037')
   `)).rows;
+  const abkNumbers = abkManuals.flatMap(({ numbers }) => numbers);
+  const abkRows = (await db.query(`
+    select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
+    where supplier_product_number = any($1::text[])
+  `, [abkNumbers])).rows;
+  assert.equal(abkRows.length, abkNumbers.length + 1);
+  await actor("prices");
+  const abkLinks = await read(abkRows.map(({ id }) => id), "prices");
+  const abkExpected = new Map(abkManuals.flatMap(({ url, numbers }) => numbers.map(number => [number, url])));
+  const abkActual = new Map(abkLinks.map(({ item_id, fdv_url }) => [item_id, fdv_url]));
+  for (const { id, supplier_key, supplier_product_number } of abkRows) {
+    assert.equal(abkActual.get(id), supplier_key === "abk" ? abkExpected.get(supplier_product_number) : "",
+      `ABK FDV: ${supplier_key} ${supplier_product_number}`);
+  }
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactIds = exactRows.map(item => item.id);
