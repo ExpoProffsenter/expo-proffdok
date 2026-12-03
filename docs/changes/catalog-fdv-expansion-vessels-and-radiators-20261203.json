@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "3 696 FDV-lenker for radiatorer, pumper og ekspansjonskar",
+  "change": "Kobler 2 137 Korado-radiatorer i Grad-katalogen, 1 411 Kermi-radiatorer og konvektorer, 72 Grundfos MAGNA3-pumper og 76 ekspansjonskar og trykktanker fra Zilmet, IMI Pneumatex, Flamco og Høiax til produsentdokumentasjon.",
+  "verification": "Aktivt varenummer, leverandør og modellfamilie ble kontrollert. Korado og Kermi bruker produsentenes drifts- og vedlikeholdsråd. Kermis C-koder ble sammenlignet med produsentens modelltabell, og Zilmet Cal-Pro ble avgrenset med verifiserte varenumre. Databasetesten dekker en kollisjon mellom Grad og ABK med samme varenummer, samt pumper og aktuelle karfamilier.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene vises i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}

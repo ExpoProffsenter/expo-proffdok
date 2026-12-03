@@ -99,6 +99,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203231500_catalog_fdv_kermi_panel_radiators.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203233000_catalog_fdv_varmesystemer_stelrad.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203234500_catalog_fdv_heating_and_water_systems.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203235500_catalog_fdv_expansion_vessels_and_radiators.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -267,6 +268,16 @@ try {
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5240304", description: "RADIATOR LINE K 10-305X1005" },
     { ...batchItem, supplier_name: "Varmesystemer", supplier_product_number: "300211800c", description: "RADIATOR 300-21-1800" },
+    { ...batchItem, supplier_name: "grad", supplier_product_number: "5310304", description: "RADIATOR GRAD VKM8 10X300X1000 RAL9016 HØYRE" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "5310304", description: "RADIATOR PROFIL V (H) 10-300X400" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "5601164", description: "RADIATOR VERTEO PROFIL 10-1600X400" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "600055", description: "KONVEKTOR KKN TYPE 10, HXDXL 100X100X1000MM" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "5112105", description: "KONVEKTOR C212 MED TOPPRIST, L:1000" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "4401173", description: "MAGNA3 SIRKULASJONSPUMPE 25-40, 1~ 230 V, 180 MM" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "4410562", description: "105 LITER EKSPANSJONSKAR, GULVSTÅENDE" },
+    { ...batchItem, supplier_name: "grossister", supplier_product_number: "8402603", description: "12 PNEUMATEX AQUAPRESSO EKS.KAR AD10BAR" },
+    { ...batchItem, supplier_name: "grossister", supplier_product_number: "8402226", description: "AIRFIX A 25/4 10 BAR TRYKKEKSPANSJONSKAR FOR FORBRUKSVANN" },
+    { ...batchItem, supplier_name: "høiax", supplier_product_number: "8377716", description: "Ekspansjonskar varmeanlegg 12L" },
     { ...batchItem, supplier_name: "thermia", supplier_product_number: "202770", description: "ATLAS 12 230V" },
     { ...batchItem, supplier_name: "abk", supplier_product_number: "526131", description: "S1155-25 EM INVERTER, 3~ 400 V, VÆSKE-VANN VARMEPUMPE" },
     { ...batchItem, supplier_name: "grossister", supplier_product_number: "8522023", description: "1 STAD 25 INNREG.VENT. U/AVT. NORDIC" },
@@ -289,7 +300,7 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c', '202770', '526131', '8522023', '5111513', '9042328', '8562386')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c', '202770', '526131', '8522023', '5111513', '9042328', '8562386', '5310304', '5601164', '600055', '5112105', '4401173', '4410562', '8402603', '8402226', '8377716')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
@@ -299,10 +310,20 @@ try {
     const links = await read(exactIds.slice(offset, offset + 50), "prices");
     for (const link of links) exactLinks.set(link.item_id, link.fdv_url);
   }
-  assert.equal(exactRows.length, 57);
+  assert.equal(exactRows.length, 67);
   const kermiDoc = "https://www.kermi.com/en/de/guide/knowledge/faqs/";
   const stelradDoc = "https://www.stelrad.eu/wp-content/uploads/STR-MAINTENANCE-CLEANING.pdf";
   const exactDocuments = {
+    "grad:5310304": "https://www.korado.com/faq",
+    "abk:5310304": "https://www.kermi.com/en/de/guide/knowledge/faqs/",
+    "abk:5601164": "https://www.kermi.com/en/de/guide/knowledge/faqs/",
+    "abk:600055": "https://www.kermi.com/en/de/guide/knowledge/faqs/",
+    "abk:5112105": "https://www.kermi.com/en/de/guide/knowledge/faqs/",
+    "abk:4401173": "https://api.grundfos.com/literature/Grundfosliterature-6910409.pdf",
+    "abk:4410562": "https://ns1.zilmet.com/en/upload/5-Documents/zilmet-expansion-vessels---instructions-for-the-user-rev08.pdf#page=2",
+    "grossister:8402603": "https://assets.imi-hydronic.com/Documents/Catalogues/Norway/PDF_low/Aquapresso_NO_low.pdf",
+    "grossister:8402226": "https://flamco.aalberts-hfc.com/media/files/manuals/Man_Airfix_A_D_2025-06.pdf#page=33",
+    "høiax:8377716": "https://webservice.hoiax.no/WebService/Attachments/Article/pdf/5730-8377716-17-18_EkspansjonskarV_Produktark.pdf",
     "thermia:202770": "https://www.thermia.pl/storage/Attachment_File/1-2000/375-file-atlas-calibra-ug-en-bwcc01ug0402-x027626en.pdf",
     "abk:526131": "https://assetstore.nibe.se/hcms/v2.3/entity/document/121154/storage/MTIxMTU0LzAvbWFzdGVy",
     "grossister:8522023": "https://assets.imi-hydronic.com/Documents/Catalogues/Norway/PDF_low/STAD_PN25_NO_low.pdf",
