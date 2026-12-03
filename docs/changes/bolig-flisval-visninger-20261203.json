@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Samme flisvisning i butikkhjelp og support",
+  "change": "Se som beboer åpner i samme sidepanel som bestillingshjelpen. Support viser Yacht-mengden og justeringsknappen i skrivebeskyttet visning. Beboervarselet omtaler Expo-flis når valget kan erstatte den aktuelle grunnflisen.",
+  "verification": "Nettlesertester dekker samme sidepanel på mobil og desktop, aktiv prisjustering for brukere med prosjekttilgang, synlig men sperret prisjustering i support og riktig varsel i beboerportalen.",
+  "documentation": {
+    "help": {"required": true, "reason": "Beskriver sidepanelet og hvordan prisjusteringen vises i supportmodus."},
+    "module": {"required": true, "reason": "Oppdaterer den beskrevne plasseringen av beboerforhåndsvisningen."},
+    "architecture": {"required": false, "reason": "Eksisterende roller, tilgangskontroll og dataflyt."},
+    "setup": {"required": false, "reason": "Bruker eksisterende bolig- og pakkeoppsett."}
+  }
+}
