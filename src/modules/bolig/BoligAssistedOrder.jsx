@@ -196,6 +196,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     .filter(offer => offer.id !== portal.combine_base_id)
     .flatMap(offer => offer.goods.map(good => good.section_name))
     .filter(section => section?.startsWith("Expo / ")))].sort((a, b) => a.localeCompare(b, "nb")) : []);
+  const canAddShopChoice = !!portal && !portal.choice_locked && !closed && shopSections.length > 0;
 
   const parentSections = [...new Set(shopSections.map(section => section.split(" / ")[0]))]
     .filter(section => section && section !== "Øvrige tilvalg");
@@ -219,7 +220,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
 
   async function saveShopChoice(event) {
     event.preventDefault();
-    if (sending.current || photoBusy || !shopLine) return;
+    if (readOnly || sending.current || photoBusy || !shopLine) return;
     setError("");
     let attempt = shopAttempt;
     if (!attempt) {
@@ -328,6 +329,15 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   }
 
   const close = () => {if (!sending.current) onClose();};
+  const addShopChoiceButton = <button className="bolig-assisted-tool" type="button"
+    disabled={readOnly || busy || !!priceEdit} onClick={() => {
+      setShopLine(newShopLine());
+      setShopSection("");
+      setNewSubsection(null);
+      setShopNotice("");
+      setPhotoError("");
+    }}>Legg til vare for denne boligen</button>;
+
   return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
     <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
     <main className="bolig-resident-page bolig-portal-page bolig-assisted-page"><div className="bolig-resident-card">
@@ -342,7 +352,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         {portal.choice_locked && <p>Bestillingen er låst. Prosjektleder kan åpne boligen for endringer.</p>}
       </section>}
       {portal && readOnly && <>
-        <p className="bolig-portal-info">Skrivebeskyttet visning i supportmodus. Prisjustering krever en vanlig innlogging med prosjekttilgang.</p>
+        <p className="bolig-portal-info">Skrivebeskyttet visning i supportmodus. For å legge til varer eller justere priser må du logge inn med prosjekttilgang.</p>
+        {canAddShopChoice && addShopChoiceButton}
         <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled onChange={() => {}}
           expoTilesNotice={yachtNotice} renderOfferAction={renderYachtAction}/>
       </>}
@@ -366,7 +377,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             <button type="submit" disabled={busy || (!pending && !confirmReady)}>{pending && !busy ? "Prøv å bekrefte igjen" : "Bekreft på vegne av beboeren"}</button>
           </form>
         </section> : <>
-          {shopSections.length > 0 && (shopLine ? <form className="bolig-portal-info" onSubmit={saveShopChoice}>
+          {canAddShopChoice && (shopLine ? <form className="bolig-portal-info" onSubmit={saveShopChoice}>
             <h3>Ny vare for bolig {unit.number}</h3>
             <fieldset disabled={busy || photoBusy || !!shopAttempt}>
               <legend>Beboeren kan velge varen på sin eksisterende beboerlenke.</legend>
@@ -425,13 +436,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             </fieldset>
             <button type="button" disabled={busy || photoBusy || !!shopAttempt} onClick={() => {setShopLine(null); setShopLookup(false); setError("");}}>Avbryt</button>
             <button type="submit" disabled={busy || photoBusy}>{shopAttempt ? "Kontroller samme lagring igjen" : "Publiser som tilvalg"}</button>
-          </form> : <button className="bolig-assisted-tool" type="button" disabled={busy || !!priceEdit} onClick={() => {
-            setShopLine(newShopLine());
-            setShopSection("");
-            setNewSubsection(null);
-            setShopNotice("");
-            setPhotoError("");
-          }}>Legg til vare for denne boligen</button>)}
+          </form> : addShopChoiceButton)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy || shared.remoteChanged} onChange={choice => {
             shared.markEdited();
             setDraft({...draft, ...choice, confirmed: false});
