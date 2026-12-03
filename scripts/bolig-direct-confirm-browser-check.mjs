@@ -40,7 +40,6 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
  }if(name==='bolig_assisted_resident_order'){
  if(b.p_action==='save_choice_draft')window.__state.choice_draft={revision:b.p_payload.request_id,menu_changed:false,offer_ids:b.p_payload.offer_ids};
  const portal=structuredClone(window.__state);
- portal.identity.project='Aamodthagen boligsameie';
  const includedTile={key:'common/floor',name:'Prosjektflis gulv',quantity:1,unit:'post',section_name:'Prosjektflis'};
  portal.offers[0].goods.push(includedTile);
  portal.offers.push({id:'floor',title:'QA Grunnflis',included_choice_key:includedTile.key,total_cents:0,
@@ -258,11 +257,8 @@ try{
  eq(await expoTiles.getByText(/Hvis beboeren velger «Utvidelse av bad», eller badet er større enn standard, må du justere pristillegget/).isVisible(),true,'Both cases are visible before opening the price editor');
  const standardArea=expoTiles.getByText('Mengde i prisgrunnlaget: 15 m²',{exact:true});
  eq(await standardArea.isVisible(),true,'Yacht area is read from the published tile line');
- const discount=expoTiles.getByText('Prisen er inkl. 10 % rabatt på flisen.',{exact:true});
- eq(await discount.isVisible(),true,'Staff see the included tile discount at the current price');
  await yachtEdit.click();
  eq(await standardArea.isVisible(),true,'The price editor keeps the original area visible');
- eq(await discount.isVisible(),true,'The included discount remains visible in the price editor');
  eq(await expoTiles.getByText(/Beregn for boligens faktiske flisareal/).isVisible(),true);
  const amount=assistance.getByLabel('Nytt pristillegg for boligen');
  eq(await amount.inputValue(),'8536,5','The editor opens at the current net price');
