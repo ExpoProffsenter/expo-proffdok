@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "Norske FDV-håndbøker for 35 Thermia-varenumre",
+  "change": "Erstatter en polsk PDF-lenke som gir HTTP 404 og lenker til en dokumentoversikt med direkte norske Thermia-håndbøker for Atlas, Calibra, Calibra Eco, Calibra RXT og iTec XTR. Produsentens norske dokumentasjon prioriteres, med øvrige skandinaviske kilder som neste valg.",
+  "verification": "PDF-ene ble lastet ned fra Thermias norske dokumentasjon. Filformat, norsk språk og modellnavn ble kontrollert på tittelsidene. SQL-testen dekker endrede produkttreff og leverandørskille. Databasetellingen fant ingen lagrede Cordel-URL-er på de 128 aktive Thermia-varene. Det er en kontroll av den aktive katalogen.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene vises i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}
