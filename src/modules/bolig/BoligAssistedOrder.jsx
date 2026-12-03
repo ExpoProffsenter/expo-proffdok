@@ -9,6 +9,7 @@ import {collaborationRpc} from "./boligCollaborationClient.js";
 import {readBoligImage} from "./boligImages.js";
 import Lookup from "./BoligCatalogLookup.jsx";
 import {newShopLine, shopPayload, shopPhoto} from "./boligShopCore.js";
+import {MAX_EXPO_SUBSECTION_LENGTH} from "./boligExpoSections.js";
 import {signedCents} from "./boligCustomizationClient.js";
 import "./boligCollaboration.css";
 
@@ -24,6 +25,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const [priceEdit, setPriceEdit] = useState(null);
   const [shopLine, setShopLine] = useState(null);
   const [shopSection, setShopSection] = useState("");
+  const [newSubsection, setNewSubsection] = useState(null);
+  const [parentSection, setParentSection] = useState("");
   const [shopLookup, setShopLookup] = useState(false);
   const [shopAttempt, setShopAttempt] = useState(null);
   const [shopNotice, setShopNotice] = useState("");
@@ -189,6 +192,9 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     .flatMap(offer => offer.goods.map(good => good.section_name))
     .filter(section => section?.startsWith("Expo / ")))].sort((a, b) => a.localeCompare(b, "nb")) : []);
 
+  const parentSections = [...new Set(shopSections.map(section => section.split(" / ")[0]))]
+    .filter(section => section && section !== "Øvrige tilvalg");
+
   async function chooseShopPhoto(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -208,13 +214,22 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
 
   async function saveShopChoice(event) {
     event.preventDefault();
-    if (sending.current || photoBusy || !shopLine || !shopSection) return;
+    if (sending.current || photoBusy || !shopLine) return;
     setError("");
     let attempt = shopAttempt;
     if (!attempt) {
       try {
+        let section = shopSection;
+        if (newSubsection !== null) {
+          const name = newSubsection.trim().replace(/\s+/g, " ");
+          if (name.length < 2 || name.includes("/")) throw Error("Gi det nye underavsnittet et navn uten skråstrek.");
+          if (!parentSections.includes(parentSection)) throw Error("Velg hovedavsnitt.");
+          const candidate = parentSection + " / " + name;
+          section = shopSections.find(existing => existing.toLocaleLowerCase("nb") === candidate.toLocaleLowerCase("nb")) || candidate;
+        }
+        if (!section) throw Error("Velg et tilvalgsavsnitt.");
         const line = shopPayload({title: shopLine.name, lines: [shopLine]}).lines[0];
-        attempt = {...line, section_name: shopSection, request_id: crypto.randomUUID(),
+        attempt = {...line, section_name: section, new_shop_subsection: newSubsection !== null, request_id: crypto.randomUUID(),
           menu_version: portal.menu_version, changes_revision: portal.changes_revision};
       } catch (err) {
         setError(err.message);
@@ -318,10 +333,27 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
             <h3>Ny vare for bolig {unit.number}</h3>
             <fieldset disabled={busy || photoBusy || !!shopAttempt}>
               <legend>Beboeren kan velge varen på sin eksisterende beboerlenke.</legend>
-              <label>Tilvalgsavsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
+              {newSubsection === null ? <label>Tilvalgsavsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
                 <option value="">Velg avsnitt</option>
                 {shopSections.map(section => <option key={section} value={section}>{section}</option>)}
-              </select></label>
+              </select></label> : <>
+                <label>Hovedavsnitt<select required value={parentSection} onChange={event => setParentSection(event.target.value)}>
+                  {parentSections.map(section => <option key={section} value={section}>{section}</option>)}
+                </select></label>
+                <label>Navn på nytt underavsnitt
+                  <input required minLength={2} maxLength={MAX_EXPO_SUBSECTION_LENGTH} value={newSubsection}
+                    onChange={event => setNewSubsection(event.target.value)} placeholder="F.eks. Knagger og tilbehør"/>
+                  <small>Underavsnittet vises på denne boligen når du publiserer varen.</small>
+                </label>
+              </>}
+              {parentSections.length > 0 && <button type="button" onClick={() => {
+                if (newSubsection === null) {
+                  const selectedParent = shopSection.split(" / ")[0];
+                  setParentSection(parentSections.includes(selectedParent) ? selectedParent
+                    : parentSections.includes("Expo") ? "Expo" : parentSections[0]);
+                }
+                setNewSubsection(newSubsection === null ? "" : null);
+              }}>{newSubsection === null ? "Nytt underavsnitt" : "Velg et eksisterende avsnitt"}</button>}
               <button type="button" onClick={() => setShopLookup(open => !open)}>{shopLookup ? "Skjul varesøk" : "Finn vare i din katalog"}</button>
               {shopLookup && <Lookup context={{...context, collaboration_root: root.id}} onUse={item => {
                 setShopLine(newShopLine(item));
@@ -351,36 +383,32 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
           </form> : <button className="bolig-assisted-tool" type="button" disabled={busy || !!priceEdit} onClick={() => {
             setShopLine(newShopLine());
             setShopSection("");
+            setNewSubsection(null);
             setShopNotice("");
             setPhotoError("");
           }}>Legg til vare for denne boligen</button>)}
-          {yachtOffers.length > 0 && (priceEdit ? <form className="bolig-portal-info" onSubmit={event => {
-            event.preventDefault();
-            saveYachtPrice();
-          }}>
-            <h3>Endre Yacht-pris for bolig {unit.number}</h3>
-            <label>Yacht-tilvalg
-              <select required value={priceEdit.offerId} disabled={busy} onChange={event => {
-                const offer = yachtOffers.find(item => item.id === event.target.value);
-                setPriceEdit({offerId: offer?.id || "", amount: offer ? String(offer.total_cents / 100).replace(".", ",") : ""});
-              }}>
-                <option value="">Velg vegg- eller gulvflis</option>
-                {yachtOffers.map(offer => <option key={offer.id} value={offer.id}>{offer.title}</option>)}
-              </select>
-            </label>
-            {priceEdit.offerId && <label>Nytt pristillegg for boligen (kr inkl. mva.)
-              <input required inputMode="decimal" value={priceEdit.amount} disabled={busy}
-                onChange={event => setPriceEdit({...priceEdit, amount: event.target.value})}/>
-            </label>}
-            <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
-            <button type="submit" disabled={busy || !priceEdit.offerId}>Lagre for denne boligen</button>
-          </form> : <button className="bolig-assisted-tool" type="button" disabled={busy || !!shopLine} onClick={() => setPriceEdit({offerId: "", amount: ""})}>
-            Endre Yacht-pris for denne boligen
-          </button>)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy || shared.remoteChanged} onChange={choice => {
             shared.markEdited();
             setDraft({...draft, ...choice, confirmed: false});
-          }}/>
+          }} renderOfferAction={offer => yachtOffers.some(item => item.id === offer.id) && (
+            priceEdit?.offerId === offer.id ? <form className="bolig-choice-offer-action" onSubmit={event => {
+              event.preventDefault();
+              saveYachtPrice();
+            }}>
+              <p>Bruk dette når flisarealet avviker fra standard. Skriv inn ferdig pristillegg etter fratrekk for grunnpakken.</p>
+              <label>Nytt pristillegg for boligen (kr inkl. mva.)
+                <input required inputMode="decimal" value={priceEdit.amount} disabled={busy}
+                  onChange={event => setPriceEdit({...priceEdit, amount: event.target.value})}/>
+              </label>
+              <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
+              <button type="submit" disabled={busy}>Lagre for denne boligen</button>
+            </form> : <button className="bolig-choice-offer-action" type="button"
+              aria-label={`Juster pristillegg for ${offer.title}`}
+              disabled={busy || !!shopLine || !!priceEdit || shared.remoteChanged}
+              onClick={() => setPriceEdit({offerId: offer.id, amount: String(offer.total_cents / 100).replace(".", ",")})}>
+              Juster pristillegg for boligen
+            </button>
+          )}/>
           <SharedChoices shared={shared} disabled={busy || !!priceEdit || !!shopLine} closed={closed}
             onSave={saveChoiceDraft} onRefresh={() => refreshPortal.current?.()}/>
           {selected?.conflict && <p className="bolig-choice-alert" role="alert"><strong>Bestillingen kan ikke bekreftes ennå</strong>{selected.conflict}</p>}

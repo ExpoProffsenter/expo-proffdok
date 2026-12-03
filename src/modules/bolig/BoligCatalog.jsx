@@ -959,6 +959,7 @@ export default function BoligCatalog({
             {shared && tab === "options" ? (
               <>
                 <h4>Tilvalgspakken</h4>
+                <p>Bruk Expo-avsnittet for varer fra Bademiljø Expo. Legg prosjektets øvrige varer i egne avsnitt. Leverandør og mottaker velges når du klargjør varebestillingen.</p>
                 <p>
                   {valid.options.filter(option => !option.archived).length} tilvalg
                   {valid.distribution_units && ` · ${shared.unit_ids.length} bolig${shared.unit_ids.length === 1 ? "" : "er"}`}
