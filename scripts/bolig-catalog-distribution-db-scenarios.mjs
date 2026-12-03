@@ -426,9 +426,16 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.query("update bolig_private.member_access set access_role=$3 where company_id=$1 and user_id=$2",[firm,reader,roleBeforeAssistance]);
   await db.query("update public.profiles set deactivated=$2 where id=$1",[reader,readerProfile.deactivated]);
   await db.exec(await fs.readFile("supabase/migrations/20261203205000_bolig_resident_portal_lifetime.sql","utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261203210000_bolig_resident_portal_default_90.sql","utf8"));
   await actor(manager);
   const newAccess = await printPortal(firm,paperRoot,paperUnit,"get");
-  eq(new Date(newAccess.new_link_expires_at) > new Date(), true, "Fallback provides a future portal expiry");
+  const daysUntil = timestamp => Math.round((Date.parse(timestamp) - Date.now()) / 86400000);
+  eq(newAccess.link_handover_date,null);
+  eq(daysUntil(newAccess.new_link_expires_at),90,"Manager preview defaults to 90 days without a handover date");
+  const paperToken = "7b".repeat(32);
+  const publishedPaper = await rpc("select public.bolig_resident_portal($1,$2,$3,'publish',$4) v",
+    [firm,paperRoot,paperUnit,{request_id:nextId(),revision:newAccess.revision,token:paperToken,reviewed:true}]);
+  eq(daysUntil(publishedPaper.portal.expires_at),90,"Actual publication applies the same no-handover default");
   await publicLinkLifetime();
   await actor(manager);
 
@@ -451,6 +458,11 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
     eq(instant((await stored(c)).expires_at),await expected(8),"Known handover holds the link open through seven calendar days");
     eq((await stored(c)).token_hash,before.token_hash,"A changed handover does not rotate the current link");
     eq(instant((await stored(b)).expires_at),instant(bBefore.expires_at),"A changed handover affects only its unit");
+    await actor(manager);
+    const withHandover = await printPortal(firm,root,c,"get");
+    eq(withHandover.link_handover_date,date,"Manager preview reports the handover date used by publication");
+    eq(instant(withHandover.new_link_expires_at),await expected(8));
+    await db.exec("reset role");
     await db.query("update bolig_private.progress_tasks set planned_end=planned_end+14 where id=$1",[milestone]);
     eq(instant((await stored(c)).expires_at),await expected(22),"Postponement extends the live link");
     await db.query("update bolig_private.progress_tasks set planned_end=planned_end-7 where id=$1",[milestone]);

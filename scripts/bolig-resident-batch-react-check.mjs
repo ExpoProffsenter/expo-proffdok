@@ -13,7 +13,9 @@ w.eval((Array.isArray(built)?built[0]:built).output.find(x=>x.type==='chunk').co
 const act=w.__act,button=text=>[...w.document.querySelectorAll('button')].find(b=>b.textContent.trim()===text),click=async text=>{assert(button(text),text);await act(()=>button(text).click());};
 const props={context,record:{root,units:[{choice_deadline:null}]}},checks=[];const check=(v,message)=>{assert(v,message);checks.push(message);};
 try{
- await act(()=>w.__render(props));await click('Beboerlenker og frister samlet');await click('Velg alle bygg');
+ await act(()=>w.__render(props));await click('Beboerlenker og frister samlet');
+ check(w.document.body.textContent.includes('Uten overtakelsesdato gjelder nye lenker i minst 90 dager'),'bulk flow explains the fallback');
+ await click('Velg alle bygg');
  const confirm=()=>[...w.document.querySelectorAll('input[type=checkbox]')].at(-1);
  await act(()=>confirm().click());check(confirm().checked,'explicit confirmation');
  await act(()=>w.dispatchEvent(new w.Event('focus')));check(confirm().checked,'same-snapshot refresh preserves confirmation and selection');

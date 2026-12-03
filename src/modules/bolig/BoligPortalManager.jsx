@@ -777,6 +777,14 @@ export default function BoligPortalManager({
             {!invite.reminder && (invite.published ? data.portal?.expires_at : data.new_link_expires_at) &&
               <div><dt>Gyldig til</dt><dd>{portalStamp(invite.published ? data.portal.expires_at : data.new_link_expires_at)}</dd></div>}
           </dl>
+          {!invite.published && !invite.reminder && Object.hasOwn(data, "link_handover_date") && (
+            <p className="bolig-invitation-note">
+              {data.link_handover_date
+                ? "Lenken gjelder minst ut den sjuende dagen etter overtakelse."
+                : "Boligen har ingen overtakelsesdato. Den nye lenken gjelder i minst 90 dager."}
+              {" Lenken er gyldig gjennom bestillingsfristen."}
+            </p>
+          )}
           {!invite.published && <p className="bolig-invitation-note">
             {invite.reminder
               ? "Send påminnelsen på e-post her, eller kopier teksten."
