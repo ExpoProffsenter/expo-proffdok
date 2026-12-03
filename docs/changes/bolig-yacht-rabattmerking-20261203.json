@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Merk Yacht-fliser med inkludert rabatt i Aamodthagen",
+  "change": "Viser at eksisterende pristillegg inkluderer 10 % rabatt på de aktuelle Yacht-flisene i Expo-avsnittet. Den samme varevisningen brukes i beboerportalen og bestillingshjelpen.",
+  "verification": "Regresjonstestene kontrollerer merkingen for beboer og ansatte, at andre prosjekt og varenumre skjermes og at eksisterende pris og prisjustering beholdes.",
+  "documentation": {
+    "help": {"required": false, "reason": "Teksten forklarer rabatten direkte ved prisen uten nye steg."},
+    "module": {"required": false, "reason": "Ingen ny modulkontrakt."},
+    "architecture": {"required": false, "reason": "Visning av prisinformasjon endres uten ny dataflyt."},
+    "setup": {"required": false, "reason": "Ingen nytt oppsett."}
+  }
+}

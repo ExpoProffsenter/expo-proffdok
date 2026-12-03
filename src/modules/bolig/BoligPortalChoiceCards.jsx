@@ -5,6 +5,12 @@ import {choicePlacement, expoSubsectionGroups, sortChoiceSections} from './bolig
 import {isBoligPhoto} from './boligImages.js';
 import './boligPortalChoices.css';
 
+// Varenumrene er de rabatterte Yacht-flisene i Aamodthagens prosjektkatalog.
+const AAMODTHAGEN_YACHT_SKUS = new Set([
+  "91600", "91601", "91603", "91580", "91581", "91583", "91590", "91591", "91593",
+  "91560", "91561", "91563", "91570", "91571", "91573",
+]);
+
 function ProductImage({good,caption=false}) {
  const [failed,setFailed]=useState(false);
  if(failed)return <span className="bolig-choice-image-missing">{caption?good.name+' · ':''}Bilde utilgjengelig</span>;
@@ -113,9 +119,14 @@ export default function BoligPortalChoiceCards({
   const orveiProject = /\baamodthagen\b/i.test(project) && /\btore orvei as\b/i.test(company);
   const aamodthagenTestProject = project === "TEST – Aamodthagen · Granåsvegen 14" && company === "Expo Proffsenter";
   const showAamodthagenGuidance = orveiProject || aamodthagenTestProject;
+  const hasAamodthagenTileDiscount = company === "Tore Orvei AS" && project === "Aamodthagen boligsameie";
 
-  function renderCard({ offer, goods }) {
+  function renderCard({ offer, goods, section, subsection }) {
     const selected = base ? chosenIds.includes(offer.id) : draft.offer_id === offer.id;
+    const showTileDiscount = hasAamodthagenTileDiscount && section === "Expo" && subsection === "Fliser"
+      && goods.length === 1 && offer.title.startsWith("FlisLab Yacht ")
+      && AAMODTHAGEN_YACHT_SKUS.has(String(goods[0].sku))
+      && Number(offer.total_cents) > 0;
     function selectOffer() {
       const replaces = new Set((offer.price_details || []).map(portalReplacementKey));
       const replacedChoices = new Set(data.offers.filter(option => option.included_choice_key && replaces.has(option.included_choice_key)).map(option => option.id));
@@ -127,7 +138,11 @@ export default function BoligPortalChoiceCards({
     return <article key={offer.id} className={selected ? "selected" : ""}>
       <label className="bolig-portal-choice">
         <input type={base ? "checkbox" : "radio"} name="offer" checked={selected} disabled={disabled} onChange={selectOffer}/>
-        <span><strong>{offer.title}</strong><span className="bolig-choice-price">{Number(offer.total_cents) === 0 ? "Inkludert uten pristillegg" : `Pristillegg: ${money(offer.total_cents)} inkl. mva.`}</span></span>
+        <span>
+          <strong>{offer.title}</strong>
+          <span className="bolig-choice-price">{Number(offer.total_cents) === 0 ? "Inkludert uten pristillegg" : `Pristillegg: ${money(offer.total_cents)} inkl. mva.`}</span>
+          {showTileDiscount && <small>Prisen er inkl. 10 % rabatt på flisen.</small>}
+        </span>
       </label>
       <details><summary>Se varer · {goods.length}</summary><PortalGoods goods={goods}/><PortalPrices items={offer.price_details}/></details>
       {renderOfferAction?.(offer)}
