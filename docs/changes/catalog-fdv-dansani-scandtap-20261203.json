@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "3 287 nye FDV-treff for Dansani og Scandtap",
+  "change": "Kobler 3 218 aktive Dansani-skap og 69 aktive Scandtap-varer til produsentenes vedlikeholds-PDF. Dansani bruker norsk del av M502 for de dekkede skaptypene. Scandtap er matchet på eksakte varenumre i produsentens FDV.",
+  "verification": "Alle 3 287 leverandør- og varenummerpar er aktive og mangler effektiv FDV. Dansani-kort for representative servantskap peker på samme produsent-PDF, og skaptypene kontrolleres mot katalogen. Scandtap-numrene står i produktavsnittet i respektive FDV-dokument. Regresjonene dekker begge produsenter, leverandørskille og eksisterende prioritet. Tilbakeføring avgrenses til leverandør, varenummer og URL.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene åpnes via eksisterende FDV-flyt."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett og konfigurasjon er de samme."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}
