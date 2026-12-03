@@ -15,7 +15,8 @@ const publishedPortal={company_id:'firm',root_id:'r',unit_id:'b',shop_choice_ena
  {id:'base',title:'Publisert grunnpakke',goods:[publishedBase],price_details:[],total_cents:0},
  {id:'choice',title:'Publisert tilvalgspakke',goods:[publishedChoice],price_details:[],total_cents:150000},
  {id:'electro',title:'Publisert lampe',goods:[{...publishedChoice,key:'lamp-good',section_name:'Elektro'}],price_details:[],total_cents:50000},
- {id:'tiles',title:'Publisert gulvflis',goods:[{...publishedChoice,key:'tile-good',section_name:'Expo / Fliser'}],price_details:[],total_cents:250000}
+ {id:'tiles',title:'FlisLab Yacht Publisert gulvflis',goods:[{...publishedChoice,key:'tile-good',section_name:'Expo / Fliser',quantity:3,unit:'m²'}],
+  price_details:[{id:'common/yacht-shop',name:'Publisert gulvflis',replace_key:'grunn-11',net_cents:250000}],total_cents:250000}
 ]}};
 window.shopAdd = null;
 window.rpc=async(name,args)=>{
@@ -75,6 +76,12 @@ await expoHeader.click();
 assert.equal(await liveFrame.getByRole('checkbox',{name:/Publisert tilvalgspakke/}).isVisible(),false);
 await tileHeader.click();
 assert(await liveFrame.getByRole('region',{name:'Fliser',exact:true}).getByRole('checkbox',{name:/Publisert gulvflis/}).isVisible());
+assert(await liveFrame.getByText('Mengde i prisgrunnlaget: 3 m²',{exact:true}).isVisible());
+const shopAdjust=liveFrame.getByRole('button',{name:/Juster pristillegg for FlisLab Yacht/});
+assert(await shopAdjust.isEnabled());
+await shopAdjust.click();
+assert.equal(await liveFrame.getByLabel('Nytt pristillegg for boligen').inputValue(),'2500');
+await liveFrame.getByRole('button',{name:'Avbryt',exact:true}).click();
 assert.equal(await liveFrame.getByRole('region',{name:'Fliser',exact:true}).getByRole('checkbox',{name:/Publisert tilvalgspakke/}).count(),0);
 await tileHeader.click();
 await showerHeader.click();
@@ -164,6 +171,10 @@ for(const width of [320,390,1644]){
 await page.goto('http://127.0.0.1:'+server.address().port+'/?reader');
 const readerOpener=page.getByRole('button',{name:'Hjelp beboeren',exact:true});
 await readerOpener.click();
+await liveFrame.locator('.bolig-choice-section[aria-label="Expo"] > details > summary').click();
+await liveFrame.locator('.bolig-choice-subsection[aria-label="Fliser"] > details > summary').click();
+assert(await shopAdjust.isEnabled(),'Firm user with project access can use the same adjustment as the shop');
+assert(await liveFrame.getByText('Mengde i prisgrunnlaget: 3 m²',{exact:true}).isVisible());
 await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).click();
 assert.equal(await liveFrame.getByLabel('Tilvalgsavsnitt').locator('option[value="Elektro"]').count(),1);
 await page.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();

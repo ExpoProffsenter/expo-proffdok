@@ -156,6 +156,15 @@ try{
  await page.emulateMedia({media:'screen'});
  // Read-only preview uses identical page component in an isolated document.
  await page.evaluate(()=>window.__show('manager'));await page.getByRole('heading',{name:'Beboerens bestilling',exact:true}).waitFor();eq(await page.locator('.bolig-direct-confirmation-panel').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true,'Actual internal style stack: confirmation panel has no overflow');eq(await page.getByText('Innsendte valg går til gjennomgang',{exact:false}).count(),0,'Old double-check instruction is gone');eq(await page.evaluate(()=>window.__unitStatus({}, {resident_confirmed:true,resident_choice_locked:true,catalog_changed:true}, 'choice').label),'Bekreftet og låst');await page.getByRole('button',{name:'Se som beboer',exact:true}).click();const frame=page.frameLocator('iframe[title="Beboerens portal – skrivebeskyttet"]');await frame.getByRole('heading',{name:'Din bekreftede bestilling · utgave 1'}).waitFor();eq(await frame.getByRole('button',{name:'Skriv ut bestillingsbekreftelse'}).isDisabled(),true);eq(await frame.getByText('QA gate 7',{exact:true}).first().isVisible(),true);
+ const previewDialog=page.getByRole('dialog',{name:'Se som beboer',exact:true});
+ for(const width of [320,390,1366]){
+  await page.setViewportSize({width,height:844});
+  eq(await previewDialog.evaluate(dialog=>{
+   const rect=dialog.getBoundingClientRect();
+   return rect.width===Math.min(820,innerWidth) && rect.right===innerWidth && dialog.scrollWidth<=dialog.clientWidth;
+  }),true,'Preview uses the same right-hand panel as assistance at '+width+'px');
+ }
+ await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:'Lukk se som beboer',exact:true}).click();
  const paperDownload=page.waitForEvent('download');
  await page.getByRole('button',{name:'Skriv ut grunnpakke og tilvalg',exact:true}).click();
@@ -242,9 +251,19 @@ try{
  await assistanceShell.waitFor({state:'detached'});
  await page.evaluate(()=>window.__supportRead=true);
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
- await assistance.getByText('Skrivebeskyttet visning i supportmodus.',{exact:true}).waitFor();
+ await assistance.getByText(/Skrivebeskyttet visning i supportmodus/).waitFor();
  eq(await assistance.getByRole('button',{name:'Lagre valg til senere'}).count(),0);
  eq(await assistance.getByRole('button',{name:'Legg til vare for denne boligen'}).count(),0);
+ const supportCalls=await page.evaluate(()=>window.__calls.length);
+ await assistance.getByRole('region',{name:'Expo',exact:true}).locator('summary').first().click();
+ await assistance.getByRole('region',{name:'Fliser',exact:true}).locator('summary').first().click();
+ eq(await assistance.getByText('Mengde i prisgrunnlaget: 15 m²',{exact:true}).isVisible(),true);
+ const supportAdjust=assistance.getByRole('button',{name:/Juster pristillegg for FlisLab Yacht Anthracite/});
+ eq(await supportAdjust.isVisible(),true,'Support sees the same Yacht adjustment control');
+ eq(await supportAdjust.isDisabled(),true,'Read-only support cannot start a price adjustment');
+ await supportAdjust.evaluate(button=>button.click());
+ eq(await assistance.getByLabel('Nytt pristillegg for boligen').count(),0);
+ eq(await page.evaluate(()=>window.__calls.length),supportCalls,'Support cannot send a price adjustment');
  await tileGroup.locator('summary').click();
  eq(await floorChoice.isDisabled(),true);
  await tileGroup.locator('summary').press('Escape');

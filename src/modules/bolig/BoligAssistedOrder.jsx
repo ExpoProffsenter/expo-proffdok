@@ -159,7 +159,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   }
 
   async function saveYachtPrice() {
-    if (sending.current || !priceEdit?.offerId) return;
+    if (readOnly || sending.current || !priceEdit?.offerId) return;
     let netCents;
     try {
       netCents = signedCents(priceEdit.amount);
@@ -296,6 +296,37 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     }
   }
 
+  const yachtNotice = yachtOffers.length > 0
+    ? "Yacht: Hvis beboeren velger «Utvidelse av bad», eller badet er større enn standard, må du justere pristillegget før bestillingen bekreftes."
+    : undefined;
+
+  function renderYachtAction(offer) {
+    if (!yachtOffers.some(item => item.id === offer.id)) return null;
+    const tiles = offer.goods.filter(good => !baseGoodKeys.has(good.key)
+      && good.section_name === "Expo / Fliser" && /^m[²2]$/i.test(good.unit?.trim()));
+    const area = tiles.length === 1 ? Number(tiles[0].quantity) : 0;
+    return <div className="bolig-choice-offer-action">
+      {Number.isFinite(area) && area > 0 && <p><strong>Mengde i prisgrunnlaget:</strong> {formatQuantity(area)} m²</p>}
+      {!readOnly && priceEdit?.offerId === offer.id ? <form onSubmit={event => {
+          event.preventDefault();
+          saveYachtPrice();
+        }}>
+          <p>Beregn for boligens faktiske flisareal. Skriv inn ferdig pristillegg etter fratrekk for grunnpakken.</p>
+          <label>Nytt pristillegg for boligen (kr inkl. mva.)
+            <input required inputMode="decimal" value={priceEdit.amount} disabled={busy}
+              onChange={event => setPriceEdit({...priceEdit, amount: event.target.value})}/>
+          </label>
+          <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
+          <button type="submit" disabled={busy}>Lagre for denne boligen</button>
+        </form> : <button type="button"
+          aria-label={`Juster pristillegg for ${offer.title}`}
+          disabled={readOnly || busy || !!shopLine || !!priceEdit || shared.remoteChanged}
+          onClick={() => setPriceEdit({offerId: offer.id, amount: String(offer.total_cents / 100).replace(".", ",")})}>
+          Juster pristillegg for boligen
+        </button>}
+    </div>;
+  }
+
   const close = () => {if (!sending.current) onClose();};
   return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
     <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
@@ -311,8 +342,9 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         {portal.choice_locked && <p>Bestillingen er låst. Prosjektleder kan åpne boligen for endringer.</p>}
       </section>}
       {portal && readOnly && <>
-        <p className="bolig-portal-info">Skrivebeskyttet visning i supportmodus.</p>
-        <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled onChange={() => {}}/>
+        <p className="bolig-portal-info">Skrivebeskyttet visning i supportmodus. Prisjustering krever en vanlig innlogging med prosjekttilgang.</p>
+        <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled onChange={() => {}}
+          expoTilesNotice={yachtNotice} renderOfferAction={renderYachtAction}/>
       </>}
       {portal && !readOnly && !portal.choice_locked && closed && <p>Bestillingsfristen er utløpt. Prosjektleder kan åpne boligen for endringer.</p>}
       {portal && !readOnly && !portal.choice_locked && !closed && <>
@@ -403,35 +435,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy || shared.remoteChanged} onChange={choice => {
             shared.markEdited();
             setDraft({...draft, ...choice, confirmed: false});
-          }} expoTilesNotice={yachtOffers.length > 0
-            ? "Yacht: Hvis beboeren velger «Utvidelse av bad», eller badet er større enn standard, må du justere pristillegget før bestillingen bekreftes."
-            : undefined}
-          renderOfferAction={offer => {
-            if (!yachtOffers.some(item => item.id === offer.id)) return null;
-            const tiles = offer.goods.filter(good => !baseGoodKeys.has(good.key)
-              && good.section_name === "Expo / Fliser" && /^m[²2]$/i.test(good.unit?.trim()));
-            const area = tiles.length === 1 ? Number(tiles[0].quantity) : 0;
-            return <div className="bolig-choice-offer-action">
-              {Number.isFinite(area) && area > 0 && <p><strong>Mengde i prisgrunnlaget:</strong> {formatQuantity(area)} m²</p>}
-              {priceEdit?.offerId === offer.id ? <form onSubmit={event => {
-                  event.preventDefault();
-                  saveYachtPrice();
-                }}>
-                  <p>Beregn for boligens faktiske flisareal. Skriv inn ferdig pristillegg etter fratrekk for grunnpakken.</p>
-                  <label>Nytt pristillegg for boligen (kr inkl. mva.)
-                    <input required inputMode="decimal" value={priceEdit.amount} disabled={busy}
-                      onChange={event => setPriceEdit({...priceEdit, amount: event.target.value})}/>
-                  </label>
-                  <button type="button" disabled={busy} onClick={() => setPriceEdit(null)}>Avbryt</button>
-                  <button type="submit" disabled={busy}>Lagre for denne boligen</button>
-                </form> : <button type="button"
-                  aria-label={`Juster pristillegg for ${offer.title}`}
-                  disabled={busy || !!shopLine || !!priceEdit || shared.remoteChanged}
-                  onClick={() => setPriceEdit({offerId: offer.id, amount: String(offer.total_cents / 100).replace(".", ",")})}>
-                  Juster pristillegg for boligen
-                </button>}
-            </div>;
-          }}/>
+          }} expoTilesNotice={yachtNotice}
+          renderOfferAction={renderYachtAction}/>
           <SharedChoices shared={shared} disabled={busy || !!priceEdit || !!shopLine} closed={closed}
             onSave={saveChoiceDraft} onRefresh={() => refreshPortal.current?.()}/>
           {selected?.conflict && <p className="bolig-choice-alert" role="alert"><strong>Bestillingen kan ikke bekreftes ennå</strong>{selected.conflict}</p>}
