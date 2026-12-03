@@ -47,7 +47,7 @@ if(p.p_action==='offer')managerPortal.offers_draft.push({...state.offers[0],id:'
 if(p.p_action==='publish'){managerPortal.revoked=false;managerPortal.offers=[...managerPortal.offers_draft];}
 if(p.p_action==='revoke')managerPortal.revoked=true;
 if(p.p_action==='reply')managerPortal.events.push({id:'reply',kind:'reply',sender:'manager',body:p.p_payload.body,created_at:'2026-10-22T12:00:00Z'});}
-return {data:{context:{...context,role:window.__role||'manager'},root_id:'root',unit_id:'unit',revision,choice_revision:1,catalog_revision:1,rooms_revision:0,contact:{name:'QA Beboer',email:'qa@example.invalid'},components:window.__components||[],options:[],packages:[],portal:managerPortal}};});}};
+return {data:{context:{...context,role:window.__role||'manager'},root_id:'root',unit_id:'unit',new_link_expires_at:'2027-11-13T23:00:00Z',link_handover_date:null,revision,choice_revision:1,catalog_revision:1,rooms_revision:0,contact:{name:'QA Beboer',email:'qa@example.invalid'},components:window.__components||[],options:[],packages:[],portal:managerPortal}};});}};
 const app=createRoot(document.getElementById('app'));window.__mode=location.search.includes('manager')?'manager':'public';
 window.__show=(mode=window.__mode,role='manager')=>{window.__mode=mode;window.__role=role;app.render(mode==='public'?<Portal key={role}/>:<div className="bolig-dialog" style={{position:'static',display:'block',width:'100%',maxWidth:1000,margin:'auto'}}><Manager key={role} context={{...context,role}} root={{id:'root'}} unit={{id:'unit',number:'H0101'}}/></div>);};window.__show();
 `,
@@ -312,6 +312,9 @@ try {
     .getByRole("button", { name: "Klargjør invitasjon", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
+  eq(await dialog.getByText("Se grunnpakke og tilvalg · 1 valg", {exact:true}).isVisible(),true);
+  eq(await dialog.locator("details.bolig-invitation-details").first().getAttribute("open"),null);
+  await dialog.getByText("Forhåndsvis invitasjonstekst", {exact:true}).click();
   eq(
     await dialog
       .getByLabel("Forhåndsvisning")
@@ -356,12 +359,18 @@ try {
   for (const width of [390,320]) {
     await page.setViewportSize({width,height:900});
     eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"invitation fits mobile "+width);
+    eq(await dialog.locator("header").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(16, 37, 49)","dark invitation header on mobile");
+    eq(await dialog.locator("header").evaluate(el=>getComputedStyle(el).flexWrap),"nowrap","close button shares the header row");
     eq(await invitation.frameLocator("iframe").locator("body").evaluate(el=>el.scrollWidth<=el.ownerDocument.defaultView.innerWidth),true,"mail fits mobile "+width);
   }
   eq(await invitation.frameLocator("iframe").locator("h1").evaluate(el=>el.scrollWidth<=el.clientWidth),true,"long email heading wraps instead of being clipped");
   await dialog.evaluate(el=>el.scrollTo(0,0));
   await page.screenshot({path:path.join(tmp,"portal-mail-320.png"),fullPage:true});
-  await invitation.frameLocator("iframe").locator("body").screenshot({path:path.join(tmp,"resident-email-320.png")});
+  const mailPage = await browser.newPage();
+  await mailPage.setViewportSize({width:320,height:900});
+  await mailPage.setContent(await invitation.locator("iframe").getAttribute("srcdoc"));
+  await mailPage.screenshot({path:path.join(tmp,"resident-email-320.png"),fullPage:true});
+  await mailPage.close();
   await page.setViewportSize({width:1280,height:1000});
   await dialog.getByRole("button",{name:"Lukk invitasjon til beboerportalen",exact:true}).click();
   await page.getByRole("button",{name:"Klargjør påminnelse",exact:true}).click();
@@ -371,6 +380,14 @@ try {
   await invitation.getByText("E-postutsending er ikke aktivert for denne funksjonen.",{exact:false}).waitFor();
   eq(await invitation.getByRole("button",{name:"Send lenken på nytt",exact:true}).isDisabled(),true,"paused transport blocks reminder");
   await dialog.getByRole("button",{name:"Lukk påminnelse til beboeren",exact:true}).click();
+  await page.getByRole("button",{name:"Forny portaltilgang",exact:true}).click();
+  await dialog.getByRole("heading",{name:"Forny beboerlenke",exact:true}).waitFor();
+  eq(await dialog.getByText("Gyldig til",{exact:true}).isVisible(),true,"renewal shows server-calculated expiry");
+  eq(await dialog.getByText("Den nye lenken gjelder i minst 90 dager",{exact:false}).isVisible(),true,"manager can see the no-handover fallback");
+  eq(await dialog.getByText("Den gamle lenken slutter å virke",{exact:false}).isVisible(),true);
+  eq(await dialog.locator("details.bolig-invitation-details").first().getAttribute("open"),null);
+  eq(await dialog.getByRole("button",{name:"Opprett ny lenke",exact:true}).isDisabled(),true);
+  await dialog.getByRole("button",{name:"Lukk forny beboerlenke",exact:true}).click();
   await page.getByText("Meldinger · 0", { exact: true }).click();
   await page
     .getByLabel("Melding til beboeren")

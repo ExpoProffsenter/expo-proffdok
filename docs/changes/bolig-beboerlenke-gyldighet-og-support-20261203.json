@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Beboerlenker gjennom overtakelse, ryddig fornyelse og skrivebeskyttet support",
+  "change": "Beboerlenken dekker bestillingsfristen og sju dager etter planlagt og faktisk overtakelse. For nye og fornyede lenker uten overtakelsesdato er standarden 90 dager. Fornyelse viser mottaker, bolig og dato, med valggrunnlaget bak et lukket avsnitt. Bestillingshjelp støtter lesing fra gyldig supportøkt.",
+  "verification": "Database- og nettlesertest av planendring, overtakelse, frist, fornyelse, tilbakekalling, firmaavgrensning og skrivebeskyttet bestillingshjelp.",
+  "documentation": {
+    "help": {"required": true, "reason": "Fornyelsesdialog og dato forklares."},
+    "module": {"required": true, "reason": "Portalens gyldighet og support er en endret kontrakt."},
+    "architecture": {"required": true, "reason": "Beskriver datoavhengigheter og avgrenset serverlesing."},
+    "setup": {"required": false, "reason": "Følger eksisterende oppsett og vanlig migrasjonsløp."}
+  }
+}

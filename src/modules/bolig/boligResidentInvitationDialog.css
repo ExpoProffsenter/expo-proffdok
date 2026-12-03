@@ -1,0 +1,102 @@
+dialog.bolig-dialog.bolig-resident-invitation-dialog {
+  width: min(700px, calc(100vw - 24px));
+  height: auto;
+  max-height: min(88dvh, 830px);
+  border-radius: 12px;
+  padding: 0 18px 18px;
+  box-sizing: border-box;
+}
+
+dialog.bolig-dialog.bolig-resident-invitation-dialog > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-wrap: nowrap;
+  margin: 0 -18px 16px;
+  padding: 14px 18px;
+  background: #102531;
+  color: #fff;
+}
+
+dialog.bolig-dialog.bolig-resident-invitation-dialog > header h2 {
+  color: inherit;
+  line-height: 1.2;
+}
+
+dialog.bolig-dialog.bolig-resident-invitation-dialog > header button {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  color: #fff;
+  background: transparent;
+  border-color: #859ba6;
+}
+
+.bolig-invitation-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+  padding: 12px;
+  margin: 0 0 10px;
+  border-radius: 10px;
+  background: #eaf2f6;
+}
+
+.bolig-invitation-facts dt {
+  font-size: .85rem;
+  color: #395361;
+}
+
+.bolig-invitation-facts dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.bolig-invitation-note {
+  margin: 10px 0 14px;
+}
+
+.bolig-invitation-details {
+  margin: 8px 0;
+  padding: 9px 12px;
+  border: 1px solid #a9bec8;
+  border-radius: 8px;
+}
+
+.bolig-invitation-details summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.bolig-invitation-details ul {
+  margin: 7px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.bolig-invitation-details li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #cddce3;
+}
+
+.bolig-invitation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 12px;
+  padding: 10px 0;
+  background: #edf5f9;
+  border-top: 1px solid #a9bec8;
+}
+
+.bolig-invitation-actions button {
+  min-height: 44px;
+}

@@ -59,7 +59,7 @@ window.__client={supabaseUrl:'https://qa.invalid',rpc:async(name,b)=>{const {p_p
   portal.choice_locked=true;
   window.__state.choice_draft=null;
  }
- return {data:{user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
+ return {data:{read_only:!!window.__supportRead,user_id:context.user_id,company_id:context.company_id,root_id:'root',unit_id:'unit',employee_name:'QA Ansatt',portal}};
  }if(b.p_action==='reopen'){window.__state.choice_locked=false;window.__state.changes_until=b.p_payload.deadline+'T11:00:00Z';window.__state.changes_revision++;revision++;}return {data:{context,root_id:'root',unit_id:'unit',revision,choice_revision:2,components:[],packages:[],options:[],contact:{name:'QA Beboer',email:'qa@example.invalid'},portal:structuredClone(window.__state)}};}};
 const css=document.createElement('style');document.head.append(css);const app=createRoot(document.getElementById('app'));window.__show=mode=>{css.textContent=mode==='manager'?appCss+'\\n'+boligCss+'\\n'+commerceCss:publicCss;app.render(mode==='manager'?<div className="bolig-unit-dialog" style={{maxWidth:720,width:'100%'}}><ProjectDocuments context={context} root={{id:'root'}}/><Manager context={context} root={{id:'root'}} unit={{id:'unit',number:'H0101'}}/></div>:<Page/>);};window.__show(new URL(location.href).searchParams.get('mode'));
 `);
@@ -238,6 +238,16 @@ try{
  eq(await choiceLayout(floorChoice),{display:'flex',size:21,left:true,price:null,onOwnLine:null});
  await tileGroup.locator('summary').press('Escape');
  await assistanceShell.waitFor({state:'detached'});
+ await page.evaluate(()=>window.__supportRead=true);
+ await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
+ await assistance.getByText('Skrivebeskyttet visning i supportmodus.',{exact:true}).waitFor();
+ eq(await assistance.getByRole('button',{name:'Lagre valg til senere'}).count(),0);
+ eq(await assistance.getByRole('button',{name:'Legg til vare for denne boligen'}).count(),0);
+ await tileGroup.locator('summary').click();
+ eq(await floorChoice.isDisabled(),true);
+ await tileGroup.locator('summary').press('Escape');
+ await assistanceShell.waitFor({state:'detached'});
+ await page.evaluate(()=>window.__supportRead=false);
  await page.getByRole('button',{name:'Hjelp beboeren med bestilling',exact:true}).click();
  await assistance.getByRole('button',{name:'Endre Yacht-pris for denne boligen',exact:true}).click();
  await assistance.getByLabel('Yacht-tilvalg').selectOption('yacht-wall');

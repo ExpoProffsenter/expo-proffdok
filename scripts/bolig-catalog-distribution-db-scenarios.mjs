@@ -425,5 +425,93 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec("reset role");
   await db.query("update bolig_private.member_access set access_role=$3 where company_id=$1 and user_id=$2",[firm,reader,roleBeforeAssistance]);
   await db.query("update public.profiles set deactivated=$2 where id=$1",[reader,readerProfile.deactivated]);
+  await db.exec(await fs.readFile("supabase/migrations/20261203205000_bolig_resident_portal_lifetime.sql","utf8"));
+  await db.exec(await fs.readFile("supabase/migrations/20261203210000_bolig_resident_portal_default_90.sql","utf8"));
   await actor(manager);
+  const newAccess = await printPortal(firm,paperRoot,paperUnit,"get");
+  const daysUntil = timestamp => Math.round((Date.parse(timestamp) - Date.now()) / 86400000);
+  eq(newAccess.link_handover_date,null);
+  eq(daysUntil(newAccess.new_link_expires_at),90,"Manager preview defaults to 90 days without a handover date");
+  const latestPaper = await call("get",paperRoot);
+  await call("unit",paperRoot,latestPaper.root.revision,{
+    id:paperUnit,number:paper.units[0].number,contact_name:"QA Beboer",contact_email:"qa@example.invalid",
+  });
+  const readyPaper = await printPortal(firm,paperRoot,paperUnit,"get");
+  const paperToken = "7b".repeat(32);
+  const publishedPaper = await rpc("select public.bolig_resident_portal($1,$2,$3,'publish',$4) v",
+    [firm,paperRoot,paperUnit,{request_id:nextId(),revision:readyPaper.revision,token:paperToken,reviewed:true}]);
+  eq(daysUntil(publishedPaper.portal.expires_at),90,"Actual publication applies the same no-handover default");
+  await publicLinkLifetime();
+  await actor(manager);
+
+  async function publicLinkLifetime() {
+    const instant = value => new Date(value).toISOString();
+    const stored = async unit => (await db.query(
+      "select expires_at,token_hash,revoked from bolig_private.resident_portals where unit_id=$1",[unit]
+    )).rows[0];
+    const milestone = nextId();
+    await db.exec("reset role");
+    const before = await stored(c);
+    const bBefore = await stored(b);
+    const date = (await db.query("select (current_date+90)::text d")).rows[0].d;
+    const expected = async days => instant((await db.query(
+      "select (($1::date+$2::int)::timestamp at time zone 'Europe/Oslo') d",[date,days]
+    )).rows[0].d);
+    await db.query(`insert into bolig_private.progress_tasks(id,root_id,unit_id,title,owner_id,planned_start,planned_end,status)
+      values($1,$2,$3,'Overtagelse og låsbytte kl. 8-10',$4,$5,$5,'planned')`,
+      [milestone,root,c,manager,date]);
+    eq(instant((await stored(c)).expires_at),await expected(8),"Known handover holds the link open through seven calendar days");
+    eq((await stored(c)).token_hash,before.token_hash,"A changed handover does not rotate the current link");
+    eq(instant((await stored(b)).expires_at),instant(bBefore.expires_at),"A changed handover affects only its unit");
+    await actor(manager);
+    const withHandover = await printPortal(firm,root,c,"get");
+    eq(withHandover.link_handover_date,date,"Manager preview reports the handover date used by publication");
+    eq(instant(withHandover.new_link_expires_at),await expected(8));
+    await db.exec("reset role");
+    await db.query("update bolig_private.progress_tasks set planned_end=planned_end+14 where id=$1",[milestone]);
+    eq(instant((await stored(c)).expires_at),await expected(22),"Postponement extends the live link");
+    await db.query("update bolig_private.progress_tasks set planned_end=planned_end-7 where id=$1",[milestone]);
+    eq(instant((await stored(c)).expires_at),await expected(22),"Moving the plan earlier does not shorten existing access");
+
+    const validSession = await db.query("select id,actor_id,actor_session_id,expires_at from app_support_private.sessions where target_user_id=$1 limit 1",[manager]);
+    const support = validSession.rows[0];
+    eq(Boolean(support),true,"Fixture has an existing validated support session");
+    await db.query("update app_support_private.sessions set expires_at=now()+interval '1 hour' where id=$1",[support.id]);
+    await db.query("select set_config('app.support.session_id',$1,false),set_config('app.support.actor_id',$2,false),set_config('request.jwt.claims',$3,false)",
+      [support.id,support.actor_id,JSON.stringify({session_id:support.actor_session_id})]);
+    await actor(manager);
+    const help = await assisted(b,"get",{});
+    eq(help.read_only,true);
+    eq(help.portal.offers.length>0,true);
+    for (const action of ["confirm","save_choice_draft","yacht_price","add_shop_choice"])
+      await rejects(()=>assisted(b,action,{}),"42501");
+    await db.exec("reset role");
+    await db.query("update app_support_private.sessions set expires_at=$2 where id=$1",[support.id,support.expires_at]);
+    await actor(manager);
+    await rejects(()=>assisted(b,"get",{}),"42501");
+    await db.exec("reset role;select set_config('app.support.session_id','',false),set_config('app.support.actor_id','',false),set_config('request.jwt.claims','{}',false)");
+    await actor(manager);
+    eq((await assisted(b,"get",{})).read_only,false);
+
+    const existing = await printPortal(firm,root,c,"get");
+    const newToken = "7a".repeat(32);
+    const renewed = await rpc("select public.bolig_resident_portal($1,$2,$3,'publish',$4) v",
+      [firm,root,c,{request_id:nextId(),revision:existing.revision,token:newToken,reviewed:true}]);
+    eq(instant(renewed.portal.expires_at),await expected(22),"Renewal does not shorten a previously extended link");
+    await anon();
+    await rejects(()=>resident(tokens[2]),"42501");
+    eq(instant((await resident(newToken)).expires_at),await expected(22));
+    await db.exec("reset role");
+    await db.query("update bolig_private.progress_tasks set archived=true where id=$1",[milestone]);
+    await db.query("update bolig_private.resident_portals set expires_at=now()+interval '2 days' where unit_id=$1",[c]);
+    await db.query("insert into bolig_private.handover_states(root_id,scope_id,record) values($1,$2,jsonb_build_object('date',current_date::text))",[root,c]);
+    const actualExpiry=instant((await db.query("select ((current_date+8)::timestamp at time zone 'Europe/Oslo') d")).rows[0].d);
+    eq(instant((await stored(c)).expires_at),actualExpiry,"Actual handover gives seven full calendar days from that date");
+    await db.query("update bolig_private.units set choice_deadline=current_date+45 where id=$1",[c]);
+    eq(new Date((await stored(c)).expires_at)>new Date(actualExpiry),true,"A longer order deadline also extends access");
+    await db.query("update bolig_private.resident_portals set revoked=true, expires_at=now()-interval '1 day' where unit_id=$1",[c]);
+    const inactive=await stored(c);
+    await db.query("update bolig_private.progress_tasks set archived=false,planned_end=planned_end+15 where id=$1",[milestone]);
+    eq(instant((await stored(c)).expires_at),instant(inactive.expires_at),"A plan change cannot reopen a revoked link");
+  }
 }
