@@ -1,7 +1,7 @@
 import React, {useId, useState} from 'react';
 import {agreementMoney as money} from './boligCommerceCore.js';
 import {portalReplacementKey} from './boligPortalChoices.js';
-import {choicePlacement, expoSubsectionGroups, sortChoiceSections} from './boligExpoSections.js';
+import {choicePlacement, expoSubsectionGroups, orderInstallationChoices, sortChoiceSections} from './boligExpoSections.js';
 import {isBoligPhoto} from './boligImages.js';
 import './boligPortalChoices.css';
 
@@ -145,9 +145,9 @@ export default function BoligPortalChoiceCards({
       {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
       {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading={base ? "h5" : "h4"} count={group.entries.length}>
         {isExpo && group.name === "Fliser" && expoTilesNotice && <p>{expoTilesNotice}</p>}
-        <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
+        <div className="bolig-portal-offers">{orderInstallationChoices(group.entries, card => card.offer.title).map(renderCard)}</div>
       </ChoiceDisclosure>)}
-      {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}
+      {direct.length > 0 && <div className="bolig-portal-offers">{orderInstallationChoices(direct, card => card.offer.title).map(renderCard)}</div>}
     </ChoiceDisclosure>;
   }) : <div className="bolig-portal-offers">{cards.map(renderCard)}</div>;
 
