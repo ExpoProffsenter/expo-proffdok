@@ -28,6 +28,9 @@ window.rpc=async(name,args)=>{
    goods:[{key:p.request_id,name:p.name,section_name:p.section_name,quantity:p.quantity,unit:p.unit,image_url:p.image_url}]});
   return publishedPortal;
  }
+ if(name==='bolig_assisted_resident_order'&&args.p_unit_id==='b'&&window.__useOrvei) {
+  publishedPortal.portal.identity={company:'Tore Orvei AS',project:'Aamodthagen boligsameie'};
+ }
  return name==='bolig_my_collaborations'?(args.p_root_id?{root:{id:'r',title:'Demoprosjekt'},context,units}:{projects:[{id:'r',title:'Demoprosjekt',company:'Demo'}]}):name==='bolig_assisted_resident_order'?args.p_unit_id==='b'?publishedPortal:Promise.reject(Object.assign(Error('Beboerportalen med bestilling må være aktivert for denne boligen.'),{code:'42501'})):name==='bolig_unit_inspection'?{user_id:'qa',revision:1,note:{measurements:args.p_unit==='a'?'QA måling bolig 25':'QA måling bolig 26'},photos:[]}:{context:shopContext,root_id:'r',unit_id:args.p_unit_id,basis:'qa',has_base:args.p_unit_id!=='b',portal_ready:true,documents:[],base_goods:[]};
 };
 createRoot(document.getElementById('app')).render(location.search === '?reader'
@@ -77,6 +80,16 @@ await tileHeader.click();
 await showerHeader.click();
 await liveFrame.getByText('Publisert tilvalgspakke',{exact:true}).waitFor();
 await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).click();
+const tileDiscount=liveFrame.getByText(/Gi beboeren 10 % rabatt på veiledende flispris/);
+assert.equal(await tileDiscount.count(),0,'Other projects never show the Orvei discount');
+await liveFrame.getByRole('button',{name:'Avbryt',exact:true}).click();
+await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).press('Escape');
+await page.getByRole('dialog',{name:'Hjelp beboeren med bestilling'}).waitFor({state:'detached'});
+await page.evaluate(()=>window.__useOrvei=true);
+await publishedPackages.getByRole('button',{name:'Hjelp beboeren med bestilling'}).click();
+await liveFrame.getByRole('button',{name:'Legg til vare for denne boligen'}).click();
+assert(await tileDiscount.isVisible(),'Orvei staff can see the tile discount while entering the price');
+await expoHeader.click();
 const addSection = 'Expo / Knagger og tilbehør';
 const sectionField = liveFrame.getByLabel('Tilvalgsavsnitt');
 assert.equal(await sectionField.locator('option[value="Elektro"]').count(),1);

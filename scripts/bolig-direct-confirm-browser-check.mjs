@@ -255,7 +255,10 @@ try{
  const expoTiles=assistance.getByRole('region',{name:'Fliser',exact:true});
  await expoTiles.locator('summary').first().click();
  eq(await expoTiles.getByText(/Hvis beboeren velger «Utvidelse av bad», eller badet er større enn standard, må du justere pristillegget/).isVisible(),true,'Both cases are visible before opening the price editor');
+ const standardArea=expoTiles.getByText('Mengde i prisgrunnlaget: 15 m²',{exact:true});
+ eq(await standardArea.isVisible(),true,'Yacht area is read from the published tile line');
  await yachtEdit.click();
+ eq(await standardArea.isVisible(),true,'The price editor keeps the original area visible');
  eq(await expoTiles.getByText(/Beregn for boligens faktiske flisareal/).isVisible(),true);
  const amount=assistance.getByLabel('Nytt pristillegg for boligen');
  eq(await amount.inputValue(),'8536,5','The editor opens at the current net price');
