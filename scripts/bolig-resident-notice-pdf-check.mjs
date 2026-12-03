@@ -251,12 +251,19 @@ const baseOffer = {id:"base", title:"Grunnpakke", goods:[
   {key:"wall",name:"Prosjektflis vegg",quantity:1,unit:"post"},
   {key:"sink",name:"Servant",quantity:1,unit:"stk"},
 ]};
+const installationOption = (id, title) => ({id, title, total_cents:0,
+  goods:[{key:id,name:title,quantity:1,unit:"jobb",section_name:"Speil og speilskap"}]});
+const remountTitle = "Remontering av eksisterende speil";
+const ownTitle = "Montering av egeninnkjøpt speil";
+const newTitle = "Nytt speil med lys";
 const paper = buildResidentChoiceSheet(JsPDF, {
   profile: {companyName:"QA Rørlegger"},
   logo: `data:image/png;base64,${fs.readFileSync("public/expo-logo.png").toString("base64")}`,
   sheet: {project:"QA Boligprosjekt",number:"H0101",address:"QA 2",deadline:"2027-07-18T10:00:00Z",
     combine_base_id:"base", offers:[baseOffer,
       {id:"wall-choice",title:"Grå grunnflis",goods:[],included_choice_key:"wall",total_cents:0},
+      installationOption("new-mirror",newTitle), installationOption("own-mirror",ownTitle),
+      installationOption("remount-mirror",remountTitle),
       ...Array.from({length:53}, (_,x)=>({id:`opt-${x}`,title:`Yacht flis alternativ ${x}`,total_cents:185800,
         goods:[{key:`good-${x}`,name:`Yacht flis alternativ ${x}`,sku:"91601",quantity:3,unit:"m²",section_name:"Expo / Fliser"}]}))]},
 });
@@ -266,6 +273,10 @@ for (const phrase of ["H0101","QA Boligprosjekt","Grå grunnflis","Servant","18.
   eq(printText.replace(/\s/g," ").includes(phrase), true, phrase);
 }
 eq(paper.getNumberOfPages()>1,true,"Choice sheet flows across A4 pages");
+const plainSheet = printText.replace(/\s+/g," ");
+const mountPositions = [remountTitle,ownTitle,newTitle].map(title => plainSheet.indexOf(title));
+eq(mountPositions[0]>=0 && mountPositions[0]<mountPositions[1] && mountPositions[1]<mountPositions[2],true,
+  "Printed options show refitting before installing resident-purchased equipment, followed by the other choices");
 eq(String(paper.output()).includes("/Subtype /Image"),true,"Choice sheet embeds the company logo");
 eq((printText.match(/Valgark for gjennomgang/g)||[]).length,paper.getNumberOfPages());
 console.log(

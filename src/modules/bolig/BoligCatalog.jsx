@@ -35,6 +35,7 @@ import {
   expoSubsectionGroups,
   MAX_EXPO_SUBSECTION_LENGTH,
   sortChoiceSections,
+  orderInstallationChoices,
   moveChoiceSection,
 } from "./boligExpoSections.js";
 const CATALOG_EVENT = "expo-proffdok-bolig-catalog";
@@ -1034,9 +1035,9 @@ export default function BoligCatalog({
                             onClick={() => setEditing({kind: "options", sectionName: expoSectionName(group.name)})}>
                             Legg til tilvalg i {group.name}
                           </button>}
-                          <div className="bolig-catalog-cards">{group.entries.map(renderEntry)}</div>
+                          <div className="bolig-catalog-cards">{orderInstallationChoices(group.entries, entry => entry.archived ? "" : entry.name).map(renderEntry)}</div>
                         </section>)}
-                        {direct.length > 0 && <div className="bolig-catalog-cards">{direct.map(renderEntry)}</div>}
+                        {direct.length > 0 && <div className="bolig-catalog-cards">{orderInstallationChoices(direct, entry => entry.archived ? "" : entry.name).map(renderEntry)}</div>}
                       </details>
                     </section>
                   </React.Fragment>;
