@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Remontering først i avsnitt med monteringsvalg",
+  "change": "I avsnitt med remontering vises remonteringsvalgene først, deretter montering av egeninnkjøpt og til slutt de øvrige valgene i eksisterende rekkefølge. Gjelder katalog, beboervisning, bestillingshjelp og valgark.",
+  "verification": "Valgarktesten kontrollerer riktig rekkefølge i generert PDF. Ordningen endrer presentasjonen av de eksisterende valgene.",
+  "documentation": {
+    "help": {"required": false, "reason": "Samme avsnitt og handlinger med endret rekkefølge."},
+    "module": {"required": false, "reason": "Ingen ny arbeidsflyt."},
+    "architecture": {"required": false, "reason": "Sortering av visningen uten endring av lagring eller portaldata."},
+    "setup": {"required": false, "reason": "Bruker eksisterende navn og avsnitt."}
+  }
+}

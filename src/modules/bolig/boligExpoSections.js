@@ -51,6 +51,16 @@ export function expoSubsectionGroups(entries, subsectionOf) {
 
 export const OTHER_CHOICE_SECTION = "Øvrige tilvalg";
 
+export function orderInstallationChoices(entries, titleOf) {
+  const rank = entry => {
+    const title = titleOf(entry).trim();
+    if (/^remontering\b/i.test(title)) return 0;
+    return /^montering av egen\s*innkjøpt\b/i.test(title) ? 1 : 2;
+  };
+  if (!entries.some(entry => rank(entry) === 0)) return entries;
+  return [...entries].sort((a, b) => rank(a) - rank(b));
+}
+
 export function sortChoiceSections(sections, order = []) {
   const ranks = new Map(order.map((name, index) => [name, index]));
   return [...sections].sort(([a], [b]) => {

@@ -1,5 +1,5 @@
 import { agreementMoney } from "./boligCommerceCore.js";
-import { choicePlacement, expoSubsectionGroups, sortChoiceSections } from "./boligExpoSections.js";
+import { choicePlacement, expoSubsectionGroups, orderInstallationChoices, sortChoiceSections } from "./boligExpoSections.js";
 import { portalManagerRpc } from "./boligPortalClient.js";
 import { residentNoticeProfile } from "./boligResidentNoticePdf.mjs";
 import { loadCompanyLogo } from "../report/kshmsExecutionReport.mjs";
@@ -135,15 +135,16 @@ export function buildResidentChoiceSheet(JsPDF, { sheet, profile, logo }) {
       const { direct, groups } = expoSubsectionGroups(cards, card => card.subsection);
       if (direct.length) {
         group("Tilvalg - Expo");
-        direct.forEach(option);
+        orderInstallationChoices(direct, card => card.offer.title).forEach(option);
       }
       for (const { name: subsection, entries } of groups) {
         group(`Tilvalg - Expo / ${subsection}`);
-        entries.forEach(option);
+        orderInstallationChoices(entries, card => card.offer.title).forEach(option);
       }
     } else {
       group(base ? `Tilvalg - ${name || "Øvrige valg"}` : "Pakkeløsninger");
-      cards.forEach(option);
+      const entries = base ? orderInstallationChoices(cards, card => card.offer.title) : cards;
+      entries.forEach(option);
     }
   }
   const pages = doc.getNumberOfPages();
