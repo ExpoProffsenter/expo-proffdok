@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "FDV for 385 Stelrad Compact All In-radiatorer fra Varmesystemer",
+  "change": "Kobler 385 komplette panelradiatorer i Varmesystemer-katalogen til Stelrads engelske vedlikeholds-PDF. Oppslag bruker Varmesystemers egne varenummer.",
+  "verification": "Kontrollert mot Varmesystemers vareinformasjon og Stelrads produktark for Compact All In. Databasetesten verifiserer leverandørskille og at prisimport beholder produsentlenken når leverandør og varenummer er de samme.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene vises i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}
