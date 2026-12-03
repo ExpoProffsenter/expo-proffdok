@@ -100,6 +100,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203233000_catalog_fdv_varmesystemer_stelrad.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203234500_catalog_fdv_heating_and_water_systems.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203235500_catalog_fdv_expansion_vessels_and_radiators.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203235900_catalog_fdv_thermia_nordic.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -279,6 +280,10 @@ try {
     { ...batchItem, supplier_name: "grossister", supplier_product_number: "8402226", description: "AIRFIX A 25/4 10 BAR TRYKKEKSPANSJONSKAR FOR FORBRUKSVANN" },
     { ...batchItem, supplier_name: "høiax", supplier_product_number: "8377716", description: "Ekspansjonskar varmeanlegg 12L" },
     { ...batchItem, supplier_name: "thermia", supplier_product_number: "202770", description: "ATLAS 12 230V" },
+    { ...batchItem, supplier_name: "thermia", supplier_product_number: "203645", description: "CALIBRA ECO 8 400V" },
+    { ...batchItem, supplier_name: "thermia", supplier_product_number: "208302", description: "CALIBRA RXT 7" },
+    { ...batchItem, supplier_name: "thermia", supplier_product_number: "207847", description: "ITEC XTR S 230-1" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "203645", description: "CALIBRA ECO 8 400V" },
     { ...batchItem, supplier_name: "abk", supplier_product_number: "526131", description: "S1155-25 EM INVERTER, 3~ 400 V, VÆSKE-VANN VARMEPUMPE" },
     { ...batchItem, supplier_name: "grossister", supplier_product_number: "8522023", description: "1 STAD 25 INNREG.VENT. U/AVT. NORDIC" },
     { ...batchItem, supplier_name: "grossister", supplier_product_number: "5111513", description: "12 SANIPEX RØR I RØR KVEIL A 50M" },
@@ -300,7 +305,7 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c', '202770', '526131', '8522023', '5111513', '9042328', '8562386', '5310304', '5601164', '600055', '5112105', '4401173', '4410562', '8402603', '8402226', '8377716')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c', '202770', '526131', '8522023', '5111513', '9042328', '8562386', '5310304', '5601164', '600055', '5112105', '4401173', '4410562', '8402603', '8402226', '8377716', '203645', '208302', '207847')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
@@ -310,7 +315,7 @@ try {
     const links = await read(exactIds.slice(offset, offset + 50), "prices");
     for (const link of links) exactLinks.set(link.item_id, link.fdv_url);
   }
-  assert.equal(exactRows.length, 67);
+  assert.equal(exactRows.length, 71);
   const kermiDoc = "https://www.kermi.com/en/de/guide/knowledge/faqs/";
   const stelradDoc = "https://www.stelrad.eu/wp-content/uploads/STR-MAINTENANCE-CLEANING.pdf";
   const exactDocuments = {
@@ -324,7 +329,10 @@ try {
     "grossister:8402603": "https://assets.imi-hydronic.com/Documents/Catalogues/Norway/PDF_low/Aquapresso_NO_low.pdf",
     "grossister:8402226": "https://flamco.aalberts-hfc.com/media/files/manuals/Man_Airfix_A_D_2025-06.pdf#page=33",
     "høiax:8377716": "https://webservice.hoiax.no/WebService/Attachments/Article/pdf/5730-8377716-17-18_EkspansjonskarV_Produktark.pdf",
-    "thermia:202770": "https://www.thermia.pl/storage/Attachment_File/1-2000/375-file-atlas-calibra-ug-en-bwcc01ug0402-x027626en.pdf",
+    "thermia:202770": "https://tcmadmin.thermia.se/docroot/dokumentbank/BWCA01UG0330_X027626no.pdf",
+    "thermia:203645": "https://tcmadmin.thermia.se/docroot/dokumentbank/BWCA01UG0330_X027626no.pdf",
+    "thermia:208302": "https://tcmadmin.thermia.se/docroot/dokumentbank/Calibra%20RXT%20UG%20NO_BWCRXT01UG0130.pdf",
+    "thermia:207847": "https://tcmadmin.thermia.se/docroot/dokumentbank/iTec_XT_XTR_UG_AWIXT01UG0230_NO_X032067no.pdf",
     "abk:526131": "https://assetstore.nibe.se/hcms/v2.3/entity/document/121154/storage/MTIxMTU0LzAvbWFzdGVy",
     "grossister:8522023": "https://assets.imi-hydronic.com/Documents/Catalogues/Norway/PDF_low/STAD_PN25_NO_low.pdf",
     "grossister:5111513": "https://www.gfps.com/content/dam/gfps/se/manuals/gfps-se-manual-sanipex-classic.pdf",
