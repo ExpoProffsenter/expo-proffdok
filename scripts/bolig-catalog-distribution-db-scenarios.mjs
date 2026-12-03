@@ -432,9 +432,14 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   const daysUntil = timestamp => Math.round((Date.parse(timestamp) - Date.now()) / 86400000);
   eq(newAccess.link_handover_date,null);
   eq(daysUntil(newAccess.new_link_expires_at),90,"Manager preview defaults to 90 days without a handover date");
+  const latestPaper = await call("get",paperRoot);
+  await call("unit",paperRoot,latestPaper.root.revision,{
+    id:paperUnit,number:paper.units[0].number,contact_name:"QA Beboer",contact_email:"qa@example.invalid",
+  });
+  const readyPaper = await printPortal(firm,paperRoot,paperUnit,"get");
   const paperToken = "7b".repeat(32);
   const publishedPaper = await rpc("select public.bolig_resident_portal($1,$2,$3,'publish',$4) v",
-    [firm,paperRoot,paperUnit,{request_id:nextId(),revision:newAccess.revision,token:paperToken,reviewed:true}]);
+    [firm,paperRoot,paperUnit,{request_id:nextId(),revision:readyPaper.revision,token:paperToken,reviewed:true}]);
   eq(daysUntil(publishedPaper.portal.expires_at),90,"Actual publication applies the same no-handover default");
   await publicLinkLifetime();
   await actor(manager);
