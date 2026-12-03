@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "Produsentmanualer for 28 ABK-varenumre",
+  "change": "Kobler eksakte ABK-varenumre til manualer hos NIBE, Toshiba og alpha innotec. Endringen dekker varmepumper, innemoduler, styremoduler og varmepumpeberedere. Eksisterende FDV har fortsatt prioritet.",
+  "verification": "Kontrollerte modell, språk og lesbar PDF på 17 produsentlenker. Lesekontroll i produksjon fant 28 oppføringer fra den aktive importen uten effektiv FDV i hele listen på 31. Tre verifiserte alpha innotec-varenumre tilhører en arkivert import, og koblingene er klargjort for en eventuell ny import. Katalogtesten dekker de nye oppslagene, leverandørskille og gjentatt kjøring av migrasjonen.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Varekort og FDV-handling bruker etablert arbeidsflyt."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Match på leverandør og varenummer bruker eksisterende tabell og prioritetsrekkefølge."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens import og tilganger bruker eksisterende oppsett."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder dokumentlenker i den eksisterende varekatalogen."
+    }
+  }
+}
