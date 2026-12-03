@@ -97,6 +97,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203224500_catalog_fdv_dansani_scandtap.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203230000_catalog_fdv_complete_furniture.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203231500_catalog_fdv_kermi_panel_radiators.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203233000_catalog_fdv_varmesystemer_stelrad.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -264,6 +265,8 @@ try {
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "10000", description: "SERVANTBATTERI Vector Black" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5240304", description: "RADIATOR LINE K 10-305X1005" },
+    { ...batchItem, supplier_name: "Varmesystemer", supplier_product_number: "300211800c", description: "RADIATOR 300-21-1800" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "300211800c", description: "RADIATOR 300-21-1800" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5410304", description: "RADIATOR PLAN V (H) 10-305X1005" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5503304", description: "RADIATOR PROFIL VMULTI 12-300X1000" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5452304", description: "RADIATOR PLAN K HYGIENE 20-305X1105" },
@@ -278,14 +281,16 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
   const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 48);
+  assert.equal(exactRows.length, 50);
   const kermiDoc = "https://www.kermi.com/en/de/guide/knowledge/faqs/";
+  const stelradDoc = "https://www.stelrad.eu/wp-content/uploads/STR-MAINTENANCE-CLEANING.pdf";
   const exactDocuments = {
+    "varmesystemer:300211800c": stelradDoc,
     "abk:5240304": kermiDoc,
     "abk:5410304": kermiDoc,
     "abk:5503304": kermiDoc,
@@ -385,6 +390,28 @@ try {
   assert.deepEqual(await changes(id(14)), {new_rows: 1, changed_rows: 2}, "counts are based on the activated version, not last attempted write");
   await actor("internal");
   await rejects(() => changes(id(14)), "42501");
+  await db.exec(`
+    reset role;
+    insert into public.internal_store_catalog_imports (id,status) values ('${id(15)}','loading');
+  `);
+  const stelradId = exactRows.find(item => item.supplier_key === "varmesystemer").id;
+  await actor("admin");
+  await stagedBatch(id(15), [{
+    ...start, supplier_name: "Varmesystemer", supplier_product_number: "300211800c",
+    description: "RADIATOR 300-21-1800", purchase_net_ex_vat: 125,
+  }]);
+  await db.exec(`
+    reset role;
+    update public.internal_store_catalog_imports set status='active' where id='${id(15)}';
+  `);
+  const result = (await db.query(`
+    select id, purchase_net_ex_vat::int as price
+    from public.internal_store_catalog_items where last_import_id = '${id(15)}'
+  `)).rows;
+  assert.deepEqual(result, [{ id: stelradId, price: 125 }]);
+  await actor("prices");
+  assert.deepEqual(await read([stelradId], "prices"), [{ item_id: stelradId, fdv_url: stelradDoc }]);
+
   console.log("Store catalog FDV SQL PASS: master match, permissions, supplier scope, validation, edit conflict, removal, Cordel URL slots and ERP reimport.");
 } finally {
   await db.close();
