@@ -952,6 +952,10 @@ export default function BoligCatalog({
               ? "1. Gi pakken et navn. 2. Legg inn varer fra katalogen eller skriv dem inn selv. 3. Lagre pakken."
               : "Velg om varen er et tillegg eller erstatter en standardvare. Oppgi pris og eventuelt fratrekk."}
           </p>
+          {tab === "options" && <p className="bolig-editor-hint">
+            Bruk Expo-avsnittet for varer fra Bademiljø Expo. Legg prosjektets øvrige varer i egne avsnitt.
+            Leverandør og mottaker velges når du klargjør varebestillingen.
+          </p>}
           <section
             className="bolig-catalog-library"
             aria-label="Lagret innhold"

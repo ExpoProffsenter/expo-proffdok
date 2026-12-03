@@ -11,11 +11,16 @@ export function expoSectionParts(value = "") {
   return { section: name.toLowerCase() === "expo" ? EXPO : name, subsection: "" };
 }
 
-export function choicePlacement(names) {
-  const parts = [...new Set(names)].map(name => expoSectionParts(name));
+export function choicePlacement(names, nested = false) {
+  const parts = [...new Set(names)].map(name => {
+    const expo = expoSectionParts(name);
+    if (!nested || expo.section === EXPO) return expo;
+    const [section, subsection, ...extra] = name.trim().split(SEPARATOR);
+    return section && subsection && !extra.length ? { section, subsection } : expo;
+  });
   if (parts.length === 1) return parts[0];
-  if (parts.length && parts.every(part => part.section === EXPO)) {
-    return { section: EXPO, subsection: "" };
+  if (parts.length && parts.every(part => part.section === parts[0].section) && (nested || parts[0].section === EXPO)) {
+    return { section: parts[0].section, subsection: "" };
   }
   return { section: "", subsection: "" };
 }

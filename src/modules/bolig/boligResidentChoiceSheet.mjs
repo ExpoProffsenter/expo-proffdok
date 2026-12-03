@@ -27,7 +27,7 @@ export function buildResidentChoiceSheet(JsPDF, { sheet, profile, logo }) {
       continue;
     }
     const goods = offer.goods.filter(good => !baseline.has(good.key));
-    const placement = choicePlacement(goods.map(good => good.section_name || ""));
+    const placement = choicePlacement(goods.map(good => good.section_name || ""), true);
     const cards = sections.get(placement.section) || [];
     cards.push({ offer, goods, ...placement });
     sections.set(placement.section, cards);
