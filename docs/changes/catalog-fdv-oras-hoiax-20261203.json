@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "110 nye FDV-treff for Oras og Høiax",
+  "change": "Legger til produsentdokumentasjon for 75 aktive Oras-varer og 35 aktive Høiax-varer. Høiax-lenkene og seks Oras-lenker åpner FDV-filen. De øvrige Oras-lenkene åpner produsentens produktkort med FDV under dokumentasjon.",
+  "verification": "Alle 110 varene er kontrollert mot aktiv produksjonskatalog og mangler effektiv FDV. Oras er kontrollert mot NRF og EAN. Høiax er kontrollert mot NRF i produsentens modelltabeller. Databasetesten dekker produktkort, direkte PDF og samme nummer hos en annen leverandør. Ved tilbakeføring fjernes kun nye rader med samme leverandør, varenummer og URL.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Eksisterende Åpne FDV-lenke brukes."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Ingen endring i katalogens oppsett."
+    },
+    "module": {
+      "required": false,
+      "reason": "Ingen endring i brukerflyt eller tilgang."
+    }
+  }
+}
