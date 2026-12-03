@@ -98,6 +98,7 @@ try {
   await db.exec(await readFile("supabase/migrations/20261203230000_catalog_fdv_complete_furniture.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203231500_catalog_fdv_kermi_panel_radiators.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261203233000_catalog_fdv_varmesystemer_stelrad.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261203234500_catalog_fdv_heating_and_water_systems.sql", "utf8"));
   const cordel = async (item) => (await db.query(
     "select public.get_store_catalog_cordel_urls($1) as urls", [item],
   )).rows[0].urls;
@@ -266,6 +267,13 @@ try {
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "4244212", description: "Annet produkt" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5240304", description: "RADIATOR LINE K 10-305X1005" },
     { ...batchItem, supplier_name: "Varmesystemer", supplier_product_number: "300211800c", description: "RADIATOR 300-21-1800" },
+    { ...batchItem, supplier_name: "thermia", supplier_product_number: "202770", description: "ATLAS 12 230V" },
+    { ...batchItem, supplier_name: "abk", supplier_product_number: "526131", description: "S1155-25 EM INVERTER, 3~ 400 V, VÆSKE-VANN VARMEPUMPE" },
+    { ...batchItem, supplier_name: "grossister", supplier_product_number: "8522023", description: "1 STAD 25 INNREG.VENT. U/AVT. NORDIC" },
+    { ...batchItem, supplier_name: "grossister", supplier_product_number: "5111513", description: "12 SANIPEX RØR I RØR KVEIL A 50M" },
+    { ...batchItem, supplier_name: "grossister", supplier_product_number: "9042328", description: "MAGNA3 25-100 180 SIRK.PUMPE" },
+    { ...batchItem, supplier_name: "armaturjonsson direk", supplier_product_number: "8562386", description: "SPIROTRAP MB3 1" },
+    { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "5111513", description: "12 SANIPEX RØR I RØR KVEIL A 50M" },
     { ...batchItem, supplier_name: "Annen leverandør", supplier_product_number: "300211800c", description: "RADIATOR 300-21-1800" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5410304", description: "RADIATOR PLAN V (H) 10-305X1005" },
     { ...batchItem, supplier_name: "ABK", supplier_product_number: "5503304", description: "RADIATOR PROFIL VMULTI 12-300X1000" },
@@ -281,15 +289,26 @@ try {
   const bySku = Object.fromEntries(autoItems.map((item) => [item.supplier_product_number, item.id]));
   const exactRows = (await db.query(`
     select id, supplier_key, supplier_product_number from public.internal_store_catalog_items
-    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c')
+    where supplier_product_number in ('0738450041', '738450041', 'BR410200707', '9423589', '6102831', '340102060', '800110', '2387088', '1399606', '0030341000', '720269620000000', '00661', '5115701', '1387220', '1387946', '4244212', '26014670', '8025212', '1365165', '1365168', '0089M00', '102283-E', '0145KM00', '130057', '400550', '890085', '8004022', '400594', 'C01-C099', 'S510-103', '10000', '46001', 'BR1320L0707', 'XV1305LB107', '372611H', '26160350', 'XV971500000', '5240304', '5410304', '5503304', '5452304', '300211800c', '202770', '526131', '8522023', '5111513', '9042328', '8562386')
   `)).rows;
   const duravitDoc = "https://pro.duravit.no/pro/html/default/402880943a1b6e1b013a1bd282eb0051.no-no.html?product=6434563&nser=0998&ncat=washbasins";
   await actor("prices");
-  const exactLinks = new Map((await read(exactRows.map(item => item.id), "prices")).map(link => [link.item_id, link.fdv_url]));
-  assert.equal(exactRows.length, 50);
+  const exactIds = exactRows.map(item => item.id);
+  const exactLinks = new Map();
+  for (let offset = 0; offset < exactIds.length; offset += 50) {
+    const links = await read(exactIds.slice(offset, offset + 50), "prices");
+    for (const link of links) exactLinks.set(link.item_id, link.fdv_url);
+  }
+  assert.equal(exactRows.length, 57);
   const kermiDoc = "https://www.kermi.com/en/de/guide/knowledge/faqs/";
   const stelradDoc = "https://www.stelrad.eu/wp-content/uploads/STR-MAINTENANCE-CLEANING.pdf";
   const exactDocuments = {
+    "thermia:202770": "https://www.thermia.pl/storage/Attachment_File/1-2000/375-file-atlas-calibra-ug-en-bwcc01ug0402-x027626en.pdf",
+    "abk:526131": "https://assetstore.nibe.se/hcms/v2.3/entity/document/121154/storage/MTIxMTU0LzAvbWFzdGVy",
+    "grossister:8522023": "https://assets.imi-hydronic.com/Documents/Catalogues/Norway/PDF_low/STAD_PN25_NO_low.pdf",
+    "grossister:5111513": "https://www.gfps.com/content/dam/gfps/se/manuals/gfps-se-manual-sanipex-classic.pdf",
+    "grossister:9042328": "https://api.grundfos.com/literature/Grundfosliterature-6910409.pdf",
+    "armaturjonsson direk:8562386": "https://www.spirotech.com/-/odsassets/resource/13423?culture=en&r=F&v=2025-03-21t08-22-48-79",
     "varmesystemer:300211800c": stelradDoc,
     "abk:5240304": kermiDoc,
     "abk:5410304": kermiDoc,
