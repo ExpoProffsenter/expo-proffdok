@@ -87,7 +87,7 @@
 }
 .bolig-portal-page .bolig-choice-disclosure > summary::-webkit-details-marker {display: none}
 .bolig-portal-page .bolig-choice-disclosure > summary::before {content: none}
-.bolig-portal-page .bolig-choice-disclosure > summary > :is(h3, h4, h5) {
+.bolig-portal-page .bolig-choice-disclosure > summary > .bolig-choice-section-title > :is(h3, h4, h5) {
   min-width: 0;
   margin: 0;
   font-size: 1.05rem;
@@ -175,3 +175,28 @@
 .bolig-order-guide p:last-child,
 .bolig-resident-deadline p:last-child { margin-bottom: 0; }
 .bolig-choice-draft button { margin: .25rem .5rem .25rem 0; }
+
+.bolig-choice-section-title {
+  min-width: 0;
+}
+
+.bolig-choice-section-title small {
+  display: block;
+  margin-top: 3px;
+  color: #365361;
+  font-size: .84rem;
+}
+
+.bolig-portal-page .bolig-choice-section--expo > details.bolig-choice-disclosure > summary {
+  background: #dbeff3;
+  border-color: #6598a4;
+  border-inline-start: 4px solid #277187;
+}
+
+.bolig-choice-section--expo > details > summary small {
+  font-weight: 600;
+}
+
+.bolig-choice-offer-action {
+  margin: 8px 0 0;
+}

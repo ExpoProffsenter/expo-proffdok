@@ -53,11 +53,11 @@ function choiceSections(cards, hasShopOffers) {
   return sections;
 }
 
-function ChoiceDisclosure({name, className, heading: Heading, count, children}) {
+function ChoiceDisclosure({name, className, heading: Heading, count, subtitle, children}) {
   return <section aria-label={name} className={className}>
     <details className="bolig-choice-disclosure">
       <summary>
-        <Heading>{name}</Heading>
+        <div className="bolig-choice-section-title"><Heading>{name}</Heading>{subtitle && <small>{subtitle}</small>}</div>
         <span className="bolig-choice-disclosure-meta">
           {count > 0 && <span className="bolig-choice-count">{count} valg</span>}
           <span className="bolig-choice-chevron" aria-hidden="true"/>
@@ -69,7 +69,7 @@ function ChoiceDisclosure({name, className, heading: Heading, count, children}) 
 }
 
 export default function BoligPortalChoiceCards({
-  data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true,
+  data, draft, disabled, onChange, shopOffers = [], onOpenShop, showMeetingGuidance = true, renderOfferAction, expoTilesNotice,
 }) {
   const baseHeading = useId();
   const upgradesHeading = useId();
@@ -104,7 +104,7 @@ export default function BoligPortalChoiceCards({
   const baseImages = baseGoods.filter(good => good.image_url?.startsWith("https://")).slice(0, 4);
   const cards = data.offers.filter(offer => offer.id !== base?.id && !(base && offer.included_choice_key)).map(offer => {
     const goods = base ? offer.goods.filter(good => !baseline.has(good.key)) : offer.goods;
-    const placement = choicePlacement(base ? goods.map(good => good.section_name || "") : []);
+    const placement = choicePlacement(base ? goods.map(good => good.section_name || "") : [], true);
     return { offer, goods, ...placement };
   });
   const sections = sortChoiceSections(choiceSections(cards, shopOffers.length > 0), data.choice_section_order);
@@ -130,17 +130,21 @@ export default function BoligPortalChoiceCards({
         <span><strong>{offer.title}</strong><span className="bolig-choice-price">{Number(offer.total_cents) === 0 ? "Inkludert uten pristillegg" : `Pristillegg: ${money(offer.total_cents)} inkl. mva.`}</span></span>
       </label>
       <details><summary>Se varer · {goods.length}</summary><PortalGoods goods={goods}/><PortalPrices items={offer.price_details}/></details>
+      {renderOfferAction?.(offer)}
     </article>;
   }
 
+  const hasExpoSection = sections.some(([section]) => section === "Expo");
   const choiceList = namedSections ? sections.map(([section, items]) => {
+    const isExpo = section === "Expo";
     const name = section || "Øvrige tilvalg";
-    const { direct, groups } = section === "Expo"
-      ? expoSubsectionGroups(items, card => card.subsection)
-      : { direct: items, groups: [] };
-    return <ChoiceDisclosure key={section} name={name} className="bolig-choice-section" heading={base ? "h4" : "h3"} count={items.length + (section === "Expo" ? shopOffers.length : 0)}>
+    const { direct, groups } = expoSubsectionGroups(items, card => card.subsection);
+    return <ChoiceDisclosure key={section} name={name} className={isExpo ? "bolig-choice-section bolig-choice-section--expo" : "bolig-choice-section"}
+      heading={base ? "h4" : "h3"} count={items.length + (isExpo ? shopOffers.length : 0)}
+      subtitle={isExpo ? "Varer fra Bademiljø Expo" : hasExpoSection ? "Via prosjektleder" : undefined}>
       {section === "Expo" && <PortalShopOffers offers={shopOffers} onOpen={onOpenShop}/>}
       {groups.map(group => <ChoiceDisclosure key={group.name} name={group.name} className="bolig-choice-subsection" heading={base ? "h5" : "h4"} count={group.entries.length}>
+        {isExpo && group.name === "Fliser" && expoTilesNotice && <p>{expoTilesNotice}</p>}
         <div className="bolig-portal-offers">{group.entries.map(renderCard)}</div>
       </ChoiceDisclosure>)}
       {direct.length > 0 && <div className="bolig-portal-offers">{direct.map(renderCard)}</div>}

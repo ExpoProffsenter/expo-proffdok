@@ -241,6 +241,22 @@ export default async function ({ db, call, actor, eq, rejects, id, firm, other, 
   await db.exec("reset role");
   await db.query("update bolig_private.member_access set access_role=$3 where company_id=$1 and user_id=$2",[firm,reader,roleBeforeAssistance]);
   await db.query("update public.profiles set deactivated=$2 where id=$1",[reader,readerProfile.deactivated]);
+  await db.exec(await fs.readFile("supabase/migrations/20261203212500_bolig_assisted_choice_subsections.sql", "utf8"));
+  await actor(outsider,other);
+  const openMenu = (await assisted(b,"get",{})).portal;
+  const sectionItem={...custom,request_id:nextId(),sku:"QA-KNAGG",name:"Knagg i messing",
+    menu_version:openMenu.menu_version,section_name:"Expo / Knagger og tilbehør",new_shop_subsection:true};
+  await rejects(() => assisted(b,"add_shop_choice",{...sectionItem,new_shop_subsection:false}),"22023");
+  await rejects(() => assisted(b,"add_shop_choice",{...sectionItem,section_name:"Annen leverandør / Knagger"}),"22023");
+  await rejects(() => assisted(b,"add_shop_choice",{...sectionItem,section_name:"Expo / Fliser / Nye"}),"22023");
+  const withSection=await assisted(b,"add_shop_choice",sectionItem);
+  eq(withSection.shop_choice_sections.includes(sectionItem.section_name),true,"A new subsection is reusable on the same dwelling");
+  await assisted(b,"add_shop_choice",{...sectionItem,request_id:nextId(),section_name:"Elektro / Belysning",
+    sku:"QA-BELYSNING",menu_version:withSection.portal.menu_version});
+  await anon();
+  const withResidentSection=await resident(sharedPublish.units[0].token);
+  eq(withResidentSection.offers.find(o=>o.id===sectionItem.request_id).goods.some(g=>g.sku===sectionItem.sku && g.section_name===sectionItem.section_name),true);
+  eq((await resident(tokens[2])).offers.some(o=>o.id===sectionItem.request_id),false,"New subsection cannot leak to another dwelling");
   await actor(manager);
   const reissue = publish(await batch(), [b], true);
   reissue.units[0].token = "e9".repeat(32);
