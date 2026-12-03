@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "FDV for 192 varme- og tappevannsprodukter",
+  "change": "Kobler Thermia, NIBE, IMI, GF JRG Sanipex, Grundfos og Spirotech til produsentenes dokumentasjon for dokumenterte modeller. Omfatter varmepumper, sirkulasjons- og dykkpumper, innregulerings- og differansetrykkventiler, utskillere og rør-i-rør.",
+  "verification": "Modell, bruksområde og leverandørens varenummer ble kontrollert mot aktiv varekatalog og produsentens dokumentasjon. På Thermia Calibra RXT, iTec XTR og Athena H lenker oppslaget til produsentens dokumentbank med navngitt modell. På SpiroVent RV2 lenker oppslaget til produsentens modellside med monteringsdokumentasjon. Databasetesten dekker de seks produsentene og leverandørskille. Usikre modeller og smådeler ble utelatt.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Lenkene vises i den eksisterende FDV-flyten."
+    },
+    "architecture": {
+      "required": false,
+      "reason": "Eksakt oppslag og eksisterende prioritet gjenbrukes."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Katalogens oppsett gjenbrukes."
+    },
+    "module": {
+      "required": false,
+      "reason": "Endringen gjelder innholdet i varekatalogen."
+    }
+  }
+}
