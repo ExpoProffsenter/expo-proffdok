@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Vis flismengden ved Yacht-prisjustering",
+  "change": "Bestillingshjelpen viser mengden fra den publiserte Yacht-varelinjen ved prisjusteringen. Mengden hentes fra prosjektets varegrunnlag. Ved vareinnlegging i Aamodthagen vises 10 % flisrabatt ved prisfeltet.",
+  "verification": "Chromium-scenario kontrollerer den publiserte mengden før og under prisjustering og verifiserer eksisterende prislagring. Butikktesten kontrollerer at rabatten bare vises i Aamodthagen og at ferdig pris lagres uendret.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer hvor flismengden vises og hva den betyr."},
+    "module": {"required": false, "reason": "Viser en eksisterende verdi fra boligmenyen."},
+    "architecture": {"required": false, "reason": "Samme data og prisberegning."},
+    "setup": {"required": false, "reason": "Bruker eksisterende mengdeoppsett per vare."}
+  }
+}
