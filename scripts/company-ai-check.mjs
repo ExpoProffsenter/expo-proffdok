@@ -219,6 +219,34 @@ assert(liveContext.handlinger.some(action => action.current === 'Brukeren har en
 assert(liveContext.veiledning.flatMap(item => item.steps).some(step => step.includes(helpLabels.saveTemplate)));
 assert(!JSON.stringify(liveContext).includes(company));
 
+for (const provider of ['openai', 'anthropic']) {
+  const history = [
+    { question: 'Gammelt spørsmål som faller utenfor', answer: 'Gammelt svar' },
+    ...Array.from({ length: 3 }, (_, index) => ({ question: `Spørsmål ${index}`, answer: 'a'.repeat(2000) })),
+    { question: 'Hvordan lager jeg en sjekklistemal for trykkprøving?', answer: 'Åpne Sjekklistemaler.', companyId: company },
+  ];
+  const followUp = await call({ provider, body: { workspace: 'hjelp', question: 'Hva gjør jeg etterpå?', history },
+    helpContexts: { get_kshms_context: { company_id: company, user_id: user, enabled: true, manage: true } } });
+  assert.equal(followUp.status, 200);
+  const request = followUp.providerCalls[0].body;
+  const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
+  assert.equal(input.spørsmål, 'Hva gjør jeg etterpå?');
+  assert.equal(input.tidligere_samtale.length, 4);
+  assert.equal(input.tidligere_samtale[0].answer.length, 1600);
+  assert.deepEqual(input.tidligere_samtale.at(-1), { question: history.at(-1).question, answer: 'Åpne Sjekklistemaler.' });
+  assert(input.produkt.veiledning.some(topic => topic.title === 'Firmaets Sjekklistemaler'));
+  assert(!JSON.stringify(input).includes(company));
+
+  const revised = await call({ provider, contexts: [drafter],
+    body: { ...documentBody, question: 'Kan du gjøre det til et tillegg?', history: [history.at(-1)] },
+    providerAnswer: JSON.stringify(templatePayload) });
+  assert.equal(revised.status, 200);
+  const templateRequest = revised.providerCalls[0].body;
+  const templateInput = JSON.parse(provider === 'openai' ? templateRequest.input : templateRequest.messages[0].content);
+  assert.equal(templateInput.tidligere_samtale.length, 1);
+  assert.equal(templateInput.dokument, documentBody.documentText);
+}
+
 const otherFirm = await call({
   body: { workspace: 'bolig', question: 'Hvordan endrer jeg Boligprosjekter og tilvalg?' },
   helpContexts: { bolig_workspace: { ...office, company_id: otherCompany, enabled: true } },

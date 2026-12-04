@@ -12,7 +12,8 @@ const workflow={
   'Kryss av de ansatte under Hvem kan bruke AI?, inkludert deg selv hvis du skal bruke AI. Velg Lagre brukertilgang og prøv et kort spørsmål under Hjelp → Spør AI.'
  ],
  hjelp:[
-  'For å bruke Spør AI, velg firmaet du jobber i og åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.'
+  'For å bruke Spør AI, velg firmaet du jobber i og åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.',
+  'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.'
  ],
 
  sjekklister:[

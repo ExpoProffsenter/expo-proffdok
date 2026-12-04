@@ -76,13 +76,14 @@ export async function getHelpAccess(user, companyId, userId) {
   };
 }
 
-export function getProductGuide({ workspace, question, access, openOfferDraft }) {
+export function getProductGuide({ workspace, question, previousQuestions = '', access, openOfferDraft }) {
   const query = question.toLocaleLowerCase('nb-NO');
+  const previous = previousQuestions.toLocaleLowerCase('nb-NO');
   const ranked = sharedHelpTopics
     .filter(topic => access[topic.access] === true)
     .map(topic => ({
       topic,
-      score: topic.terms.reduce((sum, term) => query.includes(term) ? sum + 10 + term.length : sum, 0)
+      score: topic.terms.reduce((sum, term) => sum + (query.includes(term) ? 10 + term.length : previous.includes(term) ? 2 : 0), 0)
         + (topic.area.includes(workspace) ? 5 : 0),
     }))
     .filter(item => item.score > 0)
