@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState } from 'react';
-import './workspacePopupHelp.css';
 
 const HelpContext = createContext(null);
 

@@ -5,6 +5,7 @@ import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
 import { getAiWorkspaceTarget, subscribeAiWorkspaceTarget } from '../ai/aiWorkspaceTarget.js';
 import { WORK_PROFILE_EVENT, readCachedWorkProfileState } from '../access/workProfileClient.js';
 import '../ai/companyAi.css';
+import './workspacePopupHelp.css';
 
 const maxDocumentLength = 18000;
 const noTarget = () => null;
