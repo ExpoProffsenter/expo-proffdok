@@ -3,7 +3,7 @@ import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
 import { WORK_PROFILE_EVENT, readCachedWorkProfileState } from '../access/workProfileClient.js';
 import '../ai/companyAi.css';
 
-export default function CompanyAiHelp({ userId, workspace, workspaceLabel }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel }) {
   const [context, setContext] = useState(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
@@ -23,6 +23,7 @@ export default function CompanyAiHelp({ userId, workspace, workspaceLabel }) {
         if (signal.aborted) return;
         const activeCompany = readCachedWorkProfileState().active_company_id;
         if (result?.user_id === userId && result.provider && (!activeCompany || activeCompany === result.company_id)) {
+          if (lastCompany.current && lastCompany.current !== result.company_id) reset();
           lastCompany.current = result.company_id;
           setContext(result);
         } else reset();
@@ -43,13 +44,14 @@ export default function CompanyAiHelp({ userId, workspace, workspaceLabel }) {
       refresh();
     };
     window.addEventListener(WORK_PROFILE_EVENT, onWorkProfile);
-    refresh();
+    if (visible) refresh();
     return () => {
       check?.abort();
-      currentRequest.current?.abort();
       window.removeEventListener(WORK_PROFILE_EVENT, onWorkProfile);
     };
-  }, [userId]);
+  }, [userId, visible]);
+
+  useEffect(() => () => currentRequest.current?.abort(), [userId]);
 
   async function ask(event) {
     event.preventDefault();
