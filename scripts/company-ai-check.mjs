@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
+import { workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
+import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
+
+const company = '10000000-0000-0000-0000-000000000000';
+const otherCompany = '20000000-0000-0000-0000-000000000000';
+const user = '30000000-0000-0000-0000-000000000000';
+const key = 'synthetic-company-key';
+const defaultContext = { company_id: company, user_id: user, provider: 'openai', can_manage: false };
+
+async function call(options = {}) {
+  const provider = options.provider ?? 'openai';
+  const contexts = [...(options.contexts ?? [defaultContext])];
+  const dbCalls = [];
+  const providerCalls = [];
+  const request = new Request('https://sandbox.example/company-ai', {
+    method: 'POST',
+    headers: options.headers ?? { Authorization: 'Bearer test' },
+    body: JSON.stringify({
+      action: 'ask', companyId: company, workspace: 'hr', question: 'Hvordan bruker jeg HR?', ...options.body,
+    }),
+  });
+  const response = await handleCompanyAi(request, {
+    userClient: () => ({
+      auth: { getUser: async () => options.authError ? { error: true } : { data: { user: { id: user } } } },
+      rpc: async () => ({ data: contexts.length > 1 ? contexts.shift() : contexts[0] }),
+    }),
+    adminClient: () => ({ rpc: async (name, requestBody) => {
+      dbCalls.push([name, requestBody]);
+      return options.db ?? { data: { state: 'ready', provider, key } };
+    } }),
+    fetch: async (url, init) => {
+      providerCalls.push({ url, ...init, body: JSON.parse(init.body) });
+      if (options.providerError) return Response.json({ message: key }, { status: 401 });
+      return Response.json(provider === 'openai'
+        ? { output: [{ type: 'message', content: [{ type: 'output_text', text: 'Åpne HR.' }] }] }
+        : { content: [{ type: 'text', text: 'Åpne HR.' }] });
+    },
+  });
+  const json = await response.json();
+  assert(!JSON.stringify(json).includes(key));
+  return { status: response.status, json, dbCalls, providerCalls };
+}
+
+for (const options of [
+  { headers: {}, status: 401 },
+  { authError: true, status: 401 },
+  { headers: { Origin: 'https://wrong.example' }, status: 403 },
+  { body: { companyId: otherCompany }, status: 403 },
+  { contexts: [null], status: 403 },
+  { contexts: [{ ...defaultContext, provider: null }], status: 403 },
+  { body: { action: 'save', provider: 'openai', key }, status: 403 },
+  { body: { action: 'disconnect' }, status: 403 },
+  { body: { question: 'x'.repeat(1001) }, status: 400 },
+]) {
+  const result = await call(options);
+  assert.equal(result.status, options.status);
+  assert.equal(result.dbCalls.length, 0);
+  assert.equal(result.providerCalls.length, 0);
+}
+
+const configured = { ...defaultContext, can_manage: true };
+for (const action of ['save', 'disconnect']) {
+  const result = await call({ body: { action, provider: 'openai', key }, contexts: [configured],
+    db: { data: { provider: action === 'save' ? 'openai' : null } } });
+  assert.equal(result.status, 200);
+  assert.equal(result.dbCalls[0][1].p_action, action);
+  assert.equal(result.providerCalls.length, 0);
+}
+
+for (const provider of ['openai', 'anthropic']) {
+  const result = await call({ provider, contexts: [{ ...defaultContext, provider }] });
+  assert.deepEqual(result.json, { answer: 'Åpne HR.' });
+  assert.equal(result.dbCalls[0][1].p_action, 'reserve');
+  assert.equal(result.dbCalls[0][1].p_company, company);
+  assert.equal(result.providerCalls.length, 1);
+  const [out] = result.providerCalls;
+  assert.equal(out.redirect, 'error');
+  const sent = JSON.stringify(out.body);
+  for (const privateValue of [company, user, key]) assert(!sent.includes(privateValue));
+  if (provider === 'openai') {
+    assert.equal(out.url, 'https://api.openai.com/v1/responses');
+    assert.equal(out.headers.Authorization, 'Bearer ' + key);
+    assert.equal(out.body.store, false);
+    assert.equal(JSON.parse(out.body.input).skjermområde, 'HR');
+  } else {
+    assert.equal(out.url, 'https://api.anthropic.com/v1/messages');
+    assert.equal(out.headers['x-api-key'], key);
+    assert.equal(JSON.parse(out.body.messages[0].content).skjermområde, 'HR');
+  }
+}
+
+const limited = await call({ db: { data: { state: 'limit' } } });
+assert.equal(limited.status, 429);
+assert.equal(limited.providerCalls.length, 0);
+const removed = await call({ db: { data: { state: 'disabled' } } });
+assert.equal(removed.status, 403);
+assert.equal(removed.providerCalls.length, 0);
+const switched = await call({ contexts: [defaultContext, { ...defaultContext, company_id: otherCompany }] });
+assert.equal(switched.status, 403);
+assert.equal(switched.providerCalls.length, 0);
+const lateSwitch = await call({ contexts: [defaultContext, defaultContext, { ...defaultContext, company_id: otherCompany }] });
+assert.equal(lateSwitch.status, 403);
+assert.equal(lateSwitch.json.answer, undefined);
+const failed = await call({ providerError: true });
+assert.equal(failed.status, 502);
+assert.equal(failed.providerCalls.length, 1);
+
+const options = {
+  isCompanyAdminUser: true, canUseAdminProjectSync: true, canUseKshms: true, canUseHr: true,
+  canUseBolig: true, personalPage: true, canUseProCatalogOrders: true,
+  canUseStandaloneChecklists: true, hasSalesOrigin: true,
+};
+for (const [id] of [...createGlobalAppTabs(options), ...createProjectWorkspaceTabs(options)]) {
+  assert(Object.hasOwn(workspaceLabels, id), 'Missing AI workspace label: ' + id);
+}
+console.log('Company AI: access, billing, scope, providers and shared navigation checks passed.');
