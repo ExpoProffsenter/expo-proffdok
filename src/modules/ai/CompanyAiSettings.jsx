@@ -1,101 +1,202 @@
 import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { companyAiAction, getCompanyAiContext, setCompanyAiUserAccess } from './companyAiClient.js';
 import './companyAi.css';
 
-const providerName = { openai: 'OpenAI', anthropic: 'Anthropic (Claude)' };
+const providers = {
+  openai: { name: 'OpenAI', keys: 'https://platform.openai.com/api-keys', create: 'Create new secret key' },
+  anthropic: { name: 'Anthropic (Claude)', keys: 'https://platform.claude.com/keys/api-keys', create: 'Create key' },
+};
 
 export default function CompanyAiSettings({ companyId, userId, users = [] }) {
   const [context, setContext] = useState(null);
   const [provider, setProvider] = useState('openai');
   const [key, setKey] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [status, setStatus] = useState('');
+  const [editConnection, setEditConnection] = useState(false);
+  const [connectionNotice, setConnectionNotice] = useState('');
+  const [connectionError, setConnectionError] = useState('');
+  const [search, setSearch] = useState('');
+  const [changes, setChanges] = useState({});
+  const [accessNotice, setAccessNotice] = useState('');
+  const [accessError, setAccessError] = useState('');
+  const [busy, setBusy] = useState('');
+  const activeOperation = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
     getCompanyAiContext(controller.signal).then(result => {
       if (controller.signal.aborted) return;
       if (result?.company_id !== companyId || result.user_id !== userId || !result.can_manage) {
-        setError('Firmaadmin i aktivt firma kan administrere AI-integrasjonen.');
+        setConnectionError('Firmaadmin i aktivt firma kan administrere AI-integrasjonen.');
         return;
       }
       setContext(result);
       if (result.provider) setProvider(result.provider);
-    }).catch(err => { if (!controller.signal.aborted) setError(err.message); });
-    return () => controller.abort();
+    }).catch(err => { if (!controller.signal.aborted) setConnectionError(err.message); });
+    return () => {
+      controller.abort();
+      activeOperation.current?.abort();
+      activeOperation.current = null;
+    };
   }, [companyId, userId]);
 
-  async function change(action) {
-    if (busy || !context?.can_manage || context.company_id !== companyId) return;
-    setBusy(true);
-    setError('');
-    setStatus('');
+  function start(kind) {
+    if (activeOperation.current || !context?.can_manage || context.company_id !== companyId) return null;
+    const controller = new AbortController();
+    activeOperation.current = controller;
+    setBusy(kind);
+    return controller;
+  }
+
+  function finish(controller) {
+    if (activeOperation.current === controller) {
+      activeOperation.current = null;
+      setBusy('');
+    }
+  }
+
+  async function changeConnection(action) {
+    if (action === 'save' && key.trim().length < 16) return;
+    const controller = start('connection');
+    if (!controller) return;
+    setConnectionError('');
+    setConnectionNotice('');
     try {
       const result = await companyAiAction({
-        action, companyId, ...(action === 'save' ? { provider, key } : {}),
-      });
-      setContext({ ...context, provider: result.provider });
-      setStatus(result.provider ? 'AI er aktivert for firmaet.' : 'AI er frakoblet for firmaet.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
+        action, companyId, ...(action === 'save' ? { provider, key: key.trim() } : {}),
+      }, controller.signal);
+      if (controller.signal.aborted) return;
+      setContext(current => ({ ...current, provider: result.provider }));
+      setConnectionNotice(result.provider ? 'Tilkoblingen er lagret.' : 'AI-kontoen er koblet fra.');
+      setEditConnection(false);
       setKey('');
-      setBusy(false);
-    }
-  }
-
-  async function assign(target, enabled) {
-    if (busy || !context?.can_manage || context.company_id !== companyId) return;
-    setBusy(true);
-    setError('');
-    setStatus('');
-    try {
-      const granted = await setCompanyAiUserAccess(companyId, target, enabled);
-      setContext(current => ({ ...current, assigned_user_ids: granted
-        ? [...new Set([...(current.assigned_user_ids || []), target])]
-        : (current.assigned_user_ids || []).filter(id => id !== target) }));
-      setStatus(granted ? 'AI-tilgang er gitt.' : 'AI-tilgang er fjernet.');
     } catch (err) {
-      setError(err.message);
+      if (!controller.signal.aborted) setConnectionError(err.message);
     } finally {
-      setBusy(false);
+      finish(controller);
     }
   }
 
-  const assigned = context?.assigned_user_ids || [];
-  const eligible = users.filter(user => (user.approved && !user.deactivated) || assigned.includes(user.id));
+  const assigned = new Set(context?.assigned_user_ids || []);
+  const eligible = users.filter(user => (user.approved && !user.deactivated) || assigned.has(user.id));
+  const term = search.trim().toLocaleLowerCase('nb-NO');
+  const shown = eligible.filter(user => !term || `${user.name || ''} ${user.email || ''}`.toLocaleLowerCase('nb-NO').includes(term));
+  const pending = Object.entries(changes);
+
+  function toggleUser(id, enabled) {
+    setChanges(previous => {
+      const next = { ...previous };
+      if (assigned.has(id) === enabled) delete next[id];
+      else next[id] = enabled;
+      return next;
+    });
+    setAccessNotice('');
+    setAccessError('');
+  }
+
+  async function saveAccess() {
+    if (!context?.provider || !pending.length) return;
+    const controller = start('access');
+    if (!controller) return;
+    setAccessError('');
+    setAccessNotice('');
+    const confirmed = [];
+    let error;
+    try {
+      for (const [id, enabled] of pending) {
+        if (controller.signal.aborted) return;
+        try {
+          const saved = await setCompanyAiUserAccess(companyId, id, enabled, controller.signal);
+          if (saved !== enabled) throw Error('Tjeneren bekreftet ikke endringen.');
+          confirmed.push([id, saved]);
+        } catch (err) {
+          error = err;
+          break;
+        }
+      }
+      if (controller.signal.aborted) return;
+      setContext(current => {
+        const next = new Set(current.assigned_user_ids || []);
+        for (const [id, enabled] of confirmed) {
+          if (enabled) next.add(id);
+          else next.delete(id);
+        }
+        return { ...current, assigned_user_ids: [...next] };
+      });
+      setChanges(previous => {
+        const next = { ...previous };
+        for (const [id] of confirmed) delete next[id];
+        return next;
+      });
+      if (confirmed.length) setAccessNotice(confirmed.length === 1
+        ? 'AI-tilgangen er lagret for 1 bruker.'
+        : `AI-tilgangene er lagret for ${confirmed.length} brukere.`);
+      if (error) setAccessError(`${error.message} Ubekreftede valg er beholdt.`);
+    } finally {
+      finish(controller);
+    }
+  }
+
+  const maskTextInput = typeof CSS !== 'undefined' && CSS.supports('-webkit-text-security', 'disc');
 
   return <div className="company-ai-settings">
-    <p>Bruk en API-nøkkel fra firmaets egen leverandørkonto. AI-leverandøren fakturerer firmaet direkte.</p>
-    {error && <p role="alert">{error}</p>}
-    {status && <p role="status">{status}</p>}
-    {context && <form onSubmit={event => { event.preventDefault(); change('save'); }}>
-      <p>{context.provider ? `Koblet til ${providerName[context.provider]}.` : 'Ingen AI-leverandør er tilkoblet.'}</p>
-      <label>AI-leverandør
-        <select value={provider} onChange={event => { setProvider(event.target.value); setKey(''); }} disabled={busy}>
-          <option value="openai">OpenAI</option>
-          <option value="anthropic">Anthropic (Claude)</option>
-        </select>
-      </label>
-      <label>{context.provider ? 'Ny API-nøkkel' : 'Firmaets API-nøkkel'}
-        <input type="password" value={key} onChange={event => setKey(event.target.value)}
-          autoComplete="new-password" minLength={16} maxLength={300} required disabled={busy} />
-      </label>
-      <div className="company-ai-actions">
-        <button type="submit" disabled={busy || key.trim().length < 16}>{context.provider ? 'Oppdater tilkobling' : helpLabels.connect}</button>
-        {context.provider && <button type="button" className="secondary" disabled={busy} onClick={() => change('disconnect')}>Koble fra</button>}
-      </div>
-    </form>}
-    {context && <fieldset disabled={busy}>
-      <legend>{helpLabels.assign}</legend>
-      <p>Velg hvem som får bruke firmaets AI-konto. Kryss også av for deg selv hvis du vil bruke den.</p>
-      {eligible.map(user => <label className="company-ai-member" key={user.id}>
-        <input type="checkbox" checked={assigned.includes(user.id)}
-          onChange={event => assign(user.id, event.target.checked)} />
-        {user.name ? `${user.name} (${user.email})` : user.email}
-      </label>)}
-    </fieldset>}
+    <p>AI-leverandøren fakturerer firmaet direkte.</p>
+    {connectionError && <p role="alert">{connectionError}</p>}
+    {context && <>
+      <section className="company-ai-settings-section" aria-label="Firmaets AI-konto">
+        <h3>Firmaets AI-konto</h3>
+        <p><strong>{context.provider ? `Koblet til ${providers[context.provider]?.name}` : 'Ingen AI-konto er koblet til'}</strong></p>
+        {connectionNotice && <p role="status">{connectionNotice}</p>}
+        {(!context.provider || editConnection) && <>
+          <label>AI-leverandør
+            <select value={provider} onChange={event => { setProvider(event.target.value); setKey(''); }} disabled={Boolean(busy)}>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+            </select>
+          </label>
+          <div>
+            <a href={providers[provider].keys} target="_blank" rel="noopener noreferrer">
+              Åpne API-nøkler hos {providers[provider].name} (ny fane)
+            </a>
+            <p>Logg inn på firmaets konto hos leverandøren, velg <strong>{providers[provider].create}</strong> og lim inn nøkkelen her. API-forbruk går på firmaets konto hos leverandøren. Sjekk fakturering der før første bruk.</p>
+          </div>
+          <label>{context.provider ? 'Ny API-nøkkel' : 'Firmaets API-nøkkel'}
+            <input type={maskTextInput ? 'text' : 'password'} className="company-ai-key" value={key}
+              onChange={event => setKey(event.target.value)} autoComplete="off" autoCapitalize="none"
+              spellCheck={false} maxLength={300} disabled={Boolean(busy)} />
+          </label>
+        </>}
+        <div className="company-ai-actions">
+          {context.provider && !editConnection
+            ? <button type="button" className="secondary" disabled={Boolean(busy)} onClick={() => setEditConnection(true)}>{helpLabels.rotateAiKey}</button>
+            : <button type="button" disabled={Boolean(busy) || key.trim().length < 16} onClick={() => changeConnection('save')}>
+              {busy === 'connection' ? 'Lagrer …' : context.provider ? 'Oppdater tilkobling' : helpLabels.connect}
+            </button>}
+          {editConnection && <button type="button" className="secondary" disabled={Boolean(busy)}
+            onClick={() => { setEditConnection(false); setKey(''); setProvider(context.provider); }}>Avbryt nøkkelbytte</button>}
+          {context.provider && <button type="button" className="secondary" disabled={Boolean(busy)}
+            onClick={() => changeConnection('disconnect')}>Koble fra</button>}
+        </div>
+      </section>
+      <fieldset className="company-ai-settings-section" disabled={Boolean(busy) || !context.provider}>
+        <legend>{helpLabels.assign}</legend>
+        <p>Velg ansatte og trykk <strong>{helpLabels.saveAiAccess}</strong>. Du kan velge flere før du lagrer.</p>
+        <p>{assigned.size} med lagret tilgang{pending.length > 0 && ` · ${pending.length} ulagrede endringer`}</p>
+        <label>Søk etter bruker
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Navn eller e-post" />
+        </label>
+        {shown.length === 0 && <p>Ingen brukere i dette utvalget.</p>}
+        <div className="company-ai-members">{shown.map(user => <label className="company-ai-member" key={user.id}>
+          <input type="checkbox" checked={changes[user.id] ?? assigned.has(user.id)}
+            onChange={event => toggleUser(user.id, event.target.checked)} />
+          <span>{user.name ? `${user.name} (${user.email})` : user.email}{user.id === userId ? ' (deg)' : ''}</span>
+        </label>)}</div>
+        <button type="button" disabled={!pending.length || Boolean(busy)} onClick={saveAccess}>
+          {busy === 'access' ? 'Lagrer brukertilgang …' : helpLabels.saveAiAccess}
+        </button>
+        {accessNotice && <p role="status">{accessNotice}</p>}
+        {accessError && <p role="alert">{accessError}</p>}
+      </fieldset>
+    </>}
   </div>;
 }

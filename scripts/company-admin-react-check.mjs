@@ -18,6 +18,7 @@ try{
   window.calls=[];window.mail=[];window.deliveries={};window.scope='b';window.fail=false;window.mailFail=false;window.hold=false;window.waiters=[];window.actor='admin';window.system=true;
   window.users=[{id:'employee',email:'employee@example.invalid',name:'Ansattmedetveldiglangtvisningsnavnsommåbrytepåsmalskjerm',company_name:'Bademiljø Expo',company_role:'ansatt',is_primary:true,approved:true,deactivated:false,can_edit_role:true,core_access:{user_id:'employee',email:'employee@example.invalid',company_name:'Bademiljø Expo',company_scope_id:'b',approved:true,module_keys:['sales','store_offers'],company_store_offers_enabled:true}},
     {id:'shared',email:'shared@example.invalid',company_name:'Ringside Original',company_role:'ansatt',is_primary:false,approved:true,deactivated:false,can_edit_role:true,core_access:{user_id:'shared',email:'shared@example.invalid',company_name:'Ringside Original',company_scope_id:'a',approved:true,module_keys:['projects']}}];
+  window.aiGrants=[];window.aiRejectedUser='';
   window.invites=[];window.people={};window.inviteOptions={store_offers:true,kshms:true,hr:true,allowed_modules:['projects','sales','store_offers']};
   window.snapshot=()=>({invitation_management:true,company_id:window.scope,company_name:window.scope==='b'?'Bademiljø Expo':'Ringside AS',company_profile:{logoUrl:'/'+window.scope+'.png'},caller_id:window.actor,is_systemadmin:window.system,can_switch_company:window.system,invite_options:structuredClone(window.inviteOptions),caller_module_keys:['projects','sales','store_offers'],users:structuredClone(window.users),invites:structuredClone(window.invites).map(i=>({...i,fingerprint:'qa-'+i.id,...window.deliveries[i.id]}))});
   window.api=async(n,a={})=>{
@@ -31,6 +32,13 @@ try{
     if(window.fail)throw Error('Tilgangen er tilbakekalt');
     if(a.p_company_id&&a.p_company_id!==window.scope)throw Error('Arbeidsfirmaet er endret');
     return window.snapshot();
+   }
+   if(n==='company_ai_context')return {company_id:window.scope,user_id:window.actor,can_manage:true,provider:'openai',assigned_user_ids:[...window.aiGrants]};
+   if(n==='company_ai_set_user_access'){
+    if(a.p_company!==window.scope||a.p_user===window.aiRejectedUser)throw Error('AI assignment refused');
+    window.aiGrants=window.aiGrants.filter(id=>id!==a.p_user);
+    if(a.p_enabled)window.aiGrants.push(a.p_user);
+    return a.p_enabled;
    }
    if(n==='company_admin_set_role'){if(a.p_company_id!==window.scope)throw Error('Feil firma');window.users.find(u=>u.id===a.p_user_id).company_role=a.p_role;return window.snapshot();}
    if(n==='company_admin_set_status'){window.users.find(u=>u.id===a.p_user_id).deactivated=a.p_deactivated;return window.snapshot();}
@@ -52,12 +60,68 @@ try{
    if(n==='get_my_module_access')return {module_keys:['projects'],is_systemadmin:window.system,is_firmaadmin:true};
    throw Error('Unexpected API '+n);
   };
-  window.client={rpc:async(n,a)=>{try{return {data:await window.api(n,a)};}catch(e){return {error:{message:e.message}};}},functions:{invoke:async(n,a)=>{window.mail.push(a.body);return window.mailFail?{error:{message:'Transport utilgjengelig'}}:{data:{ok:true}};}}};
+  window.client={rpc(n,a){const response=window.api(n,a).then(data=>({data}),e=>({error:{message:e.message}}));return Object.assign(response,{abortSignal:()=>response});},functions:{invoke:async(n,a)=>{window.mail.push(a.body);return window.mailFail?{error:{message:'Transport utilgjengelig'}}:{data:{ok:true}};}}};
  });
  const closePanel=async()=>{const d=page.locator('dialog[open]');if(await d.count())await d.getByRole('button',{name:'Lukk panelet',exact:true}).click();};
  const openInvite=async()=>{await closePanel();await page.locator('.company-invite-disclosure>button').click();};
  const openUser=async index=>{await closePanel();await page.locator('.company-user-disclosure>button').nth(index).click();};
  await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.getByRole('dialog',{name:'Legg til ansatt i Bademiljø Expo',includeHidden:true}).waitFor({state:'attached'});
+ await page.setViewportSize({width:390,height:800});
+ await page.evaluate(()=>{
+  window.users.push({id:'admin',email:'admin@example.invalid',name:'Firmaadmin',company_name:'Bademiljø Expo',company_role:'firmaadmin',approved:true});
+  window.dispatchEvent(new Event('focus'));
+ });
+ await page.waitForFunction(()=>document.querySelectorAll('.company-user-disclosure').length===3);
+ const aiTrigger=page.getByRole('button',{name:'AI-integrasjon',exact:true});
+ await aiTrigger.click();
+ const aiPanel=page.locator('dialog[open]');
+ await aiPanel.getByText('Koblet til OpenAI',{exact:true}).waitFor();
+ await aiPanel.getByRole('button',{name:'Bytt API-nøkkel'}).click();
+ const keyInput=aiPanel.getByLabel('Ny API-nøkkel',{exact:true});
+ eq(await aiPanel.getByRole('link',{name:/Åpne API-nøkler hos OpenAI/}).getAttribute('href'),'https://platform.openai.com/api-keys','official OpenAI key page');
+ await aiPanel.getByLabel('AI-leverandør').selectOption('anthropic');
+ eq(await aiPanel.getByRole('link',{name:/Åpne API-nøkler hos Anthropic/}).getAttribute('href'),'https://platform.claude.com/keys/api-keys','official Claude key page');
+ await aiPanel.getByLabel('AI-leverandør').selectOption('openai');
+ await keyInput.fill('synthetic-key-value-used-in-qa');
+ eq(await keyInput.evaluate(el=>el.type==='text'&&el.closest('form')===null&&getComputedStyle(el).webkitTextSecurity==='disc'),true,'Chromium masks key without a password form');
+ const self=aiPanel.getByRole('checkbox',{name:/admin@example.invalid.*deg/});
+ const coworker=aiPanel.getByRole('checkbox',{name:/employee@example.invalid/});
+ await self.check();
+ await aiPanel.getByLabel('Søk etter bruker').fill('employee@');
+ eq(await aiPanel.getByRole('checkbox').count(),1,'AI member search filters by email');
+ await coworker.check();
+ await aiPanel.getByLabel('Søk etter bruker').fill('');
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('expo-proffdok-work-profile',{detail:{active_company_id:'b'}})));
+ await page.waitForFunction(()=>document.querySelector('dialog[open] input[type=checkbox]:enabled'));
+ eq(await self.isChecked(),true,'same company refresh retains open AI settings and self selection');
+ eq(await keyInput.inputValue(),'synthetic-key-value-used-in-qa','same company refresh retains key draft');
+ eq(await page.evaluate(()=>window.aiGrants),[],'selection stages access without writing');
+ await aiPanel.getByRole('button',{name:'Avbryt nøkkelbytte'}).click();
+ await page.evaluate(()=>{window.aiRejectedUser='employee';});
+ const save=aiPanel.getByRole('button',{name:'Lagre brukertilgang',exact:true});
+ await save.click();
+ await aiPanel.getByText('AI-tilgangen er lagret for 1 bruker.').waitFor();
+ await aiPanel.getByText(/Ubekreftede valg er beholdt/).waitFor();
+ eq(await page.evaluate(()=>window.aiGrants),['admin'],'partial failure keeps confirmed grant');
+ eq(await coworker.isChecked(),true,'partial failure retains unconfirmed selection');
+ await page.evaluate(()=>{window.aiRejectedUser='';});
+ await save.click();
+ await aiPanel.getByText('2 med lagret tilgang',{exact:true}).waitFor();
+ eq(await page.evaluate(()=>window.aiGrants),['admin','employee'],'retry completes remaining grant');
+ eq(await page.evaluate(()=>window.mail.length),0,'access changes never submit an API key');
+ await self.uncheck();
+ await page.evaluate(()=>{
+  window.scope='a';window.users.pop();
+  window.dispatchEvent(new CustomEvent('expo-proffdok-work-profile',{detail:{active_company_id:'a'}}));
+ });
+ await aiPanel.waitFor({state:'detached'});
+ await page.getByRole('dialog',{name:'Legg til ansatt i Ringside AS',includeHidden:true}).waitFor({state:'attached'});
+ eq(await page.evaluate(()=>window.aiGrants),['admin','employee'],'company switch closes AI settings without writing staged changes');
+ await page.evaluate(()=>{
+  window.scope='b';
+  window.dispatchEvent(new CustomEvent('expo-proffdok-work-profile',{detail:{active_company_id:'b'}}));
+ });
+ await page.getByRole('dialog',{name:'Legg til ansatt i Bademiljø Expo',includeHidden:true}).waitFor({state:'attached'});
  const directorySearch=page.locator('.company-admin-directory input[type=search]');
  for(const width of [320,390,768,1363,1920]){
   await page.setViewportSize({width,height:950});

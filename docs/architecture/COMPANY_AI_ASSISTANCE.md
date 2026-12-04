@@ -4,7 +4,7 @@
 
 1. Opprett en API-nøkkel i firmaets egen OpenAI- eller Anthropic-konto med fakturering og tilgang til modellen nedenfor. Et vanlig ChatGPT- eller Claude-abonnement dekker ikke API-forbruket.
 2. Velg firma i ProffDok og åpne **Firma → AI-integrasjon** som firmaadmin. Velg leverandør, legg inn nøkkelen og velg **Koble til AI**.
-3. Kryss av under **Hvem kan bruke AI?** for hver ansatt som skal kunne bruke firmakontoen. Firmaadmin krysser også av for seg selv ved behov.
+3. Kryss av under **Hvem kan bruke AI?** for hver ansatt som skal kunne bruke firmakontoen, og velg **Lagre brukertilgang**. Firmaadmin krysser også av for seg selv ved behov. Ved oppsett eller nøkkelbytte har panelet direkte lenke til leverandørens nøkkelside.
 4. Gå til en arbeidsflate, åpne **Hjelp → Spør AI** og beskriv oppgaven. Eksempler er «Hvordan går jeg fra befaring til et tilbud?» og «Hvordan setter jeg opp en sjekkliste?».
 5. Bytt nøkkel ved å lagre en ny. **Koble fra** fjerner den lagrede nøkkelen og avslutter tilgangen for firmaet.
 

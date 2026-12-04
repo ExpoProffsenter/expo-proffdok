@@ -60,3 +60,5 @@ Boligprosjekter A–Å ligger under Boligprosjekter med 91 kapittelmarkører, un
 Finn bolig V3 (1:52, åtte kapitler), Masseplan V3 (1:30, fem kapitler) og A–Å V13 (17:16, 91 kapitler) bruker stor peker og tydelig klikkpuls, uten flytende markeringsrammer. Alle viser faktiske Sandbox-skjermer, med tekst uten lyd. Tidligere filer beholdes for tilbakeføring. Tilgang, avspiller og retur er uendret.
 
 A–Å følger Lindeparken fra oppsett via beboervalg, butikk, fremdrift, ordre, kontroller og UE. En tydelig overgang til eksisterende PILOT viser leveransehistorikk, overtakelse med restpunkter og sluttpakke. Filmen er en veiledning; den attesterer ikke alle negative sperrer eller alle firmaroller. Opptakene er fra flere dokumenterte kandidater; sourceCommit er integrasjonsgrunnlag. UI-rettelsene i PR342 må følge før produksjonssetting. Se `docs/qa/BOLIG_VIDEO_PROGRESS_20261114.md`.
+
+Firmaets AI-oppsett bruker felles arbeidssteg fra `product-help.mjs`. Etter at firmaadmin har valgt ansatte under **Hvem kan bruke AI?**, lagres endringene samlet med **Lagre brukertilgang**.
