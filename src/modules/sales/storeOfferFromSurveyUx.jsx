@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 // Expo ProffDok – FASE 41B.5B / 41B.5C
 // Lar en eksisterende Befaring fortsette som Våtromstilbud eller Butikktilbud.
 // Samme salgssak beholdes; kunde, befaring, bilder og historikk flyttes ikke til ny sak.
@@ -208,6 +209,7 @@ function OfferTypePicker({ onWetroom, onClose }) {
         <h2 id="survey-offer-type-title" style={{ margin: "0 0 7px" }}>
           Opprett tilbud fra befaring
         </h2>
+        <WorkspacePopupHelp workspace="sales" label="Opprett tilbud fra befaring" />
         <p style={{ margin: "0 0 16px", color: "#52616b", lineHeight: 1.45 }}>
           Samme kunde, befaring, bilder og notater beholdes. Velg hvilken tilbudstype saken skal fortsette som.
         </p>

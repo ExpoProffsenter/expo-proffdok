@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React,{useEffect,useRef,useState} from 'react';
 import {Network,Plus,Download,Search,ChevronDown,ChevronRight,UsersRound,GraduationCap,UserRound,Building2,BriefcaseBusiness,GitBranch,X,Pencil,RefreshCw,Save,Trash2,Eye,CheckCircle2} from 'lucide-react';
 import {kshmsRpc} from '../kshms/kshmsAccess.js';
@@ -149,6 +150,7 @@ export function OrganizationEditor({context,groupId=null,onDirtyChange=()=>{}}) 
   </>}
   {modal&&data&&<dialog ref={dialog} className="org-dialog" onCancel={event=>{event.preventDefault();if(!busy)setModal(null);}}><form onSubmit={event=>{event.preventDefault();if(modal==='remove')removeBranch();else if(modal==='unit'&&admin)applyUnit();else save(modal==='unit'?'unit':'place');}}>
    <div className="org-dialog-title"><div><small>{modal==='remove'?'Slett fra kartet':modal==='unit'?'Bygg organisasjonen':'Medarbeiderens plass'}</small><h3>{modal==='remove'?`Slett ${draft.name}?`:modal==='unit'?draft.id?'Rediger avdeling':'Ny avdeling':selected?.name}</h3></div><button type="button" className="secondary" aria-label="Lukk kartredigering" disabled={busy} onClick={()=>setModal(null)}><X size={19} aria-hidden="true"/></button></div>
+   {modal!=='remove'&&<WorkspacePopupHelp label="Organisasjonskart" />}
    <fieldset disabled={busy||modal==='person'&&!canPlace}>
     {modal==='remove'?<div className="org-delete-review"><p>Dette fjerner avdelingen og dens underavdelinger fra kartet. Berørte medarbeidere flyttes til <strong>Ikke plassert</strong>. Stillinger, nærmeste leder og HR beholdes.</p><p><strong>{orgSubtree(layout.units,draft.id).size} kort</strong> og <strong>{data.people.filter(p=>orgSubtree(layout.units,draft.id).has(p.unit_id)).length} medarbeidere</strong> berøres. Slettingen skjer først når du trykker Lagre kart.</p></div>:modal==='unit'?<><Input label="Avdelingsnavn"><input required autoFocus minLength={2} maxLength={80} placeholder="For eksempel Service eller Butikk" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></Input>
      <Input label="Plasser under"><select disabled={!admin&&Boolean(draft.id)} value={draft.parent_id} onChange={e=>setDraft({...draft,parent_id:e.target.value})}>{admin&&<option value="">Direkte under firmaet</option>}{shown.units.filter(u=>!orgSubtree(shown.units,draft.id).has(u.id)&&(admin||u.editable)).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></Input>

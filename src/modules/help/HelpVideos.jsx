@@ -10,7 +10,7 @@ function VideoPlayer({guide,onClose}){
  useEffect(()=>{const node=dialog.current;node.showModal();return()=>{if(node.open)node.close();};},[]);
  useEffect(()=>{const node=video.current;return()=>{node?.pause();node?.removeAttribute('src');node?.load();};},[attempt]);
  const retry=()=>{setReady(false);setFailed(false);setAttempt(value=>value+1);};
- return <WorkspacePanel dialogRef={dialog} title={guide.title} subtitle={`${guide.module.toLocaleUpperCase('nb-NO')} / VIDEOVEILEDNING`} className="help-video-player" wide closeLabel="Lukk video" onCancel={event=>event.stopPropagation()} onClose={event=>{event.stopPropagation();onClose();}} footer={<button type="button" onClick={()=>dialog.current.close()}>Tilbake til veiledningen</button>}>
+ return <WorkspacePanel help={false} dialogRef={dialog} title={guide.title} subtitle={`${guide.module.toLocaleUpperCase('nb-NO')} / VIDEOVEILEDNING`} className="help-video-player" wide closeLabel="Lukk video" onCancel={event=>event.stopPropagation()} onClose={event=>{event.stopPropagation();onClose();}} footer={<button type="button" onClick={()=>dialog.current.close()}>Tilbake til veiledningen</button>}>
   <p>{guide.description}</p>
   <video key={attempt} ref={video} src={guide.src} controls playsInline preload="metadata" aria-label={guide.title} onLoadedMetadata={()=>setReady(true)} onError={()=>{setFailed(true);setReady(false);}}>
    <track kind="chapters" src={guide.track} srcLang="nb" label="Kapitler" default/>
@@ -37,7 +37,7 @@ export function HelpVideoLibrary({guides,query='',onQueryChange}){
  const matches=searchVideoGuides(guides,query).filter(guide=>module==='all'||guide.module===module);
  if(!guides.length)return null;
  return <section className="help-video-library" aria-label="Videoveiledninger"><div><Film size={22} aria-hidden="true"/><span><strong>Se hvordan du gjør det</strong><small>Korte filmer med tekst, klikk og kapitler.</small></span><button type="button" className="help-video-open" aria-haspopup="dialog" onClick={()=>dialog.current.showModal()}>Vis videoer ({matches.length})</button></div>
-  <WorkspacePanel dialogRef={dialog} title="Videoveiledninger" subtitle="HJELP / VIDEOER" className="help-video-index" closeLabel="Lukk videooversikten">
+  <WorkspacePanel help={false} dialogRef={dialog} title="Videoveiledninger" subtitle="HJELP / VIDEOER" className="help-video-index" closeLabel="Lukk videooversikten">
    <p>Velg oppgaven du trenger hjelp til. Filmene viser eksempler. Du kan alltid bruke teksthjelpen i stedet.</p>
    <label className="help-video-search">Søk i videoene<input type="search" value={query} onChange={event=>onQueryChange(event.target.value)} placeholder="For eksempel planer eller prøvesamtale"/></label>
    <label className="help-video-search">Område<select value={module} onChange={event=>setModule(event.target.value)}><option value="all">Alle områder</option>{modules.map(name=><option key={name} value={name}>{name}</option>)}</select></label>

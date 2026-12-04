@@ -15,7 +15,7 @@ export default function BoligGuidePanel({open,title,onClose,children,returnLabel
     }
   },[open]);
   useEffect(()=>{const node=dialog.current;return()=>{if(node?.open)node.close?.();};},[]);
-  return <WorkspacePanel dialogRef={dialog} title={title} subtitle="HJELP / BOLIGPROSJEKTER"
+  return <WorkspacePanel help={false} dialogRef={dialog} title={title} subtitle="HJELP / BOLIGPROSJEKTER"
     className="bolig-guidance-panel" closeLabel={`Lukk ${title.toLocaleLowerCase('nb')}`}
     onCancel={event=>event.stopPropagation()}
     onClose={event=>{event.stopPropagation();if(event.target===event.currentTarget)onClose();}}

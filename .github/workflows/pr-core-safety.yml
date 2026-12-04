@@ -249,6 +249,7 @@ jobs:
         node scripts/project-step-save-check.mjs
         node scripts/project-workspace-browser-check.mjs
         node scripts/project-mobile-header-browser-check.mjs
+        node scripts/workspace-popup-ai-browser-check.mjs
         node scripts/project-customer-fields-browser-check.mjs
         node scripts/project-participants-workspace-react-check.mjs
         node scripts/project-checklist-resume-react-check.mjs

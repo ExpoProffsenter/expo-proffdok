@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../../help/WorkspacePopupHelp.jsx";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Eye, Maximize2 } from "lucide-react";
 import SalesCustomerView from "./SalesCustomerView.jsx";
@@ -58,6 +59,7 @@ export default function SalesCaseCustomerPreview({ request, companyProfile = {},
         <button type="button" className="sales-secondary-button sales-case-preview-close" onClick={() => setExpanded(false)}><ArrowLeft size={18} />Tilbake til arbeidet</button>
       </div>
       <div className="sales-case-preview-paper">
+        {expanded && <WorkspacePopupHelp workspace="sales" label="Kundens tilbud" />}
         <p className="sales-case-preview-safety">Skrivebeskyttet visning. Ingen publisering, utsending eller nye kundevalg.</p>
         {preview.kind === "empty" ? <>
           <p role={error ? "alert" : loading ? "status" : undefined}>{error || (loading ? "Henter den lagrede kundeversjonen …" : preview.message)}</p>
