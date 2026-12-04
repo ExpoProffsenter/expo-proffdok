@@ -122,7 +122,7 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
         <DraftFields values={result.draft} fields={spec.fields} />
         {rows && <ol>{rows.map((row, index) => <li key={index}><DraftFields values={row} fields={spec.rows[1]} /></li>)}</ol>}
         <p>Teksten i feltene over erstatter tilsvarende tekst i kladden.{rows && ' Nye punkter legges til innenfor skjemaets grense.'}</p>
-        {spec.instruction && <p>Se gjennom forslaget på arbeidsstedet. Fyll ut vurderinger, kontrollsvar og bekreftelser selv.</p>}
+        {spec.rows && spec.instruction && <p>Se gjennom forslaget på arbeidsstedet. Fyll ut vurderinger, kontrollsvar og bekreftelser selv.</p>}
         <button type="button" disabled={disabled || busy || result.base !== draft} onClick={() => run('check_workflow')}>OK, utfør</button>
         {result.base !== draft && <p role="status">Kladden er endret. Lag forslaget på nytt.</p>}
       </div>}

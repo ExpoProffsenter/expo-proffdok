@@ -9,6 +9,8 @@ import { identityText } from './kshmsPersonal.mjs';
 import { formatDeviationDate, formatDeviationDateTime } from '../deviations/deviationDates.mjs';
 import { DeviationEditorSurface } from '../deviations/DeviationDialog.jsx';
 import KshmsRuhPdfButton from './KshmsRuhPdfButton.jsx';
+import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
+import { aiDraftWorkflows, approvedFields } from '../../../supabase/functions/_shared/company-ai-workflows.mjs';
 import { DEVIATION_CATEGORY,DEVIATION_STATUS,DEVIATION_CHANGE_EVENT,DEVIATION_CLOSURE_REQUIREMENTS,deviationClosureIssues,deviationForm,validateDeviation,saveDeviation,publishDeviationChange,storeDeviationDraft,readDeviationDraft,deviationDraftKey,deviationFileType } from './kshmsDeviations.mjs';
 
 const when=formatDeviationDateTime;
@@ -43,6 +45,9 @@ export default function KshmsDeviations({context,request,projectId=null,ruhOnly=
  const members=overview?.members||[],row=detail?.case;
  const intakeAdmin=members.find(member=>member.firmaadmin);
  const editable=Boolean(form&&!readOnly&&(!projectId||Boolean(overview))&&!overview?.project?.locked&&(!row||row.status!=='closed'&&(context.manage||row.responsible_id===userId)));
+ const aiWorkflow=row?'deviation_follow_up':'deviation_intake';
+ const aiScope=JSON.stringify([row?.id||requestId,revision,projectId,source?.project_id]);
+ const canSuggest=editable&&!conflict&&(Boolean(row)||!source||source.source_kind==='company');
  const canClose=Boolean(editable&&row?.status!=='closed'&&row?.responsible_id===userId);
  const filterKey=JSON.stringify([companyId,userId,projectId,view,inspection,status,query,filterProject,from,to]);
  const [confirmedFilter,setConfirmedFilter]=useState(null);
@@ -74,7 +79,8 @@ export default function KshmsDeviations({context,request,projectId=null,ruhOnly=
   if(storeDeviationDraft(window.localStorage,userId,companyId,draft,projectId))setCached({...draft,userId,companyId});
   else setError('Denne enheten kunne ikke sikre kladden. Behold siden åpen til avviket er lagret.');
  };
- const change=(key,value)=>{const next={...form,[key]:value};setForm(next);setDirty(true);setControlled(false);keepDraft(next);};
+ const updateForm=next=>{setForm(next);setDirty(true);setControlled(false);keepDraft(next);};
+ const change=(key,value)=>updateForm({...form,[key]:value});
  const selectProject=id=>{const nextSource={...source,project_id:id,source_kind:'company'};setSource(nextSource);setDirty(true);keepDraft(form,nextSource);};
  const leaveEditor=()=>!locked.current&&(!dirty||window.confirm('Bytte avvik? Den ulagrede kladden er beholdt på denne enheten.'))&&(!pendingUpload.current||window.confirm('Vedlegget er ikke ferdig lagret. Bytte sak? Du kan velge filen på nytt senere.'));
  const installDetail=result=>{
@@ -217,6 +223,9 @@ export default function KshmsDeviations({context,request,projectId=null,ruhOnly=
    {row?.category==='ruh'&&<KshmsRuhPdfButton row={row} companyId={companyId} userId={userId} projectId={projectId} active={active} disabled={dirty||busy||caseLoading||pendingFile}/>}
    {source&&source.source_kind!=='company'&&<p>Dette kobler det lagrede {source.source_kind==='checklist'?'sjekkpunktavviket':'prosjektavviket'} til KS/HMS. Etter lagring styres lukkingen her.</p>}
    {row&&!editable?<Snapshot row={row}/>:<form noValidate={isRuh} onSubmit={e=>{e.preventDefault();save('save');}}>
+    {canSuggest&&<CompanyAiWorkflowDraft key={aiScope} companyId={companyId} userId={userId}
+      workflow={aiWorkflow} draft={form} disabled={busy||caseLoading}
+      onApply={proposal=>updateForm({...form,...approvedFields(proposal,aiDraftWorkflows[aiWorkflow].fields)})}/>}
     <fieldset disabled={busy||caseLoading||!editable} className="ks-case-fields"><legend>Hendelse og ansvar</legend>
      {isRuh&&registrationIssues.length>0&&<div className="ks-closure-missing" role="alert" tabIndex={-1} ref={registrationSummary}><strong>Dette mangler før du kan registrere RUH</strong><ul>{registrationIssues.map(item=><li key={item.key}><button type="button" className="secondary" onClick={()=>registrationFields.current[item.key]?.focus()}>{item.label}</button></li>)}</ul></div>}
      {(isRuh||!row)&&<ProjectChoice choices={choices} projectId={row?.project_id||source?.project_id||null} projectName={overview?.project?.name} fixed={Boolean(row||projectId||source&&source.source_kind!=='company')} onSelect={selectProject} companyOption={isRuh?undefined:'Firmaavvik'}/>}

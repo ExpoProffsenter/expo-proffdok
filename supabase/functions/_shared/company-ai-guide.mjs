@@ -80,7 +80,7 @@ export async function getHelpAccess(user, companyId, userId) {
 export function getProductGuide({ workspace, question, previousQuestions = '', access, openOfferDraft }) {
   if (workspace === assistedOrderHelp.workspace) {
     return {
-      veiledning: [{ title: assistedOrderHelp.label, steps: assistedOrderHelp.steps }],
+      veiledning: [{ title: assistedOrderHelp.label, steps: [assistedOrderHelp.entry, ...assistedOrderHelp.steps] }],
       handlinger: [],
     };
   }

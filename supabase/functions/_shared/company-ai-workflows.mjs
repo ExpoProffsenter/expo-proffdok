@@ -51,6 +51,20 @@ export const aiDraftWorkflows = {
     rows: ['points', { title: ['Sjekkpunkt', 600], guidance: ['Hjelpetekst', 2000] }, 100],
     instruction: 'Formuler hva som skal kontrolleres. Skriv åpne kontrollpunkter uten svar, status eller påstander om funn.',
   },
+  deviation_intake: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context'],
+    label: 'Ny avviksmelding / RUH',
+    fields: { title: ['Kort tittel', 200], event: ['Hva skjedde / hva er feil?', 4000] },
+    instruction: 'Formuler en tittel og en nøktern beskrivelse basert på fakta brukeren oppgir. Ikke legg til tidspunkt, årsaker, skader, navn eller utførte tiltak. Utelat hendelsen hvis brukeren bare ber om et eksempel uten å beskrive hva som skjedde.',
+  },
+  deviation_follow_up: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context'],
+    label: 'Videre oppfølging av avvik / RUH',
+    fields: { follow_up: ['Videre oppfølging', 4000] },
+    instruction: 'Skriv neste steg som forslag for fremtidig oppfølging. Ikke velg ansvarlig eller frist og ikke påstå at tiltak er utført, kontrollert eller at saken kan lukkes.',
+  },
   hr_template: {
     workspace: 'hr',
     permission: ['get_hr_context', 'administer'],
