@@ -38,6 +38,7 @@ try {
     import AssistantDraft from '${root}/src/modules/ai/CompanyAiWorkflowDraft.jsx';
     import OfferAiTarget from '${root}/src/modules/ai/OfferAiTarget.jsx';
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
+    import Builder from '${root}/src/modules/bolig/BoligProjectBuilder.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     window.calls = [];
@@ -68,6 +69,8 @@ try {
         <button type="button" onClick={() => setKind('structured')}>Åpne HMS-rutine</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
         <button type="button" onClick={() => setKind('offer')}>Åpne tilbudskladd</button>
+        <Builder context={{user_id:'qa',company_id:'firm-a',company_name:'Eksempelfirma',role:'manager'}}
+          busy={false} onCreate={async () => { window.saves++; }} />
         {kind==='offer' && <>
           <button type="button" onClick={() => setOfferKey(offerKey+1)}>Bytt tilbudskladd</button>
           <OfferAiTarget key={offerKey} companyId="firm-a" userId="qa" onApply={proposal=>setOfferRows(proposal.lines)}/>
@@ -231,11 +234,54 @@ try {
   await page.getByRole('button', { name: 'Bytt tilbudskladd' }).click();
   await page.getByRole('button', { name: 'Spør AI' }).click();
   assert.equal(await offerPanel.getByText('Skal leveransen omfatte elektriker?', { exact: true }).count(), 0);
+  await page.goto(url);
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button', { name: 'Bygg nytt prosjekt', exact: true }).click();
+  const builder = page.getByRole('dialog', { name: 'Bygg nytt prosjekt' });
+  await builder.locator('summary').getByText('Hjelp', { exact: true }).click();
+  await builder.getByRole('button', { name: 'Spør AI' }).click();
+  const builderAi = builder.getByRole('dialog', {name:'Spør AI'});
+  const builderName = builder.getByLabel('Prosjektnavn', {exact:true});
+  await builderAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' })
+    .fill('Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg og 3 etasjer per oppgang.');
+  await builderAi.getByRole('button', {name:'Send spørsmål'}).click();
+  const applyLayout = builderAi.getByRole('button', { name:'OK, utfør', exact:true });
+  assert.equal(await applyLayout.isEnabled(), false, 'Missing units per floor must be supplied');
+  assert.equal(await builderName.inputValue(), '');
+  await builderAi.getByRole('spinbutton', { name:/Boliger per etasje/ }).fill('2');
+  await builderAi.getByText(/24 boliger til sammen/).waitFor();
+  await page.evaluate(() => { window.aiAllowed = false; });
+  await applyLayout.click();
+  await builderAi.getByText('KI-tilgangen eller firmaet er endret.', {exact:true}).waitFor();
+  await page.evaluate(() => { window.aiAllowed = true; });
+  await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
+  await builderName.fill('Manuelt navn');
+  await builder.getByRole('button', {name:'Spør AI'}).click();
+  await applyLayout.click();
+  await builderAi.getByText(/Prosjektkladden er endret/).waitFor();
+  assert.equal(await builderName.inputValue(), 'Manuelt navn');
+  await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
+  await builderName.fill('');
+  await builder.getByRole('button', {name:'Spør AI'}).click();
+  await builderAi.getByRole('textbox', { name:'Still et oppfølgingsspørsmål' })
+    .fill('Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg, 3 etasjer per oppgang og 2 boliger per etasje.');
+  await builderAi.getByRole('button', {name:'Send spørsmål'}).click();
+  await applyLayout.last().click();
+  await builderAi.getByText(/Oppsettet ligger i prosjektkladden/).waitFor();
+  await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
+  assert.equal(await builderName.inputValue(), 'Solgløtt');
+  await builder.getByRole('button', {name:'Neste',exact:true}).click();
+  assert.equal(await builder.getByLabel('Antall bygg',{exact:true}).inputValue(), '2');
+  await builder.getByRole('button', {name:'Neste',exact:true}).click();
+  await builder.getByRole('button', {name:'Neste',exact:true}).click();
+  await builder.getByRole('button', {name:'Opprett prosjektforside',exact:true}).waitFor();
+  await builder.getByText('2 bygg · 24 boliger', {exact:true}).waitFor();
+  assert.equal(await page.evaluate(() => window.saves), 0, 'Confirmation only fills the local draft');
   await page.goto(url + '?uten-tilgang');
   await page.getByRole('button', { name: 'Åpne prosjektpanel' }).click();
   const noScope = page.getByRole('dialog', { name: 'Prosjektverktøy' });
   assert.equal(await noScope.locator('summary').count(), 0);
-  console.log('Workspace popup AI: mobile, desktop, draft, Escape, scoped follow-up, access and shop flow passed.');
+  console.log('Workspace popup AI: mobile, desktop, draft, Escape, scoped follow-up, access, shop and new housing draft passed.');
 } finally {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
