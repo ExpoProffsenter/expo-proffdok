@@ -160,7 +160,7 @@ import {
 import { createAcceptanceProofPdf } from "./services/salesAcceptancePdf.js";
 import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
 import OfferAiDraft from "../ai/OfferAiDraft.jsx";
-import OfferAiTemplate from "../ai/OfferAiTemplate.jsx";
+import OfferAiTarget from "../ai/OfferAiTarget.jsx";
 import {
   buildCustomerOfferLink,
   publishSalesOfferAndBuildLink,
@@ -3539,14 +3539,13 @@ export default function SalesModule({
   if (mode === "offer-builder" && selectedRequest) {
     return (
       <SalesCaseWorkspace request={selectedRequest} companyProfile={companyProfile} tools={caseWorkspaceTools("offer-builder")}>
+      {integrationMode === "app" && salesCompanyId && authUser?.id
+        && offerFormReady && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
+        && ["Forespørsel", "Befaring", "Tilbud"].includes(selectedRequest.status) &&
+        <OfferAiTarget key={caseHandlerRequestScopeRef.current.key}
+          companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>}
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
-        offerAiTemplate={integrationMode === "app" && salesCompanyId && authUser?.id
-          && offerFormReady && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
-          && ["Forespørsel", "Befaring", "Tilbud"].includes(selectedRequest.status)
-          ? <OfferAiTemplate key={caseHandlerRequestScopeRef.current.key}
-              companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>
-          : null}
         offerAiDraft={integrationMode === "app" && salesCompanyId && authUser?.id
           && offerFormReady && !selectedRequest.__summaryOnly
           && !isStoreOfferRequest(selectedRequest) && ["Befaring", "Tilbud"].includes(selectedRequest.status)

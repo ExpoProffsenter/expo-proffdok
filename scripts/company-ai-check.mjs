@@ -152,6 +152,7 @@ const templatePayload = {
 };
 const documentBody = {
   action: 'draft_offer_template',
+  question: 'Lag en mal der service er et tilvalg.',
   documentText: 'Cordel. Tilbud på varmepumpe med montasje. Tilvalg årlig service. Elektriker kommer i tillegg.',
 };
 for (const provider of ['openai', 'anthropic']) {
@@ -165,11 +166,13 @@ for (const provider of ['openai', 'anthropic']) {
   assert.equal(imported.providerCalls.length, 1);
   const sent = imported.providerCalls[0].body;
   assert(JSON.stringify(sent).includes(documentBody.documentText));
+  assert(JSON.stringify(sent).includes(documentBody.question));
   assert(!JSON.stringify(sent).includes(company));
 }
 for (const [extra, status] of [
   [{ contexts: [defaultContext] }, 403],
   [{ contexts: [drafter], body: { documentText: 'x'.repeat(18001) } }, 400],
+  [{ contexts: [drafter], body: { question: '' } }, 400],
 ]) {
   const denied = await call({ ...extra, body: { ...documentBody, ...extra.body } });
   assert.equal(denied.status, status);

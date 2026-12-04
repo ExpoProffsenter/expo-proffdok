@@ -111,7 +111,7 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     if (templating && (documentText.length < 40 || documentText.length > templateTextLimit)) {
       return reply({ error: 'Kontroller at dokumentteksten er mellom 40 og 18 000 tegn.' }, 400);
     }
-    if (!setting && !templating && action !== 'check_offer_draft' && (!question || question.length > 1000)) {
+    if (!setting && action !== 'check_offer_draft' && (!question || question.length > 1000)) {
       return reply({ error: 'Skriv et spørsmål på opptil 1000 tegn.' }, 400);
     }
     let source;
@@ -141,7 +141,7 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     }
     let answer;
     try {
-      answer = await askProvider(fetcher, data.provider, data.key, drafting || templating ? 'sales' : workspace, templating ? 'Lag malutkast fra dokumentet.' : question, source?.inspection, templating ? documentText : '');
+      answer = await askProvider(fetcher, data.provider, data.key, drafting || templating ? 'sales' : workspace, question, source?.inspection, templating ? documentText : '');
       if (templating) answer = parseOfferTemplate(answer);
     } catch {
       return reply({ error: 'AI-leverandøren kunne ikke svare. Firmaadmin kan kontrollere nøkkel, modelltilgang og forbruk.' }, 502);

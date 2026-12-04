@@ -1,8 +1,8 @@
 {
   "version": 1,
   "title": "Firmaets AI-hjelp fra felles Hjelp",
-  "change": "Miljømål BEGGE. Firmaadmin kobler firmaets leverandørkonto og tildeler AI individuelt i aktivt firma. Veiledning i Hjelp og kladd av tilbudsinnledning fra lagret befaring. Serveren kontrollerer tildeling og brukerens salgstilgang. Godkjent tekst går inn i ordinær editor og kladdlagring. Tilbudsbyggeren kan lese Cordel-PDF lokalt og la brukeren sende gjennomgått tekst til firmaets AI for forslag til en gjenbrukbar tilbudsmal.",
-  "verification": "Bygg og kritiske kontroller dekker fast leverandørvalg, nøkkelbruk, tilgang, dagsgrense, firmabytte og leverandørfeil med syntetiske data. Database og Edge Function kontrolleres i Sandbox før produksjonsgodkjenning. En betalt leverandørtest krever testfirmaets egen nøkkel. Tester dekker strukturert PDF-tekst på begge leverandørgrener, tilgang, format og kontroll av utdata.",
+  "change": "Miljømål BEGGE. Firmaadmin kobler firmaets leverandørkonto og tildeler AI individuelt i aktivt firma. Veiledning i Hjelp og kladd av tilbudsinnledning fra lagret befaring. Serveren kontrollerer tildeling og brukerens salgstilgang. Godkjent tekst går inn i ordinær editor og kladdlagring. Tilbudsbyggeren kan lese Cordel-PDF lokalt og la brukeren sende gjennomgått tekst til firmaets AI for forslag til en gjenbrukbar tilbudsmal. Brukeren legger ved dokumentet og ber om hjelp fra den felles AI-samtalen. En godkjent handling kan bare føres tilbake til samme åpne tilbud.",
+  "verification": "Bygg og kritiske kontroller dekker fast leverandørvalg, nøkkelbruk, tilgang, dagsgrense, firmabytte og leverandørfeil med syntetiske data. Database og Edge Function kontrolleres i Sandbox før produksjonsgodkjenning. En betalt leverandørtest krever testfirmaets egen nøkkel. Tester dekker strukturert PDF-tekst på begge leverandørgrener, tilgang, format og kontroll av utdata. Felles Hjelp testes med PDF og vanlig spørsmål, eksplisitt godkjenning og saksbytte.",
   "documentation": {
     "help": {
       "required": true,

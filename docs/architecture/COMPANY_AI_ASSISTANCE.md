@@ -12,7 +12,7 @@ AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befa
 
 ## Malutkast fra Cordel
 
-I **Generelt tilbud** eller ordinær tilbudsbygger velger du **Lag malutkast fra Cordel-PDF**. ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger, og velg **Lag forslag til tilbudsmal** når teksten er klar. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal**. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør.
+Åpne tilbudet, velg **Hjelp → Spør AI**, legg ved PDF og skriv hva du vil ha hjelp med, for eksempel «Bruk dette tilbudet som grunnlag for en gjenbrukbar varmepumpemal». ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger før du velger **Send spørsmål**. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal** i tilbudsbyggeren. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør. Assistenten kan legge forslaget inn i det samme tilbudet som var åpent da vedlegget ble valgt.
 
 ## Data, tilgang og kostnad
 

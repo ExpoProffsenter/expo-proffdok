@@ -83,7 +83,6 @@ export default function SalesOfferBuilder({
   selectedRequest,
   offerForm,
   offerAiDraft,
-  offerAiTemplate,
   offerDraftSaveStatus,
   offerTemplateSaveBusy = false,
   offerTemplates = [],
@@ -384,7 +383,6 @@ export default function SalesOfferBuilder({
             </div>
 
             <div className="sales-form-grid">
-              {offerAiTemplate && <div className="sales-field sales-field-full">{offerAiTemplate}</div>}
               {offerAiDraft && <div className="sales-field sales-field-full">{offerAiDraft}</div>}
               {hasInspectionContext(selectedRequest) ? (
                 <div className="sales-field sales-field-full">
