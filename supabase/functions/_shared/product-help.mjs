@@ -1,0 +1,99 @@
+// Product metadata shared by app controls, the manual and the assistant.
+// Keep customer information and internal implementation details out of this module.
+export const helpLabels = Object.freeze({
+  ask: 'Spør AI',
+  attach: 'Legg ved PDF',
+  applyOffer: 'Legg i tilbudskladden',
+  saveTemplate: 'Lagre som mal',
+  integration: 'AI-integrasjon',
+  connect: 'Koble til AI',
+  assign: 'Hvem kan bruke AI?',
+  newChecklist: 'Ny sjekkliste',
+  publishChecklist: 'Lagre og publiser',
+});
+
+const labels = helpLabels;
+
+export const offerHelpStates = Object.freeze({
+  import: Object.freeze(['Forespørsel', 'Befaring', 'Tilbud']),
+  inspection: Object.freeze(['Befaring', 'Tilbud']),
+});
+
+export const stocktakeIntro = [
+  'Velg Varetelling i Prissøk for å åpne tellingen direkte. Velg hylle før søk eller skanning. Opprett én telling for lageret. Firmaets tellere kan åpne samme telling på sine enheter.',
+  'Skann strekkoden, eller søk på varenummer eller navn. Velg riktig leverandør. Uten treff kan du legge inn varenummer, leverandør og beskrivelse manuelt.',
+];
+
+export const sharedHelpTopics = [
+  { key: 'start', title: 'Startside og prosjekt', area: ['prosjekt', 'prosjektliste'], access: 'all',
+    terms: ['startside', 'prosjektliste', 'åpne prosjekt', 'mine planer'],
+    steps: ['Åpne et prosjekt fra prosjektlisten. I et åpent prosjekt samler Prosjektmeny fanene under Oppstart, Gjennomføring og Overlevering og garanti.', 'På Min side → Mine planer finner du både Fra ProffDok-prosjekter og Andre fremdriftsplaner. Åpne en plan for å se dine oppgaver.'] },
+  { key: 'sales', title: 'Befaring og tilbud', area: ['sales', 'tilbud'], access: 'sales',
+    terms: ['befaring', 'tilbud', 'cordel', 'varmepumpe', 'tilbudsmal', 'opsjon', 'pris'],
+    steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.'] },
+  { key: 'sjekklister', title: 'Sjekklister i prosjekt', area: ['sjekklister', 'avvik'], access: 'projects',
+    terms: ['sjekkliste', 'trykkprøv', 'sluttkontroll', 'kontrollpunkt', 'utfylling'],
+    steps: ['Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },
+  { key: 'project-progress', title: 'Prosjektets fremdrift', area: ['fremdrift', 'prosjektering'], access: 'projects',
+    terms: ['fremdrift', 'arbeidsoperasjon', 'planlegg', 'bemanning', 'frist'],
+    steps: ['Åpne prosjektets Fremdrift. Legg inn arbeidsoperasjoner og kontroller dato og ansvarlig. Velg Lagre fremdriftsplan når planen er klar.', 'På Min side → Mine planer kan brukeren åpne planen og se egne oppgaver.'] },
+  { key: 'kshms-progress', title: 'KS/HMS og fremdriftsplaner', area: ['kshms'], access: 'kshms',
+    terms: ['hms', 'ks', 'vernerunde', 'sja', 'ruh', 'risikovurdering', 'fremdriftsplan'],
+    steps: ['For en selvstendig plan, åpne KS/HMS → Fremdriftsplaner → Ny fremdriftsplan. Skriv navn og velg Opprett plan. Legg til Arbeidsoperasjoner når planbyggeren er åpen.', 'For sikker jobbanalyse i et prosjekt, åpne Avvik/SJA/RUH → Opprett SJA. Beskriv jobben, farene og tiltakene sammen med arbeidslaget. Bruk Åpne SJA for eksisterende analyser.'] },
+  { key: 'kshms-checklist-subforms', title: 'Firmaets Sjekklistemaler', area: ['kshms', 'standalone_checklists'], access: 'kshmsManager',
+    terms: ['sjekklistemal', 'sjekklistesentral', 'lage sjekkliste', 'ny sjekkliste', 'sjekkliste for', 'trykkprøv'],
+    steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`] },
+  { key: 'hr-time-registration' , title: 'HR, Min side og timeføring', area: ['hr', 'innlogging'], access: 'hr',
+    terms: ['hr', 'time', 'utlegg', 'lønnsfil', 'timeføring', 'medarbeider'],
+    steps: ['For å føre tid, åpne Min side → Mine timer. Velg Ny registrering, dato, kategori og eventuelt prosjekt. Firmaet må ha aktivert timeføring.', 'Firmaadmin åpner HR → Timer og utlegg → Timeoppsett for å styre oppsettet. Velg Lagre timeoppsett etter en endring.'] },
+  { key: 'bolig', title: 'Boligprosjekter', area: ['bolig'], access: 'bolig',
+    terms: ['bolig', 'beboer', 'tilvalg', 'grunnpakke', 'valgark', 'hovedprosjekt'],
+    steps: ['Velg hovedprosjektet før du åpner bygg og bolig. Bruk Oppsett til prosjektstrukturen. Åpne Grunnpakke og tilvalg for å kontrollere det boligen skal få velge fra.', 'Et skjult tilvalg vises ikke for beboeren. Velg Gjenopprett for å gjøre det tilgjengelig i katalogen igjen. Kontroller deretter boligens publiserte valggrunnlag. Bruk Se som beboer for å kontrollere visningen.'] },
+  { key: 'prissok', title: 'Prissøk og varer', area: ['pris', 'prissok', 'price_search'], access: 'price',
+    terms: ['prissøk', 'varenummer', 'plukkliste', 'varebestilling'],
+    steps: ['I Prissøk kan du bruke Søk varer til oppslag og Plukklister til arbeidslisten. Åpne varebestilling går til den samme bestillingsfunksjonen som Varebestilling i menyen.', 'Kontroller varene og mottakeren. En bestilling sendes først etter Se over bestillingen og Send bestilling.'] },
+  { key: 'stocktake', title: 'Varetelling', area: ['stocktake'], access: 'stocktake',
+    terms: ['varetell', 'skanne', 'strekkode', 'telle lager', 'hylle'],
+    steps: stocktakeIntro },
+  { key: 'produkter', title: 'Prosjektprodukter og FDV', area: ['produkter', 'fdv', 'rapport'], access: 'projects',
+    terms: ['fdv', 'produkt', 'dokumentasjon', 'datablad', 'rapport'],
+    steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', 'Bruk prosjektets Rapport til å kontrollere dokumentasjonen som skal leveres.'] },
+  { key: 'tilgang', title: 'Prosjektdeltakere og tilganger', area: ['tilgang'], access: 'projects',
+    terms: ['deltaker', 'kontrollør', 'kundeportal', 'underentreprenør', 'kontaktliste'],
+    steps: ['Åpne Deltakere og tilganger i prosjektet. Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert. Del riktig portallenke og kode med den som skal ha tilgang.'] },
+  { key: 'firma', title: 'Firma og AI-tilgang', area: ['firmaadmin'], access: 'admin',
+    terms: ['firmaadmin', 'brukertilgang', 'api-nøkkel', 'ai-integrasjon', 'ai-konto'],
+    steps: [`Velg riktig firma. Åpne Firma → ${labels.integration}, velg leverandør, legg inn firmaets API-nøkkel og velg ${labels.connect}.`, `Velg brukerne under ${labels.assign} Bruken går på firmaets leverandørkonto.`] },
+  { key: 'hjelp', title: 'Hjelp og Support', area: ['hjelp', 'support'], access: 'all',
+    terms: ['hjelp', 'veiledning', 'support', 'video'],
+    steps: [`Åpne Hjelp for å søke i veiledningen eller finne videoer. Bruk ${labels.ask} for å få en forklaring på oppgaven du jobber med.`, 'Åpne Support hvis det trengs hjelp med en konkret sak eller en feilmelding. Oppgi hva du gjorde og hvilket område det gjaldt.'] },
+];
+
+export function prependSharedHelp(sections) {
+  return sections.map(section => {
+    const topic = sharedHelpTopics.find(item => item.key === section.key);
+    return topic ? { ...section, workflow: [...topic.steps, ...(section.workflow || [])] } : section;
+  });
+}
+
+// This describes what the shipped app can execute, separate from general product guidance.
+export function describeAiActions({ offerAccess, hasOpenOffer }) {
+  if (!offerAccess) return [];
+  return [{
+    name: 'Forslag fra en lagret befaring',
+    requires: {
+      salgstilgang: true,
+      saksstatus: offerHelpStates.inspection,
+      kilde: 'Lagre befaringsnotat i samme sak før forslag kan lages.',
+    },
+    effect: 'Kan foreslå en innledning fra fagnotatene. Brukeren velger om teksten skal inn i kladden.',
+  }, {
+    name: 'Forslag fra en PDF',
+    current: hasOpenOffer ? 'Brukeren har en redigerbar tilbudskladd åpen.' : 'En redigerbar tilbudskladd må åpnes først.',
+    requires: {
+      redigerbarSaksstatus: offerHelpStates.import,
+      kilde: `Brukeren gjennomgår dokumentteksten i ${labels.ask} før den sendes.`,
+    },
+    effect: `${labels.applyOffer} legger foreslåtte poster og tilvalg til i kladden. Brukeren kontrollerer postene og velger ${labels.saveTemplate} for å lagre en firmamal.`,
+  }];
+}

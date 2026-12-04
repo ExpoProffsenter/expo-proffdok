@@ -1,0 +1,240 @@
+import assert from 'node:assert/strict';
+import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
+import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
+import { helpLabels, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
+import { getProductGuide, workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
+import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
+
+const company = '10000000-0000-0000-0000-000000000000';
+const otherCompany = '20000000-0000-0000-0000-000000000000';
+const user = '30000000-0000-0000-0000-000000000000';
+const key = 'synthetic-company-key';
+const defaultContext = { company_id: company, user_id: user, provider: 'openai', can_manage: false, can_use: true };
+
+async function call(options = {}) {
+  const provider = options.provider ?? 'openai';
+  const contexts = [...(options.contexts ?? [defaultContext])];
+  const dbCalls = [];
+  const salesReads = [];
+  const source = { status: 'Befaring', updated_at: '2026-12-04T12:00:00Z',
+    inspectionNote: 'Eksisterende bad skal bygges om.', email: 'private@example.invalid' };
+  const providerCalls = [];
+  const request = new Request('https://sandbox.example/company-ai', {
+    method: 'POST',
+    headers: options.headers ?? { Authorization: 'Bearer test' },
+    body: JSON.stringify({
+      action: 'ask', companyId: company, workspace: 'hr', question: 'Hvordan bruker jeg HR?', ...options.body,
+    }),
+  });
+  const response = await handleCompanyAi(request, {
+    userClient: () => ({
+      from: table => {
+        assert.equal(table, 'sales_requests');
+        const filters = {};
+        return {
+          select(columns) { assert(!columns.includes('email')); return this; },
+          eq(field, value) { filters[field] = value; return this; },
+          maybeSingle() { salesReads.push(filters); return { data: options.noSource ? null : source }; },
+        };
+      },
+      auth: { getUser: async () => options.authError ? { error: true } : { data: { user: { id: user } } } },
+      rpc: async name => {
+        if (name === 'company_ai_context') return { data: contexts.length > 1 ? contexts.shift() : contexts[0] };
+        return { data: options.helpContexts?.[name] ?? null };
+      },
+    }),
+    adminClient: () => ({ rpc: async (name, requestBody) => {
+      dbCalls.push([name, requestBody]);
+      return options.db ?? { data: { state: 'ready', provider, key } };
+    } }),
+    fetch: async (url, init) => {
+      providerCalls.push({ url, ...init, body: JSON.parse(init.body) });
+      if (options.providerError) return Response.json({ message: key }, { status: 401 });
+      return Response.json(provider === 'openai'
+        ? { output: [{ type: 'message', content: [{ type: 'output_text', text: options.providerAnswer ?? 'Åpne HR.' }] }] }
+        : { content: [{ type: 'text', text: options.providerAnswer ?? 'Åpne HR.' }] });
+    },
+  });
+  const json = await response.json();
+  assert(!JSON.stringify(json).includes(key));
+  return { status: response.status, json, dbCalls, providerCalls, salesReads };
+}
+
+for (const options of [
+  { headers: {}, status: 401 },
+  { authError: true, status: 401 },
+  { headers: { Origin: 'https://wrong.example' }, status: 403 },
+  { body: { companyId: otherCompany }, status: 403 },
+  { contexts: [null], status: 403 },
+  { contexts: [{ ...defaultContext, provider: null, can_use: false }], status: 403 },
+  { contexts: [{ ...defaultContext, can_use: false, can_manage: true }], status: 403 },
+  { body: { action: 'draft_offer', requestRef: 'SAK-1' }, status: 403 },
+  { body: { action: 'save', provider: 'openai', key }, status: 403 },
+  { body: { action: 'disconnect' }, status: 403 },
+  { body: { question: 'x'.repeat(1001) }, status: 400 },
+]) {
+  const result = await call(options);
+  assert.equal(result.status, options.status);
+  assert.equal(result.dbCalls.length, 0);
+  assert.equal(result.providerCalls.length, 0);
+}
+
+const configured = { ...defaultContext, can_manage: true };
+for (const action of ['save', 'disconnect']) {
+  const result = await call({ body: { action, provider: 'openai', key }, contexts: [configured],
+    db: { data: { provider: action === 'save' ? 'openai' : null } } });
+  assert.equal(result.status, 200);
+  assert.equal(result.dbCalls[0][1].p_action, action);
+  assert.equal(result.providerCalls.length, 0);
+}
+
+for (const provider of ['openai', 'anthropic']) {
+  const result = await call({ provider, contexts: [{ ...defaultContext, provider }] });
+  assert.deepEqual(result.json, { answer: 'Åpne HR.' });
+  assert.equal(result.dbCalls[0][1].p_action, 'reserve');
+  assert.equal(result.dbCalls[0][1].p_company, company);
+  assert.equal(result.providerCalls.length, 1);
+  const [out] = result.providerCalls;
+  assert.equal(out.redirect, 'error');
+  const sent = JSON.stringify(out.body);
+  for (const privateValue of [company, user, key]) assert(!sent.includes(privateValue));
+  if (provider === 'openai') {
+    assert.equal(out.url, 'https://api.openai.com/v1/responses');
+    assert.equal(out.headers.Authorization, 'Bearer ' + key);
+    assert.equal(out.body.store, false);
+    assert.equal(JSON.parse(out.body.input).skjermområde, 'HR');
+  } else {
+    assert.equal(out.url, 'https://api.anthropic.com/v1/messages');
+    assert.equal(out.headers['x-api-key'], key);
+    assert.equal(JSON.parse(out.body.messages[0].content).skjermområde, 'HR');
+  }
+}
+
+const limited = await call({ db: { data: { state: 'limit' } } });
+assert.equal(limited.status, 429);
+assert.equal(limited.providerCalls.length, 0);
+const removed = await call({ db: { data: { state: 'disabled' } } });
+assert.equal(removed.status, 403);
+assert.equal(removed.providerCalls.length, 0);
+const switched = await call({ contexts: [defaultContext, { ...defaultContext, company_id: otherCompany }] });
+assert.equal(switched.status, 403);
+assert.equal(switched.providerCalls.length, 0);
+const lateSwitch = await call({ contexts: [defaultContext, defaultContext, { ...defaultContext, company_id: otherCompany }] });
+assert.equal(lateSwitch.status, 403);
+assert.equal(lateSwitch.json.answer, undefined);
+const failed = await call({ providerError: true });
+assert.equal(failed.status, 502);
+assert.equal(failed.providerCalls.length, 1);
+
+const drafter = { ...defaultContext, can_draft_offer: true };
+const draftBody = { action: 'draft_offer', requestRef: 'SAK-1', question: 'Foreslå innledning.' };
+const draft = await call({ body: draftBody, contexts: [drafter] });
+assert.equal(draft.status, 200);
+assert.equal(draft.json.revision, '2026-12-04T12:00:00Z');
+assert.deepEqual(draft.salesReads, [{ company_id: company, request_ref: 'SAK-1' }]);
+const draftInput = draft.providerCalls[0].body.input;
+assert(draftInput.includes('Eksisterende bad'));
+for (const privateValue of [company, user, 'SAK-1', 'private@example.invalid']) assert(!draftInput.includes(privateValue));
+const deniedDraft = await call({ body: draftBody, contexts: [drafter], noSource: true });
+assert.equal(deniedDraft.status, 403);
+assert.equal(deniedDraft.dbCalls.length, 0);
+assert.equal(deniedDraft.providerCalls.length, 0);
+
+for (const [revision, status] of [[draft.json.revision, 200], ['stale', 409]]) {
+  const check = await call({ body: { ...draftBody, action: 'check_offer_draft', revision }, contexts: [drafter] });
+  assert.equal(check.status, status);
+  assert.equal(check.dbCalls.length, 0);
+  assert.equal(check.providerCalls.length, 0);
+}
+const revoked = await call({ body: draftBody, contexts: [drafter, drafter, drafter, { ...drafter, can_draft_offer: false }] });
+assert.equal(revoked.status, 403);
+assert.equal(revoked.json.answer, undefined);
+
+const templatePayload = {
+  title: 'Varmepumpe med montasje', intro: 'Leveranse av varmepumpe',
+  lines: ['Innemontert varmepumpe med utedel'], options: [{ title: 'Service', description: 'Årlig service', price: 1000 }],
+  included: 'Montasje', excluded: 'Elektriker', reservations: 'Kontroller plassering.', customer: 'Skal utelates',
+};
+const documentBody = {
+  action: 'draft_offer_template',
+  question: 'Lag en mal der service er et tilvalg.',
+  documentText: 'Cordel. Tilbud på varmepumpe med montasje. Tilvalg årlig service. Elektriker kommer i tillegg.',
+};
+for (const provider of ['openai', 'anthropic']) {
+  const imported = await call({ body: documentBody, provider, contexts: [{ ...drafter, provider }],
+    providerAnswer: JSON.stringify(templatePayload) });
+  assert.equal(imported.status, 200);
+  assert.equal(imported.json.template.title, templatePayload.title);
+  assert.deepEqual(imported.json.template.options, [{ title: 'Service', description: 'Årlig service' }]);
+  assert(!Object.hasOwn(imported.json.template, 'customer'));
+  assert.equal(imported.salesReads.length, 0);
+  assert.equal(imported.providerCalls.length, 1);
+  const sent = imported.providerCalls[0].body;
+  assert(JSON.stringify(sent).includes(documentBody.documentText));
+  assert(JSON.stringify(sent).includes(documentBody.question));
+  assert(!JSON.stringify(sent).includes(company));
+}
+for (const [extra, status] of [
+  [{ contexts: [defaultContext] }, 403],
+  [{ contexts: [drafter], body: { documentText: 'x'.repeat(18001) } }, 400],
+  [{ contexts: [drafter], body: { question: '' } }, 400],
+]) {
+  const denied = await call({ ...extra, body: { ...documentBody, ...extra.body } });
+  assert.equal(denied.status, status);
+  assert.equal(denied.providerCalls.length, 0);
+}
+const invalidTemplate = await call({ body: documentBody, contexts: [drafter], providerAnswer: 'No valid object' });
+assert.equal(invalidTemplate.status, 502);
+assert.equal(invalidTemplate.json.template, undefined);
+
+const allScopes = Object.fromEntries(sharedHelpTopics.map(topic => [topic.access, true]));
+const expectedSteps = key => sharedHelpTopics.find(topic => topic.key === key).steps;
+for (const [question, topicKey] of [
+  ['Hvordan lager jeg en sjekklistemal for trykkprøving?', 'kshms-checklist-subforms'],
+  ['Hvor aktiverer jeg timeføring i HR?', 'hr-time-registration'],
+  ['Hvordan gjenoppretter jeg et tilvalg i Boligprosjekter?', 'bolig'],
+  ['Hvordan lager jeg en ny fremdriftsplan på prosjektet?', 'project-progress'],
+]) {
+  const guide = getProductGuide({ workspace: 'sales', question, access: allScopes });
+  assert(guide.veiledning.some(item => JSON.stringify(item.steps) === JSON.stringify(expectedSteps(topicKey))));
+  const manual = appendWorkspaceHelp([{ key: topicKey, workflow: ['Detaljtekst'] }])[0];
+  assert.deepEqual(manual.workflow.slice(0, expectedSteps(topicKey).length), expectedSteps(topicKey));
+  assert.equal(manual.workflow.at(-1), 'Detaljtekst');
+}
+
+const office = { company_id: company, user_id: user };
+const safeHelp = await call({
+  contexts: [{ ...defaultContext, can_draft_offer: true }],
+  body: { workspace: 'sales', question: 'Bruk en Cordel PDF som grunnlag til en tilbudsmal.', openOfferDraft: true },
+  helpContexts: { get_my_module_access: { module_keys: ['sales'] } },
+});
+const liveContext = JSON.parse(safeHelp.providerCalls[0].body.input).produkt;
+assert(liveContext.handlinger.some(action => action.current === 'Brukeren har en redigerbar tilbudskladd åpen.'));
+assert(liveContext.veiledning.flatMap(item => item.steps).some(step => step.includes(helpLabels.saveTemplate)));
+assert(!JSON.stringify(liveContext).includes(company));
+
+const otherFirm = await call({
+  body: { workspace: 'bolig', question: 'Hvordan endrer jeg Boligprosjekter og tilvalg?' },
+  helpContexts: { bolig_workspace: { ...office, company_id: otherCompany, enabled: true } },
+});
+const blockedGuide = JSON.parse(otherFirm.providerCalls[0].body.input).produkt;
+assert.deepEqual(blockedGuide.handlinger, []);
+assert(!blockedGuide.veiledning.some(item => item.title === 'Boligprosjekter'));
+
+const assignedChecklist = await call({
+  body: { workspace: 'sales', question: 'Hvordan lager jeg en ny sjekklistemal?' },
+  helpContexts: { get_kshms_context: { ...office, enabled: true, manage: true } },
+});
+const checklistHelp = JSON.parse(assignedChecklist.providerCalls[0].body.input).produkt;
+assert(checklistHelp.veiledning.flatMap(item => item.steps).some(step => step.includes(helpLabels.publishChecklist)));
+assert.deepEqual(checklistHelp.handlinger, []);
+
+const options = {
+  isCompanyAdminUser: true, canUseAdminProjectSync: true, canUseKshms: true, canUseHr: true,
+  canUseBolig: true, personalPage: true, canUseProCatalogOrders: true,
+  canUseStandaloneChecklists: true, hasSalesOrigin: true,
+};
+for (const [id] of [...createGlobalAppTabs(options), ...createProjectWorkspaceTabs(options)]) {
+  assert(Object.hasOwn(workspaceLabels, id), 'Missing AI workspace label: ' + id);
+}
+console.log('Company AI: access, billing, scope, providers and shared navigation checks passed.');

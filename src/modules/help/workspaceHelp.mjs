@@ -1,5 +1,6 @@
-export const HELP_UPDATED_ON='2026-11-02';
-export const HELP_UPDATED_LABEL='Sist oppdatert: 02.11.2026';
+import { prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
+export const HELP_UPDATED_ON='2026-12-04';
+export const HELP_UPDATED_LABEL='Sist oppdatert: '+HELP_UPDATED_ON.split('-').reverse().join('.');
 
 // Add context to the existing topics before grouping and access filtering.
 // Search can never introduce a topic that the current role cannot already see.
@@ -26,5 +27,5 @@ const workflow={
  prosjektliste:['Søk og statusfilter står samlet i prosjektlisten. Klikk på prosjektnavnet, ledig plass på raden eller Åpne for å gå inn i prosjektet. Bare Vis detaljer utvider opplysningene under raden. Egne knapper og felt på raden beholder sin funksjon.','Inne i prosjektet ligger den samme hovedmenyen øverst som ellers i appen. Prosjektmeny nedenfor samler prosjektets egne funksjoner. Tilbake går til prosjektlisten. Startside og andre hovedområder avslutter prosjektvisningen etter den vanlige kontrollen av ulagret arbeid. Avbryt beholder prosjektet. I systemadmin-support brukes den avgrensede supportreturen.']
 };
 export function appendWorkspaceHelp(sections){
- return sections.map(item=>workflow[item.key]?{...item,workflow:[...workflow[item.key],...(item.workflow||[])]}:item);
+ return prependSharedHelp(sections.map(item=>workflow[item.key]?{...item,workflow:[...workflow[item.key],...(item.workflow||[])]}:item));
 }
