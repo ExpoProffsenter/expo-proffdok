@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
-import { workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
+import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
+import { helpLabels, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
+import { getProductGuide, workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
 import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
 
 const company = '10000000-0000-0000-0000-000000000000';
@@ -36,7 +38,10 @@ async function call(options = {}) {
         };
       },
       auth: { getUser: async () => options.authError ? { error: true } : { data: { user: { id: user } } } },
-      rpc: async () => ({ data: contexts.length > 1 ? contexts.shift() : contexts[0] }),
+      rpc: async name => {
+        if (name === 'company_ai_context') return { data: contexts.length > 1 ? contexts.shift() : contexts[0] };
+        return { data: options.helpContexts?.[name] ?? null };
+      },
     }),
     adminClient: () => ({ rpc: async (name, requestBody) => {
       dbCalls.push([name, requestBody]);
@@ -181,6 +186,48 @@ for (const [extra, status] of [
 const invalidTemplate = await call({ body: documentBody, contexts: [drafter], providerAnswer: 'No valid object' });
 assert.equal(invalidTemplate.status, 502);
 assert.equal(invalidTemplate.json.template, undefined);
+
+const allScopes = Object.fromEntries(sharedHelpTopics.map(topic => [topic.access, true]));
+const expectedSteps = key => sharedHelpTopics.find(topic => topic.key === key).steps;
+for (const [question, topicKey] of [
+  ['Hvordan lager jeg en sjekklistemal for trykkprøving?', 'kshms-checklist-subforms'],
+  ['Hvor aktiverer jeg timeføring i HR?', 'hr-time-registration'],
+  ['Hvordan gjenoppretter jeg et tilvalg i Boligprosjekter?', 'bolig'],
+  ['Hvordan lager jeg en ny fremdriftsplan på prosjektet?', 'project-progress'],
+]) {
+  const guide = getProductGuide({ workspace: 'sales', question, access: allScopes });
+  assert(guide.veiledning.some(item => JSON.stringify(item.steps) === JSON.stringify(expectedSteps(topicKey))));
+  const manual = appendWorkspaceHelp([{ key: topicKey, workflow: ['Detaljtekst'] }])[0];
+  assert.deepEqual(manual.workflow.slice(0, expectedSteps(topicKey).length), expectedSteps(topicKey));
+  assert.equal(manual.workflow.at(-1), 'Detaljtekst');
+}
+
+const office = { company_id: company, user_id: user };
+const safeHelp = await call({
+  contexts: [{ ...defaultContext, can_draft_offer: true }],
+  body: { workspace: 'sales', question: 'Bruk en Cordel PDF som grunnlag til en tilbudsmal.', openOfferDraft: true },
+  helpContexts: { get_my_module_access: { module_keys: ['sales'] } },
+});
+const liveContext = JSON.parse(safeHelp.providerCalls[0].body.input).produkt;
+assert(liveContext.handlinger.some(action => action.current === 'Brukeren har en redigerbar tilbudskladd åpen.'));
+assert(liveContext.veiledning.flatMap(item => item.steps).some(step => step.includes(helpLabels.saveTemplate)));
+assert(!JSON.stringify(liveContext).includes(company));
+
+const otherFirm = await call({
+  body: { workspace: 'bolig', question: 'Hvordan endrer jeg Boligprosjekter og tilvalg?' },
+  helpContexts: { bolig_workspace: { ...office, company_id: otherCompany, enabled: true } },
+});
+const blockedGuide = JSON.parse(otherFirm.providerCalls[0].body.input).produkt;
+assert.deepEqual(blockedGuide.handlinger, []);
+assert(!blockedGuide.veiledning.some(item => item.title === 'Boligprosjekter'));
+
+const assignedChecklist = await call({
+  body: { workspace: 'sales', question: 'Hvordan lager jeg en ny sjekklistemal?' },
+  helpContexts: { get_kshms_context: { ...office, enabled: true, manage: true } },
+});
+const checklistHelp = JSON.parse(assignedChecklist.providerCalls[0].body.input).produkt;
+assert(checklistHelp.veiledning.flatMap(item => item.steps).some(step => step.includes(helpLabels.publishChecklist)));
+assert.deepEqual(checklistHelp.handlinger, []);
 
 const options = {
   isCompanyAdminUser: true, canUseAdminProjectSync: true, canUseKshms: true, canUseHr: true,

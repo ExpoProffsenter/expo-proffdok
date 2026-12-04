@@ -3,6 +3,7 @@
 // «Bruk firmamal» øverst i tilbudsskjemaet og «Lagre som mal» i nederste handlingslinje.
 // Eksisterende grouped builder endres ikke; UI monteres inn via to finite portal-hosts.
 
+import { helpLabels } from "../../../../supabase/functions/_shared/product-help.mjs";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClipboardList, Save, Trash2 } from "lucide-react";
@@ -369,7 +370,7 @@ export default function StoreOfferCompleteTemplatePanel({
       onClick={saveTemplate}
       disabled={busy}
     >
-      <Save size={18} /> {busy ? "Lagrer mal …" : "Lagre som mal"}
+      <Save size={18} /> {busy ? "Lagrer mal …" : helpLabels.saveTemplate}
     </button>
   );
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
 import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
 import { getAiWorkspaceTarget, subscribeAiWorkspaceTarget } from '../ai/aiWorkspaceTarget.js';
 import { WORK_PROFILE_EVENT, readCachedWorkProfileState } from '../access/workProfileClient.js';
@@ -16,7 +17,7 @@ function TemplateProposal({ proposal, onApply, busy }) {
     {proposal.included && <p>Inkludert: {proposal.included}</p>}
     {proposal.excluded && <p>Ikke inkludert: {proposal.excluded}</p>}
     {proposal.reservations && <p>Forbehold: {proposal.reservations}</p>}
-    <button type="button" className="secondary" onClick={onApply} disabled={busy}>Legg i tilbudskladden</button>
+    <button type="button" className="secondary" onClick={onApply} disabled={busy}>{helpLabels.applyOffer}</button>
   </div>;
 }
 
@@ -133,6 +134,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setProposal(null);
       const result = await companyAiAction({
         action: activeDocument ? 'draft_offer_template' : 'ask',
+        openOfferDraft: Boolean(activeTarget),
         companyId: context.company_id, workspace, question: prompt,
         ...(activeDocument ? { documentText: activeDocument.text.trim() } : {}),
       }, signal);
@@ -160,14 +162,14 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   if (!context || context.user_id !== userId) return null;
   const badDocument = activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength);
   return <section className="company-ai-help" aria-label="AI-hjelp">
-    <button type="button" className="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>Spør AI</button>
+    <button type="button" className="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{helpLabels.ask}</button>
     {open && <form onSubmit={ask}>
       {workspaceLabel && <p>Du jobber i <strong>{workspaceLabel}</strong>.</p>}
       <label>Hva vil du ha hjelp med?
         <textarea value={question} onChange={event => { setQuestion(event.target.value); setProposal(null); }}
           rows={3} maxLength={1000} disabled={Boolean(busy)} required />
       </label>
-      {activeTarget && <label>Legg ved PDF
+      {activeTarget && <label>{helpLabels.attach}
         <input type="file" accept="application/pdf,.pdf" onChange={readFile} disabled={Boolean(busy)} />
       </label>}
       {activeDocument && <>

@@ -160,6 +160,7 @@ import {
 import { createAcceptanceProofPdf } from "./services/salesAcceptancePdf.js";
 import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
 import OfferAiDraft from "../ai/OfferAiDraft.jsx";
+import { offerHelpStates } from "../../../supabase/functions/_shared/product-help.mjs";
 import OfferAiTarget from "../ai/OfferAiTarget.jsx";
 import {
   buildCustomerOfferLink,
@@ -3541,14 +3542,14 @@ export default function SalesModule({
       <SalesCaseWorkspace request={selectedRequest} companyProfile={companyProfile} tools={caseWorkspaceTools("offer-builder")}>
       {integrationMode === "app" && salesCompanyId && authUser?.id
         && offerFormReady && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
-        && ["Forespørsel", "Befaring", "Tilbud"].includes(selectedRequest.status) &&
+        && offerHelpStates.import.includes(selectedRequest.status) &&
         <OfferAiTarget key={caseHandlerRequestScopeRef.current.key}
           companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>}
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
         offerAiDraft={integrationMode === "app" && salesCompanyId && authUser?.id
           && offerFormReady && !selectedRequest.__summaryOnly
-          && !isStoreOfferRequest(selectedRequest) && ["Befaring", "Tilbud"].includes(selectedRequest.status)
+          && !isStoreOfferRequest(selectedRequest) && offerHelpStates.inspection.includes(selectedRequest.status)
           ? <OfferAiDraft key={caseHandlerRequestScopeRef.current.key}
               companyId={salesCompanyId} userId={authUser.id} requestRef={selectedRequest.id}
               onApply={text => setOfferForm(current => ({

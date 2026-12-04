@@ -37,6 +37,7 @@ jobs:
         node scripts/critical-pr-scope-guard.mjs "$QA_BASE_REF"
         node scripts/critical-release-docs-check.mjs --self-test
         node scripts/critical-release-docs-check.mjs "$QA_BASE_REF"
+        node scripts/company-ai-check.mjs
         node scripts/core-safety-workflow-check.mjs
         node scripts/qa-plan.mjs --self-test
         node scripts/qa-gate.mjs --self-test

@@ -14,6 +14,14 @@ AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befa
 
 Åpne tilbudet, velg **Hjelp → Spør AI**, legg ved PDF og skriv hva du vil ha hjelp med, for eksempel «Bruk dette tilbudet som grunnlag for en gjenbrukbar varmepumpemal». ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger før du velger **Send spørsmål**. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal** i tilbudsbyggeren. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør. Assistenten kan legge forslaget inn i det samme tilbudet som var åpent da vedlegget ble valgt.
 
+## Hva AI-en vet om appen
+
+Hjelp og Spør AI bruker de samme grunnleggende arbeidsstegene fra `supabase/functions/_shared/product-help.mjs`. Vanlig Hjelp har i tillegg søk, videoer, detaljveiledninger og egne fagkapitler. Noen faktiske knappnavn og tilbudsstatuser er kodeverdier som både appen og veiledningen bruker. Endre disse verdiene og de relevante stegene sammen med arbeidsflyten.
+
+Ved vanlig spørsmål velger serveren relevante steg ut fra spørsmålet, skjermområdet og tilgangene til brukeren i aktivt firma. Den sender også en kort beskrivelse av hvilke AI-handlinger produktet faktisk støtter i denne sammenhengen. For tilbud opplyser koden om en redigerbar kladd er åpen. Fordi dette er skjermstatus, kontrollerer serveren fortsatt tilgang separat. Produktveiledningen inneholder statisk, kvalitetssikret informasjon, ikke prosjektdata eller kildekoden til appen.
+
+GitHub kjører `node scripts/company-ai-check.mjs` som del av de faste kontrollene. Testen sjekker blant annet vanlige spørsmål fra andre moduler, samsvar med Hjelp, faktiske knappnavn og hvilke opplysninger som holdes innenfor aktivt firma.
+
 ## Data, tilgang og kostnad
 
 - Nettleseren får integrasjonsstatus via en autentisert RPC. Aktivt firma følger eksisterende arbeidsprofil, godkjent kontostatus og faktisk firmamedlemskap. Tilgang sjekkes også i Edge Function. Endring av integrasjonen krever firmaadmin i aktivt firma.

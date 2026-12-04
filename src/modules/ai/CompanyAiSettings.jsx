@@ -1,3 +1,4 @@
+import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
 import React, { useEffect, useState } from 'react';
 import { companyAiAction, getCompanyAiContext, setCompanyAiUserAccess } from './companyAiClient.js';
 import './companyAi.css';
@@ -83,12 +84,12 @@ export default function CompanyAiSettings({ companyId, userId, users = [] }) {
           autoComplete="new-password" minLength={16} maxLength={300} required disabled={busy} />
       </label>
       <div className="company-ai-actions">
-        <button type="submit" disabled={busy || key.trim().length < 16}>{context.provider ? 'Oppdater tilkobling' : 'Koble til AI'}</button>
+        <button type="submit" disabled={busy || key.trim().length < 16}>{context.provider ? 'Oppdater tilkobling' : helpLabels.connect}</button>
         {context.provider && <button type="button" className="secondary" disabled={busy} onClick={() => change('disconnect')}>Koble fra</button>}
       </div>
     </form>}
     {context && <fieldset disabled={busy}>
-      <legend>Hvem kan bruke AI?</legend>
+      <legend>{helpLabels.assign}</legend>
       <p>Velg hvem som får bruke firmaets AI-konto. Kryss også av for deg selv hvis du vil bruke den.</p>
       {eligible.map(user => <label className="company-ai-member" key={user.id}>
         <input type="checkbox" checked={assigned.includes(user.id)}

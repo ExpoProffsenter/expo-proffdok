@@ -1,3 +1,5 @@
+import { describeAiActions, sharedHelpTopics } from './product-help.mjs';
+
 // This guide contains product instructions only. It contains no tenant records.
 export const workspaceLabels = Object.freeze({
   prosjekt: 'Startside / Prosjektoversikt',
@@ -38,17 +40,62 @@ export const workspaceLabels = Object.freeze({
   stocktake: 'Varetelling',
 });
 
-export const productGuide = `
-Startside og Prosjektliste: Finn og åpne prosjekt. Nytt prosjekt starter et eget prosjektutkast. Inne i prosjektet finnes separate faner for prosjektbeskrivelse, tilbud/kontrakt, prosjektering, fremdrift, produkter, overflater, bilder, tilgang, fag/utstyr, sjekklister, avvik, interne notater, overtagelse, garanti og rapport. Bruk skjemaets lagrehandling når arbeidet er kontrollert.
-Befaring/Tilbud: Finn eksisterende sak eller opprett en ny. Befaring samler notater, bilder og skisser. Tilbud samler omfang, varelinjer og valgfrie opsjoner. Forhåndsvis som kunde før utsending. Akseptert tilbud brukes som grunnlag for videre arbeid. Der funksjonen er tilgjengelig kan komplett FDV genereres fra akseptert tilbud.
-Prissøk, Varesøk og Varebestilling: Søk på varenummer eller produktnavn, velg produkt og kontroller enhet og antall. Varebestilling har en egen arbeidsflate. Pris, sortiment og dokumenter styres av firmatilgang. FDV er produktdokumentasjon, mens plukkliste og bestilling brukes i vareflyten.
-Boligprosjekter: Velg riktig hovedprosjekt, bygg og bolig. Bruk Oppsett for prosjektstruktur og tilganger, Grunnpakke og tilvalg for katalogen, Fremdrift for aktiviteter og frister. Tilvalg merket skjult vises ikke for beboer. Gjenopprett gjør et skjult tilvalg tilgjengelig i katalogen. Kontroller deretter boligens publiserte valggrunnlag. Se som beboer er en kontrollvisning. Bestillingshjelp brukes når en autorisert medarbeider hjelper den valgte boligen. Papirvalg kan tas ut som valgark.
-Fremdrift: Legg inn aktiviteter, ansvarlige og datoer. Kontroller hvilken plan og periode som vises. Varselet er en egen handling der det er tilgjengelig.
-Sjekklister, KS/HMS og avvik: Velg riktig prosjekt eller jobb, mal og ansvarlig. Fyll ut punkter og registrer avvik med ansvar og frist. Ferdigstilling og signatur følger sjekklistens arbeidsflyt. Bruk riktig tilgang til SJA, RUH, rutiner og kvalitet.
-Min side: Samler egne oppgaver, planer og tilgjengelige arbeidsflater. Timeføring og butikkbistand er tilgjengelig der arbeidsprofilen gir adgang. HR-oppfølging følger brukerens egen rolle.
-HR: Bruk HR-området for medarbeidere og oppfølging der rollen gir tilgang. Egen oppfølging finnes under Min side. Personalsaker og helseopplysninger skal håndteres i appens ordinære HR-flater.
-Filer, dokumenter og rapport: Velg riktig prosjekt og arbeidsfase. Bruk Bilder til bildedokumentasjon. Rapporter og FDV hentes gjennom appens egne handlinger. Overtagelse og garanti har egne skjemaer og vilkår.
-Firmaprofil og Firmaadmin: Kontroller aktivt firma. Firmaadministrasjon håndterer ansatte, invitasjoner, roller, modultilganger og AI-integrasjon. Bare firmaadmin kan koble AI-kontoen. Kostnaden til AI-leverandøren bæres av firmaets egen API-konto.
-Hjelp og Support: Hjelp har veiledning og videoer. Support brukes når problemet krever undersøkelse av en konkret sak. Oppgi hvilken arbeidsflate og handling det gjelder, uten å dele hemmeligheter.
-Varetelling: Åpne riktig telling, velg område, registrer antall og kontroller summer før eksport eller sluttføring.
-`;
+async function readContext(user, rpc, args) {
+  try {
+    const { data, error } = await user.rpc(rpc, args);
+    return error ? null : data;
+  } catch {
+    return null;
+  }
+}
+
+export async function getHelpAccess(user, companyId, userId) {
+  const [modules, ai, hr, kshms, bolig, price, stocktake] = await Promise.all([
+    readContext(user, 'get_my_module_access'),
+    readContext(user, 'company_ai_context'),
+    readContext(user, 'get_hr_context'),
+    readContext(user, 'get_kshms_context'),
+    readContext(user, 'bolig_workspace', { p_company_id: companyId, p_action: 'context' }),
+    readContext(user, 'current_user_has_internal_store_price_search_access'),
+    readContext(user, 'stocktake_context'),
+  ]);
+  const inScope = item => item?.company_id === companyId && item.user_id === userId;
+  const keys = Array.isArray(modules?.module_keys) ? modules.module_keys : [];
+  return {
+    all: true,
+    sales: keys.includes('sales'),
+    projects: keys.includes('projects'),
+    admin: inScope(ai) && ai.can_manage === true,
+    offerAccess: inScope(ai) && ai.can_draft_offer === true,
+    hr: inScope(hr) && hr.available === true,
+    kshms: inScope(kshms) && kshms.enabled === true,
+    kshmsManager: inScope(kshms) && kshms.enabled === true && kshms.manage === true,
+    bolig: inScope(bolig) && bolig.enabled === true,
+    price: price === true,
+    stocktake: inScope(stocktake) && stocktake.enabled === true,
+  };
+}
+
+export function getProductGuide({ workspace, question, access, openOfferDraft }) {
+  const query = question.toLocaleLowerCase('nb-NO');
+  const ranked = sharedHelpTopics
+    .filter(topic => access[topic.access] === true)
+    .map(topic => ({
+      topic,
+      score: topic.terms.reduce((sum, term) => query.includes(term) ? sum + 10 + term.length : sum, 0)
+        + (topic.area.includes(workspace) ? 5 : 0),
+    }))
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+  const topics = (ranked.length ? ranked.slice(0, 3).map(item => item.topic)
+    : sharedHelpTopics.filter(item => item.key === 'hjelp'))
+    .map(({ title, steps }) => ({ title, steps }));
+
+  return {
+    veiledning: topics,
+    handlinger: describeAiActions({
+      offerAccess: access.offerAccess === true && (workspace === 'sales' || topics.some(topic => topic.title === 'Befaring og tilbud')),
+      hasOpenOffer: workspace === 'sales' && openOfferDraft === true,
+    }),
+  };
+}
