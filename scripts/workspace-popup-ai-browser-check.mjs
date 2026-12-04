@@ -20,6 +20,8 @@ try {
     }
     export async function companyAiAction(body) {
       window.calls.push(body);
+      if (body.action === 'draft_workflow') return { draft: { title: 'Ny overskrift' } };
+      if (body.action === 'check_workflow') return { allowed: true };
       return { answer: 'Eksempelsvar' };
     }
   `);
@@ -29,6 +31,7 @@ try {
     import Panel from '${root}/src/modules/ui/WorkspacePanel.jsx';
     import BoligDialog from '${root}/src/modules/bolig/BoligEditorDialog.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
+    import AssistantDraft from '${root}/src/modules/ai/CompanyAiWorkflowDraft.jsx';
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
@@ -44,8 +47,9 @@ try {
     };
     function App() {
       const [kind,setKind] = useState('');
+      const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
       const panel = useRef(null);
-      useEffect(() => { if (kind === 'panel' || kind === 'bolig') panel.current.showModal(); }, [kind]);
+      useEffect(() => { if (kind === 'panel' || kind === 'bolig' || kind === 'structured') panel.current.showModal(); }, [kind]);
       const draft = <form onSubmit={event => {event.preventDefault(); window.saves++;}}>
         <label>Arbeidskladd<input defaultValue="Opprinnelig" /></label>
         <button>Lagre kladd</button>
@@ -53,9 +57,14 @@ try {
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
         <button type="button" onClick={() => setKind('panel')}>Åpne prosjektpanel</button>
         <button type="button" onClick={() => setKind('bolig')}>Åpne boligpanel</button>
+        <button type="button" onClick={() => setKind('structured')}>Åpne HMS-rutine</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
         {kind==='panel' && <Panel dialogRef={panel} title="Prosjektverktøy" onClose={() => setKind('')}>{draft}</Panel>}
         {kind==='bolig' && <Panel dialogRef={panel} title="Boligoppgaver" onClose={() => setKind('')}>{draft}</Panel>}
+        {kind==='structured' && <Panel dialogRef={panel} title="HMS-rutine" onClose={() => setKind('')}>
+          <label>Rutinetittel<input value={structured.title} onChange={event=>setStructured({title:event.target.value})} /></label>
+          <AssistantDraft companyId="firm-a" userId="qa" workflow="routine" draft={structured} onApply={setStructured} />
+        </Panel>}
         {kind==='shop' && <BoligDialog title="Butikkhjelp" help={false} onClose={() => setKind('')}><ShopHelp userId="qa" choosingUnit /></BoligDialog>}
       </WorkspaceHelpScope>;
     }
@@ -65,7 +74,7 @@ try {
   const outputs = await build({
     root, configFile: false, logLevel: 'silent', plugins: [react({ jsxRuntime: 'classic' })],
     define: { 'process.env.NODE_ENV': '"production"' },
-    resolve: { alias: { '../ai/companyAiClient.js': client } },
+    resolve: { alias: { '../ai/companyAiClient.js': client, './companyAiClient.js': client } },
     build: { write: false, lib: { entry, formats: ['iife'], name: 'PopupAI', cssFileName: 'popup-ai' } },
   });
   const files = (Array.isArray(outputs) ? outputs[0] : outputs).output;
@@ -100,6 +109,17 @@ try {
     await help.click();
     const ask = dialog.getByRole('button', { name: 'Spør AI' });
     await ask.click();
+    const sidePanel = dialog.locator('.pd-ai-side-panel');
+    await sidePanel.waitFor({ state: 'visible' });
+    const surface = await sidePanel.boundingBox();
+    const work = await dialog.boundingBox();
+    assert(surface && work);
+    if (width >= 961) {
+      assert(work.x + work.width <= surface.x + 1, 'The desktop form remains beside AI');
+    } else {
+      assert.equal(surface.width, width, 'Mobile AI uses the screen width');
+      assert.equal(await sidePanel.getAttribute('aria-modal'), 'true');
+    }
     const question = dialog.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' });
     await question.fill('Testspørsmål');
     await question.press('Enter');
@@ -117,7 +137,12 @@ try {
     await followUp.press('Escape');
     assert(await dialog.isVisible());
     assert.equal(await draft.inputValue(), 'Ulagret testinnhold');
-    await help.click();
+    await sidePanel.waitFor({ state: 'detached' });
+    await ask.click();
+    await dialog.getByText('Oppfølging', { exact: true }).waitFor();
+    await sidePanel.getByRole('button', { name: 'Tilbake til skjema' }).click();
+    await sidePanel.waitFor({ state: 'detached' });
+    await ask.click();
     await dialog.getByText('Oppfølging', { exact: true }).waitFor();
     await page.evaluate(() => window.changeAccess('firm-b', false));
     await dialog.getByText(/Spør AI vises når du har AI-tilgang/).waitFor();
@@ -133,7 +158,28 @@ try {
   const shop = page.getByRole('dialog', { name: 'Butikkhjelp' });
   assert.equal(await shop.locator('summary').count(), 1);
   await shop.getByText('Hjelp', { exact: true }).click();
-  await shop.getByRole('button', { name: 'Spør AI' }).waitFor();
+  await shop.getByRole('button', { name: 'Spør AI' }).click();
+  const shopAi = shop.locator('.pd-ai-side-panel');
+  await shopAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' }).fill('Uferdig butikkspørsmål');
+  await shopAi.getByRole('button', { name: 'Skjul AI' }).click();
+  await shopAi.waitFor({ state: 'detached' });
+  await shop.getByRole('button', { name: 'Spør AI' }).click();
+  assert.equal(await shopAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' }).inputValue(), 'Uferdig butikkspørsmål');
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Åpne HMS-rutine' }).click();
+  const routine = page.getByRole('dialog', { name: 'HMS-rutine' });
+  const heading = routine.getByRole('textbox', { name: 'Rutinetittel' });
+  await routine.getByRole('button', { name: 'Få forslag med AI' }).click();
+  const proposal = routine.locator('.pd-ai-side-panel');
+  await proposal.getByRole('textbox', { name: 'Hva vil du lage?' }).fill('Foreslå en ny overskrift');
+  await proposal.getByRole('button', { name: 'Lag forslag' }).click();
+  await proposal.locator('.company-ai-answer').getByText('Ny overskrift').waitFor();
+  assert.equal(await heading.inputValue(), 'Opprinnelig tittel', 'The suggestion requires confirmation');
+  await proposal.getByRole('button', { name: 'OK, utfør' }).click();
+  await proposal.getByRole('button', { name: 'Vis i skjema' }).click();
+  await proposal.waitFor({ state: 'detached' });
+  assert.equal(await heading.inputValue(), 'Ny overskrift');
+  assert.equal(await page.evaluate(() => window.saves), 0);
   await page.goto(url + '?uten-tilgang');
   await page.getByRole('button', { name: 'Åpne prosjektpanel' }).click();
   const noScope = page.getByRole('dialog', { name: 'Prosjektverktøy' });

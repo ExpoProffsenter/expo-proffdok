@@ -10,7 +10,7 @@
 
 AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befaring, tilbud og kontrakt, Boligprosjekter, prosjektplan og fremdrift, KS/HMS, sjekklister, HR, Min side og timeføring, varer og bestillinger, FDV, prosjektfiler, overtagelse, garanti, rapporter og firmaoppsett. Brukeren kan følge stegene mens arbeidsflaten er åpen. Veiledningen bygger på produktbeskrivelsen og skjermområdet. I ordinær tilbudsbygger kan en bruker med AI- og salgstilgang velge **Lag tilbudstekst med AI**, lese forslaget og velge **Legg til i tilbudskladden**. Teksten legges til i innledningen og følger vanlig kladdlagring. Brukeren kontrollerer tilbudet og håndterer eventuell utsending.
 
-I et arbeidspanel, for eksempel **Prosjektmeny**, **Sjekklister**, **Rapport og PDF** eller et redigeringsvindu i Boligprosjekter, åpner du **Hjelp → Spør AI** inne i vinduet. Trykk **Hjelp** igjen eller bruk Escape mens markøren er i hjelpen for å fortsette i samme skjema. Spørsmål og svar beholdes så lenge arbeidsvinduet står åpent. Avtalte forslag til utfylling har egne innganger i skjemaene og krever **OK, utfør**.
+I et arbeidspanel, for eksempel **Prosjektmeny**, **Sjekklister**, **Rapport og PDF** eller et redigeringsvindu i Boligprosjekter, åpner du **Hjelp → Spør AI** inne i vinduet. På PC åpner AI til høyre mens skjemaet står synlig. På mobil får AI hele skjermen. Bruk **Skjul AI**, **Tilbake til skjema** eller Escape for å fortsette der du var. Spørsmål, svar og tekst du skriver beholdes så lenge arbeidsvinduet står åpent. Forslag til utfylling vises i samme panel og krever bekreftelse. Etter utfylling gir **Vis i skjema** deg tilbake arbeidsflaten.
 
 ## Malutkast fra Cordel
 
