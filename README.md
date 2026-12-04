@@ -1,3 +1,7 @@
+## Firmaets AI-hjelp
+
+Firmaadmin kan koble til en egen OpenAI- eller Anthropic API-konto fra **Firma → AI-integrasjon**. Slik får innloggede medarbeidere **Hjelp → Spør AI** på tvers av arbeidsflatene. Se [oppsett, tilgang og test](docs/architecture/COMPANY_AI_ASSISTANCE.md).
+
 ## Kundepreview med appens innlogging – Preview 26.10.2026
 
 Miljømål **BEGGE**. Baseline er publisert main `3ba4d228` (PR287, fullført i

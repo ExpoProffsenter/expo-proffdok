@@ -1,7 +1,7 @@
 import { inspectionInitialForm } from "./services/salesInspectionInitialForm.mjs";
 import { salesCaseHandlerFields, validateSalesCaseHandler } from "./services/salesCaseHandlers.js";
 import SalesCaseHandlerControl from "./components/SalesCaseHandlerControl.jsx";
-import { isStoreOfferRequest, isStoreOfferSource } from "./services/salesStoreOffers.js";
+import { isSimpleOrderRequest, isStoreOfferRequest, isStoreOfferSource } from "./services/salesStoreOffers.js";
 import {openMobileCustomerPreview} from "./services/salesMobilePreview.mjs";
 // FASE 28C2 STARTSIDE-TILBUD: Tillater direkte åpning av en konkret salgssak fra Startsiden via signal. Ingen SQL/RLS/Storage/e-postendring.
 // FASE 28A3 TILBUDSMALER: Henter, bruker og sletter firmadelte tilbudsmaler. Malbruk kopierer kun tilbudsinnhold til redigerbar kladd; kunde/befaring/publisert historikk berøres ikke.
@@ -159,6 +159,9 @@ import {
 } from "./services/salesImages.js";
 import { createAcceptanceProofPdf } from "./services/salesAcceptancePdf.js";
 import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
+import OfferAiDraft from "../ai/OfferAiDraft.jsx";
+import { offerHelpStates } from "../../../supabase/functions/_shared/product-help.mjs";
+import OfferAiTarget from "../ai/OfferAiTarget.jsx";
 import {
   buildCustomerOfferLink,
   publishSalesOfferAndBuildLink,
@@ -1822,6 +1825,29 @@ export default function SalesModule({
     setOfferForm(nextOfferForm);
     setOfferFormReady(true);
     setMode("offer-builder");
+  }
+
+  function applyAIImport(proposal) {
+    const general = isStoreOfferRequest(selectedRequest);
+    const heading = general
+      ? { id: "butikk-varer", title: "Varer" }
+      : { id: `ai-import-${crypto.randomUUID()}`, title: proposal.title };
+    const lineDefaults = general ? { quantity: "1", unit: "stk", storeUnitPriceInclVat: "" } : {};
+    const lines = proposal.lines.map(description => ({ ...createEmptyOfferLine(heading), ...lineDefaults, description }));
+    const options = proposal.options.map(option => ({
+      ...createEmptyOfferOption(heading), ...lineDefaults, title: option.title, description: option.description,
+    }));
+    setOfferForm(current => {
+      const textFields = Object.fromEntries(["intro", "included", "excluded", "reservations"].map(field => [
+        field, [String(current[field] || "").trim(), proposal[field]].filter(Boolean).join("\n\n"),
+      ]));
+      return {
+        ...current, ...textFields,
+        title: current.title?.trim() ? current.title : proposal.title,
+        lines: [...current.lines, ...lines],
+        options: [...current.options, ...options],
+      };
+    });
   }
 
   function updateOfferForm(field, value) {
@@ -3514,8 +3540,23 @@ export default function SalesModule({
   if (mode === "offer-builder" && selectedRequest) {
     return (
       <SalesCaseWorkspace request={selectedRequest} companyProfile={companyProfile} tools={caseWorkspaceTools("offer-builder")}>
+      {integrationMode === "app" && salesCompanyId && authUser?.id
+        && offerFormReady && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
+        && offerHelpStates.import.includes(selectedRequest.status) &&
+        <OfferAiTarget key={caseHandlerRequestScopeRef.current.key}
+          companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>}
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
+        offerAiDraft={integrationMode === "app" && salesCompanyId && authUser?.id
+          && offerFormReady && !selectedRequest.__summaryOnly
+          && !isStoreOfferRequest(selectedRequest) && offerHelpStates.inspection.includes(selectedRequest.status)
+          ? <OfferAiDraft key={caseHandlerRequestScopeRef.current.key}
+              companyId={salesCompanyId} userId={authUser.id} requestRef={selectedRequest.id}
+              onApply={text => setOfferForm(current => ({
+                ...current,
+                intro: [String(current.intro || "").trim(), text].filter(Boolean).join("\n\n"),
+              }))}/>
+          : null}
         offerForm={offerForm}
         offerDraftSaveStatus={offerDraftSaveStatus}
         offerTemplateSaveBusy={offerTemplateSaveBusy}

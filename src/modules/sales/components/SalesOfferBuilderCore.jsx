@@ -13,6 +13,7 @@
 // administrasjon/prosjektstyring. Bilde og link beholdes på underposter og opsjoner.
 // Ingen Supabase/Storage/publiseringslogikk i komponenten.
 
+import { helpLabels } from "../../../../supabase/functions/_shared/product-help.mjs";
 import { useRef } from "react";
 import { ArrowLeft, ClipboardList, FileText, Plus, Save, Send, Trash2 } from "lucide-react";
 import { OFFER_MAIN_POSTS } from "../constants/salesConstants.js";
@@ -82,6 +83,7 @@ function canDecreaseQuantity(value) {
 export default function SalesOfferBuilder({
   selectedRequest,
   offerForm,
+  offerAiDraft,
   offerDraftSaveStatus,
   offerTemplateSaveBusy = false,
   offerTemplates = [],
@@ -382,6 +384,7 @@ export default function SalesOfferBuilder({
             </div>
 
             <div className="sales-form-grid">
+              {offerAiDraft && <div className="sales-field sales-field-full">{offerAiDraft}</div>}
               {hasInspectionContext(selectedRequest) ? (
                 <div className="sales-field sales-field-full">
                   <span>Befaringsgrunnlag</span>
@@ -1466,7 +1469,7 @@ export default function SalesOfferBuilder({
                 disabled={offerTemplateSaveBusy}
               >
                 <Save size={18} />
-                {offerTemplateSaveBusy ? "Lagrer mal …" : "Lagre som mal"}
+                {offerTemplateSaveBusy ? "Lagrer mal …" : helpLabels.saveTemplate}
               </button>
 
               <button
