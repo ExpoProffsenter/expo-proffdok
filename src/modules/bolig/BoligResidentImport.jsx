@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
 import Dialog from './BoligEditorDialog.jsx';
 import {boligRpc, boligDraftKey, readBoligDraft, writeBoligDraft, clearBoligDraft} from './boligClient.js';
 import {IMPORT_FIELDS, suggestResidentColumns, parseResidentText, residentGroups, residentImportRows} from './boligResidentImport.mjs';
@@ -9,7 +10,7 @@ export default function BoligResidentImport({context, record, onChanged}) {
   if (!context.enabled || context.role !== 'manager' || record.root.archived) return null;
   const installed = record.units.every(u => Array.isArray(u.additional_contacts));
   return <section className="bolig-resident-import-entry">
-    <button type="button" disabled={!installed} onClick={() => setOpen(true)}>Importer beboere fra Excel</button>
+    <button type="button" disabled={!installed} onClick={() => setOpen(true)}>{boligHelpLabels.importResidents}</button>
     <p>Hent eiere og kontaktopplysninger fra Excel. Se over boligkoblingene før lagring.</p>
     {!installed && <small>Beboerimport må klargjøres i dette miljøet før bruk.</small>}
     {open && <ResidentImportDialog key={`${context.user_id}/${context.company_id}/${record.root.id}`} context={context} record={record} onChanged={onChanged} onClose={() => setOpen(false)} />}
@@ -70,7 +71,7 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
   };
   const units = record.units.filter(u => !u.archived && record.entrances.some(e => e.id === u.entrance_id && !e.archived && record.blocks.some(b => b.id === e.block_id && !b.archived)));
   const label = u => {const e = record.entrances.find(e => e.id === u.entrance_id); const b = record.blocks.find(b => b.id === e?.block_id); return `${b?.name || ''} · ${e?.address || ''} · ${u.number}`;};
-  return <Dialog title="Importer beboere" busy={busy} onClose={onClose} className="bolig-preparation-dialog bolig-resident-import-dialog">
+  return <Dialog title="Importer beboere" helpWorkspace="bolig_residents" helpLabel="Importer beboere" busy={busy} onClose={onClose} className="bolig-preparation-dialog bolig-resident-import-dialog">
     <div className="bolig-preparation-body bolig-resident-import">
       <p>Opprett bygg og boliger og kontroller bolignumrene først. Importen fyller bare kontaktopplysninger i eksisterende boliger. Flere eierrader samles på én bolig med én felles beboerportal.</p>
       {saved && <p role="status">Kontaktene er lagret. Ingen invitasjoner eller varsler er sendt. Kontroller boligene og opprett deretter felles portalinvitasjoner.</p>}
@@ -83,7 +84,7 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
         {grid && <>
           <h4>1. Kontroller kolonnene</h4>
           <div className="bolig-import-columns">{IMPORT_FIELDS.map(([field, title]) => <label key={field}>{title}<select value={draft.mapping[field] ?? -1} onChange={e => patch({mapping: {...draft.mapping, [field]: Number(e.target.value)}, groups: null})}><option value={-1}>Ikke valgt</option>{grid[0].map((h, i) => <option key={i} value={i}>{h || `Kolonne ${i + 1}`}</option>)}</select><small>Eksempel: {grid[1]?.[draft.mapping[field]] || '—'}</small></label>)}</div>
-          <button type="button" onClick={() => {try {setError(''); patch({groups: residentGroups(grid, draft.mapping, record), revision: record.root.revision});} catch(e) {setError(e.message);}}}>Forhåndsvis boligkoblinger</button>
+          <button type="button" onClick={() => {try {setError(''); patch({groups: residentGroups(grid, draft.mapping, record), revision: record.root.revision});} catch(e) {setError(e.message);}}}>{boligHelpLabels.previewResidents}</button>
         </>}
         {draft.groups && <>
           <h4>2. Kontroller {draft.groups.length} boliger</h4>

@@ -1,10 +1,24 @@
 import React from "react";
+import { boligHelpTopics } from "../../../supabase/functions/_shared/product-help.mjs";
 import { BOLIG_HELP_TOPICS as ORIGINAL_TOPICS } from "./boligHelpOriginalContent.jsx";
 export { BOLIG_HELP_GROUPS } from "./boligHelpOriginalContent.jsx";
 
-// Preserve the 69 previously verified topics verbatim; append the four approved housing instructions.
+// Preserve the verified original topics and add current workflow guidance.
+const workflowHelpTitles = {
+  'bolig-structure': 'Legg til bygg og oppganger',
+  'bolig-residents': 'Koble beboerlisten til boligene',
+  'bolig-catalog': 'Opprett grunnpakker og tilvalg',
+  'bolig-package-choice': 'Velg pakke for bolig eller rom',
+};
+
 export const BOLIG_HELP_TOPICS = [
   ...ORIGINAL_TOPICS,
+  ...boligHelpTopics.map(({ key, steps }) => ({
+    id: key,
+    group: ['bolig-catalog', 'bolig-package-choice'].includes(key) ? 'packages' : 'structure',
+    title: workflowHelpTitles[key],
+    body: <>{steps.map(step => <p key={step}>{step}</p>)}</>,
+  })),
   {id:"structure-release-toolbar",group:"structure",title:"Byggvalg og verktøylinje",body:(
     <p>Velg et bygg for å sette byggnavn og adresser i fokus over fasaden. Boligknappene beholder lesbar størrelse. Byggvalg, søk, boligfilter og Fasade/Boligliste er samlet i verktøylinjen. På bred skjerm bruker verktøyene midten og boligstatistikken høyre side. På smal skjerm deles de i lesbare grupper. Før du velger en bolig, bruker fasaden hele bredden. De tre stegene i boligleveransen kan åpnes under oversikten. Små prosjekter har også direkte byggknapper.</p>
   )},

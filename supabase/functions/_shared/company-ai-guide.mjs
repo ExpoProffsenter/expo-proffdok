@@ -1,4 +1,4 @@
-import { assistedOrderHelp, describeAiActions, kshmsToolsHelp, sharedHelpTopics } from './product-help.mjs';
+import { assistedOrderHelp, boligHelpTopics, describeAiActions, kshmsToolsHelp, sharedHelpTopics } from './product-help.mjs';
 
 // This guide contains product instructions only. It contains no tenant records.
 export const workspaceLabels = Object.freeze({
@@ -15,6 +15,7 @@ export const workspaceLabels = Object.freeze({
   firmaadmin: 'Firmaadmin',
   standalone_checklists: 'Sjekklister',
   bolig: 'Boligprosjekter',
+  ...Object.fromEntries(boligHelpTopics.map(topic => [topic.area[0], topic.title])),
   [assistedOrderHelp.workspace]: assistedOrderHelp.label,
   kshms: 'KS/HMS',
   [kshmsToolsHelp.workspace]: kshmsToolsHelp.label,
@@ -104,7 +105,11 @@ export function getProductGuide({ workspace, question, previousQuestions = '', a
     }))
     .filter(item => item.score > 0)
     .sort((a, b) => b.score - a.score);
-  const topics = (ranked.length ? ranked.slice(0, 3).map(item => item.topic)
+  const currentBoligTopic = boligHelpTopics.find(topic => topic.area.includes(workspace) && access[topic.access] === true);
+  const topics = (ranked.length ? [
+    ...(currentBoligTopic ? [currentBoligTopic] : []),
+    ...ranked.map(item => item.topic).filter(topic => topic !== currentBoligTopic),
+  ].slice(0, 3)
     : sharedHelpTopics.filter(item => item.key === 'hjelp'))
     .map(({ title, steps }) => ({ title, steps }));
 

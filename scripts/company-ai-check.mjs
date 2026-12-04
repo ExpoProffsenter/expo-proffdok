@@ -4,7 +4,7 @@ import { newExecution, newPoint } from '../src/modules/kshms/kshmsExecutions.mjs
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
 import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
-import { assistedOrderHelp, helpLabels, kshmsToolsHelp, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
+import { assistedOrderHelp, boligHelpLabels, helpLabels, kshmsToolsHelp, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
 import { getProductGuide, workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
 import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
 
@@ -266,6 +266,27 @@ for (const provider of ['openai', 'anthropic']) {
   const denied = await call({ provider, body: { ...body, companyId: otherCompany } });
   assert.equal(denied.status, 403);
   assert.equal(denied.providerCalls.length, 0);
+}
+
+for (const [workspace, topic, button] of [
+  ['bolig_structure', 'bolig-structure', boligHelpLabels.addBuilding],
+  ['bolig_residents', 'bolig-residents', boligHelpLabels.previewResidents],
+  ['bolig_catalog', 'bolig-catalog', boligHelpLabels.newBasePackage],
+  ['bolig_package_choice', 'bolig-package-choice', boligHelpLabels.saveChoice],
+]) {
+  for (const provider of ['openai', 'anthropic']) {
+    const result = await call({ provider, body: { workspace, question: 'Hva gjør jeg her?' },
+      helpContexts: { bolig_workspace: { company_id: company, user_id: user, enabled: true } } });
+    assert.equal(result.status, 200);
+    const request = result.providerCalls[0].body;
+    const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
+    assert.equal(input.skjermområde, workspaceLabels[workspace]);
+    assert.deepEqual(input.produkt.veiledning[0].steps, expectedSteps(topic));
+    assert(input.produkt.veiledning[0].steps.some(step => step.includes(button)));
+    assert.deepEqual(input.produkt.handlinger, []);
+  }
+  const deniedGuide = getProductGuide({ workspace, question: 'Hva gjør jeg her?', access: { all: true } });
+  assert(!deniedGuide.veiledning.some(item => item.title === workspaceLabels[workspace]));
 }
 
 const office = { company_id: company, user_id: user };
