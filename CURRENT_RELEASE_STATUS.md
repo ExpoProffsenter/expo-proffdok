@@ -1,6 +1,6 @@
 # Gjeldende AI-leveranse – 4. desember 2026
 
-[PR #420](https://github.com/ExpoProffsenter/expo-proffdok/pull/420) er publisert på main `c75a0ced` med AI-forslag til arbeidsoperasjoner. Demo er synkronisert med grønn preflight. Arbeidsbranch `fase45b-ai-workspace-dialog-help-20261204` samler innganger til Spør AI i arbeidspopupene. Miljømål BEGGE. Frontend reverseres ved behov via revert. Publisering til main og synkronisering til demo følger etter godkjent Preview.
+[PR #420](https://github.com/ExpoProffsenter/expo-proffdok/pull/420) er publisert på main `c75a0ced` med AI-forslag til arbeidsoperasjoner. Demo er synkronisert med grønn preflight. Arbeidsbranch `fase45b-ai-workspace-dialog-help-20261204` legger Spør AI i felles arbeidspaneler og øvrige moduler. Egne arbeidsvinduer i Boligprosjekter følger i den avhengige boligbranchen. Miljømål BEGGE. Frontend reverseres ved behov via revert. Publisering til main og synkronisering til demo følger etter godkjent Preview.
 
 ---
 

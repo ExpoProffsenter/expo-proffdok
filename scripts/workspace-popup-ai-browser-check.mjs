@@ -44,7 +44,7 @@ try {
     function App() {
       const [kind,setKind] = useState('');
       const panel = useRef(null);
-      useEffect(() => { if (kind === 'panel') panel.current.showModal(); }, [kind]);
+      useEffect(() => { if (kind === 'panel' || kind === 'bolig') panel.current.showModal(); }, [kind]);
       const draft = <form onSubmit={event => {event.preventDefault(); window.saves++;}}>
         <label>Arbeidskladd<input defaultValue="Opprinnelig" /></label>
         <button>Lagre kladd</button>
@@ -54,7 +54,7 @@ try {
         <button type="button" onClick={() => setKind('bolig')}>Åpne boligpanel</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
         {kind==='panel' && <Panel dialogRef={panel} title="Prosjektverktøy" onClose={() => setKind('')}>{draft}</Panel>}
-        {kind==='bolig' && <BoligDialog title="Boligoppgaver" onClose={() => setKind('')}>{draft}</BoligDialog>}
+        {kind==='bolig' && <Panel dialogRef={panel} title="Boligoppgaver" onClose={() => setKind('')}>{draft}</Panel>}
         {kind==='shop' && <BoligDialog title="Butikkhjelp" help={false} onClose={() => setKind('')}><ShopHelp userId="qa" choosingUnit /></BoligDialog>}
       </WorkspaceHelpScope>;
     }
@@ -85,7 +85,7 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
   for (const [width, opener, title, area] of [
     [1366, 'Åpne prosjektpanel', 'Prosjektverktøy', 'sales'],
-    [390, 'Åpne boligpanel', 'Boligoppgaver', 'bolig'],
+    [390, 'Åpne boligpanel', 'Boligoppgaver', 'sales'],
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 768 } });
     page.setDefaultTimeout(8000);

@@ -1,4 +1,3 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -156,7 +155,6 @@ export default function BoligUnitTasks({
             <X size={20} />
           </button>
         </header>
-        <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
         <div hidden={panel !== "rooms"}>{rooms}</div>
         <div hidden={panel !== "order"}>{order}</div>
         {panel === "inspection" && inspection}

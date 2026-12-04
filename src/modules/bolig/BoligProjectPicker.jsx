@@ -1,4 +1,3 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FolderOpen, Search, CheckCircle2, X } from "lucide-react";
@@ -84,7 +83,6 @@ export default function BoligProjectPicker({
               <X size={18} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           <label className="bolig-picker-search">
             <Search size={18} />
             <span className="bolig-sr-only">Søk prosjekt</span>

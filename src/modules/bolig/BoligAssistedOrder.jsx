@@ -339,7 +339,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
       setPhotoError("");
     }}>Legg til vare for denne boligen</button>;
 
-  return <Dialog help={false} title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
+  return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
     {portal && <BoligAssistedHelp userId={context.user_id} readOnly={readOnly}/>}
     <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
     <main className="bolig-resident-page bolig-portal-page bolig-assisted-page"><div className="bolig-resident-card">

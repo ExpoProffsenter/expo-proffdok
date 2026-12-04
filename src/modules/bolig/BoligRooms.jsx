@@ -1,4 +1,3 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -415,7 +414,6 @@ export default function BoligRooms({
               <X size={20} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           {draft && data && (
             <form
               onSubmit={(e) => {

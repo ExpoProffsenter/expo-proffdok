@@ -1,4 +1,3 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -272,7 +271,6 @@ export default function BoligProjectBuilder({ context, onCreate, busy }) {
               <X size={20} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           {startChoice && (
             <section className="bolig-builder-start-choice">
               <h3 ref={choiceHeading} tabIndex={-1}>

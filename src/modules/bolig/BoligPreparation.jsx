@@ -1,4 +1,3 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -520,7 +519,6 @@ export default function BoligPreparation({ context, root, onChanged }) {
               <X size={22} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           <div className="bolig-preparation-body">
             {error && <p role="alert">{error}</p>}
             {notice && (

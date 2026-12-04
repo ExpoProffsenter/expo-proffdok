@@ -1,4 +1,3 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Package, Plus, Trash2, X } from "lucide-react";
@@ -455,7 +454,6 @@ export default function BoligRoomContent({
               <X size={20} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           {data && draft && canWrite && (
             <>
               <p>
