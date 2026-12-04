@@ -2,11 +2,11 @@
 
 ## Oppsett og bruk
 
-1. Opprett en API-nøkkel i firmaets egen OpenAI- eller Anthropic-konto med fakturering og tilgang til modellen nedenfor. Et vanlig ChatGPT- eller Claude-abonnement dekker ikke API-forbruket.
+1. Bruk firmaets konto hos leverandøren og kontroller fakturering og modelltilgang. API-forbruk håndteres separat fra ChatGPT- eller Claude-abonnementet. Hos [OpenAI](https://platform.openai.com/api-keys) velger du firmaets API-prosjekt og **Create new secret key**. I [Claude Console](https://platform.claude.com/keys/api-keys) velger du firmaets arbeidsområde og **Create key**. Kopier hele nøkkelen når leverandøren viser den. OpenAIs **Tracking ID** identifiserer nøkkelen i listen, mens den hemmelige nøkkelen starter med `sk-`.
 2. Velg firma i ProffDok og åpne **Firma → AI-integrasjon** som firmaadmin. Velg leverandør, legg inn nøkkelen og velg **Koble til AI**.
 3. Kryss av under **Hvem kan bruke AI?** for hver ansatt som skal kunne bruke firmakontoen, og velg **Lagre brukertilgang**. Firmaadmin krysser også av for seg selv ved behov. Ved oppsett eller nøkkelbytte har panelet direkte lenke til leverandørens nøkkelside.
 4. Gå til en arbeidsflate, åpne **Hjelp → Spør AI** og beskriv oppgaven. Eksempler er «Hvordan går jeg fra befaring til et tilbud?» og «Hvordan setter jeg opp en sjekkliste?».
-5. Bytt nøkkel ved å lagre en ny. **Koble fra** fjerner den lagrede nøkkelen og avslutter tilgangen for firmaet.
+5. Bytt nøkkel med **Bytt API-nøkkel → Oppdater tilkobling**. Meldingen om at tilkoblingen er lagret bekrefter lagring. Prøv et spørsmål under **Hjelp → Spør AI** for å bekrefte at leverandøren svarer. **Koble fra** fjerner den lagrede nøkkelen og avslutter tilgangen for firmaet.
 
 AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befaring, tilbud og kontrakt, Boligprosjekter, prosjektplan og fremdrift, KS/HMS, sjekklister, HR, Min side og timeføring, varer og bestillinger, FDV, prosjektfiler, overtagelse, garanti, rapporter og firmaoppsett. Brukeren kan følge stegene mens arbeidsflaten er åpen. Veiledningen bygger på produktbeskrivelsen og skjermområdet. I ordinær tilbudsbygger kan en bruker med AI- og salgstilgang velge **Lag tilbudstekst med AI**, lese forslaget og velge **Legg til i tilbudskladden**. Teksten legges til i innledningen og følger vanlig kladdlagring. Brukeren kontrollerer tilbudet og håndterer eventuell utsending.
 
