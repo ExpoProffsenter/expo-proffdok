@@ -44,12 +44,28 @@ function literalSource(value, userMessages) {
   return userMessages.some(message => exact.test(message.replace(/\s+/gu, ' '))) ? phrase : '';
 }
 
-function offerLineDetails(item, userMessages) {
-  const sku = literalSource(item?.skuSource, userMessages).match(/^(?:varenummer|varenr\.?|art\.nr\.?)\s*[:#]?\s*([a-z0-9][a-z0-9._/-]{0,39})$/iu);
+const skuToken = '[a-z0-9](?:[a-z0-9._/-]{0,38}[a-z0-9])?';
+const skuLabel = String.raw`(?:varenummer|varenr\.?|art\.nr\.?)\s*[:#]?\s*`;
+const labeledSku = () => new RegExp(String.raw`\b${skuLabel}(${skuToken})(?![\p{L}\p{N}_/-]|\.[\p{L}\p{N}])`, 'giu');
+const exactSku = new RegExp(`^(?:${skuLabel})?(${skuToken})$`, 'iu');
+
+function lineSku(item, description, allowedSkus) {
+  const suggested = text(item?.skuSource, 180).match(exactSku)?.[1];
+  const stated = [...description.matchAll(labeledSku())].filter(match => allowedSkus.has(match[1]));
+  const sku = allowedSkus.has(suggested) ? suggested
+    : stated.length === 1 ? stated[0][1] : '';
+  const inline = stated.find(match => match[1] === sku);
+  if (!inline) return { sku, description };
+  const start = description.slice(0, inline.index).replace(/[\s,(–-]*(?:\bmed\s+)?$/u, '');
+  const end = description.slice(inline.index + inline[0].length).replace(/^\s*\)/u, '');
+  return { sku, description: (start + end).trim() || description };
+}
+
+function offerLineDetails(item, userMessages, sku) {
   const price = literalSource(item?.priceSource, userMessages).match(/^(\d+(?: \d{3})*(?:[,.]\d{1,2})?)\s*(?:kr|NOK)\s+(inkl|eks)\.?\s+mva\.?$/iu);
   const amount = price ? Number(price[1].replace(/ /g, '').replace(',', '.')) : NaN;
   return {
-    sku: sku?.[1] || '',
+    sku,
     price: Number.isFinite(amount) && amount <= 10000000 ? { amount, includesVat: price[2].toLowerCase() === 'inkl' } : null,
   };
 }
@@ -66,8 +82,10 @@ export function parseOfferConversation(result, userMessages = []) {
     const rows = (Array.isArray(source?.lines) ? source.lines : []).slice(0, 24)
       .map(item => ({ description: text(typeof item === 'string' ? item : item?.description, 700), item }))
       .filter(row => row.description);
-    const template = normalizeTemplate({ ...source, lines: rows.map(row => row.description) });
-    return { template: { ...template, reservations: '', lineDetails: rows.map(row => offerLineDetails(row.item, userMessages)) } };
+    const allowedSkus = new Set(userMessages.flatMap(message => [...message.matchAll(labeledSku())].map(match => match[1])));
+    const lines = rows.map(row => lineSku(row.item, row.description, allowedSkus));
+    const template = normalizeTemplate({ ...source, lines: lines.map(line => line.description) });
+    return { template: { ...template, reservations: '', lineDetails: rows.map((row, index) => offerLineDetails(row.item, userMessages, lines[index].sku)) } };
   }
   throw Error('Invalid offer conversation');
 }
