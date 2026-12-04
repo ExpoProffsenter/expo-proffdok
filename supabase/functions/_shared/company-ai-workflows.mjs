@@ -1,0 +1,67 @@
+export const aiDraftWorkflows = {
+  routine: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context', 'manage'],
+    label: 'HMS-rutine',
+    fields: {
+      title: ['Tittel', 120], chapter: ['Kapittel', 120], goal: ['Mål', 1200],
+      responsibility: ['Ansvar', 1200], procedure: ['Fremgangsmåte', 4000],
+      documentation: ['Dokumentasjon', 1200], confirmation: ['Gjennomgang', 1200],
+    },
+  },
+  checklist: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context', 'manage'],
+    label: 'Sjekklistemal',
+    fields: { title: ['Tittel', 160], instructions: ['Beskrivelse', 1500] },
+    rows: ['points', { title: ['Sjekkpunkt', 600], guidance: ['Hjelpetekst', 800] }],
+  },
+  hr_template: {
+    workspace: 'hr',
+    permission: ['get_hr_context', 'administer'],
+    label: 'Generell HR-samtalemal',
+    fields: { title: ['Malnavn', 120], intro: ['Innledning', 1000] },
+    rows: ['questions', { topic: ['Tema', 80], prompt: ['Spørsmål', 500] }],
+  },
+};
+
+export async function canDraftInWorkflow(user, workflow, companyId, userId) {
+  const [rpc, permission] = workflow.permission;
+  const { data, error } = await user.rpc(rpc);
+  return !error && data?.company_id === companyId && data.user_id === userId
+    && data.enabled === true && data[permission] === true;
+}
+
+export function workflowInstruction(workflow) {
+  const rows = workflow.rows;
+  const shape = Object.fromEntries(Object.keys(workflow.fields).map(key => [key, 'tekst']));
+  if (rows) shape[rows[0]] = [Object.fromEntries(Object.keys(rows[1]).map(key => [key, 'tekst']))];
+  return `Skriv et redigerbart forslag på norsk for ${workflow.label}. Returner bare JSON i dette formatet: ${JSON.stringify(shape)}. Bruk bare brukerens faglige opplysninger. Bruk generelle formuleringer og utelat navn, personopplysninger, påstått utførte kontroller og påstått oppfyllelse av krav. Marker vurderinger som må gjøres lokalt. Bruk tom streng når et felt ikke kan fylles ut.`;
+}
+
+function approvedFields(value, fields) {
+  return Object.fromEntries(Object.entries(fields).flatMap(([key, [, limit]]) => {
+    const text = typeof value?.[key] === 'string' ? value[key].trim().slice(0, limit) : '';
+    return text ? [[key, text]] : [];
+  }));
+}
+
+export function parseWorkflowDraft(answer, workflow) {
+  const object = JSON.parse(answer.replace(/^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/i, '$1'));
+  const draft = approvedFields(object, workflow.fields);
+  if (workflow.rows) {
+    const [key, fields] = workflow.rows;
+    const titles = new Set();
+    const titleKey = Object.keys(fields)[0];
+    const rows = Array.isArray(object?.[key]) ? object[key].slice(0, 12).map(row => approvedFields(row, fields)) : [];
+    const unique = rows.filter(row => {
+      const title = row[titleKey]?.toLocaleLowerCase('nb-NO');
+      if (!title || titles.has(title) || (key === 'questions' && (row.prompt?.length ?? 0) < 3)) return false;
+      titles.add(title);
+      return true;
+    });
+    if (unique.length) draft[key] = unique;
+  }
+  if (!Object.keys(draft).length) throw Error('Empty workflow draft');
+  return draft;
+}

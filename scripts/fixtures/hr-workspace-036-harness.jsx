@@ -28,7 +28,11 @@ const storedTemplate={id:'qa-template',revision:2,title:'QA lagret samtalemal',k
 const storedContent={...blankHrTemplate(()=> '10000000-0000-4000-8000-000000000001'),title:storedTemplate.title};
 function sickCase(id){if(!sickCases.has(id))sickCases.set(id,{...clone(conversation(id)),id:'s-'+id,title:'QA oppfølgingsplan',template:{...template,title:'QA oppfølgingsplan'},content_version:1,template_revision:1,type:'sickleave',case_status:'active',absence_mode:'full',returned_on:'',milestones:Object.fromEntries(['plan','meeting1','activity','meeting2'].map(k=>[k,{status:'open',on:'',note:''}])),sharing:{sykmelder:[],nav:[]}});return sickCases.get(id);}
 function conversation(id){if(!conversations.has(id))conversations.set(id,{id:'c-'+id,revision:1,title:template.title,template,on:'2026-11-02',meeting_time:'10:00',meeting_location:'QA møterom',stage:'meeting',shared:true,preparation:{prep:'Lagret forberedelse'},meeting:{meeting:'Lagret avtale'},actions:[],next_on:'',comments:{employee:'',leader:''},confirmations:{employee:null,leader:null}});return conversations.get(id);}
-window.qa.client={rpc:async(name,args={})=>{
+window.qa.client={rpc(name,args){
+  if(name==='company_ai_context')return {abortSignal:async()=>({data:null})};
+  return handleHrRequest(name,args);
+}};
+async function handleHrRequest(name,args={}){
   window.qa.calls.push({name,args:clone(args)});
   const context=clone(window.qa.context);
   if(window.qa.revoked)return {error:{code:'42501',message:'Syntetisk tilbakekalt tilgang'}};
@@ -77,7 +81,7 @@ window.qa.client={rpc:async(name,args={})=>{
     row.revision++;return result({employee:clone(row)});
   }
   window.qa.unexpected.push(name);throw Error('Unexpected synthetic HR request: '+name);
-}};
+}
 function NativeDialogProbe({onClose}){
   const ref=useRef(null);useLayoutEffect(()=>{ref.current.showModal();},[]);
   return <dialog ref={ref} aria-label="QA native dialog" onCancel={()=>{window.qa.nativeCancels++;onClose();}}><button onClick={()=>{ref.current.close();onClose();}}>Lukk native dialog</button></dialog>;
