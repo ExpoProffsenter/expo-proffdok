@@ -1,4 +1,5 @@
 import React from 'react';
+import { kshmsToolsHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 import WorkspaceToolDrawer from '../ui/WorkspaceToolDrawer.jsx';
 import {kshmsNavigationGroups} from './kshmsNavigation.mjs';
 
@@ -21,6 +22,6 @@ export default function KshmsNavigation({screen,canManage,pendingCount,onNavigat
     {canManage&&<button type="button" className={!overview&&['setup','followup','checklists','extract'].includes(screen)?'active':''} aria-current={!overview&&['setup','followup','checklists','extract'].includes(screen)?'page':undefined} onClick={()=>onNavigate('followup')}>Forvaltning</button>}
    </>}
   </nav>
-  {!personalOnly&&<WorkspaceToolDrawer tab="kshms" scopeKey={scopeKey} contextKey={`${screen}:${overview}`} contextTitle="KS/HMS-verktøy" rowClassName="ks-workspace-tools" actionGroups={actions}/>}
+  {!personalOnly&&<WorkspaceToolDrawer tab="kshms" scopeKey={scopeKey} contextKey={`${screen}:${overview}`} contextTitle={kshmsToolsHelp.label} helpWorkspace={kshmsToolsHelp.workspace} rowClassName="ks-workspace-tools" actionGroups={actions}/>}
  </div>;
 }

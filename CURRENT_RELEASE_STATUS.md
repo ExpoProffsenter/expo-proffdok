@@ -1,6 +1,13 @@
 # Gjeldende AI-leveranse – 4. desember 2026
 
-[PR #420](https://github.com/ExpoProffsenter/expo-proffdok/pull/420) er publisert på main `c75a0ced` med AI-forslag til arbeidsoperasjoner. Demo er synkronisert med grønn preflight. Arbeidsbranch `fase45b-ai-workspace-dialog-help-20261204` legger Spør AI i felles arbeidspaneler og øvrige moduler. Egne arbeidsvinduer i Boligprosjekter følger i den avhengige boligbranchen. Miljømål BEGGE. Frontend reverseres ved behov via revert. Publisering til main og synkronisering til demo følger etter godkjent Preview.
+[PR #426](https://github.com/ExpoProffsenter/expo-proffdok/pull/426) leverte ett sidepanel på tvers av Hjelp, butikkhjelp og kladdforslag. Production `495b5cda90d6066e26bd0b95a119175aade6d8e9`. Demo `f4455bfa02e628e1433888447852eba132da1b7e` med grønn preflight. Ringside fikk svar i KS/HMS i produksjon. Enter, tomt oppfølgingsfelt og bevart samtale etter lukking ble verifisert.
+
+**Pågående**. `fase45b-ai-produktveiledning-20261204` retter feil svar om inngangen til SJA. AI får det konkrete KS/HMS-verktøyvinduet og verifiserte steg for SJA, vernerunder, risikovurdering, Avvik/RUH og fremdriftsplan. Miljømål BEGGE. Preview + Sandbox-kode og full CI før ny TEST OK. Produksjon krever frontend og ny `company-ai`-versjon. Ingen migrasjon. Før endringen var `company-ai` v9 i Production og v16 i Sandbox.
+
+**Fortsett i ny chat**. Les dette statuspunktet, [firmaets AI-hjelp](docs/architecture/COMPANY_AI_ASSISTANCE.md) og [oversikten over AI-handlinger](docs/architecture/COMPANY_AI_WORKFLOWS.md). Sjekk arbeidsbranchen, PR-en og faktisk deploy før videre arbeid. Produktkravet er én assistent og ett panel i hele den innloggede appen, også for butikkansatte i boligprosjekter. OpenAI og Claude skal støtte de samme handlingene. Assistenten skal stille oppfølgingsspørsmål og vise hva den fyller ut. Brukeren velger **OK, utfør**. Publisering, lagring og utsending følger modulens ordinære flyt. Generelle HR-maler og rutiner inngår. Fortrolige HR-opplysninger avklares særskilt. Varmepumpetilbudet fra Cordel var et eksempel for PDF-til-firmamal. ABK/FDV-innsamling er et separat spor.
+
+**Neste arbeidspakke**. Start med å verifisere veien fra et spørsmål til riktig knapp og kladd i arbeidsflater som har AI fra før. Deretter utvid kunnskap og handlinger samlet for boligoppsett og pakker, prosjekt og sluttdokumentasjon, varer og lager samt generell HR. For eksempel skal butikkbruker kunne finne aktuelle Oras-varer, velge vare og underavsnitt under Expo, og godkjenne for valgt bolig. Bruk faktiske knapper, statiske arbeidsflatekoder, firmaets gjeldende tilgang og eksisterende handlingskontrakter. Test flere hele brukerreiser i én Preview-runde. Før dekning per arbeidsflate for hjelp, utfylling og rolle. Mock begge leverandører automatisk. Reell Claude-test er fortsatt uverifisert.
+
 
 ---
 

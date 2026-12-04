@@ -1,3 +1,4 @@
+import { projectKshmsLabels as labels } from '../../../supabase/functions/_shared/product-help.mjs';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import './kshms.css';
 import './projectDocumentOverview.css';
@@ -10,11 +11,11 @@ const KshmsDeviations = lazy(() => import('./KshmsDeviations.jsx'));
 const KshmsExecutions = lazy(() => import('./KshmsExecutions.jsx'));
 
 const tools = [
-  { key: 'sja', title: 'SJA – sikker jobbanalyse', explanation: 'Planlegg arbeidsoppgaven, vurder farer og avklar tiltak før dere starter. Ansvarlig prosjektleder signerer etter gjennomgang med deltakerne.', create: 'Opprett SJA', open: 'Åpne SJA', close: 'Lukk SJA-oversikten' },
-  { key: 'ruh', title: 'RUH – rapport om uønsket hendelse', explanation: 'Meld skader, farlige forhold og nestenulykker. Velg ansvarlig og frist. Ansvarlig følger opp tiltakene og lukker etter egen kontroll.', create: 'Registrer RUH', open: 'Åpne RUH', close: 'Lukk RUH-oversikten' },
+  { key: 'sja', title: 'SJA – sikker jobbanalyse', explanation: 'Planlegg arbeidsoppgaven, vurder farer og avklar tiltak før dere starter. Ansvarlig prosjektleder signerer etter gjennomgang med deltakerne.', create: labels.createSja, open: labels.openSja, close: 'Lukk SJA-oversikten' },
+  { key: 'ruh', title: 'RUH – rapport om uønsket hendelse', explanation: 'Meld skader, farlige forhold og nestenulykker. Velg ansvarlig og frist. Ansvarlig følger opp tiltakene og lukker etter egen kontroll.', create: labels.createRuh, open: 'Åpne RUH', close: 'Lukk RUH-oversikten' },
   { key: 'deviations', title: 'Avvik meldt til avvikssentralen', explanation: 'Se avvik som er meldt direkte til avvikssentralen og knyttet til dette prosjektet.', open: 'Åpne avvik fra avvikssentralen', close: 'Lukk avvik fra avvikssentralen' },
-  { key: 'round', title: 'Vernerunde / kontroll', explanation: 'Kontroller arbeidsstedet, dokumenter svar og avklar oppfølging. Valgt ansvarlig får et appvarsel og fullfører med egen bekreftelse.', create: 'Opprett vernerunde', open: 'Åpne vernerunder', close: 'Lukk vernerunde-oversikten' },
-  { key: 'risk', title: 'Risikovurdering 5×5', explanation: 'Vurder sannsynlighet og konsekvens før og etter tiltak. Velg ansvarlig, dokumenter oppfølging og ta en uttrykkelig beslutning.', create: 'Opprett risikovurdering 5×5', open: 'Åpne risikovurderinger', close: 'Lukk risikovurderingsoversikten' },
+  { key: 'round', title: 'Vernerunde / kontroll', explanation: 'Kontroller arbeidsstedet, dokumenter svar og avklar oppfølging. Valgt ansvarlig får et appvarsel og fullfører med egen bekreftelse.', create: labels.createRound, open: 'Åpne vernerunder', close: 'Lukk vernerunde-oversikten' },
+  { key: 'risk', title: 'Risikovurdering 5×5', explanation: 'Vurder sannsynlighet og konsekvens før og etter tiltak. Velg ansvarlig, dokumenter oppfølging og ta en uttrykkelig beslutning.', create: labels.createRisk, open: 'Åpne risikovurderinger', close: 'Lukk risikovurderingsoversikten' },
 ];
 
 function ProjectTools({ context, projectId, readOnly }) {
