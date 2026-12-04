@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState } from 'react';
-import CompanyAiHelp from './CompanyAiHelp.jsx';
 import './workspacePopupHelp.css';
 
 const HelpContext = createContext(null);
@@ -10,12 +9,12 @@ export function WorkspaceHelpScope({ help, ...props }) {
 
 export default function WorkspacePopupHelp({ workspace, label }) {
   const scope = useContext(HelpContext);
-  if (!scope?.userId) return null;
-  return <PopupHelp key={scope.key} userId={scope.userId}
+  if (!scope?.userId || !scope.Assistant) return null;
+  return <PopupHelp key={scope.key} Assistant={scope.Assistant} userId={scope.userId}
     workspace={workspace ?? scope.workspace} label={label ?? scope.label} />;
 }
 
-function PopupHelp({ userId, workspace, label }) {
+function PopupHelp({ Assistant, userId, workspace, label }) {
   const [open, setOpen] = useState(false);
   return <details className="workspace-popup-help" onToggle={event => setOpen(event.currentTarget.open)}
     onClick={event => event.stopPropagation()} onKeyDownCapture={event => {
@@ -27,7 +26,7 @@ function PopupHelp({ userId, workspace, label }) {
     }}>
     <summary>Hjelp</summary>
     <div className="workspace-popup-help-content">
-      <CompanyAiHelp userId={userId} visible={open} workspace={workspace}
+      <Assistant userId={userId} visible={open} workspace={workspace}
         workspaceLabel={label} embedded />
     </div>
   </details>;
