@@ -59,6 +59,8 @@ export default function CompanyAdminPanel({authUser}) {
   const [resendFeedback,setResendFeedback]=useState({});
   const [panel,setPanel]=useState(null);
   const generation=useRef(0),scope=useRef(null),alive=useRef(true),operation=useRef(false);
+  const activePanel=useRef(null);
+  activePanel.current=panel;
   const load=async(clear=false)=>{
     const ticket=++generation.current;setLoading(true);setError('');
     if(clear){scope.current=null;setSnapshot(null);setEmail('');setRole('ansatt');setAccessDraft(null);setMessage('');setResendFeedback({});}
@@ -75,8 +77,18 @@ export default function CompanyAdminPanel({authUser}) {
     alive.current=true;load(true);
     const refresh=e=>{
       if(e.type===MANAGED_ACCESS_EVENT&&e.detail?.source==='people-module-access')return;
-      if(e.type===WORK_PROFILE_EVENT){load(true);return;}
-      if(document.visibilityState==='hidden'){++generation.current;scope.current=null;setSnapshot(null);setLoading(true);return;}
+      const keepAiPanel = Boolean(scope.current && activePanel.current?.key === 'ai'
+        && activePanel.current.companyId === scope.current);
+      if(e.type===WORK_PROFILE_EVENT){
+        load(!keepAiPanel || e.detail?.active_company_id !== scope.current);
+        return;
+      }
+      if(document.visibilityState==='hidden'){
+        ++generation.current;
+        if(!keepAiPanel){scope.current=null;setSnapshot(null);}
+        setLoading(true);
+        return;
+      }
       load();
     };
     const events=[WORK_PROFILE_EVENT,MANAGED_ACCESS_EVENT,MODULE_ACCESS_EVENT,'focus'];

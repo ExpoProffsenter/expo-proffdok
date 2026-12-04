@@ -8,6 +8,8 @@ export const helpLabels = Object.freeze({
   integration: 'AI-integrasjon',
   connect: 'Koble til AI',
   assign: 'Hvem kan bruke AI?',
+  saveAiAccess: 'Lagre brukertilgang',
+  rotateAiKey: 'Bytt API-nøkkel',
   newChecklist: 'Ny sjekkliste',
   publishChecklist: 'Lagre og publiser',
 });
@@ -63,7 +65,7 @@ export const sharedHelpTopics = [
     steps: ['Åpne Deltakere og tilganger i prosjektet. Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert. Del riktig portallenke og kode med den som skal ha tilgang.'] },
   { key: 'firma', title: 'Firma og AI-tilgang', area: ['firmaadmin'], access: 'admin',
     terms: ['firmaadmin', 'brukertilgang', 'api-nøkkel', 'ai-integrasjon', 'ai-konto'],
-    steps: [`Velg riktig firma. Åpne Firma → ${labels.integration}, velg leverandør, legg inn firmaets API-nøkkel og velg ${labels.connect}.`, `Velg brukerne under ${labels.assign} Bruken går på firmaets leverandørkonto.`] },
+    steps: [`Velg riktig firma. Åpne Firma → ${labels.integration}, velg leverandør og åpne lenken til leverandørens nøkkelside. Opprett en nøkkel på firmaets konto, lim den inn i ProffDok og velg ${labels.connect}. Ved nøkkelbytte velger du ${labels.rotateAiKey}.`, `Velg brukerne under ${labels.assign} og velg ${labels.saveAiAccess}. Bruken går på firmaets leverandørkonto.`] },
   { key: 'hjelp', title: 'Hjelp og Support', area: ['hjelp', 'support'], access: 'all',
     terms: ['hjelp', 'veiledning', 'support', 'video'],
     steps: [`Åpne Hjelp for å søke i veiledningen eller finne videoer. Bruk ${labels.ask} for å få en forklaring på oppgaven du jobber med.`, 'Åpne Support hvis det trengs hjelp med en konkret sak eller en feilmelding. Oppgi hva du gjorde og hvilket område det gjaldt.'] },

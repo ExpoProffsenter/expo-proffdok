@@ -14,7 +14,7 @@ Krysset øverst, Escape og den faste «Tilbake til prosjektet»-knappen lukker p
 
 PROFFDOK-VIDEO-1.0 er brukergodkjent: faktiske eksempelskjermer, tekst uten lyd og animert peker/klikkmarkering. Sju avgrensede filmer finnes med separate redigerbare kilder. Godkjenningen av uttrykket er særskilt fra appens redesign-TEST OK.
 
-Hjelp i toppfeltet åpner veiledningen over arbeidet uten navigasjon eller lagring. Kryss, Escape eller Tilbake til arbeidet returnerer til samme monterte arbeidsflate. Firma-/brukerbytte lukker panelet. Boligprosjekter vises som eget tema med eksisterende A–Å og detaljhjelp ved fersk Bolig-tilgang.
+Hjelp i toppfeltet åpner veiledningen over arbeidet uten navigasjon eller lagring. Kryss, Escape eller Tilbake til arbeidet returnerer til samme monterte arbeidsflate. Firma-/brukerbytte lukker panelet. Fokusskifte ved bruk av et utklippsverktøy lar panelet og AI-meldingen stå åpent. Boligprosjekter vises som eget tema med eksisterende A–Å og detaljhjelp ved fersk Bolig-tilgang.
 
 Ferdige filmer ligger direkte under de relevante temaene og kan åpnes med ett klikk. Samme søk finner både teksttemaer og filmenes kapittelinnhold. Det er ingen separat Vis videoer-mellomside. Relevante åpne hjelpetemaer har også «Se video». Video åpner en stor native arbeidsflate; kapitler hopper til den faktiske scenetiden. Videokontrollene og en egen knapp tilbyr fullskjerm. «Les filmens steg» virker også når videoen feiler. Lukk/kryss/Escape returnerer til samme temaliste eller hjelpetema og stopper avspillingen. Ingen automatisk avspilling eller filmnedlasting ved vanlig åpning av Hjelp.
 
@@ -60,3 +60,5 @@ Boligprosjekter A–Å ligger under Boligprosjekter med 91 kapittelmarkører, un
 Finn bolig V3 (1:52, åtte kapitler), Masseplan V3 (1:30, fem kapitler) og A–Å V13 (17:16, 91 kapitler) bruker stor peker og tydelig klikkpuls, uten flytende markeringsrammer. Alle viser faktiske Sandbox-skjermer, med tekst uten lyd. Tidligere filer beholdes for tilbakeføring. Tilgang, avspiller og retur er uendret.
 
 A–Å følger Lindeparken fra oppsett via beboervalg, butikk, fremdrift, ordre, kontroller og UE. En tydelig overgang til eksisterende PILOT viser leveransehistorikk, overtakelse med restpunkter og sluttpakke. Filmen er en veiledning; den attesterer ikke alle negative sperrer eller alle firmaroller. Opptakene er fra flere dokumenterte kandidater; sourceCommit er integrasjonsgrunnlag. UI-rettelsene i PR342 må følge før produksjonssetting. Se `docs/qa/BOLIG_VIDEO_PROGRESS_20261114.md`.
+
+Firmaets AI-oppsett bruker felles arbeidssteg fra `product-help.mjs`. Etter at firmaadmin har valgt ansatte under **Hvem kan bruke AI?**, lagres endringene samlet med **Lagre brukertilgang**.
