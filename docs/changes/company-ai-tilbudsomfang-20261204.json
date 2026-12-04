@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Gi KI-tilbud redigerbare varelinjer med bekreftede opplysninger",
+  "change": "Tilbudssamtalen får tydeligere instruks om transport, bortkjøring og øvrige tillegg. Hver post blir en redigerbar linje. Varenummer og pris kan settes inn fra eksplisitte brukeropplysninger, med kontroll av mva.-grunnlag. Serveren holder KI-genererte forbehold ute av tilbudssamtalens kladd. PDF-import beholder eksisterende kontrakt. Miljømål BEGGE, uten migrasjon.",
+  "verification": "Reell OpenAI-prøve på PR431 viste ubestilt transport og faktureringsforbehold, som forsvant ved oppfølging. Automatisert sjekk sender et forslag med et simulert faktureringsforbehold og bekrefter at både OpenAI og Claude gir et tomt forbeholdsfelt til kladden. Testen sjekker også riktige varefelter og mva.-konvertering, lar manglende felt stå tomme og avviser delvise treff på varenummer og beløp.",
+  "documentation": {
+    "help": { "required": true, "reason": "Tilbudsforslaget viser hvor brukeren legger egne forbehold." },
+    "architecture": { "required": true, "reason": "Beskriver hvem som fører inn forbehold i tilbudssamtalen." },
+    "setup": { "required": false, "reason": "Eksisterende oppsett gjelder." },
+    "module": { "required": false, "reason": "Ingen endring av tilbudsbyggerens forbehold, prising eller lagring." }
+  }
+}

@@ -1,6 +1,7 @@
 import { appendAiProgressOperations } from '../src/modules/kshms/kshmsProgressAi.mjs';
 import { applyKshmsAiDraft } from '../src/modules/kshms/kshmsAiDraft.mjs';
 import { newExecution, newPoint } from '../src/modules/kshms/kshmsExecutions.mjs';
+import { offerAiLineFields } from '../src/modules/sales/utils/offerAiLineFields.mjs';
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
 import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
@@ -207,17 +208,29 @@ for (const provider of ['openai', 'anthropic']) {
     providerAnswer: JSON.stringify({ kind: 'questions', questions }) });
   assert.equal(clarified.status, 200);
   assert.deepEqual(clarified.json, { questions });
-  const answer = 'Vi leverer pumpen. Elektriker inngår ikke.';
+  const answer = 'Vi leverer pumpen, varenummer P0198, 1 500 kr inkl. mva. Elektriker inngår ikke.';
   const offer = await call({ provider, contexts: [context],
     body: { ...offerBody, question: answer, history: [{ question: offerBody.question, answer: questions.join('\n') }] },
     providerAnswer: JSON.stringify({ kind: 'proposal', proposal: {
       title: 'Utskifting av sirkulasjonspumpe',
-      lines: ['Levere ny sirkulasjonspumpe', 'Demontere og erstatte eksisterende sirkulasjonspumpe'],
+      lines: [{ description: 'Levere ny sirkulasjonspumpe', skuSource: 'varenummer P0198', priceSource: '1 500 kr inkl. mva.' },
+        { description: 'Demontere og erstatte eksisterende sirkulasjonspumpe', skuSource: 'varenummer P019', priceSource: '500 kr inkl. mva.' }],
       excluded: 'Elektrikerarbeid',
+      reservations: 'Uforutsette arbeider faktureres separat.',
     } }) });
   assert.equal(offer.status, 200);
   assert.equal(offer.json.template.lines.length, 2);
   assert.equal(offer.json.template.excluded, 'Elektrikerarbeid');
+  assert.equal(offer.json.template.reservations, '');
+  assert.deepEqual(offer.json.template.lineDetails, [
+    { sku: 'P0198', price: { amount: 1500, includesVat: true } },
+    { sku: '', price: null },
+  ]);
+  assert.deepEqual(offerAiLineFields(offer.json.template.lineDetails[0], true),
+    { supplierProductNumber: 'P0198', storeUnitPriceInclVat: '1500', amount: '1200' });
+  assert.deepEqual(offerAiLineFields(offer.json.template.lineDetails[0], false),
+    { internalProductNumber: 'P0198', amount: '1200' });
+  assert.deepEqual(offerAiLineFields(offer.json.template.lineDetails[1], true), {});
   const request = offer.providerCalls[0].body;
   const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
   assert.equal(input.spørsmål, answer);

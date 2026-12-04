@@ -14,7 +14,7 @@ I et arbeidspanel, for eksempel **Prosjektmeny**, **Sjekklister**, **Rapport og 
 
 ## Tilbud med poster fra samtalen
 
-Åpne en redigerbar tilbudskladd i Befaring/Tilbud. Velg **Hjelp → Spør AI → Lag tilbud med poster**. Beskriv arbeidet og svar på eventuelle avklaringsspørsmål, for eksempel om utstyret skal leveres og om elektriker skal inngå. Se over innledning, poster og opsjoner og velg **OK, utfør – legg i tilbudskladden**. Forslaget legges til i den åpne kladden. Fyll inn priser og kontroller tilbudet før det håndteres videre i tilbudsbyggeren. Samtalen sender fagopplysningene du skriver og opptil fire tidligere turer. Eksisterende tilbudsfelter og kundekort følger ikke med fra skjemaet.
+Åpne en redigerbar tilbudskladd i Befaring/Tilbud. Velg **Hjelp → Spør AI → Lag tilbud med poster**. Beskriv arbeidet og svar på eventuelle avklaringsspørsmål, for eksempel om utstyret skal leveres og om elektriker skal inngå. Se over innledning, poster og opsjoner og velg **OK, utfør – legg i tilbudskladden**. Forslaget legges til i den åpne kladden. Kontroller postene mot avtalt leveranse. Oppgi for eksempel «varenummer ABC123, 1 500 kr eks. mva.» dersom KI skal foreslå varenummer og pris på en post. ProffDok bruker bare eksplisitte opplysninger fra det brukeren har skrevet til disse feltene. Tomme felt og eventuelle forbehold kan fylles i tilbudsbyggeren. Samtalen sender fagopplysningene du skriver og opptil fire tidligere turer. Eksisterende tilbudsfelter og kundekort følger ikke med fra skjemaet.
 
 ## Malutkast fra Cordel
 
