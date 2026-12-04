@@ -20,6 +20,6 @@ AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befa
 
 ## Installasjon og kontroll
 
-Miljømål BEGGE. Kjør migrasjon `20261204125751_company_ai_assistance.sql` og publiser Edge Function `company-ai` i Sandbox før Preview. Edge Function validerer brukertokenet selv via Supabase Auth. Den trenger Supabases innebygde prosjektvariabler, og ingen felles AI-nøkkel.
+Miljømål BEGGE. Kjør migrasjonene `20261204125751_company_ai_assistance.sql` og `20261204132900_company_ai_admin_lifecycle.sql`, og publiser Edge Function `company-ai` i Sandbox før Preview. Edge Function validerer brukertokenet selv via Supabase Auth. Den trenger Supabases innebygde prosjektvariabler, og ingen felles AI-nøkkel.
 
 Kjør `node scripts/company-ai-check.mjs` og `npm run build`. Bruk separat Sandbox-firma for manuell test. Kontroller tom status før oppsett, at ansatte ikke får endre tilkoblingen, tilgjengelig veiledning i ulike moduler, firmabytte og frakobling. Endelig live leverandørtest kjøres med en nøkkel fra testfirmaet og faktureres der. Installer samme migrasjon og funksjon i Production etter TEST OK. Ved tilbakeføring kan frontend rulles tilbake og funksjonen deaktiveres uten å endre ordinære prosjektdata.
