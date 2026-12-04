@@ -16,6 +16,7 @@ try {
   const entry = path.join(temp, 'entry.jsx');
   await fs.writeFile(client, `
     export async function getCompanyAiContext() {
+      if (window.aiContextFails) throw Error('Midlertidig nettfeil');
       return { company_id: window.company, user_id: 'qa', can_use: window.aiAllowed, can_draft_offer: true };
     }
     export async function companyAiAction(body) {
@@ -160,7 +161,7 @@ try {
     await ask.click();
     await dialog.getByText('Oppfølging', { exact: true }).waitFor();
     await page.evaluate(() => window.changeAccess('firm-b', false));
-    await dialog.getByText(/Spør AI vises når du har AI-tilgang/).waitFor();
+  await dialog.getByText(/Tilgangen til Spør AI må tildeles av firmaadmin/).waitFor();
     assert.equal(await ask.count(), 0);
     await page.evaluate(() => window.changeAccess('firm-c', true));
     await ask.click();
@@ -231,6 +232,16 @@ try {
   await page.getByRole('button', { name: 'Bytt tilbudskladd' }).click();
   await page.getByRole('button', { name: 'Spør AI' }).click();
   assert.equal(await offerPanel.getByText('Skal leveransen omfatte elektriker?', { exact: true }).count(), 0);
+  await page.evaluate(() => { window.aiContextFails = true; window.changeAccess('firm-a', true); });
+  await page.getByText('Kunne ikke kontrollere KI-tilgangen akkurat nå.', {exact:true}).waitFor();
+  assert.equal(await page.getByRole('button', {name:'Spør AI',exact:true}).count(), 0);
+  await page.evaluate(() => { window.aiContextFails = false; });
+  await page.getByRole('button', {name:'Sjekk KI-tilgang på nytt'}).click();
+  await page.getByRole('button', {name:'Spør AI',exact:true}).waitFor();
+  await page.evaluate(() => window.changeAccess('firm-a', false));
+  await page.getByText('Tilgangen til Spør AI må tildeles av firmaadmin i firmaet du representerer.', {exact:true}).waitFor();
+  assert.equal(await page.getByRole('button', {name:'Spør AI',exact:true}).count(), 0);
+  assert.equal(await offerLines.getByRole('listitem').count(), 2, 'Access refresh preserves the offer draft');
   await page.goto(url + '?uten-tilgang');
   await page.getByRole('button', { name: 'Åpne prosjektpanel' }).click();
   const noScope = page.getByRole('dialog', { name: 'Prosjektverktøy' });
