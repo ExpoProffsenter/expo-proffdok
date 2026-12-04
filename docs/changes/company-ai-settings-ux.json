@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Oppsett og brukertilgang for firmaets AI",
+  "change": "Firmaadmin finner nøkkelsiden hos valgt leverandør fra AI-integrasjon, får bekreftelse etter tilkobling og lagrer flere brukervalg samlet. Oppdatering av samme firma beholder et åpent panel. Hjelp beholder dialog og feilmelding ved fokusskifte og stenger ved firmabytte. Feilmeldinger skiller leverandørproblemer fra appens firmatilgang. Miljømål BEGGE.",
+  "verification": "Nettlesertest med syntetiske firmaer dekker oppdatering av samme firma og firmabytte, leverandørlenker, maskering av nøkkelen, søk, samlet lagring, delvis feil, utklippsflyt og egne leverandørfeil.",
+  "documentation": {
+    "help": { "required": true, "reason": "Firmaadmin får oppdaterte steg for ny nøkkel og samlet tildeling." },
+    "architecture": { "required": true, "reason": "Oppsettet beskriver nye knapper og lagring av brukertilgang." },
+    "setup": { "required": false, "reason": "Samme installasjon, konfigurasjon og database per miljø." },
+    "module": { "required": false, "reason": "Eksisterende handlinger i arbeidsmodulene brukes som før." }
+  }
+}

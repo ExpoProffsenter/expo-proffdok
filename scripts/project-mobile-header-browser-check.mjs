@@ -37,17 +37,26 @@ function Editor({activeChecklistTemplate,checklist,setChecklistValue}){const gro
 window.calls={save:0,copy:0,pdf:0,new:0,exit:0,logout:0,lock:[]};
 function App(){
  const [kind,setKind]=useState('saved'),[profile,setProfile]=useState(true),[tab,setTab]=useState('sjekklister');
- const [request,setRequest]=useState(null);
+ const [request,setRequest]=useState(null),[moduleCompany,setModuleCompany]=useState('company');
+ window.setModuleCompany=setModuleCompany;
+ window.setHelpCompany=active_company_id=>{
+  const detail={active_company_id};window.__expoProffDokWorkProfile=detail;
+  window.dispatchEvent(new CustomEvent('expo-proffdok-work-profile',{detail}));
+ };
+ window.aiClient={
+  rpc:()=>({abortSignal:async()=>({data:{user_id:'user',company_id:window.__expoProffDokWorkProfile.active_company_id,can_use:true}})}),
+  functions:{invoke:async()=>({error:{context:new Response(JSON.stringify({error:'API-nøkkelen ble avvist i test.'}))}})},
+ };
  window.changeKind=setKind;window.showProfile=setProfile;
  const saved=kind!=='new',readOnly=kind==='support';
- const scope={import_jsx_runtime:jsxRuntime,ProjectHeaderActions,WorkspaceViewMode,HeaderHelp,HelpCenter:()=>null,isReadOnly:false,isAdminUser:false,isCompanyAdminUser:false,isSystemAdminUser:false,termsAccepted:true,termsAcceptanceRecord:null,formatTermsAcceptedAt:value=>value,kshmsContext:null,hrContext:null,boligContext:null,company:{logoUrl:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="260" height="80"><text x="0" y="45">QA Firma</text></svg>'},name:'QA Firma',projectId:saved?'qa':null,currentStatus:{icon:'🟡',label:'Pågår'},authUser:{email:'qa@example.invalid'},hasActiveProjectWorkspace:true,isProjectSupportReadOnly:readOnly,mobileCreatingProject:!saved,projectDirty:kind==='dirty',isProjectLocked:kind==='locked',project:{},isSimpleOrderProject:()=>kind==='order',signOut:()=>window.calls.logout++,createNewProject:()=>window.calls.new++,cancelNewProject:()=>window.calls.exit++,leaveProjectWorkspace:()=>window.calls.exit++,saveProject:()=>window.calls.save++,saveAsNewProject:()=>window.calls.copy++,downloadClickablePdfReport:()=>window.calls.pdf++,setProjectLockedState:value=>window.calls.lock.push(value)};
+ const scope={import_jsx_runtime:jsxRuntime,ProjectHeaderActions,WorkspaceViewMode,HeaderHelp,HelpCenter:()=>null,isReadOnly:false,isAdminUser:false,isCompanyAdminUser:false,isSystemAdminUser:false,termsAccepted:true,termsAcceptanceRecord:null,formatTermsAcceptedAt:value=>value,kshmsContext:moduleCompany?{company_id:moduleCompany}:null,hrContext:null,boligContext:null,company:{logoUrl:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="260" height="80"><text x="0" y="45">QA Firma</text></svg>'},name:'QA Firma',projectId:saved?'qa':null,currentStatus:{icon:'🟡',label:'Pågår'},authUser:{id:'user',email:'qa@example.invalid'},hasActiveProjectWorkspace:true,isProjectSupportReadOnly:readOnly,mobileCreatingProject:!saved,projectDirty:kind==='dirty',isProjectLocked:kind==='locked',project:{},isSimpleOrderProject:()=>kind==='order',signOut:()=>window.calls.logout++,createNewProject:()=>window.calls.new++,cancelNewProject:()=>window.calls.exit++,leaveProjectWorkspace:()=>window.calls.exit++,saveProject:()=>window.calls.save++,saveAsNewProject:()=>window.calls.copy++,downloadClickablePdfReport:()=>window.calls.pdf++,setProjectLockedState:value=>window.calls.lock.push(value)};
  const tabs=createProjectWorkspaceTabs({isNewProject:!saved,hasSalesOrigin:saved,canUseKshms:true});
  const goToTab=target=>actualNavigation({target,tab,tabs,projectId:scope.projectId,kshmsContext:{company_id:'company'},authUser:{id:'user'},setChecklistEntryRequest:setRequest,setMobileStatusOpen(){},hasActiveProjectWorkspace:true,setTab,setMobileMenuOpen(){},scrollToMobileTabTarget(){},confirmLeaveWithUnsavedChanges:async()=>true,syncInternalProjectUrl(){},setTimeout(){}});
  return <div data-expo-app-shell="true" data-expo-project-shell="1"><header>{actualHeader(scope)}{profile&&<div id="expo-work-profile-switcher"><div className="workProfileControl"><button className="secondary workProfileButton"><span><small>Representerer</small><b>Et firma med et svært langt navn som må passe på mobil</b></span></button></div></div>}</header><Chrome tabs={tabs} activeTab={tab} project={{projectName:'Modernisering av bad',customer:'QA Kunde',address:'Testveien 6',postnr:'0001',city:'Oslo'}} saved={saved} simpleOrder={kind==='order'} status={{icon:'🟡',label:'Pågår'}} deviations={0} unread={0} onNavigate={goToTab} onExit={()=>window.calls.exit++} onStatus={()=>{}} readOnly={readOnly}/><main><h2>Sjekklister og vedlegg</h2><label>Kladd<input aria-label="Kladd" defaultValue="Behold arbeidet mitt"/></label>{tab==='sjekklister'&&<Workspace Editor={Editor} companyId="company" userId="user" projectId={scope.projectId} activeChecklistTemplate={checklistGroups} checklist={{}} showTools={false} readOnly={readOnly||kind==='locked'} entryRequest={request} onEntryHandled={id=>setRequest(current=>current?.id===id?null:current)}/>}</main></div>;
 }
 createRoot(document.getElementById('app')).render(<App/>);
 `);
-const result = await build({root:cwd,configFile:false,logLevel:'silent',resolve:{alias:{'react/jsx-runtime':path.join(cwd,'node_modules/react/jsx-runtime.js')}},plugins:[react(),{name:'header-checklist-rpc',enforce:'pre',resolveId(id){if(/kshmsAccess\.js$/.test(id))return '\0rpc';},load(id){if(id==='\0rpc')return 'export const kshmsRpc=(...args)=>window.rpc(...args);';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(temp,'entry.jsx'),output:{inlineDynamicImports:true}}}});
+const result = await build({root:cwd,configFile:false,logLevel:'silent',resolve:{alias:{'react/jsx-runtime':path.join(cwd,'node_modules/react/jsx-runtime.js')}},plugins:[react(),{name:'header-checklist-rpc',enforce:'pre',resolveId(id){if(/kshmsAccess\.js$/.test(id))return '\0rpc';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0ai-client';},load(id){if(id==='\0rpc')return 'export const kshmsRpc=(...args)=>window.rpc(...args);';if(id==='\0ai-client')return 'export const getAppSupabaseClient=()=>window.aiClient;';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(temp,'entry.jsx'),output:{inlineDynamicImports:true}}}});
 const js=result.output.find(x=>x.type==='chunk').code, css=result.output.filter(x=>x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
 const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html;charset=utf-8');res.end(`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="app"></div><script type="module">${js.replaceAll('</script','<\\/script')}</script>`);});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -61,9 +70,38 @@ try {
  await page.goto('http://127.0.0.1:'+server.address().port);
  const trigger=page.getByRole('button',{name:'Flere handlinger',exact:true});
  await trigger.waitFor();
+ await page.evaluate(()=>window.setHelpCompany('company'));
+ const helpButton=page.getByRole('button',{name:'Hjelp',exact:true});
+ await helpButton.click();
+ const help=page.getByRole('dialog',{name:'Hjelp',exact:true});
+ await help.getByRole('button',{name:'Spør AI',exact:true}).click();
+ await help.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Forklar sjekklisten');
+ await help.getByRole('button',{name:'Send spørsmål'}).click();
+ const aiError=help.getByRole('alert');
+ await aiError.waitFor();
+ await page.evaluate(()=>{
+  window.setModuleCompany(null);
+  window.dispatchEvent(new Event('blur'));
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ await page.evaluate(()=>{
+  window.setHelpCompany('company');
+  window.setModuleCompany('company');
+  window.dispatchEvent(new Event('focus'));
+ });
+ await help.dispatchEvent('click');
+ eq(await aiError.textContent(),'API-nøkkelen ble avvist i test.','AI error survives focus, module access refresh and backdrop click');
+ eq(await help.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).inputValue(),'Forklar sjekklisten','AI draft survives focus change');
+ await page.evaluate(()=>window.setHelpCompany('other-company'));
+ await help.waitFor({state:'hidden'});
+ eq(await help.isVisible(),false,'changing active company closes Help');
+ await helpButton.click();
+ eq(await help.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).count(),0,'old company question is cleared');
+ await help.getByRole('button',{name:'Lukk hjelp'}).click();
+
  for(const width of [390,320,375,430,700]) {
   await page.setViewportSize({width,height:844});
-  const boxes=await page.locator('header').evaluate(header=>{
+  const boxes=await page.locator('[data-expo-app-shell] > header').evaluate(header=>{
    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,right:r.right,bottom:r.bottom};};
    const head=header.querySelector('.head'),actions=head.querySelector('.project-header-actions');
    return {head:rect(head),actions:rect(actions),profile:rect(header.querySelector('#expo-work-profile-switcher')),buttons:[...actions.querySelectorAll(':scope > button,:scope > div > button')].map(rect),overflow:document.documentElement.scrollWidth-innerWidth};
