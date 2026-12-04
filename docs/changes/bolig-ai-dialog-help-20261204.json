@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Spør AI i Boligprosjektenes arbeidsvinduer",
+  "change": "Ruller ut felles Spør AI i interne boligvinduer for blant annet bygg, rom, pakker, oppgaver og prosjektoppsett. Boligvelgeren fra Min side og butikkhjelpen har allerede sin egen inngang. Endringen bygger på den felles dialoghjelpen fra PR #421. Miljømål BEGGE.",
+  "verification": "Boliggrensekontrollen kjøres mot den avhengige kjernebranchen. Chromium med simulerte leverandørsvar prøver boligpanelet ved 390 px og bekrefter at Escape og AI-spørsmål beholder kladden. Den eksisterende butikkflytens nettleserkontroll dekker brukergrensesnittet og kladden ved 320, 390 og 1363 px.",
+  "documentation": {
+    "help": { "required": false, "reason": "Arbeidsflyten er dokumentert i COMPANY_AI_ASSISTANCE.md i avhengig PR #421." },
+    "architecture": { "required": false, "reason": "Bolig bruker samme dokumenterte frontend-komponent." },
+    "setup": { "required": false, "reason": "Samme firma- og brukertilgang." },
+    "module": { "required": false, "reason": "Skjemaene beholder lagring, boligvalg og ordinære rettigheter." }
+  }
+}
