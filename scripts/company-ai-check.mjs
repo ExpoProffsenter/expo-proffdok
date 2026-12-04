@@ -211,14 +211,14 @@ for (const [question, topicKey] of [
 }
 
 for (const provider of ['openai', 'anthropic']) {
-  const body = { workspace: assistedOrderHelp.workspace, question: 'Hvordan går jeg videre med valget?', openOfferDraft: true };
+  const body = { workspace: assistedOrderHelp.workspace, question: 'Hvordan går jeg videre til bestillingshjelpen fra boligvelgeren?', openOfferDraft: true };
   const shopHelp = await call({ provider, body, contexts: [{ ...defaultContext, can_draft_offer: true }] });
   assert.equal(shopHelp.status, 200);
   const request = shopHelp.providerCalls[0].body;
   const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
   assert.equal(input.skjermområde, assistedOrderHelp.label);
   assert.deepEqual(input.produkt, {
-    veiledning: [{ title: assistedOrderHelp.label, steps: assistedOrderHelp.steps }],
+    veiledning: [{ title: assistedOrderHelp.label, steps: [assistedOrderHelp.entry, ...assistedOrderHelp.steps] }],
     handlinger: [],
   });
   assert(!JSON.stringify(input).includes(company));
@@ -273,6 +273,8 @@ for (const [workflow, rpc, role, draft] of [
   ['sja', 'get_kshms_context', 'enabled', { title: 'SJA mottak', steps: [{ activity: 'Lossing', hazard: 'Fallende last', measures: 'Planlegg avsperring før lossing.' }] }],
   ['risk', 'get_kshms_context', 'enabled', { title: 'Vurdering av transport', risks: [{ hazard: 'Kryssende ferdsel', planned_measures: 'Avklar rute for gående.' }] }],
   ['round', 'get_kshms_context', 'enabled', { title: 'Vernerunde', points: [{ title: 'Adkomst', guidance: 'Kontroller at gangveien er fri.' }] }],
+  ['deviation_intake', 'get_kshms_context', 'enabled', { title: 'Manglende merking', event: 'Adkomsten manglet merking.' }],
+  ['deviation_follow_up', 'get_kshms_context', 'enabled', { follow_up: 'Avklar hvem som kontrollerer merkingen.' }],
   ['hr_template', 'get_hr_context', 'administer', { title: 'Kompetansesamtale', questions: [{ topic: 'Opplæring', prompt: 'Hva ønsker du å lære?' }] }],
 ]) {
   const scope = { company_id: company, user_id: user, enabled: true, manage: false, [role]: true };
@@ -284,7 +286,7 @@ for (const [workflow, rpc, role, draft] of [
         ...Object.fromEntries(Object.entries(draft).filter(([, rows]) => Array.isArray(rows)).map(([key, rows]) => [
           key, rows.map(row => ({ ...row, signed: true, owner: 'Ukjent', status: 'ok', probability_after: 1, decision: 'accepted' })),
         ])),
-        forgedCompanyId: otherCompany, published: true, answers: { forged: { status: 'ok' } }, participants: ['Ukjent'],
+        forgedCompanyId: otherCompany, published: true, responsible_id: user, due_on: '2026-12-31', immediate_action: 'Påstått utført', control_note: 'Påstått kontroll', answers: { forged: { status: 'ok' } }, participants: ['Ukjent'],
       }) });
     assert.equal(generated.status, 200);
     assert.deepEqual(generated.json.draft, draft);

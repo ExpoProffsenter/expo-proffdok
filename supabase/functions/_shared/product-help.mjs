@@ -29,6 +29,7 @@ export const stocktakeIntro = [
 export const assistedOrderHelp = Object.freeze({
   workspace: 'bolig_assistance',
   label: 'Bestillingshjelp for beboere',
+  entry: 'Fra Min side → Mine boligprosjekter: Åpne prosjektet. Bruk «Finn bolig» eller «Bytt bolig». Velg boligen, og trykk «Hjelp beboeren med bestilling».',
   steps: Object.freeze([
     'Kontroller bolignummeret. Åpne «Se grunnpakken» og gå gjennom publiserte tilvalg med beboeren.',
     'Velg «Lagre valg til senere» hvis beboeren vil fortsette en annen gang.',

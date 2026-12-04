@@ -8,6 +8,8 @@ SJA, risikovurdering 5×5 og vernerunde med egne sjekkpunkter støtter samme kla
 
 Ved generering kommer faggrunnlaget fra det brukeren skriver. Firmaets KS/HMS-tilgang kreves for AI-forslag i de tre nye kladdtypene. Produktet sender spørsmålet og den valgte kladdtypen til AI-funksjonen. Kladdens eksisterende innhold, bilder, person- og prosjektopplysninger fra skjemaet følger ikke med. ProffDok henter ikke medarbeidere, referater, sykefravær eller annen fortrolig HR-informasjon til forespørselen. Bruk av slikt materiale er en egen produktavklaring.
 
+I nye avviksmeldinger og RUH kan AI formulere tittel og hendelse fra det brukeren skriver. I en redigerbar, åpen sak kan den foreslå teksten i Videre oppfølging. Ansvar, frist, faktisk utførte tiltak, kontroll og lukking håndteres i den vanlige flyten. Skjemaet sender bare det brukeren skriver i AI-feltet.
+
 Butikkansatte finner **Hjelp** øverst i boligvelgeren under **Min side → Mine boligprosjekter** og i **Hjelp beboeren med bestilling**. De kan bruke **Spør AI** før de velger bolig hvis de har AI-tilgang i aktivt firma. Innlogging og boligsamarbeid styrer hvem som kan åpne bestillingshjelpen. AI-valget bruker den ansattes aktive firma. Den mottar produktveiledning og spørsmål brukeren skriver. Boligens identitet, varer, priser og beboerdata følger ikke med fra visningen. Supportmodus gir kun kort veiledning.
 
 ## Arbeidsflyter for samlede leveranser
