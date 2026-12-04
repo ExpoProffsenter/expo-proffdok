@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -488,6 +489,7 @@ export default function BoligPackageChoices({
               <X size={20} />
             </button>
           </header>
+          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           {draft && data && canWrite && (
             <>
               {onOpenCatalog && (
