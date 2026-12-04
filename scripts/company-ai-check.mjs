@@ -247,6 +247,40 @@ for (const provider of ['openai', 'anthropic']) {
   assert.equal(templateInput.dokument, documentBody.documentText);
 }
 
+for (const [workflow, rpc, role, draft] of [
+  ['routine', 'get_kshms_context', 'manage', { title: 'Mottakskontroll', procedure: 'Kontroller antall og synlige skader.' }],
+  ['checklist', 'get_kshms_context', 'manage', { title: 'Mottakskontroll', points: [{ title: 'Kontroller antall' }] }],
+  ['hr_template', 'get_hr_context', 'administer', { title: 'Kompetansesamtale', questions: [{ topic: 'Opplæring', prompt: 'Hva ønsker du å lære?' }] }],
+]) {
+  const scope = { company_id: company, user_id: user, enabled: true, [role]: true };
+  const body = { action: 'draft_workflow', workflow, question: 'Lag et faglig utkast.' };
+  for (const provider of ['openai', 'anthropic']) {
+    const generated = await call({ provider, body, helpContexts: { [rpc]: scope },
+      providerAnswer: JSON.stringify({ ...draft, forgedCompanyId: otherCompany, published: true }) });
+    assert.equal(generated.status, 200);
+    assert.deepEqual(generated.json.draft, draft);
+    const request = generated.providerCalls[0].body;
+    const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
+    assert.equal(input.spørsmål, body.question);
+    assert.equal(input.dokument, undefined);
+    assert.equal(input.befaring, undefined);
+    assert.equal(generated.salesReads.length, 0);
+  }
+  for (const override of [{ [role]: false }, { company_id: otherCompany }, { enabled: false }]) {
+    const denied = await call({ body, helpContexts: { [rpc]: { ...scope, ...override } } });
+    assert.equal(denied.status, 403);
+    assert.equal(denied.providerCalls.length, 0);
+    assert.equal(denied.dbCalls.length, 0);
+  }
+  const confirm = await call({ body: { ...body, action: 'check_workflow', question: '' }, helpContexts: { [rpc]: scope } });
+  assert.deepEqual(confirm.json, { allowed: true });
+  assert.equal(confirm.providerCalls.length, 0);
+  assert.equal(confirm.dbCalls.length, 0);
+}
+const unsupported = await call({ body: { action: 'draft_workflow', workflow: 'employee_record' } });
+assert.equal(unsupported.status, 400);
+assert.equal(unsupported.providerCalls.length, 0);
+
 const otherFirm = await call({
   body: { workspace: 'bolig', question: 'Hvordan endrer jeg Boligprosjekter og tilvalg?' },
   helpContexts: { bolig_workspace: { ...office, company_id: otherCompany, enabled: true } },

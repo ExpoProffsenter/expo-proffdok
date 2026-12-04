@@ -1,0 +1,25 @@
+# AI-handlinger i Expo ProffDok
+
+AI skal kunne hjelpe innloggede brukere i hele appen. ProffDok viser hva AI vil gjøre, hvilket firma og hvilken arbeidsflate det gjelder, og hvilke konsekvenser handlingen har. Brukeren velger **OK, utfør** før handlingen gjennomføres. Appen bruker den eksisterende modulens tillatelser, validering og lagring. OpenAI og Claude skal støtte de samme handlingene.
+
+Første samlede kandidat bruker **OK, utfør** til å plassere godkjente forslag i vanlige kladder for HMS-rutiner, KS-sjekklistemaler og generelle HR-samtalemaler. Tekstfeltene som vises i forslaget, kan erstatte tilsvarende felt i kladden. Nye punkter legges til innenfor skjemaets grense. Lagre utkast, Lagre mal og publisering bruker de ordinære knappene. Endringer i kladden eller tilgang underveis krever et ferskt forslag eller en fersk kontroll.
+
+Ved generering kommer faggrunnlaget i disse tre flytene fra det brukeren skriver. ProffDok henter ikke medarbeidere, referater, sykefravær eller annen fortrolig HR-informasjon til forespørselen. Bruk av slikt materiale er en egen produktavklaring.
+
+## Arbeidsflyter for samlede leveranser
+
+| Arbeidsområde | Foreslåtte handlinger | Kontroll før utføring |
+| --- | --- | --- |
+| Hjelp og navigasjon | Oppfølgingsspørsmål, finne riktig skjermbilde og forklare neste steg | Brukerskjerm og eksisterende tilganger |
+| Befaring, tilbud og firmamaler | Lage firmamal direkte fra PDF, lage tilbud fra befaring, redigere poster og opsjoner | Kontroller kunde eller firmamal, priser og endret kladd. Send og publiser med egne bekreftelser |
+| Prosjekt og fremdrift | Opprette oppgaver, foreslå varighet og ansvar, legge inn referat og oppsummere restpunkter | Kontroller prosjekt, personer og datoer |
+| KS og sjekklister | Lage firmamaler, foreslå kontrollpunkter og fylle ut avviksutkast | Faglig gjennomgang. Status, registrerte svar og signatur må følge faktisk utført kontroll |
+| HMS og håndbok | Utarbeide rutiner, SJA, risikovurdering, vernerunde og RUH-utkast | Ansvarlig vurderer faktiske forhold. Publisering og signering følger arbeidsflyten |
+| HR | Generelle samtalemaler, onboarding, opplæringsplaner og generelle personalrutiner | Firmaets HR-tilgang. Avklar fortrolige HR-data særskilt |
+| Varer, lager og Cordel | Foreslå varetreff, bestillingskladd og oppfølging av varetelling. Forberede eksport | Bekreft vare, mengde, pris og mottaker. Katalog- og lagerrettigheter gjelder |
+| Boligprosjekter og portaler | Klargjøre import, fremdrift, grunnpakke, tilvalg og meldingsutkast | Gjennomgå bygg, boliger, priser, mottakere og konsekvens før import eller utsending |
+| Dokumenter, rapporter, FDV, overtakelse og garanti | Finne dokumenter og mangler, foreslå tekst og klargjøre pakker | Identifiser kilder og manglende dokumentasjon. Aksept og signatur gjøres av ansvarlig bruker |
+| Min side, time og utlegg | Finne oppgaver og foreslå egne kladder for tid og utlegg | Bekreft bruker, dato, beløp og prosjekt. Godkjenning og overføring følger eksisterende rettigheter |
+| Firma- og systemoppsett | Forklare oppsett og klargjøre endringer i firmaprofil og tilgang | Vis mål, felt og virkning. Bruk eksisterende administratorroller og bekreftelser |
+
+Bygg flere sammenhengende handlinger per arbeidsbranch og test dem samlet i samme Sandbox Preview. Verifiser OpenAI og Claude, vanlig brukerflyt, endret firma og tilgang, feil og gjentatte forsøk. Bruk modulenes eksisterende sjekker for lagring, publisering og utsending. Oppdater oversikten med det som faktisk er levert og virksomt.

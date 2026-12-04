@@ -13,7 +13,8 @@ const workflow={
  ],
  hjelp:[
   'For å bruke Spør AI, velg firmaet du jobber i og åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.',
-  'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.'
+  'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.',
+  'I kladden for en HMS-rutine, KS-sjekkliste eller generell HR-samtalemal kan du velge Få forslag med AI. Beskriv hva du skal lage. Les forslaget og velg OK, utfør for å fylle ut kladden. Se over feltene og bruk den vanlige lagreknappen.'
  ],
 
  sjekklister:[

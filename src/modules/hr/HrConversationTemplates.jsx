@@ -6,6 +6,7 @@ import {MANAGED_ACCESS_EVENT,MODULE_ACCESS_EVENT} from '../access/moduleAccessCl
 import {WORK_PROFILE_EVENT} from '../access/workProfileClient.js';
 import {HR_TEMPLATE_KINDS,HR_TEMPLATE_PHASES,suggestedHrTemplate,blankHrTemplate,sameHrTemplate,validateHrTemplate} from './hrConversationTemplates.mjs';
 import {createHrTemplateSession} from './hrTemplateSession.mjs';
+import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
 import './hrTemplates.css';
 
 // Bounded, temporary generic-question drafts. No answers, storage or authority here.
@@ -86,6 +87,14 @@ export default function HrConversationTemplates({context,targetRef,startRequest,
   handledRequest.current=startRequest.token;choose({type:'suggestion',kind:'sickleave'});onStartHandled?.();
  },[startRequest,data,busy]);
  const change=patch=>keep({...draft,content:{...draft.content,...patch}});
+ const applyAiDraft=({questions,...fields})=>{
+  const previous=draft.content.questions;
+  const existing=new Set(previous.map(row=>row.prompt.trim().toLocaleLowerCase('nb-NO')));
+  const additions=(questions||[]).filter(row=>!existing.has(row.prompt.toLocaleLowerCase('nb-NO')))
+   .slice(0,24-previous.length).map(row=>({...row,id:crypto.randomUUID(),phase:'preparation',required:false}));
+  change({...fields,questions:[...previous,...additions]});
+  if(additions.length)setQuestionId(additions[0].id);
+ };
  const question=draft?.content.questions.find(q=>q.id===questionId);
  const changeQuestion=patch=>change({questions:draft.content.questions.map(q=>q.id===questionId?{...q,...patch}:q)});
  const moveQuestion=step=>{const qs=[...draft.content.questions],index=qs.findIndex(q=>q.id===questionId),target=index+step;if(target<0||target>=qs.length)return;[qs[index],qs[target]]=[qs[target],qs[index]];change({questions:qs});};
@@ -131,6 +140,8 @@ export default function HrConversationTemplates({context,targetRef,startRequest,
     {conflict&&view&&<div className="hr-template-choice"><strong>Nyeste lagrede utgave er {view.template.revision}.</strong><p>Se over den nyeste malen før du velger. Din kladd blir ikke lagret automatisk.</p><details><summary>Se nyeste lagrede mal</summary><Preview content={view.version.content}/></details><button type="button" onClick={()=>install(view)}>Bruk nyeste og forkast kladd</button><button type="button" className="secondary" disabled={view.template.archived} onClick={()=>{keep({...draft,revision:view.template.revision,base:view.version.content,archived:false});setView(null);setConflict(false);setMode('edit');}}>Behold kladd som neste utgave</button></div>}
     {view&&view.version.revision!==draft.revision&&<p className="hr-notice" role="status">Viser utgave {view.version.revision}. Gjeldende malutgave er {draft.revision}.</p>}
     {mode==='edit'&&!draft.archived?<fieldset disabled={busy||conflict}>
+     <CompanyAiWorkflowDraft key={`${scope}:${draft.id}:${draft.revision}`} workflow="hr_template"
+      companyId={companyId} userId={userId} draft={draft.content} disabled={busy||conflict} onApply={applyAiDraft}/>
      <p className="hr-hint">Malnavn gjør malen lett å finne, for eksempel «Årlig samtale – butikk». Kort innledning forklarer hvordan samtalen skal forberedes. Samtaletype hjelper dere å kjenne igjen formålet med malen.</p>
      <div className="hr-fields"><Field label="Malnavn"><input value={draft.content.title} maxLength={120} onChange={e=>change({title:e.target.value})}/></Field><Field label="Samtaletype"><select value={draft.content.kind} onChange={e=>change({kind:e.target.value})}>{Object.entries(HR_TEMPLATE_KINDS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field></div>
      <Field label="Kort innledning"><textarea rows={2} maxLength={1000} value={draft.content.intro} onChange={e=>change({intro:e.target.value})}/></Field>
