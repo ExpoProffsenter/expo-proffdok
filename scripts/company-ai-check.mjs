@@ -2,6 +2,7 @@ import { appendAiProgressOperations } from '../src/modules/kshms/kshmsProgressAi
 import { applyKshmsAiDraft } from '../src/modules/kshms/kshmsAiDraft.mjs';
 import { newExecution, newPoint } from '../src/modules/kshms/kshmsExecutions.mjs';
 import { offerAiLineFields } from '../src/modules/sales/utils/offerAiLineFields.mjs';
+import { parseOfferConversation } from '../supabase/functions/_shared/company-ai-template.mjs';
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
 import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
@@ -251,6 +252,14 @@ for (const [body, contexts, status] of [
   assert.equal(denied.status, status);
   assert.equal(denied.providerCalls.length, 0);
 }
+const inlineSku = parseOfferConversation(JSON.stringify({ kind: 'proposal', proposal: {
+  title: 'Test', lines: [{ description: 'Levering med varenummer QA-0198.' },
+    { description: 'Montering med varenummer QA-019.' },
+    { description: 'Ekstra vare', skuSource: 'QA-0198' },
+    { description: 'Vare uten bekreftelse', skuSource: 'AB321' }],
+} }), ['Bruk varenummer QA-0198. Modell AB321.']).template;
+assert.deepEqual(inlineSku.lines, ['Levering.', 'Montering med varenummer QA-019.', 'Ekstra vare', 'Vare uten bekreftelse']);
+assert.deepEqual(inlineSku.lineDetails.map(line => line.sku), ['QA-0198', '', 'QA-0198', '']);
 const invalidOffer = await call({ body: offerBody, contexts: [drafter], providerAnswer: '{"kind":"proposal","proposal":{"title":"Utkast"}}' });
 assert.equal(invalidOffer.status, 502);
 
