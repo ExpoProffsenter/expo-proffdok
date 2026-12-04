@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Oppfølgingsspørsmål i Spør AI",
+  "change": "Spør AI viser historikk, tømmer spørsmålsfeltet etter svar og lar brukeren sende med Enter eller starte på nytt. OpenAI og Claude får avgrenset samtalekontekst. PDF-oppfølging er knyttet til vedlegg og tilbudskladd. Miljømål BEGGE.",
+  "verification": "Lokal build og AI-sjekk bestod. AI-sjekken dekker oppfølging hos begge leverandører, kontekstgrense og PDF-revisjon med simulerte leverandører. Lokal Chromium-prøve dekket Enter, Shift+Enter, tomt felt, fokus, oppfølging, feil, gjenåpning, Ny samtale og revisjon av forslag fra PDF.",
+  "documentation": {
+    "help": { "required": true, "reason": "Brukerne får nye steg for å fortsette eller starte en samtale." },
+    "architecture": { "required": true, "reason": "Samtalekontekst følger oppfølgingsspørsmål til AI-leverandøren." },
+    "setup": { "required": false, "reason": "Samme leverandøroppsett, nøkler og database per miljø." },
+    "module": { "required": false, "reason": "Tilbudsbyggerens eksisterende lagre- og publiseringshandlinger gjenbrukes." }
+  }
+}
