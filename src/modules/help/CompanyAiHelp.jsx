@@ -15,11 +15,16 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   return <div className="company-ai-answer">
     <strong>{proposal.title}</strong>
     {proposal.intro && <p>{proposal.intro}</p>}
-    <ul>{proposal.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+    <ul>{proposal.lines.map((line, index) => {
+      const details = proposal.lineDetails?.[index];
+      return <li key={index}>{line}{details?.sku && <small> · Varenr. {details.sku}</small>}
+        {details?.price && <small> · {details.price.amount.toLocaleString('nb-NO')} kr {details.price.includesVat ? 'inkl.' : 'eks.'} mva.</small>}</li>;
+    })}</ul>
     {proposal.options.map((option, index) => <p key={index}><strong>Tilvalg: {option.title}</strong> {option.description}</p>)}
     {proposal.included && <p>Inkludert: {proposal.included}</p>}
     {proposal.excluded && <p>Ikke inkludert: {proposal.excluded}</p>}
     {proposal.reservations && <p>Forbehold: {proposal.reservations}</p>}
+    {offerDraft && <p>Kontroller poster, varenummer og priser mot det som er avtalt. Fyll inn manglende opplysninger og eventuelle forbehold i tilbudsskjemaet.</p>}
     {onApply && <button type="button" className="secondary" onClick={onApply} disabled={busy}>{offerDraft ? helpLabels.applyOfferWithLines : helpLabels.applyOffer}</button>}
   </div>;
 }
@@ -233,7 +238,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setProposal(null);
       setDocument(null);
       setNotice(activeProposal.offerDraft
-        ? 'Forslaget er lagt i tilbudskladden. Kontroller postene og fyll inn priser i tilbudsbyggeren.'
+        ? 'Forslaget er lagt i tilbudskladden. Kontroller postene og fyll inn manglende varenummer eller priser i tilbudsbyggeren.'
         : 'Forslaget er lagt i tilbudskladden. Kontroller postene, fyll inn priser og velg Lagre som mal.');
     });
   }
