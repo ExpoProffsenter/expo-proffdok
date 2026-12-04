@@ -10,6 +10,8 @@ Ved generering kommer faggrunnlaget fra det brukeren skriver. Firmaets KS/HMS-ti
 
 I nye avviksmeldinger og RUH kan AI formulere tittel og hendelse fra det brukeren skriver. I en redigerbar, åpen sak kan den foreslå teksten i Videre oppfølging. Ansvar, frist, faktisk utførte tiltak, kontroll og lukking håndteres i den vanlige flyten. Skjemaet sender bare det brukeren skriver i AI-feltet.
 
+Redigerbare prosjektplaner og egne fremdriftsplaner i KS/HMS kan foreslå arbeidsoperasjoner og fag. **OK, utfør** legger til operasjoner som mangler i kladden. De starter uten datoer, tider eller bemanning. Serveren kontrollerer at aktiv bruker kan redigere riktig plan og at lagret revisjon er den samme ved forslag og godkjenning. Plan-ID og revisjon brukes til intern kontroll. AI-leverandøren får spørsmålet fra AI-feltet og formatet for forslaget. Planinnhold, deltakere og eksisterende perioder hentes ikke inn i leverandørforespørselen.
+
 Butikkansatte finner **Hjelp** øverst i boligvelgeren under **Min side → Mine boligprosjekter** og i **Hjelp beboeren med bestilling**. De kan bruke **Spør AI** før de velger bolig hvis de har AI-tilgang i aktivt firma. Innlogging og boligsamarbeid styrer hvem som kan åpne bestillingshjelpen. AI-valget bruker den ansattes aktive firma. Den mottar produktveiledning og spørsmål brukeren skriver. Boligens identitet, varer, priser og beboerdata følger ikke med fra visningen. Supportmodus gir kun kort veiledning.
 
 ## Arbeidsflyter for samlede leveranser

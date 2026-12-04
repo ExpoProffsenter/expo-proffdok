@@ -15,7 +15,11 @@ try{
  await page.addInitScript(()=>{
  window.company='a';window.actor='self';window.manage=true;window.denied=false;window.fail=false;window.records=JSON.parse(sessionStorage.getItem('synthetic-progress-records')||'{}');window.calls=[];window.hold=false;window.waiters=[];window.projectWrites=[];
  window.context=()=>({company_id:window.company,user_id:window.actor,company_name:'Syntetisk firma',enabled:true,manage:window.manage});
- window.client={auth:{getUser:async()=>({data:{user:{id:window.actor,user_metadata:{full_name:'Synthetic user'}}}})},rpc:async(name,args)=>{
+ window.client={auth:{getUser:async()=>({data:{user:{id:window.actor,user_metadata:{full_name:'Synthetic user'}}}})},
+  rpc(name,args){
+   if(name==='company_ai_context')return {abortSignal:async()=>({data:{...window.context(),can_use:false}})};
+   return window.client.progressRpc(name,args);
+  },progressRpc:async(name,args)=>{
  window.calls.push({name,args:structuredClone(args)});if(window.denied)return {error:{code:'42501',message:'Tilgang avslått'}};const context=window.context();
  if(name==='kshms_progress_people')return {data:{context,people:[{id:'self',name:'Montør fra appen'},{id:'worker2',name:'Montør nummer to'}]}};
  if(name==='work_profile_company_profile')return {data:{companyId:window.company,companyName:'Aktivt testfirma',logoUrl:''}};

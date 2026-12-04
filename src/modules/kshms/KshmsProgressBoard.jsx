@@ -1,4 +1,6 @@
 import {validCrew} from './kshmsProgressStaffing.mjs';
+import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
+import { appendAiProgressOperations } from './kshmsProgressAi.mjs';
 import React, {useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {progressCodeGroups,PROGRESS_CODE_SOURCE} from './kshmsProgressCodes.mjs';
 import KshmsProgressStaffing from './KshmsProgressStaffing.jsx';
@@ -29,11 +31,12 @@ function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,ret
  </dialog>;
 }
 
-function OperationPicker({onAdd,onClose,operations,standardOperations=[]}){
+function OperationPicker({onAdd,onClose,operations,aiDraft,standardOperations=[]}){
  const [search,setSearch]=useState(''),[trade,setTrade]=useState('');
  const groups=useMemo(()=>progressCodeGroups(search,trade),[search,trade]);
  const choice=o=><button type="button" key={o.id} className="secondary ks-code-choice" onClick={()=>onAdd({...o,trade:trade||o.trade})}><b>{o.nsCode}</b><span>{o.title.split(' · ').slice(1).join(' · ')}<small>{o.nsKind==='system'?'Systemkode':'Bygningsdel'} · {o.trades.join(', ')}</small></span><span aria-hidden="true">+</span></button>;
  return <PlanDialog title="Legg til arbeidsoperasjon" side onClose={onClose}>
+  {aiDraft}
   <div className="ks-plan-standard-choices">{standardOperations.length>0&&<details open><summary>Standardoppgaver fra tilbudsbyggeren</summary><div className="ks-plan-more">{standardOperations.map(o=><button type="button" className="secondary" key={o.id} onClick={()=>onAdd(o)}>{o.title}</button>)}</div></details>}</div>
   <p className="ks-plan-hint">Søk etter kode eller navn. Åpne en hovedkode for å velge underkode. Du kan tilpasse navn og fag etterpå.</p>
   <div className="ks-plan-picker-filters"><label>Søk i NS 3451<input type="search" autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="F.eks. 322, rørnett eller belysning"/></label><label>Fag<select aria-label="Fag" value={trade} onChange={e=>setTrade(e.target.value)}><option value="">Alle fag</option>{[...new Set(operations.flatMap(o=>o.trades||[o.trade]))].map(t=><option key={t}>{t}</option>)}</select></label></div>
@@ -95,7 +98,7 @@ function ActivityDrawer({participantHint,people=[],excludeSundays,activity,readO
  </PlanDialog>;
 }
 
-export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,loading,error,notice,onPlanChange,onSave,operations,stateKey,launchToken,onExport,people=[],onDismiss,tools=null,standardOperations=[],participantHint=null,dateOnly=false,onOpenActivity=null,returnFocusTarget}){
+export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,loading,error,notice,onPlanChange,onSave,operations,stateKey,launchToken,onExport,people=[],onDismiss,tools=null,standardOperations=[],participantHint=null,dateOnly=false,onOpenActivity=null,returnFocusTarget,aiPlan}){
  const openActivity=id=>onOpenActivity?onOpenActivity(id):setEditing(id);
  const firstDate=()=>plan.activities.flatMap(a=>a.sessions).map(s=>s.date).sort()[0]||todayOslo();
  const initial=views.get(stateKey)||{},excludeSundays=plan.excludeSundays===true;
@@ -245,7 +248,11 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
   </div>
   </>}
 
-  {picker&&editable&&<OperationPicker standardOperations={standardOperations} operations={operations} onAdd={add} onClose={()=>setPicker(false)}/>}
+  {picker&&editable&&<OperationPicker standardOperations={standardOperations} operations={operations} onAdd={add} onClose={()=>setPicker(false)}
+   aiDraft={aiPlan&&<CompanyAiWorkflowDraft key={JSON.stringify([aiPlan.workflow,aiPlan.id,aiPlan.revision])}
+     workflow={aiPlan.workflow} companyId={aiPlan.companyId} userId={aiPlan.userId}
+     target={{id:aiPlan.id,revision:aiPlan.revision}} draft={plan}
+     onApply={proposal=>{changed(appendAiProgressOperations(plan,proposal.activities,aiPlan.workflow));setPicker(false);}}/>}/>}
   {activity&&<ActivityDrawer participantHint={participantHint} key={activity.id} activity={activity} excludeSundays={excludeSundays} people={people} readOnly={readOnly} saving={saving} error={error} notice={notice} onChange={changeActivity} onClose={()=>setEditing('')} onSave={onSave} onRemove={()=>{changed({...plan,activities:plan.activities.filter(a=>a.id!==activity.id)});setEditing('');}} onMove={direction=>{const rows=[...plan.activities],index=rows.findIndex(a=>a.id===activity.id),to=index+direction;if(to>=0&&to<rows.length){[rows[index],rows[to]]=[rows[to],rows[index]];changed({...plan,activities:rows});}}}/>}
  </section>;
  return expanded?<PlanDialog title={meta.title||'Fremdriftsplan'} onOpen={restoreViewport} expanded returnFocusTarget={returnFocusTarget||returnToLauncher} onClose={()=>{setExpanded(false);onDismiss?.();}}>{content}</PlanDialog>:<div className="ks-plan-launcher"><p>Åpne fremdriftsplanen eller bemanningsplanen.</p><button type="button" ref={scheduleLauncher} onClick={()=>{setSurface('schedule');setExpanded(true);}}>Åpne fremdriftsplan</button> {!dateOnly&&<button type="button" className="secondary" ref={staffingLauncher} onClick={()=>{setSurface('staffing');setExpanded(true);}}>Åpne bemanningsplan</button>}{dirty&&<p>Du har ulagrede endringer i kladden.</p>}</div>;

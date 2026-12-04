@@ -9,7 +9,7 @@ function DraftFields({ values, fields }) {
     ? <p key={key}><strong>{label}</strong><br />{values[key]}</p> : null);
 }
 
-export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, draft, onApply, disabled }) {
+export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, draft, target, onApply, disabled }) {
   const spec = aiDraftWorkflows[workflow];
   const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
     setNotice('');
     try {
       const response = await companyAiAction({
-        action, companyId, workflow, ...(applying ? {} : { question: question.trim() }),
+        action, companyId, workflow, ...(target ? { target } : {}), ...(applying ? {} : { question: question.trim() }),
       }, controller.signal);
       if (controller.signal.aborted) return;
       if (latest.current.disabled || latest.current.draft !== originalDraft) {
@@ -121,8 +121,9 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
       {result && <div className="company-ai-answer">
         <DraftFields values={result.draft} fields={spec.fields} />
         {rows && <ol>{rows.map((row, index) => <li key={index}><DraftFields values={row} fields={spec.rows[1]} /></li>)}</ol>}
-        <p>Teksten i feltene over erstatter tilsvarende tekst i kladden.{rows && ' Nye punkter legges til innenfor skjemaets grense.'}</p>
-        {spec.rows && spec.instruction && <p>Se gjennom forslaget på arbeidsstedet. Fyll ut vurderinger, kontrollsvar og bekreftelser selv.</p>}
+        {spec.plan ? <p>Arbeidsoperasjonene legges til i kladden uten dato, tid eller bemanning. Operasjoner med samme navn beholdes.</p>
+          : <p>Teksten i feltene over erstatter tilsvarende tekst i kladden.{rows && ' Nye punkter legges til innenfor skjemaets grense.'}</p>}
+        {!spec.plan && spec.rows && spec.instruction && <p>Se gjennom forslaget på arbeidsstedet. Fyll ut vurderinger, kontrollsvar og bekreftelser selv.</p>}
         <button type="button" disabled={disabled || busy || result.base !== draft} onClick={() => run('check_workflow')}>OK, utfør</button>
         {result.base !== draft && <p role="status">Kladden er endret. Lag forslaget på nytt.</p>}
       </div>}
