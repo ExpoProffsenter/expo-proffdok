@@ -6,7 +6,7 @@ Første samlede kandidat bruker **OK, utfør** til å plassere godkjente forslag
 
 Ved generering kommer faggrunnlaget i disse tre flytene fra det brukeren skriver. ProffDok henter ikke medarbeidere, referater, sykefravær eller annen fortrolig HR-informasjon til forespørselen. Bruk av slikt materiale er en egen produktavklaring.
 
-Bestillingshjelpen for beboere har egen **Hjelp** med **Spør AI** for ansatte med AI-tilgang i aktivt firma. Innlogging og boligsamarbeid styrer hvem som kan åpne bestillingshjelpen. AI-valget bruker den ansattes aktive firma. Den mottar produktveiledning og spørsmål brukeren skriver. Boligens identitet, varer, priser og beboerdata følger ikke med fra visningen. Supportmodus gir kun kort veiledning.
+Butikkansatte finner **Hjelp** øverst i boligvelgeren under **Min side → Mine boligprosjekter** og i **Hjelp beboeren med bestilling**. De kan bruke **Spør AI** før de velger bolig hvis de har AI-tilgang i aktivt firma. Innlogging og boligsamarbeid styrer hvem som kan åpne bestillingshjelpen. AI-valget bruker den ansattes aktive firma. Den mottar produktveiledning og spørsmål brukeren skriver. Boligens identitet, varer, priser og beboerdata følger ikke med fra visningen. Supportmodus gir kun kort veiledning.
 
 ## Arbeidsflyter for samlede leveranser
 

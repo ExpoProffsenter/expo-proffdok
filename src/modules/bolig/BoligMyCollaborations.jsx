@@ -9,6 +9,7 @@ import BoligInspection from './BoligInspection.jsx';
 import UnitOverview from './BoligShopUnitOverview.jsx';
 import ShopProposal from './BoligShopProposal.jsx';
 import AssistedOrder from './BoligAssistedOrder.jsx';
+import BoligAssistedHelp from './BoligAssistedHelp.jsx';
 import BoligPackageChoices from './BoligPackageChoices.jsx';
 export default function BoligMyCollaborations({userId}){
  return <CollaborationWorkspace key={userId} userId={userId}/>;
@@ -28,6 +29,7 @@ function CollaborationWorkspace({userId}){
  return <section className="personal-card" aria-label="Mine boligprosjekter"><h3>Mine boligprosjekter</h3><p>Prosjekter du personlig har fått tilgang til. Ditt vanlige arbeidsfirma beholdes.</p>{!selected&&error&&<p role="alert">{error}</p>}
  {!selected&&loading&&<p role="status">Kontrollerer prosjekttilgang …</p>}
  {!selected?list.map(p=><button key={p.id} onClick={()=>{setSelected(p.id);setUnit('');setData(null);setCatalog(false);setQuery('');}}>{p.title} · {p.company}</button>):<Dialog title={data?.root.title||'Mine boligprosjekter'} className="bolig-collaboration-dialog" onClose={()=>{setSelected('');setData(null);setUnit('');}}>
+ {canAssist&&<BoligAssistedHelp userId={userId} choosingUnit/>}
  <div className="bolig-collaboration-body">
  {loading&&!data&&<p role="status">Kontrollerer prosjekttilgang …</p>}
  {error&&<p role="alert">{error}</p>}
