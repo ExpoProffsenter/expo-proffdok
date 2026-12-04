@@ -198,6 +198,49 @@ const invalidTemplate = await call({ body: documentBody, contexts: [drafter], pr
 assert.equal(invalidTemplate.status, 502);
 assert.equal(invalidTemplate.json.template, undefined);
 
+const offerBody = { action: 'draft_offer_conversation', workspace: 'sales', openOfferDraft: true,
+  question: 'Lag et tilbud for utskifting av en sirkulasjonspumpe.' };
+for (const provider of ['openai', 'anthropic']) {
+  const context = { ...drafter, provider };
+  const questions = ['Skal vi levere pumpen, eller leverer kunden den?', 'Skal elektriker inngå?'];
+  const clarified = await call({ provider, contexts: [context], body: offerBody,
+    providerAnswer: JSON.stringify({ kind: 'questions', questions }) });
+  assert.equal(clarified.status, 200);
+  assert.deepEqual(clarified.json, { questions });
+  const answer = 'Vi leverer pumpen. Elektriker inngår ikke.';
+  const offer = await call({ provider, contexts: [context],
+    body: { ...offerBody, question: answer, history: [{ question: offerBody.question, answer: questions.join('\n') }] },
+    providerAnswer: JSON.stringify({ kind: 'proposal', proposal: {
+      title: 'Utskifting av sirkulasjonspumpe',
+      lines: ['Levere ny sirkulasjonspumpe', 'Demontere og erstatte eksisterende sirkulasjonspumpe'],
+      excluded: 'Elektrikerarbeid',
+    } }) });
+  assert.equal(offer.status, 200);
+  assert.equal(offer.json.template.lines.length, 2);
+  assert.equal(offer.json.template.excluded, 'Elektrikerarbeid');
+  const request = offer.providerCalls[0].body;
+  const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
+  assert.equal(input.spørsmål, answer);
+  assert.equal(input.tidligere_samtale[0].question, offerBody.question);
+  assert(!Object.hasOwn(input, 'befaring') && !Object.hasOwn(input, 'dokument'));
+  assert.deepEqual(offer.salesReads, []);
+  const revoked = await call({ provider, contexts: [context, context, defaultContext], body: offerBody,
+    providerAnswer: JSON.stringify({ kind: 'questions', questions }) });
+  assert.equal(revoked.status, 403);
+  assert.equal(revoked.json.template, undefined);
+}
+for (const [body, contexts, status] of [
+  [{ ...offerBody, openOfferDraft: false }, [drafter], 400],
+  [{ ...offerBody, workspace: 'hr' }, [drafter], 400],
+  [offerBody, [defaultContext], 403],
+]) {
+  const denied = await call({ body, contexts });
+  assert.equal(denied.status, status);
+  assert.equal(denied.providerCalls.length, 0);
+}
+const invalidOffer = await call({ body: offerBody, contexts: [drafter], providerAnswer: '{"kind":"proposal","proposal":{"title":"Utkast"}}' });
+assert.equal(invalidOffer.status, 502);
+
 const allScopes = Object.fromEntries(sharedHelpTopics.map(topic => [topic.access, true]));
 const expectedSteps = key => sharedHelpTopics.find(topic => topic.key === key).steps;
 for (const [question, topicKey] of [
