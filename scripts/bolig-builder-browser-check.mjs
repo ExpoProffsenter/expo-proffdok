@@ -15,6 +15,8 @@ fs.writeFileSync(
   `
 import React,{useState} from '${cwd}/node_modules/react/index.js';
 import {createRoot} from '${cwd}/node_modules/react-dom/client.js';
+import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
+import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
 import Builder from '${cwd}/src/modules/bolig/BoligProjectBuilder.jsx';
 import ProjectHome from '${cwd}/src/modules/bolig/BoligProjectHome.jsx';
 import {BoligHelp} from '${cwd}/src/modules/help/BoligHelp.jsx';
@@ -28,7 +30,12 @@ const context={user_id:'qa-user',company_id:'qa-company',company_name:'Eksempelf
 const make=(mode)=>{const record={root:{id:mode,revision:1},blocks:[],entrances:[],units:[]};for(let b=0;b<(mode==='sixteen'?16:mode==='fivehundred'?25:mode==='many'?20:1);b++){record.blocks.push({id:'b'+b,name:'Bygg '+(b+1),building_type:mode==='sixteen'?'multi':'apartment',address:'Eksempelgata '+(b+1)});for(let e=0;e<(mode==='sixteen'?1:(mode==='many'||mode==='fivehundred')?2:20);e++){const id='b'+b+'e'+e,counts=(mode==='uneven'||mode==='sixteen')?[2,3,1]:(mode==='many'||mode==='fivehundred')?[2,2,2,2,2]:[4,4,4,4,4,4];record.entrances.push({id,block_id:'b'+b,address:'Eksempelgata '+(b+1)+' oppgang '+(e+1),counts});counts.forEach((n,f)=>{for(let p=0;p<n;p++)record.units.push({id:id+'f'+f+'p'+p,entrance_id:id,floor:f+1,number:'H'+String(f+1).padStart(2,'0')+String(p+1).padStart(2,'0'),contact_name:b===19&&e===1&&f===4&&p===0?'Siste Eksempel':'',has_project:false});});}}if(mode.startsWith('type-')){const type=mode.slice(5),b=record.blocks[0],e=record.entrances[0];b.building_type=type;const counts=type==='house'?[1]:type==='duplex'?[2]:type==='multi'?[2,3,1]:[4,3,5,4,2,4];e.counts=counts;record.blocks=[b];record.entrances=[e];record.units=counts.flatMap((n,f)=>Array.from({length:n},(_,p)=>({id:'actual-'+f+'-'+p,entrance_id:e.id,floor:f+1,number:'H'+String(f+1).padStart(2,'0')+String(p+1).padStart(2,'0'),contact_name:'',has_project:false})));}return record;};
 window.__attempts=[];window.__failNext=false;window.__client={rpc:async(name,args)=>({data:{context,root_id:args.p_root_id,units:[]}})};
 function App({mode}){const [q,sq]=useState(''),[unit,su]=useState(''),[busy,sb]=useState(false);return <section className="bolig-dialog bolig-page" style={{maxWidth:'100%',width:'100%',minHeight:'100vh'}}>{(mode==='home'||mode==='home-reader')?<><ProjectHome roots={homeRoots} activeRoot={homeRoots[0]} active loading={false} busy={false} manager={mode==='home'} onSelect={su} onResume={()=>su('resume')}>{mode==='home'&&<Builder context={context} busy={false} onCreate={async()=>{}}/>}</ProjectHome><output>{unit}</output></>:mode==='builder'?<div className="bolig-utilities"><div className="bolig-toolbar"><small>Prosjektledertilgang</small></div><BoligHelp/><Builder context={context} busy={busy} onCreate={async payload=>{sb(true);try{window.__attempts.push(payload);if(window.__failNext){window.__failNext=false;throw Error('Forbindelsen ble brutt. Kontroller opprettelsen.');}}finally{sb(false);}}}/></div>:mode==='contact'?<Task title="Leilighetsinformasjon"><label>Kontaktperson<input aria-label="Kontaktperson" defaultValue="Eksempelperson"/></label></Task>:<>{mode==='sixteen'&&<header data-qa-sticky style={{position:'sticky',top:0,height:180,zIndex:20}}>QA app-header</header>}<Overview context={context} record={make(mode)} query={q} onQuery={sq} unitId={unit} onSelect={su} onSetup={()=>{}}/><output>{unit}</output></>}</section>};
-const root=createRoot(document.getElementById('app'));window.__mode=mode=>root.render(<App key={mode} mode={mode}/>);window.__mode('builder');
+window.aiAllowed=true;
+function AppScope({mode}) {
+  const help=mode==='builder-ai' ? {userId:'qa-user',key:'qa-builder',Assistant:CompanyAiHelp} : null;
+  return <WorkspaceHelpScope help={help}><App mode={mode==='builder-ai'?'builder':mode}/></WorkspaceHelpScope>;
+}
+const root=createRoot(document.getElementById('app'));window.__mode=mode=>root.render(<AppScope key={mode} mode={mode}/>);window.__mode('builder');
 `,
 );
 let server, browser;
@@ -49,9 +56,12 @@ try {
         name: "qa-client",
         enforce: "pre",
         resolveId(id) {
+          if (id.endsWith("companyAiClient.js")) return "\0qa-ai";
           if (id.endsWith("appSupabaseClientRegistry.js")) return "\0qa";
         },
         load(id) {
+          if (id === "\0qa-ai")
+            return "export const getCompanyAiContext=async()=>({user_id:'qa-user',company_id:'qa-company',can_use:window.aiAllowed}); export const companyAiAction=async()=>{throw Error('Local builder must not call provider');};";
           if (id === "\0qa")
             return "export const getAppSupabaseClient=()=>window.__client;";
         },
@@ -865,6 +875,52 @@ try {
       await dialog.getByRole("button", { name: "Tilbake", exact: true }).click();
   }
   await dialog.press("Escape");
+  const aiPage = await browser.newPage({viewport:{width:390,height:844}});
+  await aiPage.goto(await page.url());
+  await aiPage.evaluate(() => window.__mode('builder-ai'));
+
+  await aiPage.getByRole('button', { name: 'Bygg nytt prosjekt', exact: true }).click();
+  const aiBuilder = aiPage.getByRole('dialog', { name: 'Bygg nytt prosjekt' });
+  await aiBuilder.locator('summary').getByText('Hjelp', { exact: true }).click();
+  await aiBuilder.getByRole('button', { name: 'Spør AI' }).click();
+  const builderAi = aiBuilder.getByRole('dialog', {name:'Spør AI'});
+  const builderName = aiBuilder.getByLabel('Prosjektnavn', {exact:true});
+  await builderAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' })
+    .fill('Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg og 3 etasjer per oppgang.');
+  await builderAi.getByRole('button', {name:'Send spørsmål'}).click();
+  const applyLayout = builderAi.getByRole('button', { name:'OK, utfør', exact:true });
+  assert.equal(await applyLayout.isEnabled(), false, 'Missing units per floor must be supplied');
+  assert.equal(await builderName.inputValue(), '');
+  await builderAi.getByRole('spinbutton', { name:/Boliger per etasje/ }).fill('2');
+  await builderAi.getByText(/24 boliger til sammen/).waitFor();
+  await aiPage.evaluate(() => { window.aiAllowed = false; });
+  await applyLayout.click();
+  await builderAi.getByText('KI-tilgangen eller firmaet er endret.', {exact:true}).waitFor();
+  await aiPage.evaluate(() => { window.aiAllowed = true; });
+  await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
+  await builderName.fill('Manuelt navn');
+  await aiBuilder.getByRole('button', {name:'Spør AI'}).click();
+  await applyLayout.click();
+  await builderAi.getByText(/Prosjektkladden er endret/).waitFor();
+  assert.equal(await builderName.inputValue(), 'Manuelt navn');
+  await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
+  await builderName.fill('');
+  await aiBuilder.getByRole('button', {name:'Spør AI'}).click();
+  await builderAi.getByRole('textbox', { name:'Still et oppfølgingsspørsmål' })
+    .fill('Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg, 3 etasjer per oppgang og 2 boliger per etasje.');
+  await builderAi.getByRole('button', {name:'Send spørsmål'}).click();
+  await applyLayout.last().click();
+  await builderAi.getByText(/Oppsettet ligger i prosjektkladden/).waitFor();
+  await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
+  assert.equal(await builderName.inputValue(), 'Solgløtt');
+  await aiBuilder.getByRole('button', {name:'Neste',exact:true}).click();
+  assert.equal(await aiBuilder.getByLabel('Antall bygg',{exact:true}).inputValue(), '2');
+  await aiBuilder.getByRole('button', {name:'Neste',exact:true}).click();
+  await aiBuilder.getByRole('button', {name:'Neste',exact:true}).click();
+  await aiBuilder.getByRole('button', {name:'Opprett prosjektforside',exact:true}).waitFor();
+  await aiBuilder.locator('.bolig-plan-totals').getByText('24', {exact:true}).waitFor();
+  assert.equal(await aiPage.evaluate(() => window.__attempts.length), 0, 'Confirmation only fills the local draft');
+  await aiPage.close();
   eq(errors, []);
   console.log(
     `PASS builder/browser: ${checks} assertions; atomic-attempt recovery, house floors, saved draft, close/Escape/focus, 400/480/500 households, last-building search, scoped rendering and 320/390/1024/1366px. Internal visual evidence: ${temp}`,
