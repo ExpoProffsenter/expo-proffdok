@@ -1,4 +1,4 @@
-import { assistedOrderHelp, describeAiActions, sharedHelpTopics } from './product-help.mjs';
+import { assistedOrderHelp, describeAiActions, kshmsToolsHelp, sharedHelpTopics } from './product-help.mjs';
 
 // This guide contains product instructions only. It contains no tenant records.
 export const workspaceLabels = Object.freeze({
@@ -17,6 +17,7 @@ export const workspaceLabels = Object.freeze({
   bolig: 'Boligprosjekter',
   [assistedOrderHelp.workspace]: assistedOrderHelp.label,
   kshms: 'KS/HMS',
+  [kshmsToolsHelp.workspace]: kshmsToolsHelp.label,
   hr: 'HR',
   hjelp: 'Hjelp',
   support: 'Support',
@@ -62,6 +63,7 @@ export async function getHelpAccess(user, companyId, userId) {
   ]);
   const inScope = item => item?.company_id === companyId && item.user_id === userId;
   const keys = Array.isArray(modules?.module_keys) ? modules.module_keys : [];
+  const hasKshms = inScope(kshms) && kshms.enabled === true;
   return {
     all: true,
     sales: keys.includes('sales'),
@@ -69,12 +71,19 @@ export async function getHelpAccess(user, companyId, userId) {
     admin: inScope(ai) && ai.can_manage === true,
     offerAccess: inScope(ai) && ai.can_draft_offer === true,
     hr: inScope(hr) && hr.available === true,
-    kshms: inScope(kshms) && kshms.enabled === true,
-    kshmsManager: inScope(kshms) && kshms.enabled === true && kshms.manage === true,
+    kshms: hasKshms,
+    kshmsProject: hasKshms && keys.includes('projects'),
+    kshmsManager: hasKshms && kshms.manage === true,
     bolig: inScope(bolig) && bolig.enabled === true,
     price: price === true,
     stocktake: inScope(stocktake) && stocktake.enabled === true,
   };
+}
+
+function matchHelpTerms(text) {
+  const query = text.toLocaleLowerCase('nb-NO');
+  const words = new Set(query.split(/[^\p{L}\p{N}]+/u));
+  return term => term.length <= 3 ? words.has(term) : query.includes(term);
 }
 
 export function getProductGuide({ workspace, question, previousQuestions = '', access, openOfferDraft }) {
@@ -84,13 +93,13 @@ export function getProductGuide({ workspace, question, previousQuestions = '', a
       handlinger: [],
     };
   }
-  const query = question.toLocaleLowerCase('nb-NO');
-  const previous = previousQuestions.toLocaleLowerCase('nb-NO');
+  const matchesQuestion = matchHelpTerms(question);
+  const matchesHistory = matchHelpTerms(previousQuestions);
   const ranked = sharedHelpTopics
     .filter(topic => access[topic.access] === true)
     .map(topic => ({
       topic,
-      score: topic.terms.reduce((sum, term) => sum + (query.includes(term) ? 10 + term.length : previous.includes(term) ? 2 : 0), 0)
+      score: topic.terms.reduce((sum, term) => sum + (matchesQuestion(term) ? 10 + term.length : matchesHistory(term) ? 2 : 0), 0)
         + (topic.area.includes(workspace) ? 5 : 0),
     }))
     .filter(item => item.score > 0)

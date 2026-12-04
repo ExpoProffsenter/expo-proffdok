@@ -28,7 +28,7 @@ Ved vanlig spørsmål velger serveren relevante steg ut fra spørsmålet, skjerm
 
 GitHub kjører `node scripts/company-ai-check.mjs` som del av de faste kontrollene. Testen sjekker blant annet vanlige spørsmål fra andre moduler, samsvar med Hjelp, faktiske knappnavn og hvilke opplysninger som holdes innenfor aktivt firma.
 
-De felles arbeidspanelene og de egne arbeidsdialogene gjenbruker samme Spør AI. Appen gir dem aktivt arbeidsområde og innlogget bruker. Vinduets tittel, prosjektdata, bilder og feltverdier hentes ikke inn i forespørselen. Svar og historikk fra popupen holdes i popupen. Statisk veiledning følger aktiv modul. Den vanlige vedleggsflyten for tilbud ligger under Hjelp i appens toppfelt.
+De felles arbeidspanelene og de egne arbeidsdialogene gjenbruker samme Spør AI. Appen gir dem aktivt arbeidsområde og innlogget bruker. Vinduets tittel, prosjektdata, bilder og feltverdier hentes ikke inn i forespørselen. Svar og historikk fra popupen holdes i popupen. Statisk veiledning følger aktiv modul. Felles paneler kan angi et fast skjermområde. KS/HMS-verktøy bruker den samme veiledningen og de samme knappnavnene som Daglig arbeid og redigeringsskjermene. Et spørsmål om SJA får riktig inngang fra KS/HMS-verktøy eller fra Avvik/SJA/RUH i prosjektet. Prosjektinngangen krever prosjekt- og KS/HMS-tilgang. Nye skjermområder skal bruke en fast kode og produkttekst som kan testes mot de faktiske knappene. Den vanlige vedleggsflyten for tilbud ligger under Hjelp i appens toppfelt.
 
 ## Data, tilgang og kostnad
 

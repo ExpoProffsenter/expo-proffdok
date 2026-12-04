@@ -16,7 +16,7 @@ export default function WorkspaceToolDrawer(props){
  const title=props.contextTitle||'Arbeidsrom';
  return <>
   <div className={`pd-workspace-tool-row ${props.rowClassName||''}`}><span>{props.rowLabel||'Arbeidsrom'} <span aria-hidden="true">›</span> {title}</span><button type="button" className="secondary" onClick={open}><PanelsTopLeft size={17} aria-hidden="true"/>Verktøy og maler</button></div>
-  <WorkspacePanel dialogRef={dialog} title={title} wide={wide} onExpand={()=>setWide(value=>!value)}>
+  <WorkspacePanel dialogRef={dialog} title={title} helpWorkspace={props.helpWorkspace} wide={wide} onExpand={()=>setWide(value=>!value)}>
      <p>Velg en handling. Arbeidet ditt blir stående når du lukker panelet.</p>
      {editorTools.length>0&&<section><h3>Tilbudsmaler</h3><p>Bruk en firmamal i tilbudskladden, gjør endringer og lagre som mal med ønsket navn.</p>{editorTools.map(action=><button key={action.label} type="button" className="pd-workspace-tool-action" onClick={()=>run(action.onClick)}>{action.label}<ArrowRight size={17}/></button>)}</section>}
      {groups.map(group=><section key={group.id}><h3>{group.title}</h3><p>{group.description}</p>{group.actions.map(action=><button key={action.label} type="button" className="pd-workspace-tool-action" disabled={action.disabled} onClick={()=>run(action.onClick)}>{action.label}<ArrowRight size={17} aria-hidden="true"/></button>)}</section>)}

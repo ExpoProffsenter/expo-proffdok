@@ -28,6 +28,7 @@ try {
   await fs.writeFile(entry, `
     import React,{useEffect,useRef,useState} from '${root}/node_modules/react/index.js';
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
+    import KshmsNavigation from '${root}/src/modules/kshms/KshmsNavigation.jsx';
     import Panel from '${root}/src/modules/ui/WorkspacePanel.jsx';
     import BoligDialog from '${root}/src/modules/bolig/BoligEditorDialog.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
@@ -55,6 +56,7 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <KshmsNavigation screen="sja" onNavigate={key => { window.selectedTool = key; }} />
         <button type="button" onClick={() => setKind('panel')}>Åpne prosjektpanel</button>
         <button type="button" onClick={() => setKind('bolig')}>Åpne boligpanel</button>
         <button type="button" onClick={() => setKind('structured')}>Åpne HMS-rutine</button>
@@ -154,6 +156,19 @@ try {
   }
   const page = await browser.newPage();
   await page.goto(url);
+  await page.getByRole('button', { name: 'Verktøy og maler' }).click();
+  const tools = page.getByRole('dialog', { name: 'KS/HMS-verktøy' });
+  await tools.getByText('Hjelp', { exact: true }).click();
+  await tools.getByRole('button', { name: 'Spør AI' }).click();
+  const ksQuestion = tools.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' });
+  await ksQuestion.fill('Hvor åpner jeg en ny sikker jobb-analyse i KS/HMS?');
+  await ksQuestion.press('Enter');
+  await tools.getByText('Eksempelsvar', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => window.calls.at(-1).workspace), 'kshms_tools');
+  await tools.getByRole('button', { name: 'Tilbake til skjema' }).click();
+  await tools.getByRole('button', { name: 'SJA', exact: true }).click();
+  assert.equal(await page.evaluate(() => window.selectedTool), 'sja');
+  await tools.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Åpne butikkhjelp' }).click();
   const shop = page.getByRole('dialog', { name: 'Butikkhjelp' });
   assert.equal(await shop.locator('summary').count(), 1);

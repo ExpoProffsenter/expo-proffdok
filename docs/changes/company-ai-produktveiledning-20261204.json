@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Spør AI kjenner inngangene i KS/HMS-verktøy",
+  "change": "Sender et fast skjermområde fra KS/HMS-verktøy og gjenbruker de faktiske knappnavnene i Hjelp, AI og KS/HMS. SJA fra KS/HMS og SJA fra et prosjekt får hver sin dokumenterte vei. Samme pakke dekker også risiko, vernerunde, RUH og fremdriftsplan. Miljømål BEGGE. Endrer frontend og Edge Function company-ai.",
+  "verification": "Regresjonskontrollen gjentar spørsmålet fra produksjon og tester først valgte veiledning, faktiske knappnavn, prosjektvei, tilgang og leverandørforespørsel for OpenAI og Claude. Chromium kjører Hjelp, Spør AI og valg av SJA i det faktiske KS/HMS-verktøyvinduet. Den eksisterende popup-testen dekker mobil, PC, kladd, samtale, firmabytte, butikkhjelp og kontrollert HMS-utfylling.",
+  "documentation": {
+    "help": { "required": true, "reason": "Hjelp bruker de delte arbeidsstegene og får de faktiske inngangene." },
+    "architecture": { "required": true, "reason": "Beskriver faste skjermområder og delt produkttekst." },
+    "setup": { "required": false, "reason": "Samme firmaoppsett, leverandører og tilganger." },
+    "module": { "required": false, "reason": "KS/HMS bruker eksisterende skjemaer og handlinger." }
+  }
+}

@@ -4,7 +4,7 @@ import { newExecution, newPoint } from '../src/modules/kshms/kshmsExecutions.mjs
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
 import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
-import { assistedOrderHelp, helpLabels, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
+import { assistedOrderHelp, helpLabels, kshmsToolsHelp, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
 import { getProductGuide, workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
 import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
 
@@ -211,6 +211,43 @@ for (const [question, topicKey] of [
   const manual = appendWorkspaceHelp([{ key: topicKey, workflow: ['Detaljtekst'] }])[0];
   assert.deepEqual(manual.workflow.slice(0, expectedSteps(topicKey).length), expectedSteps(topicKey));
   assert.equal(manual.workflow.at(-1), 'Detaljtekst');
+}
+
+const ks = kshmsToolsHelp;
+const ksScope = { all: true, kshms: true, kshmsProject: true, projects: true };
+const ksQuestion = 'Hvor åpner jeg en ny sikker jobb-analyse i KS/HMS?';
+for (const [workspace, question, key, button] of [
+  [ks.workspace, ksQuestion, 'kshms-sja', ks.newSja],
+  ['kshms', 'Hvordan starter jeg en SJA?', 'kshms-sja', ks.sjaOverview],
+  ['avvik', 'Hvordan oppretter jeg en SJA fra prosjektet?', 'kshms-project-documents', 'Opprett SJA'],
+  [ks.workspace, 'Hvordan lager jeg en ny vernerunde?', 'kshms-rounds', ks.newRound],
+  [ks.workspace, 'Hvor gjør jeg en risikovurdering 5x5?', 'kshms-risk', ks.newRisk],
+  [ks.workspace, 'Hvor melder jeg en nestenulykke?', 'kshms-deviations', ks.newRuh],
+  [ks.workspace, 'Hvordan lager jeg en selvstendig fremdriftsplan?', 'kshms-progress', ks.newPlan],
+]) {
+  const guide = getProductGuide({ workspace, question, access: ksScope });
+  assert.deepEqual(guide.veiledning[0].steps, expectedSteps(key), question);
+  assert(guide.veiledning[0].steps.some(step => step.includes(button)), question);
+}
+const findSja = options => getProductGuide({ workspace: ks.workspace, question: ksQuestion, ...options }).veiledning;
+assert(!findSja({ access: { all: true, projects: true } }).flatMap(topic => topic.steps).join(' ').includes(ks.newSja));
+assert(!findSja({ access: { all: true, kshms: true } }).flatMap(topic => topic.steps).join(' ').includes('Opprett SJA'));
+assert.deepEqual(getProductGuide({ workspace: 'hjelp', question: 'Hvordan søker jeg etter et prosjekt med historikkseksjon?', access: ksScope })
+  .veiledning.map(topic => topic.title), ['Hjelp og Support']);
+
+for (const provider of ['openai', 'anthropic']) {
+  const result = await call({ provider, body: { workspace: ks.workspace, question: ksQuestion, visibleButtons: ['Falsk knapp'] },
+    helpContexts: {
+      get_kshms_context: { company_id: company, user_id: user, enabled: true },
+      get_my_module_access: { module_keys: ['projects'] },
+    } });
+  assert.equal(result.status, 200);
+  const request = result.providerCalls[0].body;
+  const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
+  assert.equal(input.skjermområde, ks.label);
+  assert.deepEqual(input.produkt.veiledning[0].steps, expectedSteps('kshms-sja'));
+  assert(!JSON.stringify(input).includes('Falsk knapp'));
+  assert((request.instructions ?? request.system).includes('Gi først den dokumenterte veien fra skjermområdet'));
 }
 
 for (const provider of ['openai', 'anthropic']) {
