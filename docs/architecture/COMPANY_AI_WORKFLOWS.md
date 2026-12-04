@@ -20,6 +20,18 @@ I **Prissøk → plukkliste → Send bestilling til leverandør** kan **Få fors
 
 Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitteringer, leverandørkontakter og varelinjer sendes ikke til AI-leverandøren fra skjemaet.
 
+## Boligoppsett og pakker
+
+| Arbeidsflate | Hjelp og valg | Utfylling og tilgang |
+| --- | --- | --- |
+| Oppsett → Bygg og boliger | Finner Legg til bygg, Legg til oppgang og lagreknappene | Skjemaet viser prosjektets bygg. Lagreknappene krever ordinær redigeringstilgang. |
+| Importer beboere fra Excel | Forklarer kolonner, boligkoblinger og hovedkontakt | Fil, kontaktopplysninger og boligvalg behandles i importdialogen med ordinær importtilgang. |
+| Grunnpakker og tilvalgspakker | Forklarer forskjellen på Ny grunnpakke, Nytt tilvalg og Ny tilvalgspakke | Redigeringsskjemaene bruker prosjektets katalog og eksisterende pakketilgang. |
+| Pakkevalg for bolig eller rom | Finner Grunnpakke, Forhåndsvis pakkevalg og Lagre pakkevalg | Skjemaet viser aktive grunnpakker og kompatible tilvalg, med ordinær redigeringstilgang. |
+| Bestillingshjelp for beboere | Finner katalogtreff og eksisterende eller nytt underavsnitt | Brukeren velger varen og kontrollerer pris og antall. OK, utfør publiserer via eksisterende butikktilgang for valgt bolig. |
+
+De fire første radene leverer skjermspesifikk KI-veiledning. Kladdutfylling fra samtalen i disse skjemaene gjenstår. Veiledningen og ordinær Hjelp bruker de samme produktstegene.
+
 ## Arbeidsflyter for samlede leveranser
 
 | Arbeidsområde | Foreslåtte handlinger | Kontroll før utføring |

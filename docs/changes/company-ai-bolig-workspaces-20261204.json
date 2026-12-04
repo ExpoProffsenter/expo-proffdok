@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Spør AI kjenner boligoppsett og pakkevalg",
+  "change": "Det felles KI-panelet får egne skjermområder for Bygg og boliger, beboerimport, pakkekatalog og pakkevalg. Eksisterende knapper deler navn med produktveiledningen. Miljømål BEGGE. Frontend og company-ai, uten migrasjon.",
+  "verification": "Company AI-kontrollen prøver de fire produktområdene med simulerte OpenAI- og Claude-svar og viser at stegene krever boligtilgang. Nettleserkontrollene dekker pakkevalg, katalognavigasjon, butikktilvalg, felles KI-panel og vanlig bolighjelp.",
+  "documentation": {
+    "help": { "required": true, "reason": "Boligveiledningen viser de samme stegene som KI-panelet." },
+    "architecture": { "required": true, "reason": "Beskriver skjermkoder, kontroll av boligtilgang og handlingene som støttes per arbeidsflate." },
+    "setup": { "required": false, "reason": "Eksisterende leverandøroppsett og KI-tildeling brukes." },
+    "module": { "required": false, "reason": "Ordinære lagrings- og publiseringshandlinger følger eksisterende modulflyt." }
+  }
+}

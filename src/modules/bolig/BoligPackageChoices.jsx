@@ -1,3 +1,4 @@
+import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
 import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -489,7 +490,7 @@ export default function BoligPackageChoices({
               <X size={20} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
+          <WorkspacePopupHelp workspace="bolig_package_choice" label="Pakkevalg for bolig eller rom" />
           {draft && data && canWrite && (
             <>
               {onOpenCatalog && (
@@ -566,9 +567,9 @@ export default function BoligPackageChoices({
                           </label>
                         )}
                       <label>
-                        Grunnpakke
+                        {boligHelpLabels.basePackage}
                         <select
-                          aria-label="Grunnpakke"
+                          aria-label={boligHelpLabels.basePackage}
                           value={draft.package_id}
                           onChange={(e) =>
                             change({ ...draft, package_id: e.target.value })
@@ -716,7 +717,7 @@ export default function BoligPackageChoices({
                     disabled={busy || loading || conflict || invalid}
                     onClick={() => transact("save")}
                   >
-                    {busy ? "Lagrer …" : "Lagre pakkevalg"}
+                    {busy ? "Lagrer …" : boligHelpLabels.saveChoice}
                   </button>
                 ) : (
                   <button
@@ -724,7 +725,7 @@ export default function BoligPackageChoices({
                     disabled={busy || loading || conflict || invalid}
                     onClick={() => transact("preview")}
                   >
-                    Forhåndsvis pakkevalg
+                    {boligHelpLabels.previewChoice}
                   </button>
                 )}
               </footer>
