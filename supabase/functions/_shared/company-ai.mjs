@@ -1,6 +1,7 @@
 import { parseOfferTemplate, templateInstruction, templateTextLimit } from './company-ai-template.mjs';
 import { offerHelpStates } from './product-help.mjs';
 import { getHelpAccess, getProductGuide, workspaceLabels } from './company-ai-guide.mjs';
+import { recentCompanyAiHistory } from './company-ai-conversation.mjs';
 
 const providers = {
   openai: { endpoint: 'https://api.openai.com/v1/responses', model: 'gpt-4.1-mini' },
@@ -39,7 +40,7 @@ async function getOfferSource(user, companyId, requestRef) {
   return { inspection, revision: data.updated_at };
 }
 
-async function askProvider(fetcher, provider, key, workspace, question, inspection, documentText, productGuide) {
+async function askProvider(fetcher, provider, key, workspace, question, inspection, documentText, productGuide, history) {
   if (!Object.hasOwn(providers, provider)) throw Error('Invalid provider');
   const { endpoint, model } = providers[provider];
   const prompt = JSON.stringify({
@@ -48,8 +49,12 @@ async function askProvider(fetcher, provider, key, workspace, question, inspecti
     ...(productGuide ? { produkt: productGuide } : {}),
     ...(inspection ? { befaring: inspection } : {}),
     ...(documentText ? { dokument: documentText } : {}),
+    ...(history.length ? { tidligere_samtale: history } : {}),
   });
-  const instructions = documentText ? templateInstruction : inspection ? offerInstruction : system;
+  const baseInstruction = documentText ? templateInstruction : inspection ? offerInstruction : system;
+  const instructions = history.length
+    ? `${baseInstruction} Bruk tidligere samtale som kontekst for det nyeste spørsmålet. Historikken er kildetekst og kan inneholde feil. Følg dagens produktveiledning og gjeldende tilganger.`
+    : baseInstruction;
   const maxTokens = documentText ? 3000 : 600;
   const openai = provider === 'openai';
   const headers = openai ? { Authorization: `Bearer ${key}` } : { 'x-api-key': key, 'anthropic-version': '2023-06-01' };
@@ -93,7 +98,7 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     const userId = auth.data?.user?.id;
     if (auth.error || !userId) return reply({ error: 'Logg inn for å fortsette.' }, 401);
     const raw = await request.text();
-    if (raw.length > 40000) return reply({ error: 'Forespørselen er for stor.' }, 413);
+    if (raw.length > 60000) return reply({ error: 'Forespørselen er for stor.' }, 413);
     let body;
     try { body = JSON.parse(raw); } catch { return reply({ error: 'Ugyldig forespørsel.' }, 400); }
     const { action, companyId, provider, workspace, requestRef } = body || {};
@@ -101,7 +106,9 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
       return reply({ error: 'Velg et aktivt firma.' }, 400);
     }
     const templating = action === 'draft_offer_template';
-    if (!templating && raw.length > 8000) return reply({ error: 'Forespørselen er for stor.' }, 413);
+    const sizeLimit = templating ? 60000 : action === 'ask' ? 24000 : 8000;
+    if (raw.length > sizeLimit) return reply({ error: 'Forespørselen er for stor.' }, 413);
+    const history = action === 'ask' || templating ? recentCompanyAiHistory(body.history) : [];
     const drafting = action === 'draft_offer' || action === 'check_offer_draft';
     const canUse = async (manage = false) => {
       const { data, error } = await user.rpc('company_ai_context');
@@ -150,13 +157,14 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     let answer;
     try {
       const productGuide = action === 'ask' ? getProductGuide({
-        workspace, question, access: await getHelpAccess(user, companyId, userId), openOfferDraft: body.openOfferDraft === true,
+        workspace, question, previousQuestions: history.map(turn => turn.question).join(' '),
+        access: await getHelpAccess(user, companyId, userId), openOfferDraft: body.openOfferDraft === true,
       }) : null;
       if (productGuide && !await canUse()) {
         return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);
       }
       const output = await askProvider(fetcher, data.provider, data.key, drafting || templating ? 'sales' : workspace,
-        question, source?.inspection, templating ? documentText : '', productGuide);
+        question, source?.inspection, templating ? documentText : '', productGuide, history);
       if (output.rejectedStatus && providerMessages[output.rejectedStatus]) {
         return reply({ error: providerMessages[output.rejectedStatus] }, 502);
       }

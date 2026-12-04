@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
+import { companyAiHistoryTurns, recentCompanyAiHistory } from '../../../supabase/functions/_shared/company-ai-conversation.mjs';
 import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
 import { getAiWorkspaceTarget, subscribeAiWorkspaceTarget } from '../ai/aiWorkspaceTarget.js';
 import { WORK_PROFILE_EVENT, readCachedWorkProfileState } from '../access/workProfileClient.js';
@@ -17,7 +18,7 @@ function TemplateProposal({ proposal, onApply, busy }) {
     {proposal.included && <p>Inkludert: {proposal.included}</p>}
     {proposal.excluded && <p>Ikke inkludert: {proposal.excluded}</p>}
     {proposal.reservations && <p>Forbehold: {proposal.reservations}</p>}
-    <button type="button" className="secondary" onClick={onApply} disabled={busy}>{helpLabels.applyOffer}</button>
+    {onApply && <button type="button" className="secondary" onClick={onApply} disabled={busy}>{helpLabels.applyOffer}</button>}
   </div>;
 }
 
@@ -25,18 +26,22 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const [context, setContext] = useState(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState('');
+  const [turns, setTurns] = useState([]);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [document, setDocument] = useState(null);
   const [proposal, setProposal] = useState(null);
   const currentRequest = useRef(null);
+  const questionInput = useRef(null);
+  const focusAfterReply = useRef(false);
   const lastCompany = useRef('');
   const target = useSyncExternalStore(subscribeAiWorkspaceTarget, getAiWorkspaceTarget, noTarget);
   const activeTarget = context?.can_draft_offer && target?.workspace === workspace
     && target?.companyId === context.company_id && target.userId === userId ? target : null;
   const activeDocument = document && document.target === activeTarget ? document : null;
   const activeProposal = proposal && proposal.target === activeTarget ? proposal : null;
+  const visibleTurns = turns.filter(turn => !turn.target || turn.target === activeTarget);
 
   useEffect(() => {
     let check;
@@ -60,7 +65,8 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setContext(null);
       setOpen(false);
       setQuestion('');
-      setAnswer('');
+      setTurns([]);
+      setNotice('');
       setError('');
       setBusy('');
       setDocument(null);
@@ -86,7 +92,27 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     if (request?.target && request.target !== activeTarget) request.controller.abort();
     setDocument(current => current?.target === activeTarget ? current : null);
     setProposal(current => current?.target === activeTarget ? current : null);
+    setTurns(current => current.filter(turn => !turn.target || turn.target === activeTarget));
   }, [activeTarget]);
+
+  useEffect(() => {
+    if (busy || !focusAfterReply.current) return;
+    focusAfterReply.current = false;
+    const input = questionInput.current;
+    if (visible && open && (window.document.activeElement === window.document.body || input?.form?.contains(window.document.activeElement))) {
+      input?.focus();
+    }
+  }, [busy, open, visible]);
+
+  function startNewConversation() {
+    setTurns([]);
+    setQuestion('');
+    setNotice('');
+    setError('');
+    setDocument(null);
+    setProposal(null);
+    questionInput.current?.focus();
+  }
 
   async function run(label, targetForRequest, action) {
     if (currentRequest.current || !context) return;
@@ -116,12 +142,12 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       return;
     }
     run('Leser PDF på denne enheten …', activeTarget, async signal => {
-      setAnswer('');
+      setNotice('');
       setProposal(null);
       const { readContractText } = await import('../bolig/boligContractText.js');
       const pages = await readContractText(new Blob([file], { type: 'application/pdf' }), { signal });
       if (!signal.aborted && getAiWorkspaceTarget() === activeTarget) {
-        setDocument({ target: activeTarget, name: file.name, text: pages.map(page => page.text).filter(Boolean).join('\n\n') });
+        setDocument({ id: Symbol(), target: activeTarget, name: file.name, text: pages.map(page => page.text).filter(Boolean).join('\n\n') });
       }
     });
   }
@@ -129,21 +155,36 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   function ask(event) {
     event.preventDefault();
     const prompt = question.trim();
-    if (!prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
+    if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
+    const history = recentCompanyAiHistory(visibleTurns
+      .filter(turn => !turn.target || turn.documentId === activeDocument?.id)
+      .map(turn => ({ question: turn.question, answer: turn.template ? JSON.stringify(turn.template) : turn.answer })));
+    focusAfterReply.current = true;
     run('Henter svar …', activeDocument?.target, async signal => {
-      setAnswer('');
-      setProposal(null);
+      setNotice('');
       const result = await companyAiAction({
         action: activeDocument ? 'draft_offer_template' : 'ask',
         openOfferDraft: Boolean(activeTarget),
         companyId: context.company_id, workspace, question: prompt,
+        ...(history.length ? { history } : {}),
         ...(activeDocument ? { documentText: activeDocument.text.trim() } : {}),
       }, signal);
       if (signal.aborted) return;
+      let turn = { question: prompt, answer: result.answer };
       if (activeDocument) {
-        if (getAiWorkspaceTarget() === activeDocument.target) setProposal({ target: activeDocument.target, value: result.template });
-      } else setAnswer(result.answer);
+        if (getAiWorkspaceTarget() !== activeDocument.target) return;
+        turn = { question: prompt, template: result.template, target: activeDocument.target, documentId: activeDocument.id };
+        setProposal(turn);
+      }
+      setTurns(current => [...current, turn]);
+      setQuestion('');
     });
+  }
+
+  function onQuestionKeyDown(event) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat && !busy && !badDocument && question.trim()) event.currentTarget.form.requestSubmit();
   }
 
   function apply() {
@@ -153,10 +194,10 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       if (signal.aborted) return;
       if (fresh?.company_id !== context.company_id || fresh.user_id !== userId || !fresh.can_draft_offer
         || getAiWorkspaceTarget() !== activeProposal.target) throw Error('Tilgangen eller tilbudet er endret. Åpne tilbudet på nytt.');
-      activeProposal.target.applyTemplate(activeProposal.value);
+      activeProposal.target.applyTemplate(activeProposal.template);
       setProposal(null);
       setDocument(null);
-      setAnswer('Forslaget er lagt i tilbudskladden. Kontroller postene, fyll inn priser og velg Lagre som mal.');
+      setNotice('Forslaget er lagt i tilbudskladden. Kontroller postene, fyll inn priser og velg Lagre som mal.');
     });
   }
 
@@ -164,10 +205,22 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const badDocument = activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength);
   return <section className="company-ai-help" aria-label="AI-hjelp">
     <button type="button" className="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{helpLabels.ask}</button>
-    {open && <form onSubmit={ask}>
+    {open && <>
+      {visibleTurns.length > 0 && <div className="company-ai-actions">
+        <button type="button" className="secondary" disabled={Boolean(busy)} onClick={startNewConversation}>Ny samtale</button>
+      </div>}
+      {visibleTurns.length > 0 && <ol className="company-ai-conversation" role="log" aria-label="Samtale med AI">
+        {visibleTurns.map((turn, index) => <li key={index}>
+          <div className="company-ai-answer"><strong>Du</strong><p>{turn.question}</p></div>
+          {turn.template
+            ? <TemplateProposal proposal={turn.template} onApply={turn === activeProposal ? apply : undefined} busy={Boolean(busy)} />
+            : <div className="company-ai-answer"><strong>AI</strong><p>{turn.answer}</p></div>}
+        </li>)}
+      </ol>}
+      <form onSubmit={ask}>
       {workspaceLabel && <p>Du jobber i <strong>{workspaceLabel}</strong>.</p>}
-      <label>Hva vil du ha hjelp med?
-        <textarea value={question} onChange={event => { setQuestion(event.target.value); setProposal(null); }}
+      <label>{visibleTurns.length ? 'Still et oppfølgingsspørsmål' : 'Hva vil du ha hjelp med?'}
+        <textarea ref={questionInput} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown}
           rows={3} maxLength={1000} disabled={Boolean(busy)} required />
       </label>
       {activeTarget && <label>{helpLabels.attach}
@@ -183,12 +236,13 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         <small>Se over teksten og fjern navn, adresse og kontaktinfo før du sender.</small>
         {activeDocument.text.length > maxDocumentLength && <p role="alert">Forkort teksten til 18 000 tegn før du fortsetter.</p>}
       </>}
-      <small>Spørsmålet og eventuell vedleggstekst sendes til firmaets AI-leverandør.</small>
+      <small>Enter sender. Shift+Enter gir linjeskift.</small>
+      <small>Spørsmålet, opptil {companyAiHistoryTurns} tidligere spørsmål med svar og eventuell vedleggstekst sendes til firmaets AI-leverandør.</small>
       <button type="submit" disabled={Boolean(busy) || !question.trim() || Boolean(badDocument)}>Send spørsmål</button>
       {busy && <p role="status">{busy}</p>}
       {error && <p role="alert">{error}</p>}
-      {answer && <div className="company-ai-answer" role="status">{answer}</div>}
-      {activeProposal && <TemplateProposal proposal={activeProposal.value} onApply={apply} busy={Boolean(busy)} />}
-    </form>}
+      {notice && <div className="company-ai-answer" role="status">{notice}</div>}
+      </form>
+    </>}
   </section>;
 }
