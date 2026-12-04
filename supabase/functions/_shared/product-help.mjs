@@ -69,7 +69,47 @@ export const assistedOrderHelp = Object.freeze({
   ]),
 });
 
+export const boligHelpLabels = Object.freeze({
+  setup: 'Oppsett',
+  structure: 'Bygg og boliger',
+  addBuilding: 'Legg til bygg',
+  saveBuilding: 'Lagre bygg',
+  addEntrance: 'Legg til oppgang',
+  saveEntrance: 'Lagre oppgang',
+  importResidents: 'Importer beboere fra Excel',
+  previewResidents: 'Forhåndsvis boligkoblinger',
+  catalog: 'Grunnpakker og tilvalgspakker',
+  newBasePackage: 'Ny grunnpakke',
+  newOption: 'Nytt tilvalg',
+  newOptionPackage: 'Ny tilvalgspakke',
+  saveBasePackage: 'Lagre grunnpakke',
+  basePackage: 'Grunnpakke',
+  previewChoice: 'Forhåndsvis pakkevalg',
+  saveChoice: 'Lagre pakkevalg',
+});
+
+const bh = boligHelpLabels;
+export const boligHelpTopics = [
+  { key: 'bolig-structure', title: bh.structure, area: ['bolig_structure'], access: 'bolig',
+    terms: ['bygg og boliger', 'nytt bygg', 'oppgang', 'etasje', 'prosjektstruktur'],
+    steps: [`Åpne boligprosjektet og velg ${bh.setup} → ${bh.structure}. Med redigeringstilgang kan du velge ${bh.addBuilding}, skrive inn navnet og velge ${bh.saveBuilding}.`,
+      `For en blokk, velg ${bh.addEntrance}. Velg blokk, oppgi adresse og kontroller antall boliger per etasje før ${bh.saveEntrance}. Kontroller bolignumrene før du importerer kontakter.`] },
+  { key: 'bolig-residents', title: 'Importer beboere', area: ['bolig_residents'], access: 'bolig',
+    terms: ['importer beboere', 'beboerliste', 'hovedkontakt', 'boligkobling', 'flere eiere'],
+    steps: [`I ${bh.setup} → ${bh.structure}, velg ${bh.importResidents} når byggene og boligene finnes. Velg beboerlisten og kontroller kolonnene i skjemaet.`,
+      `Velg ${bh.previewResidents}. Kontroller riktig bolig og velg hovedkontakt ved flere eiere. Les hva som erstattes før du bekrefter og lagrer. Importen fyller kontaktopplysninger for eksisterende boliger. Den sender ingen invitasjoner.`] },
+  { key: 'bolig-catalog', title: bh.catalog, area: ['bolig_catalog'], access: 'bolig',
+    terms: ['ny grunnpakke', 'ny tilvalgspakke', 'nytt tilvalg', 'lage grunnpakke', 'lage tilvalgspakke', 'pakkeinnhold'],
+    steps: [`I ${bh.catalog} velger du ${bh.newBasePackage} hvis du kan redigere. Gi pakken et navn, legg inn varer fra katalogen eller manuelt, og velg ${bh.saveBasePackage}.`,
+      `Alternativene i prosjektet avgjør om knappen heter ${bh.newOption} eller ${bh.newOptionPackage}. Kontroller vare, antall og pris i skjemaet. Bruk bolig, rom eller fordelingsflyten til å klargjøre hvilke boliger som får valgene.`] },
+  { key: 'bolig-package-choice', title: 'Pakkevalg for bolig eller rom', area: ['bolig_package_choice'], access: 'bolig',
+    terms: ['pakkevalg', 'fellespakke', 'rompakke', 'velg grunnpakke', 'forhåndsvis pakkevalg'],
+    steps: [`I pakkevalget, velg en aktiv pakke i ${bh.basePackage} og huk av tilvalgspakkene som passer. Skjemaet viser prosjektets tilgjengelige pakker og sperrer uforenlige valg.`,
+      `Velg ${bh.previewChoice}, kontroller samlet innhold og pris, og velg ${bh.saveChoice} når valget er klart. Kontroller deretter boligvalgets publiserte grunnlag i den ordinære flyten.`] },
+];
+
 export const sharedHelpTopics = [
+  ...boligHelpTopics,
   { key: 'start', title: 'Startside og prosjekt', area: ['prosjekt', 'prosjektliste'], access: 'all',
     terms: ['startside', 'prosjektliste', 'åpne prosjekt', 'mine planer'],
     steps: ['Åpne et prosjekt fra prosjektlisten. I et åpent prosjekt samler Prosjektmeny fanene under Oppstart, Gjennomføring og Overlevering og garanti.', 'På Min side → Mine planer finner du både Fra ProffDok-prosjekter og Andre fremdriftsplaner. Åpne en plan for å se dine oppgaver.'] },
