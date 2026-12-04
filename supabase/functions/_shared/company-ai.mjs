@@ -6,6 +6,12 @@ const providers = {
   openai: { endpoint: 'https://api.openai.com/v1/responses', model: 'gpt-4.1-mini' },
   anthropic: { endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-4-5-20251001' },
 };
+const providerMessages = {
+  401: 'AI-leverandøren avviste API-nøkkelen. Kontroller nøkkelen i firmaets AI-integrasjon.',
+  403: 'API-nøkkelen har ikke tilgang til denne AI-modellen. Kontroller modelltilgangen hos leverandøren.',
+  404: 'AI-modellen er utilgjengelig. Kontroller modelltilgangen i firmaets konto hos leverandøren.',
+  429: 'AI-leverandøren har nådd en bruksgrense. Kontroller API-fakturering og forbruk hos leverandøren, eller prøv igjen om litt.',
+};
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const system = 'Du er hjelpen i Expo ProffDok. Svar kort på norsk med konkrete steg. Bruk den vedlagte produktveiledningen for navn, handlinger og rekkefølge i ProffDok. Opplys om en handling kan gjøres på skjermen brukeren står på eller krever bytte av arbeidsflate. Skill mellom en handling appen støtter og generell veiledning. Spør ved manglende grunnlag, og finn aldri på knapper, rettigheter eller status. Ikke be om personopplysninger, nøkler eller passord. Hvis veiledningen ikke dekker spørsmålet, si fra og vis til Hjelp eller Support. Bruk ren tekst.';
 
@@ -54,7 +60,7 @@ async function askProvider(fetcher, provider, key, workspace, question, inspecti
     method: 'POST', redirect: 'error', headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(18000),
   });
-  if (!result.ok) throw Error('Provider rejected request');
+  if (!result.ok) return { rejectedStatus: result.status };
   const data = await result.json();
   const blocks = openai
     ? (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || [])
@@ -62,7 +68,7 @@ async function askProvider(fetcher, provider, key, workspace, question, inspecti
   const answer = blocks.filter(item => item.type === (openai ? 'output_text' : 'text'))
     .map(item => typeof item.text === 'string' ? item.text : '').join('\n').trim().slice(0, documentText ? 16000 : 4600);
   if (!answer) throw Error('Empty provider answer');
-  return answer;
+  return { answer };
 }
 
 export async function handleCompanyAi(request, { userClient, adminClient, fetch: fetcher }) {
@@ -149,11 +155,16 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
       if (productGuide && !await canUse()) {
         return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);
       }
-      answer = await askProvider(fetcher, data.provider, data.key, drafting || templating ? 'sales' : workspace,
+      const output = await askProvider(fetcher, data.provider, data.key, drafting || templating ? 'sales' : workspace,
         question, source?.inspection, templating ? documentText : '', productGuide);
+      if (output.rejectedStatus && providerMessages[output.rejectedStatus]) {
+        return reply({ error: providerMessages[output.rejectedStatus] }, 502);
+      }
+      if (output.rejectedStatus) throw Error('Provider rejected request');
+      answer = output.answer;
       if (templating) answer = parseOfferTemplate(answer);
     } catch {
-      return reply({ error: 'AI-leverandøren kunne ikke svare. Firmaadmin kan kontrollere nøkkel, modelltilgang og forbruk.' }, 502);
+      return reply({ error: 'AI-leverandøren ga ikke et brukbart svar. Prøv igjen om litt.' }, 502);
     }
     if (!await canUse()) return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);
     if (templating) return reply({ template: answer });

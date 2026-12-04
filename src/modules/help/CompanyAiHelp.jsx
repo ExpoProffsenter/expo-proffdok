@@ -67,7 +67,8 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setProposal(null);
     };
     const onWorkProfile = () => {
-      if (lastCompany.current !== readCachedWorkProfileState().active_company_id) reset();
+      const company = readCachedWorkProfileState().active_company_id;
+      if (company && lastCompany.current !== company) reset();
       refresh();
     };
     window.addEventListener(WORK_PROFILE_EVENT, onWorkProfile);

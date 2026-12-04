@@ -49,7 +49,7 @@ async function call(options = {}) {
     } }),
     fetch: async (url, init) => {
       providerCalls.push({ url, ...init, body: JSON.parse(init.body) });
-      if (options.providerError) return Response.json({ message: key }, { status: 401 });
+      if (options.providerError) return Response.json({ message: key }, { status: options.providerError });
       return Response.json(provider === 'openai'
         ? { output: [{ type: 'message', content: [{ type: 'output_text', text: options.providerAnswer ?? 'Åpne HR.' }] }] }
         : { content: [{ type: 'text', text: options.providerAnswer ?? 'Åpne HR.' }] });
@@ -122,9 +122,15 @@ assert.equal(switched.providerCalls.length, 0);
 const lateSwitch = await call({ contexts: [defaultContext, defaultContext, { ...defaultContext, company_id: otherCompany }] });
 assert.equal(lateSwitch.status, 403);
 assert.equal(lateSwitch.json.answer, undefined);
-const failed = await call({ providerError: true });
-assert.equal(failed.status, 502);
-assert.equal(failed.providerCalls.length, 1);
+for (const [status, text] of [
+  [401, /avviste API-nøkkelen/], [403, /tilgang til denne AI-modellen/],
+  [404, /AI-modellen er utilgjengelig/], [429, /API-fakturering/], [503, /brukbart svar/],
+]) {
+  const failed = await call({ providerError: status });
+  assert.equal(failed.status, 502);
+  assert.equal(failed.providerCalls.length, 1);
+  assert.match(failed.json.error, text);
+}
 
 const drafter = { ...defaultContext, can_draft_offer: true };
 const draftBody = { action: 'draft_offer', requestRef: 'SAK-1', question: 'Foreslå innledning.' };
