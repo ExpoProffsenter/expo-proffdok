@@ -43,3 +43,9 @@ Bygg flere sammenhengende handlinger per arbeidsbranch og test dem samlet i samm
 Grupper arbeidsflyter etter rolle og arbeidsoppgave. Bygg og kjør utviklertester med OpenAI- og Claude-format før én samlet Preview. Før én oversikt over tilgjengelig produktveiledning, konkrete felt AI kan fylle ut, rollekrav og hva som er verifisert. Når en modul krever en egen PR av hensyn til grensekontrollen, behold én samlet Preview og én brukerbekreftelse for samme testede kode.
 
 Kommende arbeidsområder samles i naturlige grupper. Boligpakken omfatter bygg og boliger, grunnpakke, tilvalg og bestillingskladd. Dokumentpakken omfatter FDV, rapport, overtakelse og garanti. Varer og lager omfatter katalogtreff, plukkliste og varebestilling. HR omfatter generell onboarding, opplæring og rutiner. Fortrolige HR-opplysninger avklares særskilt.
+
+### Én assistent og flere arbeidsflyter
+
+Spør AI, tilbudstekst og strukturerte kladdforslag bruker samme firmatilgang, leverandør og sidepanel. Arbeidsflytene beskriver hvilke felt som kan fylles, hvilken konto og kladd som gjelder, og hvordan brukeren gir klarsignal. Forslag og samtaler kan skjules mens arbeidet fortsetter.
+
+For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, prosjektoppgaver, varer og lager, FDV, rapporter, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
