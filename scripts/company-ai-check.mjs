@@ -46,8 +46,8 @@ async function call(options = {}) {
       providerCalls.push({ url, ...init, body: JSON.parse(init.body) });
       if (options.providerError) return Response.json({ message: key }, { status: 401 });
       return Response.json(provider === 'openai'
-        ? { output: [{ type: 'message', content: [{ type: 'output_text', text: 'Åpne HR.' }] }] }
-        : { content: [{ type: 'text', text: 'Åpne HR.' }] });
+        ? { output: [{ type: 'message', content: [{ type: 'output_text', text: options.providerAnswer ?? 'Åpne HR.' }] }] }
+        : { content: [{ type: 'text', text: options.providerAnswer ?? 'Åpne HR.' }] });
     },
   });
   const json = await response.json();
@@ -144,6 +144,40 @@ for (const [revision, status] of [[draft.json.revision, 200], ['stale', 409]]) {
 const revoked = await call({ body: draftBody, contexts: [drafter, drafter, drafter, { ...drafter, can_draft_offer: false }] });
 assert.equal(revoked.status, 403);
 assert.equal(revoked.json.answer, undefined);
+
+const templatePayload = {
+  title: 'Varmepumpe med montasje', intro: 'Leveranse av varmepumpe',
+  lines: ['Innemontert varmepumpe med utedel'], options: [{ title: 'Service', description: 'Årlig service', price: 1000 }],
+  included: 'Montasje', excluded: 'Elektriker', reservations: 'Kontroller plassering.', customer: 'Skal utelates',
+};
+const documentBody = {
+  action: 'draft_offer_template',
+  documentText: 'Cordel. Tilbud på varmepumpe med montasje. Tilvalg årlig service. Elektriker kommer i tillegg.',
+};
+for (const provider of ['openai', 'anthropic']) {
+  const imported = await call({ body: documentBody, provider, contexts: [{ ...drafter, provider }],
+    providerAnswer: JSON.stringify(templatePayload) });
+  assert.equal(imported.status, 200);
+  assert.equal(imported.json.template.title, templatePayload.title);
+  assert.deepEqual(imported.json.template.options, [{ title: 'Service', description: 'Årlig service' }]);
+  assert(!Object.hasOwn(imported.json.template, 'customer'));
+  assert.equal(imported.salesReads.length, 0);
+  assert.equal(imported.providerCalls.length, 1);
+  const sent = imported.providerCalls[0].body;
+  assert(JSON.stringify(sent).includes(documentBody.documentText));
+  assert(!JSON.stringify(sent).includes(company));
+}
+for (const [extra, status] of [
+  [{ contexts: [defaultContext] }, 403],
+  [{ contexts: [drafter], body: { documentText: 'x'.repeat(18001) } }, 400],
+]) {
+  const denied = await call({ ...extra, body: { ...documentBody, ...extra.body } });
+  assert.equal(denied.status, status);
+  assert.equal(denied.providerCalls.length, 0);
+}
+const invalidTemplate = await call({ body: documentBody, contexts: [drafter], providerAnswer: 'No valid object' });
+assert.equal(invalidTemplate.status, 502);
+assert.equal(invalidTemplate.json.template, undefined);
 
 const options = {
   isCompanyAdminUser: true, canUseAdminProjectSync: true, canUseKshms: true, canUseHr: true,

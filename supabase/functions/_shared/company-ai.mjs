@@ -1,3 +1,4 @@
+import { parseOfferTemplate, templateInstruction, templateTextLimit } from './company-ai-template.mjs';
 import { productGuide, workspaceLabels } from './company-ai-guide.mjs';
 
 const providers = {
@@ -31,20 +32,22 @@ async function getOfferSource(user, companyId, requestRef) {
   return { inspection, revision: data.updated_at };
 }
 
-async function askProvider(fetcher, provider, key, workspace, question, inspection) {
+async function askProvider(fetcher, provider, key, workspace, question, inspection, documentText) {
   if (!Object.hasOwn(providers, provider)) throw Error('Invalid provider');
   const { endpoint, model } = providers[provider];
   const prompt = JSON.stringify({
     skjermområde: Object.hasOwn(workspaceLabels, workspace) ? workspaceLabels[workspace] : 'Expo ProffDok',
     spørsmål: question,
     ...(inspection ? { befaring: inspection } : {}),
+    ...(documentText ? { dokument: documentText } : {}),
   });
-  const instructions = inspection ? offerInstruction : system;
+  const instructions = documentText ? templateInstruction : inspection ? offerInstruction : system;
+  const maxTokens = documentText ? 3000 : 600;
   const openai = provider === 'openai';
   const headers = openai ? { Authorization: `Bearer ${key}` } : { 'x-api-key': key, 'anthropic-version': '2023-06-01' };
   const body = openai
-    ? { model, instructions, input: prompt, store: false, max_output_tokens: 600 }
-    : { model, system: instructions, messages: [{ role: 'user', content: prompt }], max_tokens: 600 };
+    ? { model, instructions, input: prompt, store: false, max_output_tokens: maxTokens }
+    : { model, system: instructions, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens };
   const result = await fetcher(endpoint, {
     method: 'POST', redirect: 'error', headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(18000),
@@ -55,7 +58,7 @@ async function askProvider(fetcher, provider, key, workspace, question, inspecti
     ? (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || [])
     : data.content || [];
   const answer = blocks.filter(item => item.type === (openai ? 'output_text' : 'text'))
-    .map(item => typeof item.text === 'string' ? item.text : '').join('\n').trim().slice(0, 4600);
+    .map(item => typeof item.text === 'string' ? item.text : '').join('\n').trim().slice(0, documentText ? 16000 : 4600);
   if (!answer) throw Error('Empty provider answer');
   return answer;
 }
@@ -82,18 +85,20 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     const userId = auth.data?.user?.id;
     if (auth.error || !userId) return reply({ error: 'Logg inn for å fortsette.' }, 401);
     const raw = await request.text();
-    if (raw.length > 8000) return reply({ error: 'Forespørselen er for stor.' }, 413);
+    if (raw.length > 40000) return reply({ error: 'Forespørselen er for stor.' }, 413);
     let body;
     try { body = JSON.parse(raw); } catch { return reply({ error: 'Ugyldig forespørsel.' }, 400); }
     const { action, companyId, provider, workspace, requestRef } = body || {};
-    if (!uuid.test(companyId || '') || !['save','disconnect','ask','draft_offer','check_offer_draft'].includes(action)) {
+    if (!uuid.test(companyId || '') || !['save','disconnect','ask','draft_offer','check_offer_draft','draft_offer_template'].includes(action)) {
       return reply({ error: 'Velg et aktivt firma.' }, 400);
     }
+    const templating = action === 'draft_offer_template';
+    if (!templating && raw.length > 8000) return reply({ error: 'Forespørselen er for stor.' }, 413);
     const drafting = action === 'draft_offer' || action === 'check_offer_draft';
     const canUse = async (manage = false) => {
       const { data, error } = await user.rpc('company_ai_context');
       return !error && data?.user_id === userId && data?.company_id === companyId
-        && (manage ? data.can_manage === true : drafting ? data.can_draft_offer === true : data.can_use === true);
+        && (manage ? data.can_manage === true : (drafting || templating) ? data.can_draft_offer === true : data.can_use === true);
     };
     const setting = action === 'save' || action === 'disconnect';
     if (!await canUse(setting)) return reply({ error: 'AI-tilgangen er endret eller ikke aktivert for firmaet.' }, 403);
@@ -102,7 +107,11 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     if (action === 'save' && (!Object.hasOwn(providers, provider) || !/^[!-~]{16,300}$/.test(key))) {
       return reply({ error: 'Velg leverandør og legg inn en gyldig API-nøkkel.' }, 400);
     }
-    if (!setting && action !== 'check_offer_draft' && (!question || question.length > 1000)) {
+    const documentText = typeof body.documentText === 'string' ? body.documentText.trim() : '';
+    if (templating && (documentText.length < 40 || documentText.length > templateTextLimit)) {
+      return reply({ error: 'Kontroller at dokumentteksten er mellom 40 og 18 000 tegn.' }, 400);
+    }
+    if (!setting && !templating && action !== 'check_offer_draft' && (!question || question.length > 1000)) {
       return reply({ error: 'Skriv et spørsmål på opptil 1000 tegn.' }, 400);
     }
     let source;
@@ -132,11 +141,13 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     }
     let answer;
     try {
-      answer = await askProvider(fetcher, data.provider, data.key, drafting ? 'sales' : workspace, question, source?.inspection);
+      answer = await askProvider(fetcher, data.provider, data.key, drafting || templating ? 'sales' : workspace, templating ? 'Lag malutkast fra dokumentet.' : question, source?.inspection, templating ? documentText : '');
+      if (templating) answer = parseOfferTemplate(answer);
     } catch {
       return reply({ error: 'AI-leverandøren kunne ikke svare. Firmaadmin kan kontrollere nøkkel, modelltilgang og forbruk.' }, 502);
     }
     if (!await canUse()) return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);
+    if (templating) return reply({ template: answer });
     return reply({ answer, ...(source ? { revision: source.revision } : {}) });
   } catch {
     return reply({ error: 'AI-hjelp er midlertidig utilgjengelig.' }, 503);

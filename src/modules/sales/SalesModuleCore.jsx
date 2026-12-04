@@ -160,6 +160,7 @@ import {
 import { createAcceptanceProofPdf } from "./services/salesAcceptancePdf.js";
 import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
 import OfferAiDraft from "../ai/OfferAiDraft.jsx";
+import OfferAiTemplate from "../ai/OfferAiTemplate.jsx";
 import {
   buildCustomerOfferLink,
   publishSalesOfferAndBuildLink,
@@ -1823,6 +1824,25 @@ export default function SalesModule({
     setOfferForm(nextOfferForm);
     setOfferFormReady(true);
     setMode("offer-builder");
+  }
+
+  function applyAIImport(proposal) {
+    const heading = { id: `ai-import-${crypto.randomUUID()}`, title: proposal.title };
+    const lines = proposal.lines.map(description => ({ ...createEmptyOfferLine(heading), description }));
+    const options = proposal.options.map(option => ({
+      ...createEmptyOfferOption(heading), title: option.title, description: option.description,
+    }));
+    setOfferForm(current => {
+      const textFields = Object.fromEntries(["intro", "included", "excluded", "reservations"].map(field => [
+        field, [String(current[field] || "").trim(), proposal[field]].filter(Boolean).join("\n\n"),
+      ]));
+      return {
+        ...current, ...textFields,
+        title: current.title?.trim() ? current.title : proposal.title,
+        lines: [...current.lines, ...lines],
+        options: [...current.options, ...options],
+      };
+    });
   }
 
   function updateOfferForm(field, value) {
@@ -3517,6 +3537,12 @@ export default function SalesModule({
       <SalesCaseWorkspace request={selectedRequest} companyProfile={companyProfile} tools={caseWorkspaceTools("offer-builder")}>
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
+        offerAiTemplate={integrationMode === "app" && salesCompanyId && authUser?.id
+          && offerFormReady && !selectedRequest.__summaryOnly && !isStoreOfferRequest(selectedRequest)
+          && ["Forespørsel", "Befaring", "Tilbud"].includes(selectedRequest.status)
+          ? <OfferAiTemplate key={caseHandlerRequestScopeRef.current.key}
+              companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>
+          : null}
         offerAiDraft={integrationMode === "app" && salesCompanyId && authUser?.id
           && offerFormReady && !selectedRequest.__summaryOnly
           && !isStoreOfferRequest(selectedRequest) && ["Befaring", "Tilbud"].includes(selectedRequest.status)

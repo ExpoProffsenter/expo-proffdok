@@ -10,6 +10,10 @@
 
 AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befaring, tilbud og kontrakt, Boligprosjekter, prosjektplan og fremdrift, KS/HMS, sjekklister, HR, Min side og timeføring, varer og bestillinger, FDV, prosjektfiler, overtagelse, garanti, rapporter og firmaoppsett. Brukeren kan følge stegene mens arbeidsflaten er åpen. Veiledningen bygger på produktbeskrivelsen og skjermområdet. I ordinær tilbudsbygger kan en bruker med AI- og salgstilgang velge **Lag tilbudstekst med AI**, lese forslaget og velge **Legg til i tilbudskladden**. Teksten legges til i innledningen og følger vanlig kladdlagring. Brukeren kontrollerer tilbudet og håndterer eventuell utsending.
 
+## Malutkast fra Cordel
+
+I ordinær tilbudsbygger velger du **Lag malutkast fra Cordel-PDF**. ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger, og velg **Lag forslag til tilbudsmal** når teksten er klar. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal**. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør.
+
 ## Data, tilgang og kostnad
 
 - Nettleseren får integrasjonsstatus via en autentisert RPC. Aktivt firma følger eksisterende arbeidsprofil, godkjent kontostatus og faktisk firmamedlemskap. Tilgang sjekkes også i Edge Function. Endring av integrasjonen krever firmaadmin i aktivt firma.
