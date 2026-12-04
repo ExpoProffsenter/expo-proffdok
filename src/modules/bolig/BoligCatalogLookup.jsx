@@ -42,6 +42,25 @@ export function catalogProduct(item) {
     price: price == null ? null : String(Number(price)),
   };
 }
+async function lookupMatches(client, source, query, smart) {
+  let matches;
+  let fdvSource = source;
+  if (smart) {
+    const { data, error } = await client.rpc(source === "internal"
+      ? "search_internal_store_catalog_prices_smart" : "search_pro_store_catalog_smart",
+    { p_query: query, p_limit: 12 });
+    if (error && !["42501", "PGRST202"].includes(error.code)) throw error;
+    if (!error) {
+      matches = data ?? [];
+      if (source === "internal") fdvSource = "prices";
+    }
+  }
+  matches ??= await (source === "internal"
+    ? searchStoreCatalog(client, query, 12)
+    : searchProStoreCatalog(client, query, 12));
+  return { matches, fdvSource };
+}
+
 export default function BoligCatalogLookup({ context, onUse, initialQuery = "" }) {
   const readContext = () => context.collaboration_root ? collaborationRpc('bolig_my_collaborations',{p_root_id:context.collaboration_root},context.user_id).then(r=>r.context) : boligRpc();
   const scope = `${context.user_id}:${context.company_id}`;
@@ -117,21 +136,7 @@ export default function BoligCatalogLookup({ context, onUse, initialQuery = "" }
       setLoading(true);
       try {
         const client = getAppSupabaseClient();
-        let matches;
-        let fdvSource = source;
-        if (initialQuery) {
-          const { data, error } = await client.rpc(source === "internal"
-            ? "search_internal_store_catalog_prices_smart" : "search_pro_store_catalog_smart",
-          { p_query: query.trim(), p_limit: 12 });
-          if (error && !["42501", "PGRST202"].includes(error.code)) throw error;
-          if (!error) {
-            matches = data ?? [];
-            if (source === "internal") fdvSource = "prices";
-          }
-        }
-        matches ??= await (source === "internal"
-          ? searchStoreCatalog(client, query.trim(), 12)
-          : searchProStoreCatalog(client, query.trim(), 12));
+        const { matches, fdvSource } = await lookupMatches(client, source, query.trim(), !!initialQuery);
         if (ticket !== epoch.current) return;
         const found = await withCatalogFdv(matches, fdvSource, requestCatalogFdv.bind(null, client));
         const current = await readContext();
@@ -210,7 +215,15 @@ export default function BoligCatalogLookup({ context, onUse, initialQuery = "" }
             key={item.id}
             type="button"
             onClick={() => {
-              onUse(catalogProduct(item));
+              const selectedQuery = query.trim();
+              onUse(catalogProduct(item), async () => {
+                const client = getAppSupabaseClient();
+                const { matches } = await lookupMatches(client, source, selectedQuery, !!initialQuery);
+                if (!matches.some(match => match.id === item.id &&
+                    match.supplier_product_number === item.supplier_product_number && match.description === item.description)) {
+                  throw Error("Varen eller katalogtilgangen er endret. Søk opp varen på nytt.");
+                }
+              });
               setQuery("");
               setResults([]);
             }}

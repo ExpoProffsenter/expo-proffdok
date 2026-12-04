@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import CompanyAiHelp from "../help/CompanyAiHelp.jsx";
-import {assistedProductQuestion} from './boligAssistedProductQuestion.mjs';
+import {assistedManualProductQuestion, assistedProductQuestion} from './boligAssistedProductQuestion.mjs';
 import {assistedOrderHelp} from "../../../supabase/functions/_shared/product-help.mjs";
 
 export default function BoligAssistedHelp({userId, choosingUnit = false, readOnly = false, onProductQuestion, children}) {
@@ -16,7 +16,7 @@ export default function BoligAssistedHelp({userId, choosingUnit = false, readOnl
       <CompanyAiHelp userId={userId} visible={open}
         workspace={assistedOrderHelp.workspace} workspaceLabel={assistedOrderHelp.label}
         onWorkspaceQuestion={onProductQuestion && (question => {
-          const request = assistedProductQuestion(question);
+          const request = assistedManualProductQuestion(question) || assistedProductQuestion(question);
           return request && onProductQuestion(request);
         })}/>
       {children}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Finn katalogvarer med Spør AI i grunnpakker og tilvalgspakker",
+  "change": "Spør AI kan starte faktisk varesøk i den åpne pakken. Bruker velger treff, avsnitt og antall før OK, utfør. Pakke-, KI- og katalogtilgang kontrolleres på nytt før kladden endres. Miljømål BEGGE. Butikkhjelp kan også klargjøre en manuell varelinje med varenummer og pris for valgt bolig. Uten migrasjon eller ny Edge-versjon.",
+  "verification": "Nettleserkontroll med syntetiske varer i grunnpakke og tilvalgspakke, med bekreftet innsetting, beholdt antall og stopp når varetreffet trekkes tilbake. Butikktesten prøver manuell varelinje fra samtalen, korrekt mva.-konvertering og uttrykkelig publisering for én testbolig.",
+  "documentation": {
+    "help": { "required": true, "reason": "Viser hvordan KI åpner varesøk og hvordan vareforslaget godkjennes." },
+    "architecture": { "required": true, "reason": "Beskriver hvilke faktiske valg som håndteres og hvordan tilgang sjekkes." },
+    "setup": { "required": false, "reason": "Samme firmaoppsett, KI-tildeling og katalogtilgang." },
+    "module": { "required": false, "reason": "Eksisterende lagring, priser og varefelter brukes videre." }
+  }
+}
