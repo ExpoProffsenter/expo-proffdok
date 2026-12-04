@@ -32,6 +32,7 @@ export const assistedOrderHelp = Object.freeze({
   entry: 'Fra Min side → Mine boligprosjekter: Åpne prosjektet. Bruk «Finn bolig» eller «Bytt bolig». Velg boligen, og trykk «Hjelp beboeren med bestilling».',
   steps: Object.freeze([
     'Kontroller bolignummeret. Åpne «Se grunnpakken» og gå gjennom publiserte tilvalg med beboeren.',
+    'Hvis boligen er åpen og du har tilgang til å publisere butikktilvalg, velg «Legg til vare for denne boligen». Bruk «Finn vare i din katalog» eller fyll ut varefeltene manuelt. Velg et eksisterende avsnitt eller «Nytt underavsnitt», kontroller pris og antall, og publiser bare for valgt bolig.',
     'Velg «Lagre valg til senere» hvis beboeren vil fortsette en annen gang.',
     'Velg «Se over valget» når beboeren er klar. Kontroller varer og pris sammen. Fyll inn navn, la beboeren bekrefte samtykke og velg «Bekreft på vegne av beboeren».',
     'Kontakt prosjektleder hvis boligen er låst eller fristen er utløpt.',
