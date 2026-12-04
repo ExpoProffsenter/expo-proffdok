@@ -1,5 +1,5 @@
 import { parseOfferTemplate, templateInstruction, templateTextLimit } from './company-ai-template.mjs';
-import { offerHelpStates } from './product-help.mjs';
+import { assistedOrderHelp, offerHelpStates } from './product-help.mjs';
 import { getHelpAccess, getProductGuide, workspaceLabels } from './company-ai-guide.mjs';
 import { recentCompanyAiHistory } from './company-ai-conversation.mjs';
 import { aiDraftWorkflows, canDraftInWorkflow, parseWorkflowDraft, workflowInstruction } from './company-ai-workflows.mjs';
@@ -165,7 +165,8 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     try {
       const productGuide = action === 'ask' ? getProductGuide({
         workspace, question, previousQuestions: history.map(turn => turn.question).join(' '),
-        access: await getHelpAccess(user, companyId, userId), openOfferDraft: body.openOfferDraft === true,
+        access: workspace === assistedOrderHelp.workspace ? {} : await getHelpAccess(user, companyId, userId),
+        openOfferDraft: body.openOfferDraft === true,
       }) : null;
       if (productGuide && !await canUse()) {
         return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);

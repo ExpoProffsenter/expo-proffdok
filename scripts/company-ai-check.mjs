@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
 import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
-import { helpLabels, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
+import { assistedOrderHelp, helpLabels, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
 import { getProductGuide, workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
 import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
 
@@ -206,6 +206,24 @@ for (const [question, topicKey] of [
   const manual = appendWorkspaceHelp([{ key: topicKey, workflow: ['Detaljtekst'] }])[0];
   assert.deepEqual(manual.workflow.slice(0, expectedSteps(topicKey).length), expectedSteps(topicKey));
   assert.equal(manual.workflow.at(-1), 'Detaljtekst');
+}
+
+for (const provider of ['openai', 'anthropic']) {
+  const body = { workspace: assistedOrderHelp.workspace, question: 'Hvordan går jeg videre med valget?', openOfferDraft: true };
+  const shopHelp = await call({ provider, body, contexts: [{ ...defaultContext, can_draft_offer: true }] });
+  assert.equal(shopHelp.status, 200);
+  const request = shopHelp.providerCalls[0].body;
+  const input = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content);
+  assert.equal(input.skjermområde, assistedOrderHelp.label);
+  assert.deepEqual(input.produkt, {
+    veiledning: [{ title: assistedOrderHelp.label, steps: assistedOrderHelp.steps }],
+    handlinger: [],
+  });
+  assert(!JSON.stringify(input).includes(company));
+  assert.deepEqual(shopHelp.salesReads, []);
+  const denied = await call({ provider, body: { ...body, companyId: otherCompany } });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.providerCalls.length, 0);
 }
 
 const office = { company_id: company, user_id: user };
