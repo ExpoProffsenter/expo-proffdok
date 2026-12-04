@@ -14,6 +14,12 @@ Redigerbare prosjektplaner og egne fremdriftsplaner i KS/HMS kan foreslå arbeid
 
 Butikkansatte finner **Hjelp** øverst i boligvelgeren under **Min side → Mine boligprosjekter** og i **Hjelp beboeren med bestilling**. De kan bruke **Spør AI** før de velger bolig hvis de har AI-tilgang i aktivt firma. Innlogging og boligsamarbeid styrer hvem som kan åpne bestillingshjelpen. AI-valget bruker den ansattes aktive firma. Den mottar produktveiledning og spørsmål brukeren skriver. Boligens identitet, varer, priser og beboerdata følger ikke med fra visningen. Supportmodus gir kun kort veiledning.
 
+I **Min side → Mine timer → Ny registrering** viser en aktiv arbeids- eller overtidskategori i antallsmodus **Få forslag med AI** for antall timer og merknad. En aktiv utleggskategori gir forslag til oppgitt beløp i kroner og merknad. Velg kategori, dato og prosjekt i skjemaet og se over forslaget før **OK, utfør**. Kvittering legges ved med vanlig opplasting. Sjekk beløp og timer før du lagrer. Serveren kontrollerer den innloggedes egen uke, aktiv kategori og lagret revisjon ved forespørsel og utfylling. Fravær og tidsur følger den ordinære flyten.
+
+I **Prissøk → plukkliste → Send bestilling til leverandør** kan **Få forslag med AI** skrive feltet **Melding til leverandør** i den redigerbare bestillingen. Gjennomgå forslaget og velg **OK, utfør**. Eksisterende bestillingsrettigheter sjekkes ved forslag og godkjenning. Mottaker, leveringsadresse, varer, priser og antall fylles ut og kontrolleres som før. Forhåndsvisning og utsending krever de ordinære handlingene.
+
+Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitteringer, leverandørkontakter og varelinjer sendes ikke til AI-leverandøren fra skjemaet.
+
 ## Arbeidsflyter for samlede leveranser
 
 | Arbeidsområde | Foreslåtte handlinger | Kontroll før utføring |
@@ -31,3 +37,9 @@ Butikkansatte finner **Hjelp** øverst i boligvelgeren under **Min side → Mine
 | Firma- og systemoppsett | Forklare oppsett og klargjøre endringer i firmaprofil og tilgang | Vis mål, felt og virkning. Bruk eksisterende administratorroller og bekreftelser |
 
 Bygg flere sammenhengende handlinger per arbeidsbranch og test dem samlet i samme Sandbox Preview. Verifiser OpenAI og Claude, vanlig brukerflyt, endret firma og tilgang, feil og gjentatte forsøk. Bruk modulenes eksisterende sjekker for lagring, publisering og utsending. Oppdater oversikten med det som faktisk er levert og virksomt.
+
+### Samlet test og publisering
+
+Grupper arbeidsflyter etter rolle og arbeidsoppgave. Bygg og kjør utviklertester med OpenAI- og Claude-format før én samlet Preview. Før én oversikt over tilgjengelig produktveiledning, konkrete felt AI kan fylle ut, rollekrav og hva som er verifisert. Når en modul krever en egen PR av hensyn til grensekontrollen, behold én samlet Preview og én brukerbekreftelse for samme testede kode.
+
+Kommende arbeidsområder samles i naturlige grupper. Boligpakken omfatter bygg og boliger, grunnpakke, tilvalg og bestillingskladd. Dokumentpakken omfatter FDV, rapport, overtakelse og garanti. Varer og lager omfatter katalogtreff, plukkliste og varebestilling. HR omfatter generell onboarding, opplæring og rutiner. Fortrolige HR-opplysninger avklares særskilt.

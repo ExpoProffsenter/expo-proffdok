@@ -2,6 +2,7 @@ import {isRpcConflict} from '../app/rpcErrors.mjs';
 import React,{useEffect,useRef,useState} from 'react';
 import {Plus,Copy,Clock,Receipt,ArrowLeft,ArrowRight,Save,Send,Check,Undo2,History,Paperclip,Trash2,Play,Square} from 'lucide-react';
 import DeviationDialog from '../deviations/DeviationDialog.jsx';
+import {useWorkspaceHelpScope} from '../help/WorkspacePopupHelp.jsx';
 import {MANAGED_ACCESS_EVENT,MODULE_ACCESS_EVENT} from '../access/moduleAccessClient.js';
 import {WORK_PROFILE_EVENT} from '../access/workProfileClient.js';
 import {createTimeSession,uploadTimeReceipt,downloadTimeReceipt,saveTimeDownload} from './timeTransport.js';
@@ -81,6 +82,12 @@ export default function TimeSheet({context,employeeId=null,initialWeek=null,onBa
   if(pending&&pending===openerRef.current&&pending.scope===key&&editable&&document.activeElement===document.body)restoreOpener()?.focus({preventScroll:true});
  },[busy,editor,editable,key]);
  const category=categories.find(c=>c.id===editor?.category_id),sum=totals(rows,categories);
+ const aiScope=useWorkspaceHelpScope();
+ const aiWorkflow=category?.active&&editor?.mode==='quantity'&&entryIntent==='manual'
+  ? category.kind==='expense'&&category.unit==='nok'?'expense_entry'
+   : ['work','overtime'].includes(category.kind)&&category.unit==='hours'?'time_entry':null
+  : null;
+ const DraftAssistant=aiScope?.DraftAssistant;
  const changeWeek=next=>{if(editorRef.current&&!window.confirm('Registreringen er ikke lagret. Vil du bytte uke?'))return;changeEditor(null);setWeek(next);};
  const closeEditor=()=>changeEditor(null);
  const download=id=>run(async(session,current)=>{const file=await downloadTimeReceipt(session,id);if(current())saveTimeDownload(file.blob,file.name);});
@@ -113,6 +120,11 @@ export default function TimeSheet({context,employeeId=null,initialWeek=null,onBa
   {editor&&value&&<DeviationDialog title="Registrer timer eller utlegg" context={context.company_name||'Min side'} closeLabel="Lukk registrering" busy={busy} onClose={closeEditor} returnFocusTarget={restoreOpener}><form className="time-editor" onSubmit={event=>{event.preventDefault();if(!editable)return;run(async(session,current)=>{const row={...editor,quantity:editor.mode==='quantity'?String(editor.quantity).replace(',','.'):editor.quantity};const next=rows.some(r=>r.id===row.id)?rows.map(r=>r.id===row.id?row:r):[...rows,row];const r=await command(session,'save',next);if(current()){changeEditor(null);install(r);setNotice('Registreringen er lagret.');}});}}><fieldset disabled={busy||!editable}>
    {error&&<p role="alert" className="time-error">{error}</p>}
    {entryIntent==='timer'&&<p className="ux-scope-note">Velg kategori og prosjekt. Trykk «Start tidtaking nå» når opplysningene er riktige. Ingen tidtaking er startet ennå.</p>}
+   {DraftAssistant&&aiScope.userId===context.user_id&&editable&&aiWorkflow&&
+    <DraftAssistant key={JSON.stringify([key,editor.id,category.id,sheet?.revision??0])} companyId={context.company_id}
+      userId={context.user_id} workflow={aiWorkflow} draft={editor} disabled={busy}
+      target={{week,categoryId:category.id,revision:sheet?.revision??0}}
+      onApply={draft=>changeEditor({...editor,...draft})}/>}
    <div className="time-fields"><TimeField label="Dato"><input type="date" required min={week} max={moveDate(week,6)} value={editor.on} onChange={e=>changeEditor({...editor,on:e.target.value})}/></TimeField><TimeField label="Kategori"><select required value={editor.category_id} onChange={e=>{const c=categories.find(c=>c.id===e.target.value);changeEditor({...editor,category_id:e.target.value,mode:c?.unit==='hours'?editor.mode:'quantity'});}}><option value="">Velg kategori</option>{categories.filter(c=>c.active||c.id===editor.category_id).map(c=><option key={c.id} value={c.id}>{c.name} · {TIME_UNITS[c.unit]}</option>)}</select></TimeField>
    <TimeField label={category?.project_required?'Prosjekt (påkrevd)':'Prosjekt eller internt arbeid'}><select required={category?.project_required} value={editor.external_project!==null&&editor.external_project!==undefined?'__external__':editor.project_id||''} onChange={e=>changeEditor({...editor,project_id:e.target.value==='__external__'?null:e.target.value||null,external_project:e.target.value==='__external__'?'':null})}><option value="">Uten prosjekt / internt</option><option value="__external__">Manuelt prosjekt / annet ERP</option>{editor.project_id&&!projects.some(p=>p.id===editor.project_id)&&<option value={editor.project_id}>{rows.find(r=>r.project_id===editor.project_id)?.project_label||'Valgt prosjekt'}</option>}{projects.map(p=><option key={p.id} value={p.id}>{p.label}{p.number?' · '+p.number:''}</option>)}</select></TimeField>
    {!editor.project_id&&<TimeField label="Prosjektnummer, navn eller adresse"><input type="text" required={Boolean(category?.project_required||editor.external_project!==null&&editor.external_project!==undefined)} maxLength={240} value={editor.external_project||''} placeholder="F.eks. 00458, Solsiden eller Storgata 12" onChange={e=>changeEditor({...editor,external_project:e.target.value})}/><small>Skriv prosjektets nummer, navn eller adresse direkte her. La feltet stå tomt ved internt arbeid. Referansen følger med i lønnsfilens prosjektkolonne.</small></TimeField>}

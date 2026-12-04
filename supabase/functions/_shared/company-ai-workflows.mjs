@@ -75,6 +75,27 @@ export const aiDraftWorkflows = {
   },
   progress_project: { ...progressDraft, plan: 'project' },
   progress_company: { ...progressDraft, plan: 'company' },
+  time_entry: {
+    workspace: 'innlogging',
+    timeKind: 'work',
+    label: 'Egen timeregistrering',
+    fields: { quantity: ['Antall timer', 12], note: ['Merknad', 500] },
+    instruction: 'Bruk desimaltimer fra oppgitt antall eller eksplisitt oppgitt varighet. Bruk tom streng hvis antallet er uklart. Velg aldri dato, kategori, prosjekt eller status.',
+  },
+  expense_entry: {
+    workspace: 'innlogging',
+    timeKind: 'expense',
+    label: 'Eget utlegg',
+    fields: { quantity: ['Beløp i kroner', 12], note: ['Merknad', 500] },
+    instruction: 'Skriv bare et beløp som er uttrykkelig oppgitt i kroner. Beregn aldri refusjon, valutakurs eller MVA. Utelat kontonummer, kortdata og opplysninger fra kvitteringer.',
+  },
+  supplier_order_note: {
+    workspace: 'prissok',
+    supplierOrder: true,
+    label: 'Melding til leverandør',
+    fields: { message: ['Melding', 2000] },
+    instruction: 'Formuler en kort melding fra brukerens instruksjoner. Mottaker, adresse, varer, pris, antall og tidspunkt bestemmes av brukeren. Ikke finn på bestillingsvilkår, navn eller kontaktopplysninger.',
+  },
   hr_template: {
     workspace: 'hr',
     permission: ['get_hr_context', 'administer'],
@@ -106,10 +127,35 @@ async function canDraftInPlan(user, kind, companyId, userId, target) {
 
 export async function canDraftInWorkflow(user, workflow, companyId, userId, target) {
   if (workflow.plan) return canDraftInPlan(user, workflow.plan, companyId, userId, target);
+  if (workflow.supplierOrder) {
+    const { data, error } = await user.rpc('supplier_order_context', { p_company_id: companyId });
+    return !error && Array.isArray(data?.contacts);
+  }
+  if (workflow.timeKind) return canDraftTime(user, workflow.timeKind, companyId, userId, target);
   const [rpc, permission] = workflow.permission;
   const { data, error } = await user.rpc(rpc);
   return !error && data?.company_id === companyId && data.user_id === userId
     && data.enabled === true && (!permission || data[permission] === true);
+}
+
+function timeCategoryMatches(category, kind) {
+  return category.active === true && (kind === 'expense'
+    ? category.kind === 'expense' && category.unit === 'nok'
+    : (category.kind === 'work' || category.kind === 'overtime') && category.unit === 'hours');
+}
+
+async function canDraftTime(user, kind, companyId, userId, target) {
+  const { week, categoryId, revision } = target ?? {};
+  if (typeof week !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(week) ||
+      typeof categoryId !== 'string' || !uuid.test(categoryId) ||
+      !Number.isSafeInteger(revision) || revision < 0) return false;
+  const { data, error } = await user.rpc('time_sheet_get', { p_company_id: companyId, p_week: week });
+  if (error || data?.context?.company_id !== companyId || data.context.user_id !== userId ||
+      data.employee?.user_id !== userId || data.employee.archived || data.settings?.enabled !== true ||
+      (data.sheet?.revision ?? 0) !== revision ||
+      (data.sheet && (data.sheet.user_id !== userId || data.sheet.export_locked ||
+        !['draft', 'returned'].includes(data.sheet.state)))) return false;
+  return data.settings.categories?.some(category => category.id === categoryId && timeCategoryMatches(category, kind)) === true;
 }
 
 export function workflowInstruction(workflow) {
@@ -130,6 +176,12 @@ export function approvedFields(value, fields) {
 export function parseWorkflowDraft(answer, workflow) {
   const object = JSON.parse(answer.replace(/^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/i, '$1'));
   const draft = approvedFields(object, workflow.fields);
+  if (workflow.timeKind && draft.quantity) {
+    const quantity = draft.quantity.replace(',', '.');
+    const limit = workflow.timeKind === 'expense' ? 1000000 : 24;
+    if (/^\d+(\.\d{1,2})?$/.test(quantity) && Number(quantity) > 0 && Number(quantity) <= limit) draft.quantity = quantity;
+    else delete draft.quantity;
+  }
   if (workflow.rows) {
     const [key, fields] = workflow.rows;
     const titles = new Set();
