@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "KI-veiledning for boligskjermene",
+  "change": "Legger faste boligområder og rollebasert produktveiledning i company-ai. Frontend ligger i avhengig PR. Miljømål BEGGE.",
+  "verification": "Kontrollerer skjermområde, riktige steg og manglende boligtilgang med OpenAI- og Claude-format. Sandbox Edge v18 samsvarer med de sju kildefilene i den samlede Preview-kandidaten.",
+  "documentation": {
+    "help": {
+      "required": false,
+      "reason": "Vanlig Hjelp oppdateres sammen med arbeidsflatene i avhengig bolig-PR."
+    },
+    "architecture": {
+      "required": true,
+      "reason": "Beskriver skjermområder, rollesjekk og hvilke data som følger forespørselen."
+    },
+    "setup": {
+      "required": false,
+      "reason": "Eksisterende oppsett og KI-tildeling gjelder."
+    },
+    "module": {
+      "required": false,
+      "reason": "De ordinære Bolig-handlingene er uendret."
+    }
+  }
+}
