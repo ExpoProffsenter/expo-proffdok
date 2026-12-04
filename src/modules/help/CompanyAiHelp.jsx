@@ -5,6 +5,7 @@ import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
 import { getAiWorkspaceTarget, subscribeAiWorkspaceTarget } from '../ai/aiWorkspaceTarget.js';
 import { WORK_PROFILE_EVENT, readCachedWorkProfileState } from '../access/workProfileClient.js';
 import '../ai/companyAi.css';
+import AiSidePanel from '../ai/AiSidePanel.jsx';
 import './workspacePopupHelp.css';
 
 const maxDocumentLength = 18000;
@@ -35,6 +36,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const [proposal, setProposal] = useState(null);
   const currentRequest = useRef(null);
   const questionInput = useRef(null);
+  const panelTrigger = useRef(null);
   const focusAfterReply = useRef(false);
   const lastCompany = useRef('');
   const target = useSyncExternalStore(subscribeAiWorkspaceTarget, getAiWorkspaceTarget, noTarget);
@@ -100,7 +102,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     if (busy || !focusAfterReply.current) return;
     focusAfterReply.current = false;
     const input = questionInput.current;
-    if (visible && open && (window.document.activeElement === window.document.body || input?.closest(".company-ai-help")?.contains(window.document.activeElement))) {
+    if (visible && open && (window.document.activeElement === window.document.body || input?.closest(".pd-ai-side-panel")?.contains(window.document.activeElement))) {
       input?.focus();
     }
   }, [busy, open, visible]);
@@ -155,6 +157,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
 
   function ask(event) {
     event.preventDefault();
+    event.stopPropagation();
     const prompt = question.trim();
     if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
     const workspaceAnswer = !activeDocument && onWorkspaceQuestion?.(prompt);
@@ -219,8 +222,9 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const badDocument = activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength);
   const QuestionFields = embedded ? 'div' : 'form';
   return <section className="company-ai-help" aria-label="AI-hjelp">
-    <button type="button" className="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{helpLabels.ask}</button>
-    {open && <>
+    <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open && visible}
+      onClick={() => setOpen(value => !value)}>{open && visible ? 'Skjul AI' : helpLabels.ask}</button>
+    <AiSidePanel open={open && visible} onClose={() => setOpen(false)} triggerRef={panelTrigger}>
       {visibleTurns.length > 0 && <div className="company-ai-actions">
         <button type="button" className="secondary" disabled={Boolean(busy)} onClick={startNewConversation}>Ny samtale</button>
       </div>}
@@ -259,6 +263,6 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       {error && <p role="alert">{error}</p>}
       {notice && <div className="company-ai-answer" role="status">{notice}</div>}
       </QuestionFields>
-    </>}
+    </AiSidePanel>
   </section>;
 }

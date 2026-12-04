@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Ett felles sidepanel for AI-spørsmål og utfylling",
+  "change": "Gjenbruker samme AI-panel i Hjelp, butikkhjelp, tilbudstekst og kladdforslag. Skjemaet og AI vises ved siden av hverandre på PC. Mobil bruker full skjerm med Tilbake til skjema. X og Escape skjuler panelet, og forslag eller samtale beholdes mens arbeidsvinduet er åpent. Miljømål BEGGE. Frontend.",
+  "verification": "Chromium prøver PC og mobil, plassering, Escape, skjul og gjenåpning, bevart samtale og kladd, firmabytte, butikkhjelp og bekreftet utfylling uten automatisk lagring.",
+  "documentation": {
+    "help": { "required": true, "reason": "Dokumenterer det felles panelet, lukkemønsteret og retur til skjemaet." },
+    "architecture": { "required": true, "reason": "Beskriver felles grensesnitt og status for arbeidsflytene." },
+    "setup": { "required": false, "reason": "Samme leverandør og firmatilgang." },
+    "module": { "required": false, "reason": "Skjemaene beholder de eksisterende lagringshandlingene." }
+  }
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { companyAiAction, getCompanyAiContext } from './companyAiClient.js';
 import { WORK_PROFILE_EVENT, readCachedWorkProfileState } from '../access/workProfileClient.js';
 import './companyAi.css';
+import AiSidePanel from './AiSidePanel.jsx';
 
 export default function OfferAiDraft({ companyId, userId, requestRef, onApply }) {
   const [enabled, setEnabled] = useState(false);
@@ -12,6 +13,7 @@ export default function OfferAiDraft({ companyId, userId, requestRef, onApply })
   const [busy, setBusy] = useState(false);
   const [applied, setApplied] = useState(false);
   const pending = useRef(null);
+  const panelTrigger = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,9 +78,10 @@ export default function OfferAiDraft({ companyId, userId, requestRef, onApply })
 
   if (!enabled) return null;
   return <div className="company-ai-help company-ai-offer">
-    <button type="button" className="sales-secondary-button" aria-expanded={open}
-      onClick={() => setOpen(value => !value)}>Lag tilbudstekst med AI</button>
-    {open && <>
+    <button ref={panelTrigger} type="button" className="sales-secondary-button" aria-expanded={open}
+      onClick={() => setOpen(value => !value)}>{open ? 'Skjul AI' : 'Lag tilbudstekst med AI'}</button>
+    <AiSidePanel open={open} onClose={() => setOpen(false)} triggerRef={panelTrigger}
+      returnLabel={applied ? 'Vis i skjema' : 'Tilbake til skjema'}>
       <p>Firmaets AI får de lagrede fagfeltene fra befaringen og det du skriver her. Hold personopplysninger utenfor.</p>
       <label>Hva vil du ha med?
         <textarea value={question} onChange={event => setQuestion(event.target.value)} rows={3} maxLength={1000} />
@@ -94,6 +97,6 @@ export default function OfferAiDraft({ companyId, userId, requestRef, onApply })
         </button>
       </>}
       {applied && <p role="status">Teksten er lagt til i innledningen. Kontroller den i tilbudet.</p>}
-    </>}
+    </AiSidePanel>
   </div>;
 }

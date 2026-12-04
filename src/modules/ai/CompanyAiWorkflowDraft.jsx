@@ -3,6 +3,7 @@ import { aiDraftWorkflows } from '../../../supabase/functions/_shared/company-ai
 import { WORK_PROFILE_EVENT } from '../access/workProfileClient.js';
 import { companyAiAction, getCompanyAiContext } from './companyAiClient.js';
 import './companyAi.css';
+import AiSidePanel from './AiSidePanel.jsx';
 
 function DraftFields({ values, fields }) {
   return Object.entries(fields).map(([key, [label]]) => values[key]
@@ -19,6 +20,7 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const pending = useRef(null);
+  const panelTrigger = useRef(null);
   const latest = useRef(null);
 
   useLayoutEffect(() => {
@@ -101,9 +103,10 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
   if (!enabled) return null;
   const rows = spec.rows && result?.draft?.[spec.rows[0]];
   return <section className="company-ai-help" aria-label={`AI-hjelp for ${spec.label}`}>
-    <button type="button" className="secondary" aria-expanded={open} disabled={disabled || busy}
-      onClick={() => setOpen(!open)}>Få forslag med AI</button>
-    {open && <>
+    <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open} disabled={disabled || busy}
+      onClick={() => setOpen(!open)}>{open ? 'Skjul AI' : 'Få forslag med AI'}</button>
+    <AiSidePanel open={open} onClose={() => setOpen(false)} triggerRef={panelTrigger}
+      returnLabel={notice ? 'Vis i skjema' : 'Tilbake til skjema'}>
       <label>Hva vil du lage?
         <textarea value={question} rows={3} maxLength={1000} disabled={disabled || busy}
           onChange={event => { setQuestion(event.target.value); setResult(null); setNotice(''); }}
@@ -127,6 +130,6 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
         <button type="button" disabled={disabled || busy || result.base !== draft} onClick={() => run('check_workflow')}>OK, utfør</button>
         {result.base !== draft && <p role="status">Kladden er endret. Lag forslaget på nytt.</p>}
       </div>}
-    </>}
+    </AiSidePanel>
   </section>;
 }
