@@ -16,6 +16,41 @@ export const aiDraftWorkflows = {
     fields: { title: ['Tittel', 160], instructions: ['Beskrivelse', 1500] },
     rows: ['points', { title: ['Sjekkpunkt', 600], guidance: ['Hjelpetekst', 800] }],
   },
+  sja: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context'],
+    label: 'Sikker jobbanalyse (SJA)',
+    fields: {
+      title: ['Navn på jobben', 160], task: ['Arbeidsoppgave og avgrensning', 4000],
+      equipment: ['Arbeidsutstyr og kontroll', 4000], ppe: ['Verneutstyr', 4000],
+      emergency: ['Beredskap og førstehjelp', 4000], stop_conditions: ['Når arbeidet skal stanses', 4000],
+    },
+    rows: ['steps', {
+      activity: ['Arbeidstrinn', 2000], hazard: ['Farer', 2000], consequence: ['Mulige konsekvenser', 2000],
+      measures: ['Tiltak', 2000], check: ['Kontroll før arbeid', 2000],
+    }, 30],
+    instruction: 'Skriv tiltak og kontroller som forslag til gjennomgang før arbeid. Ved usikkerhet skal arbeidslaget avklare forholdet før arbeid.',
+  },
+  risk: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context'],
+    label: 'Risikovurdering 5×5',
+    fields: { title: ['Navn', 160], basis: ['Vurderingsgrunnlag', 4000] },
+    rows: ['risks', {
+      hazard: ['Fare eller uønsket hendelse', 2000], activity: ['Arbeidsoppgave', 2000],
+      consequence: ['Mulig konsekvens', 2000], planned_measures: ['Forslag til nye tiltak', 2000],
+      follow_up: ['Kontroll av tiltak', 2000],
+    }, 100],
+    instruction: 'Gi forslag til farer og tiltak. La sannsynlighet, konsekvensnivå, akseptgrenser og beslutning stå til brukerens faglige vurdering.',
+  },
+  round: {
+    workspace: 'kshms',
+    permission: ['get_kshms_context'],
+    label: 'Vernerunde / kontroll',
+    fields: { title: ['Navn', 160] },
+    rows: ['points', { title: ['Sjekkpunkt', 600], guidance: ['Hjelpetekst', 2000] }, 100],
+    instruction: 'Formuler hva som skal kontrolleres. Skriv åpne kontrollpunkter uten svar, status eller påstander om funn.',
+  },
   hr_template: {
     workspace: 'hr',
     permission: ['get_hr_context', 'administer'],
@@ -29,17 +64,18 @@ export async function canDraftInWorkflow(user, workflow, companyId, userId) {
   const [rpc, permission] = workflow.permission;
   const { data, error } = await user.rpc(rpc);
   return !error && data?.company_id === companyId && data.user_id === userId
-    && data.enabled === true && data[permission] === true;
+    && data.enabled === true && (!permission || data[permission] === true);
 }
 
 export function workflowInstruction(workflow) {
   const rows = workflow.rows;
   const shape = Object.fromEntries(Object.keys(workflow.fields).map(key => [key, 'tekst']));
   if (rows) shape[rows[0]] = [Object.fromEntries(Object.keys(rows[1]).map(key => [key, 'tekst']))];
-  return `Skriv et redigerbart forslag på norsk for ${workflow.label}. Returner bare JSON i dette formatet: ${JSON.stringify(shape)}. Bruk bare brukerens faglige opplysninger. Bruk generelle formuleringer og utelat navn, personopplysninger, påstått utførte kontroller og påstått oppfyllelse av krav. Marker vurderinger som må gjøres lokalt. Bruk tom streng når et felt ikke kan fylles ut.`;
+  const extra = workflow.instruction ? ` ${workflow.instruction}` : '';
+  return `Skriv et redigerbart forslag på norsk for ${workflow.label}. Returner bare JSON i dette formatet: ${JSON.stringify(shape)}. Bruk bare brukerens faglige opplysninger. Bruk generelle formuleringer og utelat navn, personopplysninger, påstått utførte kontroller og påstått oppfyllelse av krav. Marker vurderinger som må gjøres lokalt. Bruk tom streng når et felt ikke kan fylles ut.${extra}`;
 }
 
-function approvedFields(value, fields) {
+export function approvedFields(value, fields) {
   return Object.fromEntries(Object.entries(fields).flatMap(([key, [, limit]]) => {
     const text = typeof value?.[key] === 'string' ? value[key].trim().slice(0, limit) : '';
     return text ? [[key, text]] : [];

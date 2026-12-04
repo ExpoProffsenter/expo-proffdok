@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "AI-utkast for SJA, risikovurdering 5×5 og vernerunde",
+  "change": "Få forslag med AI og OK, utfør fyller inn faglig tekst, arbeidstrinn, farer og egne kontrollpunkter i de ordinære kladdene. Risikoscore, svar, ansvar og bekreftelse fylles ut av brukeren. Miljømål BEGGE.",
+  "verification": "Lokal build og kritiske KS/HMS-kontroller bestod. Kontroller for OpenAI og Claude bruker simulerte leverandørsvar og verifiserer firma, rolle, tillatte felter, grense for antall punkter og tilbakekalt tilgang. Mobil Chromium med de ordinære dialogene verifiserte OK, utfør, endret kladd, avvist tilgang, bevaring av eksisterende punkter, tomme kontrollsvar og risikoscore, vern av publisert mal og ingen automatisk serverlagring.",
+  "documentation": {
+    "help": { "required": true, "reason": "Brukerne får en inngang til AI i tre nye kladder." },
+    "architecture": { "required": true, "reason": "Dokumenterer dataflyt, roller og hvilke felt AI kan foreslå." },
+    "setup": { "required": false, "reason": "Bruker det eksisterende firmaoppsettet for AI." },
+    "module": { "required": false, "reason": "Bruker eksisterende skjema, kladdlagring og godkjenning." }
+  }
+}
