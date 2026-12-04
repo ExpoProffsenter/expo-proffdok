@@ -45,7 +45,7 @@ export default function KshmsProgressPlans({context,active=true}){
  const adapter=useMemo(()=>!selected?null:{
   meta:{id:selected.id,title:selected.title,address:selected.address,locked:!manage||selected.archived},
   operations:KSHMS_PROGRESS_OPERATIONS,
-  renderWorkspace:props=><KshmsProgressBoard {...props} operations={KSHMS_PROGRESS_OPERATIONS} stateKey={scope+':'+selected.id} launchToken={reload} people={peopleRef.current} onExport={kind=>exportRef.current(kind)}/>,
+  renderWorkspace:props=><KshmsProgressBoard {...props} operations={KSHMS_PROGRESS_OPERATIONS} stateKey={scope+':'+selected.id} launchToken={reload} aiPlan={recordRef.current?.id===selected.id?{workflow:'progress_company',id:selected.id,revision:recordRef.current.revision,companyId,userId}:null} people={peopleRef.current} onExport={kind=>exportRef.current(kind)}/>,
   load:async()=>{
    const value=await session.get(selected.id);if(!current())throw Error('Planen er lukket.');recordRef.current=value.record;
    const draft=drafts.get(scope+':'+selected.id);

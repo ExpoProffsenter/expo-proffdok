@@ -119,7 +119,7 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
       if (error || data?.user_id !== userId || data?.company_id !== companyId) return false;
       if (manage) return data.can_manage === true;
       if (drafting || templating) return data.can_draft_offer === true;
-      return data.can_use === true && (!workflow || await canDraftInWorkflow(user, workflow, companyId, userId));
+      return data.can_use === true && (!workflow || await canDraftInWorkflow(user, workflow, companyId, userId, body.target));
     };
     const setting = action === 'save' || action === 'disconnect';
     if (!await canUse(setting)) return reply({ error: 'AI-tilgangen er endret eller ikke aktivert for firmaet.' }, 403);

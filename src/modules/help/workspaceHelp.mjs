@@ -16,7 +16,8 @@ const workflow={
   'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.',
   'I kladden for en HMS-rutine, KS-sjekkliste eller generell HR-samtalemal kan du velge Få forslag med AI. Beskriv hva du skal lage. Les forslaget og velg OK, utfør for å fylle ut kladden. Se over feltene og bruk den vanlige lagreknappen.',
   'I KS/HMS kan du også åpne Ny SJA, Ny risikovurdering eller Ny vernerunde / kontroll. Velg Få forslag med AI i kladden. Skriv kort hva som skal gjøres, velg Lag forslag, les gjennom og velg OK, utfør. Bruk Lagre utkast når teksten er klar. Risikoscore, kontrollsvar og bekreftelser fyller du ut selv.',
-  'I Avvik/RUH kan AI formulere tittel og hendelse ut fra det du skriver i en ny melding. I en åpen sak du kan redigere, kan AI foreslå teksten til Videre oppfølging. Velg Få forslag med AI, Lag forslag og OK, utfør. Kontroller innholdet og lagre via de vanlige knappene.'
+  'I Avvik/RUH kan AI formulere tittel og hendelse ut fra det du skriver i en ny melding. I en åpen sak du kan redigere, kan AI foreslå teksten til Videre oppfølging. Velg Få forslag med AI, Lag forslag og OK, utfør. Kontroller innholdet og lagre via de vanlige knappene.',
+  'Åpne en fremdriftsplan i prosjektet eller under KS/HMS. Velg Arbeidsoperasjoner og Få forslag med AI. Beskriv arbeidet, velg Lag forslag, og trykk OK, utfør for å legge til nye operasjoner i kladden. Sett dato og bemanning i planen, og velg Lagre fremdriftsplan.'
  ],
 
  sjekklister:[

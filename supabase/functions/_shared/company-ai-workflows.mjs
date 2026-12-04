@@ -1,3 +1,11 @@
+const progressDraft = {
+  workspace: 'fremdrift',
+  label: 'Arbeidsoperasjoner for fremdriftsplan',
+  fields: {},
+  rows: ['activities', { title: ['Arbeidsoperasjon', 200], trade: ['Fag', 160] }],
+  instruction: 'Foreslå korte arbeidsoperasjoner i en naturlig rekkefølge ut fra brukerens opplysninger. Angi fag der det er klart. Datoer, klokkeslett, varighet, bemanning, personer og status bestemmes i planen.',
+};
+
 export const aiDraftWorkflows = {
   routine: {
     workspace: 'kshms',
@@ -65,6 +73,8 @@ export const aiDraftWorkflows = {
     fields: { follow_up: ['Videre oppfølging', 4000] },
     instruction: 'Skriv neste steg som forslag for fremtidig oppfølging. Ikke velg ansvarlig eller frist og ikke påstå at tiltak er utført, kontrollert eller at saken kan lukkes.',
   },
+  progress_project: { ...progressDraft, plan: 'project' },
+  progress_company: { ...progressDraft, plan: 'company' },
   hr_template: {
     workspace: 'hr',
     permission: ['get_hr_context', 'administer'],
@@ -74,7 +84,28 @@ export const aiDraftWorkflows = {
   },
 };
 
-export async function canDraftInWorkflow(user, workflow, companyId, userId) {
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+async function canDraftInPlan(user, kind, companyId, userId, target) {
+  const { id, revision } = target ?? {};
+  if (typeof id !== 'string' || !uuid.test(id) || !Number.isSafeInteger(revision) || revision < 0) return false;
+
+  const project = kind === 'project';
+  if (project) {
+    const { data, error } = await user.rpc('project_progress_plan_write_allowed', { p_project_id: id });
+    if (error || data !== true) return false;
+  }
+  const { data, error } = project
+    ? await user.rpc('project_progress_editor', { p_project_id: id })
+    : await user.rpc('kshms_progress_get', { p_company_id: companyId, p_id: id });
+  return !error && data?.context?.enabled === true && data.context.company_id === companyId
+    && data.context.user_id === userId && data.record?.id === id && data.record.company_id === companyId
+    && data.record.revision === revision
+    && (project ? data.record.locked === false : data.context.manage === true && data.record.archived === false);
+}
+
+export async function canDraftInWorkflow(user, workflow, companyId, userId, target) {
+  if (workflow.plan) return canDraftInPlan(user, workflow.plan, companyId, userId, target);
   const [rpc, permission] = workflow.permission;
   const { data, error } = await user.rpc(rpc);
   return !error && data?.company_id === companyId && data.user_id === userId
