@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Søk på oppgitt varenummer i butikkhjelpen",
+  "change": "Spør AI bruker selve katalognummeret ved forespørsler med varenummer, varenr. eller NRF. Ledende nuller bevares. En manuell vare kan også få et eksplisitt nummer fra varebeskrivelsen. Miljømål BEGGE, uten migrasjon eller ny Edge-versjon.",
+  "verification": "Chromium går fra brukerens søk på 004200311 via riktig bolig til katalog og beholder nummeret på valgt treff. Prøver også manuell vare med varenummer i vanlig tekst og uendret krav om eksplisitt publisering.",
+  "documentation": {
+    "help": { "required": true, "reason": "Gir et konkret eksempel på varenummersøk fra Spør AI." },
+    "architecture": { "required": false, "reason": "Samme katalogoppslag, datagrense og rettigheter brukes." },
+    "setup": { "required": false, "reason": "Samme firmaoppsett og KI-tildeling." },
+    "module": { "required": false, "reason": "Ingen endring av varedata, lagring eller publiseringskontrakt." }
+  }
+}
