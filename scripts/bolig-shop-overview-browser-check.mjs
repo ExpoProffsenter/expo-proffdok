@@ -4,6 +4,20 @@ import {build} from 'vite';import react from '@vitejs/plugin-react';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const cwd=process.cwd(),temp=fs.mkdtempSync(path.join(os.tmpdir(),'shop-overview-'));
 fs.writeFileSync(path.join(temp,'rpc.js'),`export const collaborationRpc=(...a)=>window.rpc(...a);`);
+fs.writeFileSync(path.join(temp,'ai.js'),`
+export async function getCompanyAiContext(){return {user_id:'qa',company_id:'firm',can_use:true};}
+export async function companyAiAction(){window.providerCalls=(window.providerCalls||0)+1;return {answer:'Vanlig AI-hjelp'};}
+`);
+fs.writeFileSync(path.join(temp,'lookup.jsx'),`
+import React from '${cwd}/node_modules/react/index.js';
+export default function Lookup({initialQuery,onUse}){
+ return <section aria-label="Søk i tilgjengelige varekataloger">
+  <p>Søk: {initialQuery}</p>
+  <button type="button" onClick={()=>onUse({name:'Oras Safira',sku:'QA-001',price:'1190'})}>Bruk Oras Safira</button>
+  <button type="button" onClick={()=>onUse({name:'Oras Optima',sku:'QA-002',price:'2190'})}>Bruk Oras Optima</button>
+ </section>;
+}
+`);
 fs.writeFileSync(path.join(temp,'empty.jsx'),`export default function Empty(){return null;}`);
 fs.writeFileSync(path.join(temp,'entry.jsx'),`import React from '${cwd}/node_modules/react/index.js';import{createRoot}from '${cwd}/node_modules/react-dom/client.js';import Page from '${cwd}/src/modules/bolig/BoligMyCollaborations.jsx';import Tasks from '${cwd}/src/modules/bolig/BoligUnitTasks.jsx';import '${cwd}/src/style.css';
 const shopContext={user_id:'qa',company_id:'firm',company_name:'Demo butikk',publish_shop:true};
@@ -37,7 +51,7 @@ window.rpc=async(name,args)=>{
 createRoot(document.getElementById('app')).render(location.search === '?reader'
  ? <Tasks unit={units[1]} active assistance={{context:{...context,role:'reader'},root:{id:'r'}}}/>
  : <Page userId="qa"/>);`);
-const built=await build({root:cwd,configFile:false,define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent',plugins:[react({jsxRuntime:'classic'})],resolve:{alias:[{find:'./boligCollaborationClient.js',replacement:path.join(temp,'rpc.js')},...['BoligCatalog','BoligPackageChoices','BoligCatalogLookup'].map(n=>({find:'./'+n+'.jsx',replacement:path.join(temp,'empty.jsx')}))]},build:{write:false,minify:false,lib:{entry:path.join(temp,'entry.jsx'),formats:['iife'],name:'OverviewQA',cssFileName:'overview-qa'}}});
+const built=await build({root:cwd,configFile:false,define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent',plugins:[react({jsxRuntime:'classic'})],resolve:{alias:[{find:'./boligCollaborationClient.js',replacement:path.join(temp,'rpc.js')},{find:'../ai/companyAiClient.js',replacement:path.join(temp,'ai.js')},{find:'./BoligCatalogLookup.jsx',replacement:path.join(temp,'lookup.jsx')},...['BoligCatalog','BoligPackageChoices'].map(n=>({find:'./'+n+'.jsx',replacement:path.join(temp,'empty.jsx')}))]},build:{write:false,minify:false,lib:{entry:path.join(temp,'entry.jsx'),formats:['iife'],name:'OverviewQA',cssFileName:'overview-qa'}}});
 const out=(Array.isArray(built)?built[0]:built).output,js=out.find(x=>x.type==='chunk').code,css=out.filter(x=>x.type==='asset'&&x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
 const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html;charset=utf-8');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script>'+js+'</script>');});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{browser=await chromium.launch({headless:true,args:['--no-sandbox'],executablePath:process.env.CHROMIUM_PATH});const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);
@@ -180,5 +194,38 @@ assert.equal(await liveFrame.getByLabel('Tilvalgsavsnitt').locator('option[value
 await page.getByRole('button',{name:'Lukk hjelp beboeren med bestilling'}).click();
 await page.getByRole('dialog',{name:'Hjelp beboeren med bestilling'}).waitFor({state:'detached'});
 assert(await readerOpener.evaluate(node=>document.activeElement===node),'Closing assistance returns focus to the dwelling shortcut');
+// Keep the user's product question in the actual chat and use the existing
+// shop editor with synthetic catalog and collaboration responses.
+await page.goto('http://127.0.0.1:'+server.address().port);
+await page.getByRole('button',{name:'Demoprosjekt · Demo'}).click();
+const buildingPopup=page.getByRole('dialog',{name:'Demoprosjekt'});
+await buildingPopup.locator('summary').filter({hasText:/^Hjelp$/}).click();
+await buildingPopup.getByRole('button',{name:'Spør AI'}).click();
+await buildingPopup.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Kan du hjelpe meg med å legge inn oras servantbatteri som tilvalg i test leilighet');
+await buildingPopup.getByRole('button',{name:'Send spørsmål'}).click();
+await buildingPopup.getByText('Velg boligen varen skal gjelde for.',{exact:false}).waitFor();
+assert.equal(await page.evaluate(()=>window.providerCalls||0),0);
+assert.equal(await buildingPopup.getByRole('button',{name:/Finn varen for bolig/}).count(),0);
+await buildingPopup.getByLabel('Bytt bolig').selectOption('b');
+await buildingPopup.getByRole('button',{name:'Finn varen for bolig 26'}).click();
+await liveFrame.getByText('Søk: oras servantbatteri',{exact:true}).waitFor();
+assert(await liveFrame.getByRole('button',{name:'Bruk Oras Safira'}).isVisible());
+await liveFrame.getByRole('button',{name:'Bruk Oras Optima'}).click();
+assert.equal(await liveFrame.getByLabel('Varenavn',{exact:true}).inputValue(),'Oras Optima');
+assert.equal(await liveFrame.getByLabel('Varenummer (valgfritt)',{exact:true}).inputValue(),'QA-002');
+assert.equal(await liveFrame.getByLabel('Beboerpris per enhet (kr inkl. mva.)',{exact:true}).inputValue(),'2190');
+assert(await liveFrame.getByText(/Vil du bruke et eksisterende avsnitt/).isVisible());
+await liveFrame.getByLabel('Tilvalgsavsnitt').selectOption('Expo / Dusj');
+await liveFrame.getByRole('button',{name:'Nytt underavsnitt'}).click();
+await liveFrame.getByLabel('Navn på nytt underavsnitt').fill('Servantbatterier');
+assert.equal(await page.evaluate(()=>window.shopAdd),null);
+await liveFrame.getByRole('button',{name:'OK, utfør – publiser som tilvalg'}).click();
+await liveFrame.getByText(/Oras Optima er tilgjengelig under Expo/).waitFor();
+const guidedOrder=await page.evaluate(()=>window.shopAdd);
+assert.equal(guidedOrder.unit,'b');
+assert.equal(guidedOrder.payload.section_name,'Expo / Servantbatterier');
+assert.equal(guidedOrder.payload.sku,'QA-002');
+assert.equal(guidedOrder.payload.new_shop_subsection,true);
+assert.equal(guidedOrder.payload.price_cents,219000);
 assert.deepEqual(errors,[]);console.log('PASS combined shop browser: collapsed Expo sections, preserved separation, priced addition without a shop baseline, actual editor draft A→B→A, explicit search, contact/deadline, visible review receiver, direct-entry agreement styles, 320/390/1363px without overflow, right-hand popup matches the housing overview, and X or Escape closes it and preserves the shop draft');
 }finally{await browser?.close();server.close();fs.rmSync(temp,{recursive:true,force:true});}
