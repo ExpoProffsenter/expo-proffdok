@@ -1,3 +1,4 @@
+import { appendAiProgressOperations } from '../src/modules/kshms/kshmsProgressAi.mjs';
 import { applyKshmsAiDraft } from '../src/modules/kshms/kshmsAiDraft.mjs';
 import { newExecution, newPoint } from '../src/modules/kshms/kshmsExecutions.mjs';
 import assert from 'node:assert/strict';
@@ -18,6 +19,7 @@ async function call(options = {}) {
   const contexts = [...(options.contexts ?? [defaultContext])];
   const dbCalls = [];
   const salesReads = [];
+  const rpcCalls = [];
   const source = { status: 'Befaring', updated_at: '2026-12-04T12:00:00Z',
     inspectionNote: 'Eksisterende bad skal bygges om.', email: 'private@example.invalid' };
   const providerCalls = [];
@@ -40,7 +42,8 @@ async function call(options = {}) {
         };
       },
       auth: { getUser: async () => options.authError ? { error: true } : { data: { user: { id: user } } } },
-      rpc: async name => {
+      rpc: async (name, args) => {
+        rpcCalls.push([name, args]);
         if (name === 'company_ai_context') return { data: contexts.length > 1 ? contexts.shift() : contexts[0] };
         return { data: options.helpContexts?.[name] ?? null };
       },
@@ -59,7 +62,7 @@ async function call(options = {}) {
   });
   const json = await response.json();
   assert(!JSON.stringify(json).includes(key));
-  return { status: response.status, json, dbCalls, providerCalls, salesReads };
+  return { status: response.status, json, dbCalls, providerCalls, salesReads, rpcCalls };
 }
 
 for (const options of [
@@ -337,6 +340,59 @@ for (const [workflow, rpc, role, draft] of [
   assert.throws(() => applyKshmsAiDraft(full, proposal, 'round', newPoint), /ikke plass/);
   assert.equal(full.points.length, 100);
 }
+
+const planId = '40000000-0000-4000-8000-000000000000';
+const planContext = { company_id: company, user_id: user, enabled: true, manage: true };
+for (const [workflow, rpc, args, gate] of [
+  ['progress_project', 'project_progress_editor', { p_project_id: planId }, { locked: false }],
+  ['progress_company', 'kshms_progress_get', { p_company_id: company, p_id: planId }, { archived: false }],
+]) {
+  const record = { id: planId, company_id: company, revision: 7, ...gate, plan: { sensitive: 'Privat intern plan' } };
+  const helpContexts = { project_progress_plan_write_allowed: true, [rpc]: { context: planContext, record } };
+  const body = { action: 'draft_workflow', workflow, target: { id: planId, revision: 7 }, question: 'Foreslå arbeidsoperasjoner.' };
+  for (const provider of ['openai', 'anthropic']) {
+    const generated = await call({ provider, body, helpContexts, providerAnswer: JSON.stringify({
+      activities: [{ title: 'Monter pakning', trade: 'Rørlegger', resource: 'Person', status: 'Ferdig', sessions: [{}] }],
+    }) });
+    assert.equal(generated.status, 200);
+    assert.deepEqual(generated.json.draft, { activities: [{ title: 'Monter pakning', trade: 'Rørlegger' }] });
+    assert(generated.rpcCalls.filter(([name]) => name === rpc).every(([, actual]) => JSON.stringify(actual) === JSON.stringify(args)));
+    const providerPayload = JSON.stringify(generated.providerCalls[0].body);
+    assert(!providerPayload.includes(planId));
+    assert(!providerPayload.includes('Privat intern plan'));
+  }
+  for (const modified of [
+    { body: { ...body, target: null } },
+    { body: { ...body, target: { id: planId, revision: 6 } } },
+    { helpContexts: { ...helpContexts, [rpc]: { context: { ...planContext, user_id: otherCompany }, record } } },
+    { helpContexts: { ...helpContexts, [rpc]: { context: planContext, record: { ...record, company_id: otherCompany } } } },
+    { helpContexts: { ...helpContexts, [rpc]: { context: { ...planContext, manage: false }, record: { ...record, locked: true, archived: true } } } },
+  ]) {
+    const denied = await call({ body, helpContexts, ...modified });
+    assert.equal(denied.status, 403);
+    assert.equal(denied.providerCalls.length, 0);
+  }
+  const confirm = await call({ body: { ...body, action: 'check_workflow', question: '' }, helpContexts });
+  assert.deepEqual(confirm.json, { allowed: true });
+  assert.equal(confirm.providerCalls.length, 0);
+  assert.equal(confirm.dbCalls.length, 0);
+}
+const blockedProject = await call({ body: { action: 'check_workflow', workflow: 'progress_project', target: { id: planId, revision: 0 } },
+  helpContexts: { project_progress_plan_write_allowed: false } });
+assert.equal(blockedProject.status, 403);
+assert(!blockedProject.rpcCalls.some(([name]) => name === 'project_progress_editor'));
+
+const basePlan = { customerVisible: true, activities: [{ title: 'Kontroller  grunnlag', sessions: [{ date: '2026-12-04' }] }] };
+const expandedPlan = appendAiProgressOperations(basePlan, [{ title: ' kontrollER grunnlag ' },
+  { title: 'Klargjør materiell', status: 'Ferdig', resource: 'Test', sessions: [{ date: '2026-12-04' }] }], 'progress_project');
+assert.equal(expandedPlan.activities.length, 2);
+assert.equal(expandedPlan.activities[0], basePlan.activities[0]);
+assert.equal(expandedPlan.customerVisible, true);
+assert.equal(expandedPlan.activities[1].status, 'Ikke startet');
+assert.equal(expandedPlan.activities[1].resource, '');
+assert.deepEqual(expandedPlan.activities[1].sessions, []);
+assert.throws(() => appendAiProgressOperations({ activities: Array.from({ length: 500 }, () => ({ title: 'Eksisterende' })) },
+  [{ title: 'Klargjør materiell' }], 'progress_company'), /høyst 500/);
 
 const unsupported = await call({ body: { action: 'draft_workflow', workflow: 'employee_record' } });
 assert.equal(unsupported.status, 400);

@@ -12,7 +12,11 @@ try{
   window.company='firm';window.actor='owner';window.locked=false;window.denied=false;window.hold=false;window.waiters=[];window.calls=[];window.writes=0;window.simple=false;window.expired=false;
   window.saved=JSON.parse(sessionStorage.getItem('project-plan')||'null')||{id:'project',company_id:'firm',revision:0,locked:false,customerVisible:false,plan:{version:1,excludeSundays:true,activities:[],source:null}};
   window.context=()=>({company_id:window.company,user_id:window.actor,enabled:true});
-  window.client={auth:{getUser:async()=>({data:{user:{id:window.actor}}})},rpc:async(name,args)=>{
+  window.client={auth:{getUser:async()=>({data:{user:{id:window.actor}}})},
+  rpc(name,args){
+   if(name==='company_ai_context')return {abortSignal:async()=>({data:{...window.context(),can_use:false}})};
+   return window.client.progressRpc(name,args);
+  },progressRpc:async(name,args)=>{
    window.calls.push({name,args:structuredClone(args)});if(window.denied)return {error:{code:'42501',message:'Tilgang tilbakekalt'}};
    const context=window.context();if(name==='work_profile_company_profile')return {data:{companyId:window.company,companyName:'Aktivt kursfirma',logoUrl:location.origin+'/logo.png'}};
    if(name==='project_progress_editor'){

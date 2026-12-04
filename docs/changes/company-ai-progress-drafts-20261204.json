@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "AI foreslår arbeidsoperasjoner i fremdriftsplanen",
+  "change": "Prosjektplanen og selvstendig fremdriftsplan under KS/HMS får Få forslag med AI i arbeidsoperasjonsvelgeren. OK, utfør legger til nye arbeidsoperasjoner med fag i vanlig kladd. Dato, tidsrom og bemanning settes i planen. Miljømål BEGGE.",
+  "verification": "Lokal build, kritisk fremdriftskontroll og AI-kontrakt bestod. Simulert OpenAI og Claude dekker kontroll av rett planrevisjon, låsing, arkivering og firmabytte. Mobil Chromium testet arbeidsoperasjonsvelger i begge plantyper, avvist tilgang, vern mot duplikater, angre og ingen automatisk lagring.",
+  "documentation": {
+    "help": { "required": true, "reason": "Viser hvordan en bruker foreslår og legger inn nye arbeidsoperasjoner." },
+    "architecture": { "required": true, "reason": "Dokumenterer planavgrenset tilgangskontroll og dataflyt." },
+    "setup": { "required": false, "reason": "Bruker eksisterende AI-tilkobling og tildeling." },
+    "module": { "required": false, "reason": "Lagring, deling og bemanningsvalg bruker eksisterende planbygger." }
+  }
+}
