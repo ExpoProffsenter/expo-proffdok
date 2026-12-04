@@ -4,8 +4,10 @@ import { companyAiAction, getCompanyAiContext, setCompanyAiUserAccess } from './
 import './companyAi.css';
 
 const providers = {
-  openai: { name: 'OpenAI', keys: 'https://platform.openai.com/api-keys', create: 'Create new secret key' },
-  anthropic: { name: 'Anthropic (Claude)', keys: 'https://platform.claude.com/keys/api-keys', create: 'Create key' },
+  openai: { name: 'OpenAI', keys: 'https://platform.openai.com/api-keys', create: 'Create new secret key',
+    billing: 'https://platform.openai.com/settings/organization/billing/overview', scope: 'API-prosjekt' },
+  anthropic: { name: 'Anthropic (Claude)', keys: 'https://platform.claude.com/keys/api-keys', create: 'Create key',
+    billing: 'https://platform.claude.com/settings/billing', scope: 'Console-arbeidsområde' },
 };
 
 export default function CompanyAiSettings({ companyId, userId, users = [] }) {
@@ -140,7 +142,7 @@ export default function CompanyAiSettings({ companyId, userId, users = [] }) {
   const maskTextInput = typeof CSS !== 'undefined' && CSS.supports('-webkit-text-security', 'disc');
 
   return <div className="company-ai-settings">
-    <p>AI-leverandøren fakturerer firmaet direkte.</p>
+    <p>Firmaadmin kobler til én API-konto for firmaet. Ansatte får tilgang via ProffDok. API-forbruk håndteres hos leverandøren, separat fra ChatGPT- eller Claude-abonnementet.</p>
     {connectionError && <p role="alert">{connectionError}</p>}
     {context && <>
       <section className="company-ai-settings-section" aria-label="Firmaets AI-konto">
@@ -154,12 +156,15 @@ export default function CompanyAiSettings({ companyId, userId, users = [] }) {
               <option value="anthropic">Anthropic (Claude)</option>
             </select>
           </label>
-          <div>
-            <a href={providers[provider].keys} target="_blank" rel="noopener noreferrer">
-              Åpne API-nøkler hos {providers[provider].name} (ny fane)
-            </a>
-            <p>Logg inn på firmaets konto hos leverandøren, velg <strong>{providers[provider].create}</strong> og lim inn nøkkelen her. API-forbruk går på firmaets konto hos leverandøren. Sjekk fakturering der før første bruk.</p>
-          </div>
+          <ol className="company-ai-setup-steps">
+            <li>Logg inn på firmaets konto og kontroller <a href={providers[provider].billing} target="_blank" rel="noopener noreferrer">API-fakturering hos {providers[provider].name}</a>.</li>
+            <li>
+              <a href={providers[provider].keys} target="_blank" rel="noopener noreferrer">Åpne API-nøkler hos {providers[provider].name} (ny fane)</a>.
+              {' '}Velg firmaets {providers[provider].scope} og trykk <strong>{providers[provider].create}</strong>.
+            </li>
+            <li>Kopier hele den hemmelige nøkkelen når den vises. Lim den inn i feltet under og velg <strong>{context.provider ? 'Oppdater tilkobling' : helpLabels.connect}</strong>.</li>
+          </ol>
+          {provider === 'openai' && <p>OpenAI-nøkkelen starter med <code>sk-</code>. Bruk hele nøkkelen fra opprettelsen. Tracking ID identifiserer bare nøkkelen i listen.</p>}
           <label>{context.provider ? 'Ny API-nøkkel' : 'Firmaets API-nøkkel'}
             <input type={maskTextInput ? 'text' : 'password'} className="company-ai-key" value={key}
               onChange={event => setKey(event.target.value)} autoComplete="off" autoCapitalize="none"
@@ -180,7 +185,7 @@ export default function CompanyAiSettings({ companyId, userId, users = [] }) {
       </section>
       <fieldset className="company-ai-settings-section" disabled={Boolean(busy) || !context.provider}>
         <legend>{helpLabels.assign}</legend>
-        <p>Velg ansatte og trykk <strong>{helpLabels.saveAiAccess}</strong>. Du kan velge flere før du lagrer.</p>
+        <p>Velg ansatte og trykk <strong>{helpLabels.saveAiAccess}</strong>. Velg også deg selv hvis du skal bruke AI.</p>
         <p>{assigned.size} med lagret tilgang{pending.length > 0 && ` · ${pending.length} ulagrede endringer`}</p>
         <label>Søk etter bruker
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Navn eller e-post" />
@@ -196,6 +201,7 @@ export default function CompanyAiSettings({ companyId, userId, users = [] }) {
         </button>
         {accessNotice && <p role="status">{accessNotice}</p>}
         {accessError && <p role="alert">{accessError}</p>}
+        <p>Etter lagring kan de valgte brukerne åpne <strong>Hjelp → {helpLabels.ask}</strong> i dette firmaet. Prøv et kort spørsmål for å kontrollere tilkoblingen.</p>
       </fieldset>
     </>}
   </div>;
