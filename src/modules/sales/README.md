@@ -1,3 +1,7 @@
+## Tilbudsinnledning fra befaring med firmaets AI
+
+Med tildelt firmatilgang kan brukeren velge **Lag tilbudstekst med AI** i ordinær tilbudsbygger. På **Legg til i tilbudskladden** kontrolleres brukerens tilgang og siste befaringsversjon før teksten føyes til innledningen. Eksisterende tekst, varelinjer og priser beholdes. Tilbudet går gjennom ordinær kladd- og sendeflyt.
+
 ## Saksarbeidsflate etter skisse 03.6 – design-Preview 29.10.2026
 
 Miljømål **BEGGE**, foreløpig bare den eksisterende design-Previewen. Saksoversikt, kundeopplysninger, befaring og tilbud bruker samme sak videre. På brede skjermer står arbeidet til venstre og «Kundens tilbud» til høyre. På skjermer opptil 1000 px åpnes lesefeltet med **Kundevisning**. **Utvid kundevisning** åpner et større panel fra høyre på PC. **Tilbake til arbeidet** og Escape lukker den utvidede visningen og tar fokus tilbake uten å montere editoren på nytt.

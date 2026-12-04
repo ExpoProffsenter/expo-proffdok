@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { companyAiAction, getCompanyAiContext } from './companyAiClient.js';
+import { companyAiAction, getCompanyAiContext, setCompanyAiUserAccess } from './companyAiClient.js';
 import './companyAi.css';
 
 const providerName = { openai: 'OpenAI', anthropic: 'Anthropic (Claude)' };
 
-export default function CompanyAiSettings({ companyId, userId }) {
+export default function CompanyAiSettings({ companyId, userId, users = [] }) {
   const [context, setContext] = useState(null);
   const [provider, setProvider] = useState('openai');
   const [key, setKey] = useState('');
@@ -45,6 +45,27 @@ export default function CompanyAiSettings({ companyId, userId }) {
     }
   }
 
+  async function assign(target, enabled) {
+    if (busy || !context?.can_manage || context.company_id !== companyId) return;
+    setBusy(true);
+    setError('');
+    setStatus('');
+    try {
+      const granted = await setCompanyAiUserAccess(companyId, target, enabled);
+      setContext(current => ({ ...current, assigned_user_ids: granted
+        ? [...new Set([...(current.assigned_user_ids || []), target])]
+        : (current.assigned_user_ids || []).filter(id => id !== target) }));
+      setStatus(granted ? 'AI-tilgang er gitt.' : 'AI-tilgang er fjernet.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const assigned = context?.assigned_user_ids || [];
+  const eligible = users.filter(user => (user.approved && !user.deactivated) || assigned.includes(user.id));
+
   return <div className="company-ai-settings">
     <p>Bruk en API-nøkkel fra firmaets egen leverandørkonto. AI-leverandøren fakturerer firmaet direkte.</p>
     {error && <p role="alert">{error}</p>}
@@ -66,5 +87,14 @@ export default function CompanyAiSettings({ companyId, userId }) {
         {context.provider && <button type="button" className="secondary" disabled={busy} onClick={() => change('disconnect')}>Koble fra</button>}
       </div>
     </form>}
+    {context && <fieldset disabled={busy}>
+      <legend>Hvem kan bruke AI?</legend>
+      <p>Velg hvem som får bruke firmaets AI-konto. Kryss også av for deg selv hvis du vil bruke den.</p>
+      {eligible.map(user => <label className="company-ai-member" key={user.id}>
+        <input type="checkbox" checked={assigned.includes(user.id)}
+          onChange={event => assign(user.id, event.target.checked)} />
+        {user.name ? `${user.name} (${user.email})` : user.email}
+      </label>)}
+    </fieldset>}
   </div>;
 }

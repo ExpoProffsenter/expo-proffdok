@@ -82,6 +82,7 @@ function canDecreaseQuantity(value) {
 export default function SalesOfferBuilder({
   selectedRequest,
   offerForm,
+  offerAiDraft,
   offerDraftSaveStatus,
   offerTemplateSaveBusy = false,
   offerTemplates = [],
@@ -382,6 +383,7 @@ export default function SalesOfferBuilder({
             </div>
 
             <div className="sales-form-grid">
+              {offerAiDraft && <div className="sales-field sales-field-full">{offerAiDraft}</div>}
               {hasInspectionContext(selectedRequest) ? (
                 <div className="sales-field sales-field-full">
                   <span>Befaringsgrunnlag</span>

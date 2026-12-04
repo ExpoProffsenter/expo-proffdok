@@ -122,7 +122,7 @@ export default function CompanyAdminPanel({authUser}) {
     {!panelOpen(panel?.key)&&panelFeedback}
     {current&&<fieldset className="company-admin-body" disabled={loading||busy} key={current.company_id}>
       <div className="company-admin-actions" aria-label="Firmahandlinger">
-      <WorkspaceDisclosure label="AI-integrasjon" title="Koble til bedriftens AI" subtitle={current.company_name} keepMounted={false} open={panelOpen('ai')} onOpenChange={open=>showPanel('ai',open)} contentClassName="company-admin-panel company-admin-panel-content"><CompanyAiSettings key={current.company_id} companyId={current.company_id} userId={authUser.id}/></WorkspaceDisclosure>
+      <WorkspaceDisclosure label="AI-integrasjon" title="Koble til bedriftens AI" subtitle={current.company_name} keepMounted={false} open={panelOpen('ai')} onOpenChange={open=>showPanel('ai',open)} contentClassName="company-admin-panel company-admin-panel-content"><CompanyAiSettings key={current.company_id} companyId={current.company_id} userId={authUser.id} users={current.users}/></WorkspaceDisclosure>
       <WorkspaceDisclosure className="company-invite-disclosure" label="Inviter en ansatt" title={`Legg til ansatt i ${current.company_name}`} subtitle="FIRMAADMIN / INVITASJON" open={panelOpen('invite')} onOpenChange={open=>showPanel('invite',open)} disabled={loading||busy} contentClassName="company-admin-panel company-admin-panel-content">{panelOpen('invite')&&panelFeedback}<form className="item company-admin-invite-form" onSubmit={e=>{
         e.preventDefault();const wanted=email.trim();
         if(current.invites.some(i=>i.email.toLowerCase()===wanted.toLowerCase())&&!window.confirm(`Det finnes allerede en invitasjon til ${wanted}. Registrere valgene og sende på nytt?`))return;

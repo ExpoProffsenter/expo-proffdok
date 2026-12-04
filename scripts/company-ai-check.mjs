@@ -7,12 +7,15 @@ const company = '10000000-0000-0000-0000-000000000000';
 const otherCompany = '20000000-0000-0000-0000-000000000000';
 const user = '30000000-0000-0000-0000-000000000000';
 const key = 'synthetic-company-key';
-const defaultContext = { company_id: company, user_id: user, provider: 'openai', can_manage: false };
+const defaultContext = { company_id: company, user_id: user, provider: 'openai', can_manage: false, can_use: true };
 
 async function call(options = {}) {
   const provider = options.provider ?? 'openai';
   const contexts = [...(options.contexts ?? [defaultContext])];
   const dbCalls = [];
+  const salesReads = [];
+  const source = { status: 'Befaring', updated_at: '2026-12-04T12:00:00Z',
+    inspectionNote: 'Eksisterende bad skal bygges om.', email: 'private@example.invalid' };
   const providerCalls = [];
   const request = new Request('https://sandbox.example/company-ai', {
     method: 'POST',
@@ -23,6 +26,15 @@ async function call(options = {}) {
   });
   const response = await handleCompanyAi(request, {
     userClient: () => ({
+      from: table => {
+        assert.equal(table, 'sales_requests');
+        const filters = {};
+        return {
+          select(columns) { assert(!columns.includes('email')); return this; },
+          eq(field, value) { filters[field] = value; return this; },
+          maybeSingle() { salesReads.push(filters); return { data: options.noSource ? null : source }; },
+        };
+      },
       auth: { getUser: async () => options.authError ? { error: true } : { data: { user: { id: user } } } },
       rpc: async () => ({ data: contexts.length > 1 ? contexts.shift() : contexts[0] }),
     }),
@@ -40,7 +52,7 @@ async function call(options = {}) {
   });
   const json = await response.json();
   assert(!JSON.stringify(json).includes(key));
-  return { status: response.status, json, dbCalls, providerCalls };
+  return { status: response.status, json, dbCalls, providerCalls, salesReads };
 }
 
 for (const options of [
@@ -49,7 +61,9 @@ for (const options of [
   { headers: { Origin: 'https://wrong.example' }, status: 403 },
   { body: { companyId: otherCompany }, status: 403 },
   { contexts: [null], status: 403 },
-  { contexts: [{ ...defaultContext, provider: null }], status: 403 },
+  { contexts: [{ ...defaultContext, provider: null, can_use: false }], status: 403 },
+  { contexts: [{ ...defaultContext, can_use: false, can_manage: true }], status: 403 },
+  { body: { action: 'draft_offer', requestRef: 'SAK-1' }, status: 403 },
   { body: { action: 'save', provider: 'openai', key }, status: 403 },
   { body: { action: 'disconnect' }, status: 403 },
   { body: { question: 'x'.repeat(1001) }, status: 400 },
@@ -106,6 +120,30 @@ assert.equal(lateSwitch.json.answer, undefined);
 const failed = await call({ providerError: true });
 assert.equal(failed.status, 502);
 assert.equal(failed.providerCalls.length, 1);
+
+const drafter = { ...defaultContext, can_draft_offer: true };
+const draftBody = { action: 'draft_offer', requestRef: 'SAK-1', question: 'Foreslå innledning.' };
+const draft = await call({ body: draftBody, contexts: [drafter] });
+assert.equal(draft.status, 200);
+assert.equal(draft.json.revision, '2026-12-04T12:00:00Z');
+assert.deepEqual(draft.salesReads, [{ company_id: company, request_ref: 'SAK-1' }]);
+const draftInput = draft.providerCalls[0].body.input;
+assert(draftInput.includes('Eksisterende bad'));
+for (const privateValue of [company, user, 'SAK-1', 'private@example.invalid']) assert(!draftInput.includes(privateValue));
+const deniedDraft = await call({ body: draftBody, contexts: [drafter], noSource: true });
+assert.equal(deniedDraft.status, 403);
+assert.equal(deniedDraft.dbCalls.length, 0);
+assert.equal(deniedDraft.providerCalls.length, 0);
+
+for (const [revision, status] of [[draft.json.revision, 200], ['stale', 409]]) {
+  const check = await call({ body: { ...draftBody, action: 'check_offer_draft', revision }, contexts: [drafter] });
+  assert.equal(check.status, status);
+  assert.equal(check.dbCalls.length, 0);
+  assert.equal(check.providerCalls.length, 0);
+}
+const revoked = await call({ body: draftBody, contexts: [drafter, drafter, drafter, { ...drafter, can_draft_offer: false }] });
+assert.equal(revoked.status, 403);
+assert.equal(revoked.json.answer, undefined);
 
 const options = {
   isCompanyAdminUser: true, canUseAdminProjectSync: true, canUseKshms: true, canUseHr: true,

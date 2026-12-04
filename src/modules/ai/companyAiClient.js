@@ -13,6 +13,14 @@ export async function getCompanyAiContext(signal) {
   return data;
 }
 
+export async function setCompanyAiUserAccess(companyId, userId, enabled) {
+  const { data, error } = await clientForAi().rpc('company_ai_set_user_access', {
+    p_company: companyId, p_user: userId, p_enabled: enabled,
+  });
+  if (error) throw Error('Kunne ikke endre AI-tilgangen. Kontroller aktivt firma og brukerens status.');
+  return data;
+}
+
 export async function companyAiAction(body, signal) {
   const { data, error } = await clientForAi().functions.invoke('company-ai', { body, signal });
   if (error) {

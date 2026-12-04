@@ -159,6 +159,7 @@ import {
 } from "./services/salesImages.js";
 import { createAcceptanceProofPdf } from "./services/salesAcceptancePdf.js";
 import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
+import OfferAiDraft from "../ai/OfferAiDraft.jsx";
 import {
   buildCustomerOfferLink,
   publishSalesOfferAndBuildLink,
@@ -3516,6 +3517,16 @@ export default function SalesModule({
       <SalesCaseWorkspace request={selectedRequest} companyProfile={companyProfile} tools={caseWorkspaceTools("offer-builder")}>
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
+        offerAiDraft={integrationMode === "app" && salesCompanyId && authUser?.id
+          && offerFormReady && !selectedRequest.__summaryOnly
+          && !isStoreOfferRequest(selectedRequest) && ["Befaring", "Tilbud"].includes(selectedRequest.status)
+          ? <OfferAiDraft key={caseHandlerRequestScopeRef.current.key}
+              companyId={salesCompanyId} userId={authUser.id} requestRef={selectedRequest.id}
+              onApply={text => setOfferForm(current => ({
+                ...current,
+                intro: [String(current.intro || "").trim(), text].filter(Boolean).join("\n\n"),
+              }))}/>
+          : null}
         offerForm={offerForm}
         offerDraftSaveStatus={offerDraftSaveStatus}
         offerTemplateSaveBusy={offerTemplateSaveBusy}

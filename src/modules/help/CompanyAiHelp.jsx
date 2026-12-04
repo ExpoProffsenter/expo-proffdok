@@ -22,7 +22,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       getCompanyAiContext(signal).then(result => {
         if (signal.aborted) return;
         const activeCompany = readCachedWorkProfileState().active_company_id;
-        if (result?.user_id === userId && result.provider && (!activeCompany || activeCompany === result.company_id)) {
+        if (result?.user_id === userId && result.can_use === true && (!activeCompany || activeCompany === result.company_id)) {
           if (lastCompany.current && lastCompany.current !== result.company_id) reset();
           lastCompany.current = result.company_id;
           setContext(result);

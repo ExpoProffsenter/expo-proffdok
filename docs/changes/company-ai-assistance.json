@@ -1,12 +1,24 @@
 {
   "version": 1,
   "title": "Firmaets AI-hjelp fra felles Hjelp",
-  "change": "Miljømål BEGGE. Firmaadmin kobler firmaets OpenAI- eller Anthropic-konto. Innloggede firmabrukere får kontekstavhengig veiledning i felles Hjelp. Nøkkelen ligger i Supabase Vault. Serveren kontrollerer firmatilgang og leverandøren fakturerer firmaets konto. Funksjonen gir veiledning uten tilgang til prosjektdata eller skjemahandlinger.",
+  "change": "Miljømål BEGGE. Firmaadmin kobler firmaets leverandørkonto og tildeler AI individuelt i aktivt firma. Veiledning i Hjelp og kladd av tilbudsinnledning fra lagret befaring. Serveren kontrollerer tildeling og brukerens salgstilgang. Godkjent tekst går inn i ordinær editor og kladdlagring.",
   "verification": "Bygg og kritiske kontroller dekker fast leverandørvalg, nøkkelbruk, tilgang, dagsgrense, firmabytte og leverandørfeil med syntetiske data. Database og Edge Function kontrolleres i Sandbox før produksjonsgodkjenning. En betalt leverandørtest krever testfirmaets egen nøkkel.",
   "documentation": {
-    "help": {"required": true, "reason": "Ny veiledningsflate i felles Hjelp."},
-    "architecture": {"required": true, "reason": "Ny dataflyt, Vault og ekstern leverandør."},
-    "setup": {"required": true, "reason": "Firmaoppsett og separat installasjon per miljø."},
-    "module": {"required": false, "reason": "Felles hjelp uten endring i de enkelte modulenes arbeidsflyter."}
+    "help": {
+      "required": true,
+      "reason": "Ny veiledningsflate i felles Hjelp."
+    },
+    "architecture": {
+      "required": true,
+      "reason": "Ny dataflyt, Vault og ekstern leverandør."
+    },
+    "setup": {
+      "required": true,
+      "reason": "Firmaoppsett og separat installasjon per miljø."
+    },
+    "module": {
+      "required": true,
+      "reason": "Den ordinære tilbudsbyggeren får en ny kladdhandling."
+    }
   }
 }
