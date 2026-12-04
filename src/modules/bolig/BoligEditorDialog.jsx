@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -9,6 +10,7 @@ export default function BoligEditorDialog({
   children,
   className = "",
   suspended = false,
+  help = true,
 }) {
   const dialog = useRef(null);
   // A removed native dialog cannot reliably restore focus itself. Capture the
@@ -52,6 +54,7 @@ export default function BoligEditorDialog({
           <X size={20} />
         </button>
       </header>
+      {help && <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />}
       {children}
     </dialog>,
     document.body,
