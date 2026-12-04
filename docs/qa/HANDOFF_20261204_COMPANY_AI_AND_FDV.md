@@ -1,0 +1,25 @@
+# Handoff 4. desember 2026 · Expo ProffDok
+
+Repo [ExpoProffsenter/expo-proffdok](https://github.com/ExpoProffsenter/expo-proffdok). `main` går til [produksjon](https://expo-proffdok.app). `demo` går til [permanent Demo Sandbox](https://expo-proffdok-git-demo-ringside.vercel.app). Les `AGENTS.md` og `PROJECT_GUARDRAILS.md` og sjekk faktisk publisert commit før nye endringer. Demo har eget overlay og egne data.
+
+## Firmaets AI · leveranse og kontroll
+
+- [PR #411](https://github.com/ExpoProffsenter/expo-proffdok/pull/411) la til firmaets egen OpenAI- eller Claude-tilkobling. Firmaadmin kobler én nøkkel og tildeler tilgang individuelt. Brukeren jobber med eget innlogget firma og egne rettigheter. ProffDok belaster firmaets leverandørkonto.
+- [PR #412](https://github.com/ExpoProffsenter/expo-proffdok/pull/412) fikk TEST OK 4. desember på Preview-commit `f0affed5711d8277034c66a4c6fe27b90e646a8b`. Oppsettet viser nøkkelsider, skiller nøkkelbytte fra brukertilgang, lar administrator søke og lagre flere valg i én operasjon og gir kvittering. Hjelp beholder spørsmål og feilmeldinger ved fokusskifte. Bytte av bruker eller firma lukker Hjelp.
+- Produksjonssetting av PR #412 pågår. Preview er verifisert. [GitHub CI](https://github.com/ExpoProffsenter/expo-proffdok/actions/runs/47372993189) og PR-beskrivelsen viser status. Produksjon kjører fortsatt #411 ved denne avstemmingen.
+- Kjente testgrenser. Chromium dekket 263 kontroller for firmaadministrasjon, 95 for prosjektheaderen, inkludert AI-feil og fokusskifte, samt syntetiske leverandør- og tilgangssvar. Selve Windows Utklippsverktøy og en vellykket, fakturert leverandørtest ble ikke kjørt av agenten.
+
+## Start her i neste økt
+
+1. **Fullfør AI-prøven i Ringside Rørleggerbedrift.** Lesekontroll i produksjon bekreftet at Ringside er Kenneths aktive firma, OpenAI er koblet til og Kenneth har brukertilgang. Kallet ca. 17.05 norsk tid 4. desember passerte appens tilgangskontroll, men Edge returnerte HTTP 502 fra leverandørsteget. Det gamle svaret skiller ikke årsak. Prøv et kort spørsmål uten kundeopplysninger i **Hjelp → Spør AI** med Kenneths egen innlogging. Les den nye feilmeldingen før eventuell endring av nøkkel, modelltilgang eller API-fakturering. Bademiljø Expo og Expo Proffsenter hadde ingen leverandørtilkobling eller AI-tildeling for Kenneth ved lesekontrollen. Oppsett og forbruk er per firma.
+2. **Prøv varmepumpetilbudet fra Cordel.** Når AI svarer, åpne en redigerbar tilbudskladd i riktig firma. I **Hjelp → Spør AI**, legg ved en PDF som kan brukes i testen, kontroller teksten og be om et forslag til en gjenbrukbar varmepumpemal. Se over poster, tilvalg og forbehold. Velg **Legg i tilbudskladden** og deretter ordinær **Lagre som mal**. Ingen egen knapp for Cordel-mal trengs. Vanlige spørsmål kan besvares på tvers av moduler. Direkte oppdatering av andre moduler er gjenstående arbeid. Levererte skrivehandlinger gjelder tilbudskladden etter brukerbekreftelse. Hjelp bygger på felles arbeidssteg, kodeverdier, skjermområdet og brukerens tilganger. Se [arkitekturen](https://github.com/ExpoProffsenter/expo-proffdok/blob/main/docs/architecture/COMPANY_AI_ASSISTANCE.md).
+3. **Fortsett FDV etter #410.** [PR #408](https://github.com/ExpoProffsenter/expo-proffdok/pull/408) rettet 35 Thermia-koblinger. [PR #409](https://github.com/ExpoProffsenter/expo-proffdok/pull/409) la til sju Mega Eco- og fem ABK-koblinger. [PR #410](https://github.com/ExpoProffsenter/expo-proffdok/pull/410) la til 28 av de 31 identifiserte ABK-koblingene. 25 var aktive katalogtreff og tre ligger i arkivert import. Let etter direkte produsentmanual for **521294** og **526130** (NIBE HBS 20-10 / HBS 20-6) og **523896** (MT-MB21-F-R). Deretter søk eldre modeller på modell- og produsentvarenummer. Bruk skandinaviske produsentmanualer først, engelsk som reserve. Bekreft modell og dokumenttype før lagring.
+4. **Åpne oppfølgingspunkter.** Avstem Thomas sin Aamodthagen-sak mot dagens prosjekt hvis den fortsatt er aktuell. Han rapporterte to skjulte «Utvidelse av bad»-valg og null valg i beboervisningen. Han har lagt inn prisene selv. Kontroller synlighet og testboligens visning før endring av katalog eller priser. Den etterspurte helsekontrollen av appstruktur og database er en egen oppgave som ikke er fullført i denne leveransen.
+
+## Tilbakeføring
+
+Forrige produksjonsversjon er `b562a4447a6bdb7cb28a3db46fd39ded699ce403` i Vercel. Ved behov kan frontend og `company-ai` rulles tilbake uavhengig. Bruk den komplette funksjonskilden i den committen ved ny publisering. PR #412 har ingen databasemigrering. Bevar firmatilganger, lagrede nøkler og eksisterende data.
+
+## Lim inn i neste chat
+
+> Fortsett Expo ProffDok fra denne handoffen. Bekreft faktisk status for PR #412 i produksjon og demo. Fortsett først med AI-prøven for Ringside fra Hjelp → Spør AI og deretter varmepumpetilbudet fra Cordel når AI svarer. Ta videre FDV fra de tre åpne ABK-varenumrene i PR #410. Prioriter skandinaviske produsentmanualer med engelsk som reserve. Følg repoets TEST OK-regel for nye produksjonsendringer.
