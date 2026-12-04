@@ -17,7 +17,7 @@ import "./boligCollaboration.css";
 
 const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
 
-export default function BoligAssistedOrder({context, root, unit, onClose, onConfirmed, initialProductQuery = ""}) {
+export default function BoligAssistedOrder({context, root, unit, onClose, onConfirmed, initialProductRequest = null}) {
   const [data, setData] = useState(null);
   const [draft, setDraft] = useState(initialDraft);
   const [review, setReview] = useState(false);
@@ -30,7 +30,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const [newSubsection, setNewSubsection] = useState(null);
   const [parentSection, setParentSection] = useState("");
   const [shopLookup, setShopLookup] = useState(false);
-  const [productSearch, setProductSearch] = useState(initialProductQuery);
+  const [productSearch, setProductSearch] = useState("");
   const [guidedChoice, setGuidedChoice] = useState(false);
   const [shopAttempt, setShopAttempt] = useState(null);
   const [shopNotice, setShopNotice] = useState("");
@@ -333,32 +333,34 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     </div>;
   }
 
-  function openShopChoice(query = "") {
-    setShopLine(newShopLine());
+  function openShopChoice(request = null) {
+    const query = request?.manual ? "" : request?.product || "";
+    setShopLine(newShopLine(request?.manual));
     setShopSection("");
     setNewSubsection(null);
     setShopNotice("");
     setPhotoError("");
     setProductSearch(query);
-    setGuidedChoice(Boolean(query));
-    if (query) {
-      setShopLookup(true);
-      setReview(false);
-    }
+    setGuidedChoice(Boolean(request));
+    setShopLookup(Boolean(query));
+    if (request) setReview(false);
   }
 
-  const startGuidedChoice = ({product}) => {
+  const startGuidedChoice = (request) => {
     if (busy || priceEdit || shopLine || shopAttempt || shared.remoteChanged) return "Gjør ferdig eller avbryt det du holder på med før du begynner på et nytt tilvalg.";
     if (readOnly || !canAddShopChoice) return "Denne boligen er ikke åpen for nye tilvalg med din tilgang.";
-    openShopChoice(product);
+    openShopChoice(request);
+    if (request.manual) return "Den manuelle varelinjen er klar for gjennomgang. Velg avsnitt og kontroller antall, varenummer og beboerpris før eventuell publisering.";
     return "Velg et katalogtreff under Ny vare for denne boligen. Der kan du velge et eksisterende Expo-avsnitt eller lage et nytt underavsnitt.";
   };
 
+  const initialRequestOpened = useRef(false);
   useEffect(() => {
-    if (initialProductQuery && !shopLine && !guidedChoice && !readOnly && canAddShopChoice && !busy && !shopNotice && productSearch) {
-      openShopChoice(initialProductQuery);
+    if (initialProductRequest && !initialRequestOpened.current && !shopLine && !readOnly && canAddShopChoice && !busy) {
+      initialRequestOpened.current = true;
+      openShopChoice(initialProductRequest);
     }
-  }, [initialProductQuery, canAddShopChoice, readOnly, busy, shopLine, guidedChoice, shopNotice, productSearch]);
+  }, [initialProductRequest, canAddShopChoice, readOnly, busy, shopLine]);
 
   const close = () => {if (!sending.current) onClose();};
   const addShopChoiceButton = <button className="bolig-assisted-tool" type="button"
