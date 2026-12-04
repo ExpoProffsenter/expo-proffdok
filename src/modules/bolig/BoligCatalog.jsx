@@ -9,6 +9,7 @@ import {
 } from "./boligCatalogClient.js";
 import { useBoligUiState } from "./boligUiState.js";
 import CatalogForm from "./BoligDraftForm.jsx";
+import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
 import BoligEditorDialog from "./BoligEditorDialog.jsx";
 import BoligOrderDraft from "./BoligOrderDraft.jsx";
 import ProductCard from "./BoligProductCard.jsx";
@@ -86,7 +87,7 @@ function PackageEditor({
       initial={initial}
       busy={busy}
       checking={checking}
-      submitLabel="Lagre grunnpakke"
+      submitLabel={boligHelpLabels.saveBasePackage}
       onSave={(raw, basis) => {
         const v = contentDraft(raw);
         return save(
@@ -929,8 +930,8 @@ export default function BoligCatalog({
           {canWrite && (
             <div className="bolig-catalog-create-actions">
               {[
-                { kind: "packages", label: "Ny grunnpakke" },
-                { kind: "options", label: shared ? "Nytt tilvalg" : "Ny tilvalgspakke" },
+                { kind: "packages", label: boligHelpLabels.newBasePackage },
+                { kind: "options", label: shared ? boligHelpLabels.newOption : boligHelpLabels.newOptionPackage },
               ].map((action) => (
                 <button
                   key={action.kind}
@@ -1062,6 +1063,8 @@ export default function BoligCatalog({
           </section>
           {editing && canWrite && (
             <BoligEditorDialog
+              helpWorkspace="bolig_catalog"
+              helpLabel={boligHelpLabels.catalog}
               title={
                 editing.kind === "audience" ? "Tilvalgspakken" : editing.kind === "packages"
                   ? editing.entry

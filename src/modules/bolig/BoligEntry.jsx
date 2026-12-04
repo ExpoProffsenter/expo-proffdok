@@ -1,3 +1,5 @@
+import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import BoligEditorDialog from "./BoligEditorDialog.jsx";
 import BoligProjectInfo from "./BoligProjectInfo.jsx";
 import BoligProjectIntegration from "./BoligProjectIntegration.jsx";
@@ -593,7 +595,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                           onClick={openCatalog}
                         >
                           <Package size={17} />
-                          Grunnpakker og tilvalgspakker
+                          {boligHelpLabels.catalog}
                         </button>
                         <button
                           type="button"
@@ -606,7 +608,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                           }}
                         >
                           <Settings2 size={17} />
-                          Oppsett
+                          {boligHelpLabels.setup}
                         </button>
                       </nav>
                     </div>
@@ -647,7 +649,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                       >
                         <Building2 size={23} />
                         <span>
-                          <b>Bygg og boliger</b>
+                          <b>{boligHelpLabels.structure}</b>
                           <small>
                             {activeBlocks.length} bygg · {visibleUnits.length}{" "}
                             boliger
@@ -671,6 +673,12 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                         </span>
                       </button>
                     </nav>
+                    {view === "setup" && setupArea === "structure" && (
+                      <WorkspacePopupHelp workspace="bolig_structure" label={boligHelpLabels.structure} />
+                    )}
+                    {view === "setup" && setupArea === "catalog" && (
+                      <WorkspacePopupHelp workspace="bolig_catalog" label={boligHelpLabels.catalog} />
+                    )}
                     {setupArea === "attendance" && <BoligAttendance key={`${ctx.user_id}/${ctx.company_id}/${record.root.id}`} context={ctx} root={record.root}/> }
                     {setupArea === "visuals" && <BoligVisualSetup context={ctx} record={record}/>}
                     <div hidden={setupArea !== "archive"}>
@@ -728,7 +736,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                       {canWrite ? (
                         <div className="bolig-setup">
                           <details>
-                            <summary>Legg til bygg</summary>
+                            <summary>{boligHelpLabels.addBuilding}</summary>
                             <DraftForm
                               key={record.root.id + "block"}
                               context={ctx}
@@ -737,7 +745,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                               busy={busy}
                               initial={{ name: "" }}
                               onSubmit={(v) => change("block", v)}
-                              submitLabel="Lagre bygg"
+                              submitLabel={boligHelpLabels.saveBuilding}
                             >
                               {(v, c) => (
                                 <label>
@@ -754,7 +762,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                           </details>
                           {apartmentBlocks.length ? (
                             <details>
-                              <summary>Legg til oppgang</summary>
+                              <summary>{boligHelpLabels.addEntrance}</summary>
                               <DraftForm
                                 key={record.root.id + "entrance"}
                                 context={ctx}
@@ -774,7 +782,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                                       .map((n) => Number(n.trim())),
                                   })
                                 }
-                                submitLabel="Lagre oppgang"
+                                submitLabel={boligHelpLabels.saveEntrance}
                               >
                                 {(v, c) => (
                                   <>
