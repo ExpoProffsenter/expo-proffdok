@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "AI-utkast til Avvik/RUH og videre oppfølging",
+  "change": "Få forslag med AI kan formulere tittel og hendelse i en ny melding fra brukerens opplysninger. I en redigerbar åpen sak kan AI foreslå videre oppfølging. OK, utfør fyller kladden. Veiledningen for butikk viser nå veien fra boligvelgeren til bestillingshjelpen. Miljømål BEGGE.",
+  "verification": "Lokal build, AI-kontrakt for OpenAI og Claude med simulerte svar og kritiske Avvik/RUH-kontroller bestod. Chromium på mobilbredde testet ny avviksmelding, ny RUH og oppfølging i åpen sak, tilbakekalt tilgang, lukket og skrivebeskyttet sak og ingen serverlagring. AI-kontrakten bekrefter at boligassistenten får trinnene fra boligvelgeren.",
+  "documentation": {
+    "help": { "required": true, "reason": "Forklarer ny AI-inngang i Avvik/RUH og korrekt vei gjennom butikkvisningen." },
+    "architecture": { "required": true, "reason": "Dokumenterer feltene og dataflyten i AI-kladdene." },
+    "setup": { "required": false, "reason": "Bruker eksisterende AI-tilkobling og tildeling." },
+    "module": { "required": false, "reason": "Vanlige handlinger, lagring og lukking brukes." }
+  }
+}
