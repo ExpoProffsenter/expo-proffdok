@@ -1,6 +1,6 @@
 ## Tilbudsmal fra Cordel-PDF
 
-Med firmaets AI- og salgstilgang kan du velge **Lag malutkast fra Cordel-PDF** i ordinær tilbudsbygger. Se gjennom teksten som skal sendes, generer forslag og velg **Legg i tilbudskladden**. Bearbeid postene i tilbudsbyggeren, legg inn aktuelle priser og bruk **Lagre som mal**. Ved innsetting legges poster og tilvalg til i eksisterende kladd. Import av priser følger vanlig manuell prissetting.
+Med firmaets AI- og salgstilgang kan du velge **Lag malutkast fra Cordel-PDF** i **Generelt tilbud** og ordinær tilbudsbygger. Se gjennom teksten som skal sendes, generer forslag og velg **Legg i tilbudskladden**. Bearbeid postene i tilbudsbyggeren, legg inn aktuelle priser og bruk **Lagre som mal**. Ved innsetting legges poster og tilvalg til i eksisterende kladd. Import av priser følger vanlig manuell prissetting.
 
 ## Tilbudsinnledning fra befaring med firmaets AI
 

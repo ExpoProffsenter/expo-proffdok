@@ -1,7 +1,7 @@
 import { inspectionInitialForm } from "./services/salesInspectionInitialForm.mjs";
 import { salesCaseHandlerFields, validateSalesCaseHandler } from "./services/salesCaseHandlers.js";
 import SalesCaseHandlerControl from "./components/SalesCaseHandlerControl.jsx";
-import { isStoreOfferRequest, isStoreOfferSource } from "./services/salesStoreOffers.js";
+import { isSimpleOrderRequest, isStoreOfferRequest, isStoreOfferSource } from "./services/salesStoreOffers.js";
 import {openMobileCustomerPreview} from "./services/salesMobilePreview.mjs";
 // FASE 28C2 STARTSIDE-TILBUD: Tillater direkte åpning av en konkret salgssak fra Startsiden via signal. Ingen SQL/RLS/Storage/e-postendring.
 // FASE 28A3 TILBUDSMALER: Henter, bruker og sletter firmadelte tilbudsmaler. Malbruk kopierer kun tilbudsinnhold til redigerbar kladd; kunde/befaring/publisert historikk berøres ikke.
@@ -1827,10 +1827,14 @@ export default function SalesModule({
   }
 
   function applyAIImport(proposal) {
-    const heading = { id: `ai-import-${crypto.randomUUID()}`, title: proposal.title };
-    const lines = proposal.lines.map(description => ({ ...createEmptyOfferLine(heading), description }));
+    const general = isStoreOfferRequest(selectedRequest);
+    const heading = general
+      ? { id: "butikk-varer", title: "Varer" }
+      : { id: `ai-import-${crypto.randomUUID()}`, title: proposal.title };
+    const lineDefaults = general ? { quantity: "1", unit: "stk", storeUnitPriceInclVat: "" } : {};
+    const lines = proposal.lines.map(description => ({ ...createEmptyOfferLine(heading), ...lineDefaults, description }));
     const options = proposal.options.map(option => ({
-      ...createEmptyOfferOption(heading), title: option.title, description: option.description,
+      ...createEmptyOfferOption(heading), ...lineDefaults, title: option.title, description: option.description,
     }));
     setOfferForm(current => {
       const textFields = Object.fromEntries(["intro", "included", "excluded", "reservations"].map(field => [
@@ -3538,7 +3542,7 @@ export default function SalesModule({
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
         offerAiTemplate={integrationMode === "app" && salesCompanyId && authUser?.id
-          && offerFormReady && !selectedRequest.__summaryOnly && !isStoreOfferRequest(selectedRequest)
+          && offerFormReady && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
           && ["Forespørsel", "Befaring", "Tilbud"].includes(selectedRequest.status)
           ? <OfferAiTemplate key={caseHandlerRequestScopeRef.current.key}
               companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>

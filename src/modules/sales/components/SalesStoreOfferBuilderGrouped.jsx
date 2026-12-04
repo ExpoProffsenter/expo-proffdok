@@ -1173,6 +1173,7 @@ export default function SalesStoreOfferBuilderGrouped(props) {
     selectedRequest,
     offerForm,
     offerDraftSaveStatus,
+    offerAiTemplate,
     onBack,
     handleSaveOffer,
     updateOfferForm,
@@ -2055,6 +2056,7 @@ export default function SalesStoreOfferBuilderGrouped(props) {
               }
             }}
           >
+            {offerAiTemplate && <section className="store-builder-section">{offerAiTemplate}</section>}
             <section className="store-builder-section">
               <h2>Prisvisning til kunden</h2>
               <label style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12 }}>
