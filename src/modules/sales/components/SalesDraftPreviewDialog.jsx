@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../../help/WorkspacePopupHelp.jsx";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
@@ -33,6 +34,7 @@ export default function SalesDraftPreviewDialog({ requestId, onClose }) {
         <span>Kundens visning · lagret kladd</span>
       </header>
       <div className="sales-draft-preview-dialog-content">
+        <WorkspacePopupHelp workspace="sales" label="Forhåndsvis som kunde" />
         <SalesDraftCustomerPreview requestId={requestId} onBack={onClose} />
       </div>
     </dialog>, document.body,

@@ -14,7 +14,7 @@ export default function WorkspaceDisclosure({open,onOpenChange,label,title=label
  useEffect(()=>{const node=dialog.current;return()=>{if(node?.open&&typeof node.close==='function')node.close();};},[]);
  return <div className={className} data-help-topic={dataTopic}>
   <button type="button" className="pd-workspace-disclosure-trigger" aria-haspopup="dialog" aria-expanded={open} disabled={disabled} onClick={()=>onOpenChange(true)}>{label}<ArrowRight size={18} aria-hidden="true"/></button>
-  <WorkspacePanel dialogRef={dialog} title={title} subtitle={subtitle} onClose={()=>onOpenChange(false)} closeLabel="Lukk panelet">
+  <WorkspacePanel help={!dataTopic} dialogRef={dialog} title={title} subtitle={subtitle} onClose={()=>onOpenChange(false)} closeLabel="Lukk panelet">
    <fieldset className={`pd-workspace-disclosure-content ${contentClassName}`} disabled={disabled} aria-busy={disabled}>{keepMounted||open?children:null}</fieldset>
   </WorkspacePanel>
  </div>;

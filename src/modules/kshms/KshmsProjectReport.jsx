@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import { useEffect, useRef, useState } from 'react';
 import { kshmsRpc } from './kshmsAccess.js';
 import { formatDeviationDateTime } from '../deviations/deviationDates.mjs';
@@ -133,12 +134,13 @@ export function KshmsProjectReportDialog({ chooser }) {
   return <div className="ks-report-backdrop"><section ref={container} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="ks-report-title" className="ks-module ks-report-dialog" onKeyDown={event => {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); chooser.cancel(); }
     if (event.key !== 'Tab') return;
-    const elements = [...container.current.querySelectorAll('button:not([disabled]), input:not([disabled])')], first = elements[0], last = elements.at(-1);
+    const elements = [...container.current.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), summary')].filter(node => node.getClientRects().length), first = elements[0], last = elements.at(-1);
     if (event.shiftKey && (document.activeElement === first || document.activeElement === container.current)) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   }}>
     <header className="ks-report-dialog-head"><h2 id="ks-report-title">{kshmsEnabled?'Velg KS/HMS til rapport':'Velg prosjektkontroller til rapport'}</h2><button type="button" className="secondary" aria-label="Lukk rapportvalg" onClick={chooser.cancel}>×</button></header>
     <div className="ks-report-dialog-body">
+    <WorkspacePopupHelp label="Kontroller til prosjektrapport" />
     <p>Bare avkryssede dokumenter fra dette prosjektet tas med. Prosjektkontroller må være fullført og følger lagret versjon. {kshmsEnabled?'SJA-utkast er ikke signert. Åpne RUH-er merkes med status og gjenstående oppfølging.':''}</p>
     {busy && <p role="status">Henter prosjektets dokumenter …</p>}
     {error && <p role="alert">{error}</p>}

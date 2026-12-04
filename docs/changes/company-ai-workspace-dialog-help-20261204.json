@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Spør AI i arbeidspopupene",
+  "change": "Legger Hjelp og Spør AI i felles arbeidspaneler og egne vinduer for bolig, tilbud, avvik, fremdrift, bestillingsgrunnlag og organisasjonskart. Samtalen holdes i den åpne arbeidsflaten og kan lukkes med Escape før selve vinduet lukkes. Miljømål BEGGE. Endringen gjelder frontend.",
+  "verification": "Nettleserkontrollen workspace-popup-ai-browser-check.mjs prøver prosjekt- og boligpanel med simulert AI på PC og mobil, samtale, fast arbeidsfirma, bortfalt tilgang, Escape, bevart ulagret kladd og eksisterende butikkhjelp. Full publiseringskontroll og Preview-status dokumenteres i PR.",
+  "documentation": {
+    "help": { "required": true, "reason": "Vis hvordan Hjelp åpnes og lukkes fra en pågående arbeidsoppgave." },
+    "architecture": { "required": true, "reason": "Dokumenter innlogget arbeidsområde, innebygget samtale og at innholdet i arbeidskladden ikke inngår i forespørselen." },
+    "setup": { "required": false, "reason": "Bruker eksisterende firmaoppsett og tilgang." },
+    "module": { "required": false, "reason": "Arbeidspopupene beholder de ordinære feltene og handlingene." }
+  }
+}

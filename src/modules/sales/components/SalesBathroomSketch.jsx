@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../../help/WorkspacePopupHelp.jsx";
 // Expo ProffDok – FASE 42E
 // Badskisse Light: mobil fullskjerm, direkte objektredigering, 90°-vegger,
 // riktige plan-symboler for dør/vindu, snubart dørslag, målsatte åpninger og snapbare baderomsobjekter.
@@ -1953,6 +1954,7 @@ export default function SalesBathroomSketch({ value, onChange, disabled = false,
           </div>
           <button type="button" className="sales-primary-button" onClick={() => setIsOpen(false)}>Lukk</button>
         </div>
+        <WorkspacePopupHelp workspace="sales" label="Badskisse" />
 
         <div style={{ flex: "0 0 auto", display: "flex", gap: 7, overflowX: "auto", padding: "9px 10px 5px", WebkitOverflowScrolling: "touch" }}>
           {TOOL_BUTTONS.map(([key, label]) => (

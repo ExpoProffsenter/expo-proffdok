@@ -1,3 +1,9 @@
+# Gjeldende AI-leveranse – 4. desember 2026
+
+[PR #420](https://github.com/ExpoProffsenter/expo-proffdok/pull/420) er publisert på main `c75a0ced` med AI-forslag til arbeidsoperasjoner. Demo er synkronisert med grønn preflight. Arbeidsbranch `fase45b-ai-workspace-dialog-help-20261204` samler innganger til Spør AI i arbeidspopupene. Miljømål BEGGE. Frontend reverseres ved behov via revert. Publisering til main og synkronisering til demo følger etter godkjent Preview.
+
+---
+
 # Pågående – avvikssentral og Min side 27.11.2026
 
 `fase45b-avvikssentral` legger til registrering og oppfølging fra Min side, prosjektvisning for direkte registrerte avvik og tilsynsoversikt. Miljømål BEGGE. Den additive lesemigrasjonen `20261127114637` er installert i Sandbox. De 11 nye SQL-kontrollene der besto med tilbakerulling av syntetiske saker. Produksjon og permanent demo avventer innlogget Preview-prøve og TEST OK.

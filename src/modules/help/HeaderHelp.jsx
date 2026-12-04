@@ -30,6 +30,6 @@ export default function HeaderHelp({scopeKey,aiUserId,aiWorkspace,aiWorkspaceLab
  },[open]);
  return <>
   <button type="button" className="secondary header-help-button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setHelpVisited(true);setOpen(true);}}><CircleHelp size={19} aria-hidden="true"/>Hjelp</button>
-  {helpVisited&&<WorkspacePanel dialogRef={dialog} title="Hjelp" subtitle="VEILEDNING MENS DU ARBEIDER" className="header-help-panel" closeOnBackdrop={false} wide closeLabel="Lukk hjelp" onCancel={event=>event.stopPropagation()} onClose={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>{aiUserId&&<CompanyAiHelp key={`${scopeKey}:${aiContextKey}`} userId={aiUserId} visible={open} workspace={aiWorkspace} workspaceLabel={aiWorkspaceLabel}/>}{open&&children}</WorkspacePanel>}
+  {helpVisited&&<WorkspacePanel help={false} dialogRef={dialog} title="Hjelp" subtitle="VEILEDNING MENS DU ARBEIDER" className="header-help-panel" closeOnBackdrop={false} wide closeLabel="Lukk hjelp" onCancel={event=>event.stopPropagation()} onClose={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>{aiUserId&&<CompanyAiHelp key={`${scopeKey}:${aiContextKey}`} userId={aiUserId} visible={open} workspace={aiWorkspace} workspaceLabel={aiWorkspaceLabel}/>}{open&&children}</WorkspacePanel>}
  </>;
 }

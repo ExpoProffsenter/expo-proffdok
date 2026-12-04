@@ -2,6 +2,7 @@ import { endProjectSupportProjection } from './modules/access/supportModeProject
 import {useSupportUsers} from './modules/support/useSupportUsers.js';
 import {usePortalAccessStatus} from './modules/portal/usePortalAccessStatus.js';
 import HeaderHelp from './modules/help/HeaderHelp.jsx';
+import { WorkspaceHelpScope } from './modules/help/WorkspacePopupHelp.jsx';
 import ReportArchiveConfirmation, {useReportArchiveConfirmation} from './modules/report/ReportArchiveConfirmation.jsx';
 import ProjectReportWorkspace, {useProjectReportWorkspace} from './modules/report/ProjectReportWorkspace.jsx';
 import { continueAfterProjectSave, projectStepDataConfirmed } from './modules/project/projectStepContinue.mjs';
@@ -6235,7 +6236,7 @@ ${appLink}`;
         bathroomEquipment
       });
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { "data-expo-app-shell": "true", "data-expo-project-shell": hasActiveProjectWorkspace ? "1" : void 0, "data-project-participants-id": hasActiveProjectWorkspace ? projectId : void 0, "data-project-participants-readonly": String(isProjectSupportReadOnly || isProjectLocked || isReadOnly), "data-expo-project-global-shell": hasActiveProjectWorkspace && !isProjectSupportReadOnly ? "1" : void 0, onClick: openImageLightboxFromClick, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(WorkspaceHelpScope, { help: authUser && !isProjectSupportReadOnly ? { userId: authUser.id, key: JSON.stringify([authUser.id, tab, projectId]), workspace: tab, label: tabs.find(([id]) => id === tab)?.[1] } : null, "data-expo-app-shell": "true", "data-expo-project-shell": hasActiveProjectWorkspace ? "1" : void 0, "data-project-participants-id": hasActiveProjectWorkspace ? projectId : void 0, "data-project-participants-readonly": String(isProjectSupportReadOnly || isProjectLocked || isReadOnly), "data-expo-project-global-shell": hasActiveProjectWorkspace && !isProjectSupportReadOnly ? "1" : void 0, onClick: openImageLightboxFromClick, children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MobileScrollShortcuts, {}),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { children: APP_RUNTIME_STYLES }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppNewsNotice, { supabaseClient: supabase, authUser }),

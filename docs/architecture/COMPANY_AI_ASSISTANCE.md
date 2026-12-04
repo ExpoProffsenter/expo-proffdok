@@ -10,6 +10,8 @@
 
 AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befaring, tilbud og kontrakt, Boligprosjekter, prosjektplan og fremdrift, KS/HMS, sjekklister, HR, Min side og timeføring, varer og bestillinger, FDV, prosjektfiler, overtagelse, garanti, rapporter og firmaoppsett. Brukeren kan følge stegene mens arbeidsflaten er åpen. Veiledningen bygger på produktbeskrivelsen og skjermområdet. I ordinær tilbudsbygger kan en bruker med AI- og salgstilgang velge **Lag tilbudstekst med AI**, lese forslaget og velge **Legg til i tilbudskladden**. Teksten legges til i innledningen og følger vanlig kladdlagring. Brukeren kontrollerer tilbudet og håndterer eventuell utsending.
 
+I et arbeidspanel, for eksempel **Prosjektmeny**, **Sjekklister**, **Rapport og PDF** eller et redigeringsvindu i Boligprosjekter, åpner du **Hjelp → Spør AI** inne i vinduet. Trykk **Hjelp** igjen eller bruk Escape mens markøren er i hjelpen for å fortsette i samme skjema. Spørsmål og svar beholdes så lenge arbeidsvinduet står åpent. Avtalte forslag til utfylling har egne innganger i skjemaene og krever **OK, utfør**.
+
 ## Malutkast fra Cordel
 
 Åpne tilbudet, velg **Hjelp → Spør AI**, legg ved PDF og skriv hva du vil ha hjelp med, for eksempel «Bruk dette tilbudet som grunnlag for en gjenbrukbar varmepumpemal». ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger før du velger **Send spørsmål**. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal** i tilbudsbyggeren. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør. Assistenten kan legge forslaget inn i det samme tilbudet som var åpent da vedlegget ble valgt.
@@ -25,6 +27,8 @@ Spør AI viser tidligere spørsmål og svar i den åpne arbeidsøkten. Enter sen
 Ved vanlig spørsmål velger serveren relevante steg ut fra spørsmålet, skjermområdet og tilgangene til brukeren i aktivt firma. Den sender også en kort beskrivelse av hvilke AI-handlinger produktet faktisk støtter i denne sammenhengen. For tilbud opplyser koden om en redigerbar kladd er åpen. Fordi dette er skjermstatus, kontrollerer serveren fortsatt tilgang separat. Produktveiledningen inneholder statisk, kvalitetssikret informasjon, ikke prosjektdata eller kildekoden til appen.
 
 GitHub kjører `node scripts/company-ai-check.mjs` som del av de faste kontrollene. Testen sjekker blant annet vanlige spørsmål fra andre moduler, samsvar med Hjelp, faktiske knappnavn og hvilke opplysninger som holdes innenfor aktivt firma.
+
+De felles arbeidspanelene og de egne arbeidsdialogene gjenbruker samme Spør AI. Appen gir dem aktivt arbeidsområde og innlogget bruker. Vinduets tittel, prosjektdata, bilder og feltverdier hentes ikke inn i forespørselen. Svar og historikk fra popupen holdes i popupen. Statisk veiledning følger aktiv modul. Den vanlige vedleggsflyten for tilbud ligger under Hjelp i appens toppfelt.
 
 ## Data, tilgang og kostnad
 

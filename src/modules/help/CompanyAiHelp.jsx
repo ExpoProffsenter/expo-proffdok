@@ -22,7 +22,7 @@ function TemplateProposal({ proposal, onApply, busy }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false }) {
   const [context, setContext] = useState(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
@@ -37,7 +37,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const focusAfterReply = useRef(false);
   const lastCompany = useRef('');
   const target = useSyncExternalStore(subscribeAiWorkspaceTarget, getAiWorkspaceTarget, noTarget);
-  const activeTarget = context?.can_draft_offer && target?.workspace === workspace
+  const activeTarget = !embedded && context?.can_draft_offer && target?.workspace === workspace
     && target?.companyId === context.company_id && target.userId === userId ? target : null;
   const activeDocument = document && document.target === activeTarget ? document : null;
   const activeProposal = proposal && proposal.target === activeTarget ? proposal : null;
@@ -99,7 +99,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     if (busy || !focusAfterReply.current) return;
     focusAfterReply.current = false;
     const input = questionInput.current;
-    if (visible && open && (window.document.activeElement === window.document.body || input?.form?.contains(window.document.activeElement))) {
+    if (visible && open && (window.document.activeElement === window.document.body || input?.closest(".company-ai-help")?.contains(window.document.activeElement))) {
       input?.focus();
     }
   }, [busy, open, visible]);
@@ -184,7 +184,10 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   function onQuestionKeyDown(event) {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     event.preventDefault();
-    if (!event.repeat && !busy && !badDocument && question.trim()) event.currentTarget.form.requestSubmit();
+    if (!event.repeat && !busy && !badDocument && question.trim()) {
+      if (embedded) ask(event);
+      else event.currentTarget.form.requestSubmit();
+    }
   }
 
   function apply() {
@@ -201,8 +204,11 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     });
   }
 
-  if (!context || context.user_id !== userId) return null;
+  if (!context || context.user_id !== userId) {
+    return embedded && visible ? <p>Spør AI vises når du har AI-tilgang i firmaet du representerer.</p> : null;
+  }
   const badDocument = activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength);
+  const QuestionFields = embedded ? 'div' : 'form';
   return <section className="company-ai-help" aria-label="AI-hjelp">
     <button type="button" className="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{helpLabels.ask}</button>
     {open && <>
@@ -217,7 +223,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
             : <div className="company-ai-answer"><strong>AI</strong><p>{turn.answer}</p></div>}
         </li>)}
       </ol>}
-      <form onSubmit={ask}>
+      <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
       {workspaceLabel && <p>Du jobber i <strong>{workspaceLabel}</strong>.</p>}
       <label>{visibleTurns.length ? 'Still et oppfølgingsspørsmål' : 'Hva vil du ha hjelp med?'}
         <textarea ref={questionInput} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown}
@@ -238,11 +244,12 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       </>}
       <small>Enter sender. Shift+Enter gir linjeskift.</small>
       <small>Spørsmålet, opptil {companyAiHistoryTurns} tidligere spørsmål med svar og eventuell vedleggstekst sendes til firmaets AI-leverandør.</small>
-      <button type="submit" disabled={Boolean(busy) || !question.trim() || Boolean(badDocument)}>Send spørsmål</button>
+      <button type={embedded ? 'button' : 'submit'} onClick={embedded ? ask : undefined}
+        disabled={Boolean(busy) || !question.trim() || Boolean(badDocument)}>Send spørsmål</button>
       {busy && <p role="status">{busy}</p>}
       {error && <p role="alert">{error}</p>}
       {notice && <div className="company-ai-answer" role="status">{notice}</div>}
-      </form>
+      </QuestionFields>
     </>}
   </section>;
 }

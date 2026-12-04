@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../../help/WorkspacePopupHelp.jsx";
 // Expo ProffDok – FASE 41B.5
 // Read-only bestillingsgrunnlag fra den låste aksepterte Butikktilbud-versjonen.
 // Ingen databasekall, ingen mutasjon av Sales-data og ingen priser/nettopriser.
@@ -348,6 +349,7 @@ export default function StoreOfferOrderBasis({ request }) {
               </button>
             </header>
 
+            <WorkspacePopupHelp workspace="sales" label="Bestillingsgrunnlag" />
             <div className="storeOrderMeta">
               <div><span>Tilbudsversjon</span><strong>{basis.version ? `v${basis.version}` : "–"}</strong></div>
               <div><span>Akseptert</span><strong>{formatDateTime(request?.acceptedAt) || "–"}</strong></div>

@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import { useContext, useEffect, useId, useRef } from 'react';
 import {DialogPortalTarget} from '../ui/DialogPortalTarget.js';
 import { createPortal } from 'react-dom';
@@ -65,7 +66,7 @@ export default function DeviationDialog({ title, context, children, onClose, bus
       <header className="deviation-dialog-header"><div><h2 id={titleId}>{title}</h2>{context && <p>{context}</p>}</div>
         <button type="button" className="secondary deviation-dialog-close" aria-label={closeLabel} disabled={busy} onClick={onClose}>×</button>
       </header>
-      <div className="deviation-dialog-body">{children}</div>
+      <div className="deviation-dialog-body"><WorkspacePopupHelp label="Avvik og RUH" />{children}</div>
     </section>
   </div>, portalTarget || document.body);
 }

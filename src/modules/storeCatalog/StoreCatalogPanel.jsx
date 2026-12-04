@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 // Expo ProffDok – FASE 42C / FASE 39B.2
 // Intern katalogvelger og lagringseffektiv ERP-prisoppdatering for Ringside/Bademiljø Expo.
 // Cordel-varer merket «Utgått» og gamle ÅVP-leverandørfiler filtreres i parseren og vises som egne importtellere.
@@ -455,6 +456,7 @@ export default function StoreCatalogPanel({ onSelectItem }) {
               <div><h3>Velg leverandør</h3><p>{alternativeSource.description} · GTIN {alternativeSource.gtin}</p></div>
               <button type="button" className="catalog-alt-close" onClick={() => setAlternativeSource(null)} aria-label="Lukk"><X size={19} /></button>
             </div>
+            <WorkspacePopupHelp label="Velg leverandør" />
             {alternativeBusy ? <p>Henter leverandører …</p> : null}
             {!alternativeBusy && alternatives.length ? (
               <div className="catalog-results">

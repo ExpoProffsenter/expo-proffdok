@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import {validCrew} from './kshmsProgressStaffing.mjs';
 import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
 import { appendAiProgressOperations } from './kshmsProgressAi.mjs';
@@ -27,7 +28,7 @@ function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,ret
  },[]);
  // The main workspace closes only via Tilbake; OS capture cancel must not dismiss it.
  return <dialog ref={ref} className={'ks-plan-dialog'+(side?' ks-plan-drawer':'')+(expanded?' ks-plan-expanded':'')} aria-labelledby={id} onCancel={e=>{e.preventDefault();e.stopPropagation();if(!expanded)onClose();}} onClick={e=>{if(!expanded&&e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
-  <div className="ks-plan-dialog-head"><h3 id={id}>{title}</h3><button type="button" className="secondary" aria-label={expanded?'Lukk planbygger':'Lukk planvindu'} onClick={onClose}>{expanded?'Tilbake':'Lukk'}</button></div>{side?<div className="ks-plan-drawer-body">{children}</div>:children}
+  <div className="ks-plan-dialog-head"><h3 id={id}>{title}</h3><button type="button" className="secondary" aria-label={expanded?'Lukk planbygger':'Lukk planvindu'} onClick={onClose}>{expanded?'Tilbake':'Lukk'}</button></div><WorkspacePopupHelp label="Fremdriftsplan" />{side?<div className="ks-plan-drawer-body">{children}</div>:children}
  </dialog>;
 }
 
