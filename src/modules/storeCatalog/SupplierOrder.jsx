@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
 import WorkspacePanel from '../ui/WorkspacePanel.jsx';
+import { useWorkspaceHelpScope } from '../help/WorkspacePopupHelp.jsx';
 import { supplierOrderContext, deleteSupplierOrderContact, prepareSupplierOrder, sendSupplierOrder } from './supplierOrderClient.js';
 import './supplierOrder.css';
 
@@ -25,6 +26,10 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
  const attempt=useRef(null),busyRef=useRef(false),panel=useRef(null),referenceTouched=useRef(false);
  const allowed=!disabled&&Boolean(companyId);
  const selected=items.filter(i=>!excluded.includes(i.id)).map(i=>i.id);
+ const aiScope=useWorkspaceHelpScope();
+ const DraftAssistant=aiScope?.DraftAssistant;
+ const aiDraft=useMemo(()=>({message,name,email,reference,address,items,excluded,remember}),
+  [message,name,email,reference,address,items,excluded,remember]);
  useEffect(()=>{
   if(!open||context)return;
   let live=true;
@@ -91,6 +96,9 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
    </>:!context?<div>{loadError?<><p role="alert">{loadError}</p><button type="button" className="secondary" onClick={()=>{setLoadError('');setOpen(false);}}>Lukk og prøv igjen</button></>:<p role="status">Henter leverandører og avsender …</p>}</div>:<form id={formId} onSubmit={review}>
     <p>Velg varene som skal sendes til denne leverandøren. Varenummer og netto-pris eks. mva. følger bestillingen. Ved utkjøring tilkommer leveringsomkostninger.</p>
     <fieldset disabled={busy||!allowed}>
+     {DraftAssistant&&<DraftAssistant key={JSON.stringify([companyId,aiScope.userId])} companyId={companyId}
+      userId={aiScope.userId} workflow="supplier_order_note" draft={aiDraft} disabled={busy||!allowed}
+      onApply={({message:nextMessage})=>setMessage(nextMessage)}/>}
      <div className="supplierOrderFields">
       <label>Lagret leverandør<select aria-label="Lagret leverandør" value={contact} onChange={e=>chooseContact(e.target.value)}><option value="">Skriv inn leverandør selv</option>{context.contacts.map(c=><option key={c.id} value={c.id}>{c.name} – {c.email}</option>)}</select></label>
       {contact?<button type="button" className="secondary" onClick={()=>void removeContact()}>Slett lagret leverandør</button>:null}

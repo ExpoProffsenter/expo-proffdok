@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "AI-kladd for timer, utlegg og leverandørmelding",
+  "change": "Samler utfylling av antall timer og merknad, beløp og utleggsmerknad, og melding i leverandørbestilling. OK, utfør legger kun godkjente felt i ordinær kladd. Miljømål BEGGE. Ny company-ai-versjon, ingen migrasjon.",
+  "verification": "Lokalt full build, AI-kontrakt med begge simulerte leverandører, timer/utlegg og leverandørsending med simulert transport. Testen avviser ulovlige verdier, låst uke, annen ansatt, inaktiv kategori, endret revisjon og manglende bestillingsrett. Publiseringsstatus og Preview dokumenteres i PR.",
+  "documentation": {
+    "help": { "required": true, "reason": "Viser hvilke felt forslag kan fylle i registrering og bestilling." },
+    "architecture": { "required": true, "reason": "Dokumenterer tilgang og hvilke data som inngår i forespørselen." },
+    "setup": { "required": false, "reason": "Gjenbruker firmaets AI-tilgang." },
+    "module": { "required": false, "reason": "Bruker eksisterende skjemaer, lagring og bestillingsflyt." }
+  }
+}

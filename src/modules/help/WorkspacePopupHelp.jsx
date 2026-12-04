@@ -2,12 +2,16 @@ import React, { createContext, useContext, useState } from 'react';
 
 const HelpContext = createContext(null);
 
+export function useWorkspaceHelpScope() {
+  return useContext(HelpContext);
+}
+
 export function WorkspaceHelpScope({ help, ...props }) {
   return <HelpContext.Provider value={help}><div {...props} /></HelpContext.Provider>;
 }
 
 export default function WorkspacePopupHelp({ workspace, label }) {
-  const scope = useContext(HelpContext);
+  const scope = useWorkspaceHelpScope();
   if (!scope?.userId || !scope.Assistant) return null;
   return <PopupHelp key={scope.key} Assistant={scope.Assistant} userId={scope.userId}
     workspace={workspace ?? scope.workspace} label={label ?? scope.label} />;
