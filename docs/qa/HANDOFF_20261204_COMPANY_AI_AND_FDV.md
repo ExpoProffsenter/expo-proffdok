@@ -4,9 +4,10 @@ Repo [ExpoProffsenter/expo-proffdok](https://github.com/ExpoProffsenter/expo-pro
 
 ## Firmaets AI · leveranse og kontroll
 
-- [PR #411](https://github.com/ExpoProffsenter/expo-proffdok/pull/411) la til firmaets egen OpenAI- eller Claude-tilkobling. Firmaadmin kobler én nøkkel og tildeler tilgang individuelt. Brukeren jobber med eget innlogget firma og egne rettigheter. ProffDok belaster firmaets leverandørkonto.
+- [PR #411](https://github.com/ExpoProffsenter/expo-proffdok/pull/411) la til firmaets egen OpenAI- eller Claude-tilkobling. Firmaadmin kobler én nøkkel og tildeler tilgang individuelt. Brukeren jobber med eget innlogget firma og egne rettigheter. Leverandøren fakturerer firmaet for API-bruken.
 - [PR #412](https://github.com/ExpoProffsenter/expo-proffdok/pull/412) fikk TEST OK 4. desember på Preview-commit `f0affed5711d8277034c66a4c6fe27b90e646a8b`. Oppsettet viser nøkkelsider, skiller nøkkelbytte fra brukertilgang, lar administrator søke og lagre flere valg i én operasjon og gir kvittering. Hjelp beholder spørsmål og feilmeldinger ved fokusskifte. Bytte av bruker eller firma lukker Hjelp.
-- Produksjonssetting av PR #412 pågår. Preview er verifisert. [GitHub CI](https://github.com/ExpoProffsenter/expo-proffdok/actions/runs/47372993189) og PR-beskrivelsen viser status. Produksjon kjører fortsatt #411 ved denne avstemmingen.
+- **Produksjon.** PR #412 er merget og publisert på `b66eabbb2b20d9e134fb91b1bd1eba749fc89af1`, Vercel `dpl_3R6GJ8NtPH3ip3UuEoSfJQUo8jMg`. [GitHub CI](https://github.com/ExpoProffsenter/expo-proffdok/actions/runs/47372993189) bestod på godkjent Preview-hode. Produksjonsfrontenden ga HTTP 200, riktig databasebinding og innloggingsside. Edge Function `company-ai` v2 er aktiv, avviser uinnlogget kall med HTTP 401 og den interne RPC-en kan ikke kjøres av ordinære brukere. Alle tre tidligere migrasjoner er verifisert installert. Ingen ny migrering.
+- **Demo.** `5a62828cedbd472f03565c5a18a1829c09ee697c`, Vercel `dpl_5gCo8N5Z1eYwjEXKZeQqJJMWmLzK`, er publisert og kjører mot Sandbox. Kontrollsiden er bekreftet på riktig produksjonsbaseline. Backend-preflight 19/19 og kurskontroll 5/5 bestod med demokontekst. Sandbox bruker `company-ai` v8. Demo-overlay og data ble bevart. Ingen reset, seed eller utsending.
 - Kjente testgrenser. Chromium dekket 263 kontroller for firmaadministrasjon, 95 for prosjektheaderen, inkludert AI-feil og fokusskifte, samt syntetiske leverandør- og tilgangssvar. Selve Windows Utklippsverktøy og en vellykket, fakturert leverandørtest ble ikke kjørt av agenten.
 
 ## Start her i neste økt
