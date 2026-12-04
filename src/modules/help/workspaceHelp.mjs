@@ -6,6 +6,15 @@ export const HELP_UPDATED_LABEL='Sist oppdatert: '+HELP_UPDATED_ON.split('-').re
 // Search can never introduce a topic that the current role cannot already see.
 const workflow={
 
+ firma:[
+  'AI-integrasjon: Firmaadmin velger OpenAI eller Anthropic (Claude) og åpner lenken til leverandørens API-nøkler. Bruk firmaets konto og sjekk API-faktureringen. ChatGPT- eller Claude-abonnementet og API-forbruket håndteres separat.',
+  'Velg Create new secret key hos OpenAI eller Create key hos Claude. Kopier hele den hemmelige nøkkelen når den vises, lim den inn i ProffDok og trykk Koble til AI. OpenAI viser også en Tracking ID i listen. Den hemmelige nøkkelen fra opprettelsen starter med sk-. Velg Bytt API-nøkkel → Oppdater tilkobling for å erstatte en nøkkel.',
+  'Kryss av de ansatte under Hvem kan bruke AI?, inkludert deg selv hvis du skal bruke AI. Velg Lagre brukertilgang og prøv et kort spørsmål under Hjelp → Spør AI.'
+ ],
+ hjelp:[
+  'For å bruke Spør AI, velg firmaet du jobber i og åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.'
+ ],
+
  sjekklister:[
   'I prosjektets Sjekklister viser Arbeid gjenstår, Til sluttkontroll og Fullført hvor langt kontrollene har kommet. Trykk på en boks for å filtrere. Velg Alle under Vis sjekklister for å vise hele oversikten igjen.',
   'Fortsett der du slapp viser påbegynte kontroller som mangler svar eller påkrevd dokumentasjon. Manglende bilde, kommentar eller underfelt vises på kortet. Filteret Mangler påkrevd bilde eller dokumentasjon finner også kontroller som bare mangler kommentar eller underfelt.',

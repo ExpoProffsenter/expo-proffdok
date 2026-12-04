@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Veiledning for firmaets AI-tilkobling",
+  "change": "AI-integrasjon viser steg for fakturering, opprettelse av hemmelig API-nøkkel og tildeling av brukertilgang. Søkbar Hjelp beskriver oppsett for firmaadmin og bruk for ansatte. Miljømål BEGGE.",
+  "verification": "Spør AI svarte med Ringsides nye nøkkel i publisert produksjon før frontendendringen. Lokal build, AI- og supportkontroll bestod. Chromium på mobilbredde bekreftet lenker og knapper for begge leverandører, og at Hjelp-søket finner stegene. En syntetisk PDF ble lest lokalt og ga et testforslag som kunne legges inn i kladden med simulert AI-svar.",
+  "documentation": {
+    "help": { "required": true, "reason": "Brukere og firmaadmin finner stegene i eksisterende apphjelp." },
+    "architecture": { "required": true, "reason": "Den eksisterende AI-beskrivelsen inneholder også oppsettsveiledningen." },
+    "setup": { "required": false, "reason": "Ingen endring i installasjon eller konfigurasjon." },
+    "module": { "required": false, "reason": "Arbeidsflyten i tilbud og andre moduler er den samme." }
+  }
+}
