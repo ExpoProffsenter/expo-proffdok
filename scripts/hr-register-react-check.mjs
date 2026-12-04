@@ -18,7 +18,11 @@ try{
   const members=['admin','self','old','new','reader'].map(id=>({id,email:id+'@example.invalid'}));
   let settings=null,employees=[],revoked=false,lateGet=null,failAfterWrite=false,pendingClosure=false,purges=[];
   const commands=[],calls=[];
-  window.__client={rpc:async(name,args)=>{
+  window.__client={rpc(name,args){
+   if(name==='company_ai_context')return {abortSignal:async()=>({data:null})};
+   return handleHrRpc(name,args);
+  }};
+  async function handleHrRpc(name,args){
    calls.push({name,args:structuredClone(args)});assert.equal(args.p_company_id,'firm');
    if(revoked)return {data:null,error:{code:'42501',message:'HR-tilgang avslått'}};
    const result=()=>({context,content_enabled:false});
@@ -40,7 +44,7 @@ try{
    if(args.p_action==='revoke_reader')employee.readers=employee.readers.filter(g=>g.user_id!==p.reader_id);
    if(args.p_action==='end'){employees=[];if(pendingClosure)purges=[{id:p.id,kind:'employment',state:'pending',requested_at:'2026-10-09T19:00:00Z',completed_at:null}];return {data:{...result(),deleted:!pendingClosure,purge_state:pendingClosure?'pending':'complete',receipt_id:p.id}};}
    employee.revision++;return {data:{...result(),employee:structuredClone(employee)}};
-  }};
+  }
   window.eval((Array.isArray(bundled)?bundled[0]:bundled).output.find(item=>item.type==='chunk').code);
   const act=window.__act,buttons=()=>[...window.document.querySelectorAll('button')];
   const button=text=>{const found=buttons().find(b=>b.textContent.trim()===text);assert(found,'Missing '+text);return found;};

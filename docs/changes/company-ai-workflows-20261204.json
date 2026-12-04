@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "title": "AI-utfylling i KS/HMS og HR og hjelp i butikk",
-  "change": "Firmaets AI kan foreslå innhold i kladder for HMS-rutiner, KS-sjekklistemaler og generelle HR-samtalemaler. Brukeren ser forslaget og velger OK, utfør. Vanlig kladdlagring, modulrettigheter og godkjenningsflyt brukes. Bestillingshjelpen for beboere har et eget Hjelp-panel med Spør AI for ansatte med AI-tilgang i aktivt firma. Miljømål BEGGE.",
-  "verification": "Lokal build og AI-kontroll bestod. AI-kontrollen dekker OpenAI, Claude, tre tillatte arbeidsflyter, avvist modulrolle, avvist firmabytte, avvist HR-personarbeidsflyt og tilgangssjekk uten forbruk. Chromium-prøven bekreftet at OK, utfør fyller ut tre syntetiske kladder, stopper ved endret kladd eller tilgang og ikke lagrer automatisk. AI-kontrollen dekker veiledning og firmaskille for bestillingshjelpen med begge leverandørene. Boligsamarbeid og kombinasjon av tilvalg er kontrollert.",
+  "title": "AI-utfylling i tre arbeidsflyter i KS/HMS og HR",
+  "change": "Firmaets AI kan foreslå innhold i kladder for HMS-rutiner, KS-sjekklistemaler og generelle HR-samtalemaler. Brukeren ser forslaget og velger OK, utfør. Vanlig kladdlagring, modulrettigheter og godkjenningsflyt brukes. Miljømål BEGGE.",
+  "verification": "Lokal build og AI-kontroll bestod. AI-kontrollen dekker OpenAI, Claude, tre tillatte arbeidsflyter, avvist modulrolle, avvist firmabytte, avvist HR-personarbeidsflyt og tilgangssjekk uten forbruk. Chromium-prøven bekreftet at OK, utfør fyller ut tre syntetiske kladder, stopper ved endret kladd eller tilgang og ikke lagrer automatisk. AI-kontrollen dekker veiledning og firmaskille for bestillingshjelpen med begge leverandørene. HR- og KS/HMS-regresjonene ble kjørt lokalt.",
   "documentation": {
     "help": { "required": true, "reason": "Brukerne får en ny måte å fylle ut de ordinære kladdene på." },
     "architecture": { "required": true, "reason": "Felles handlingsmodell og avgrenset dataflyt er dokumentert." },
