@@ -27,10 +27,10 @@ Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitte
 | Oppsett → Bygg og boliger | Finner Legg til bygg, Legg til oppgang og lagreknappene | Skjemaet viser prosjektets bygg. Lagreknappene krever ordinær redigeringstilgang. |
 | Importer beboere fra Excel | Forklarer kolonner, boligkoblinger og hovedkontakt | Fil, kontaktopplysninger og boligvalg behandles i importdialogen med ordinær importtilgang. |
 | Grunnpakker og tilvalgspakker | Forklarer forskjellen på Ny grunnpakke, Nytt tilvalg og Ny tilvalgspakke | Redigeringsskjemaene bruker prosjektets katalog og eksisterende pakketilgang. |
-| Pakkevalg for bolig eller rom | Finner Grunnpakke, Forhåndsvis pakkevalg og Lagre pakkevalg | Skjemaet viser aktive grunnpakker og kompatible tilvalg, med ordinær redigeringstilgang. |
+| Pakkevalg for bolig eller rom | Finner Grunnpakke, Forhåndsvis pakkevalg og Lagre pakkevalg | Spør AI kan vise aktive grunnpakker og kompatible tilvalg i samtalen. OK, utfør fyller kladden med ordinær redigeringstilgang. |
 | Bestillingshjelp for beboere | Finner katalogtreff og eksisterende eller nytt underavsnitt | Brukeren velger varen og kontrollerer pris og antall. OK, utfør publiserer via eksisterende butikktilgang for valgt bolig. |
 
-De fire første radene leverer skjermspesifikk KI-veiledning. Kladdutfylling fra samtalen i disse skjemaene gjenstår. Veiledningen og ordinær Hjelp bruker de samme produktstegene.
+Veiledningen og ordinær Hjelp bruker de samme produktstegene. I åpent pakkevalg kan du skrive «Vis pakkevalg», velge grunnpakke og tilvalg og trykke OK, utfør. ProffDok bruker den åpne boligen eller rommet og viser beløp fra katalogen. Varelisten, boligen og forslaget behandles lokalt i appen. Ved bekreftelse sjekker ProffDok KI-tilgangen og lar serveren validere bolig, rom, tilgang og pakkegrunnlag. Forhåndsvis pakkevalg og Lagre pakkevalg brukes videre i skjemaet. Kladdutfylling for bygg, beboerimport og pakkekatalog gjenstår.
 
 ## Arbeidsflyter for samlede leveranser
 

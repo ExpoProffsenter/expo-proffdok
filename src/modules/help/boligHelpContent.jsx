@@ -17,7 +17,9 @@ export const BOLIG_HELP_TOPICS = [
     id: key,
     group: ['bolig-catalog', 'bolig-package-choice'].includes(key) ? 'packages' : 'structure',
     title: workflowHelpTitles[key],
-    body: <>{steps.map(step => <p key={step}>{step}</p>)}</>,
+    body: <>{steps.map(step => <p key={step}>{step}</p>)}
+      {key === "bolig-package-choice" && <p>Åpne Hjelp → Spør AI og skriv «Vis pakkevalg». Velg grunnpakke og tilvalg, og trykk «OK, utfør». Gå tilbake til skjemaet for å forhåndsvise og lagre kladden.</p>}
+    </>,
   })),
   {id:"structure-release-toolbar",group:"structure",title:"Byggvalg og verktøylinje",body:(
     <p>Velg et bygg for å sette byggnavn og adresser i fokus over fasaden. Boligknappene beholder lesbar størrelse. Byggvalg, søk, boligfilter og Fasade/Boligliste er samlet i verktøylinjen. På bred skjerm bruker verktøyene midten og boligstatistikken høyre side. På smal skjerm deles de i lesbare grupper. Før du velger en bolig, bruker fasaden hele bredden. De tre stegene i boligleveransen kan åpnes under oversikten. Små prosjekter har også direkte byggknapper.</p>

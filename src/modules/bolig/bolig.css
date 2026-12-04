@@ -4994,3 +4994,18 @@
 }
 .bolig-shared-choice-section > .bolig-section-drag-handle:active { cursor: grabbing; }
 .bolig-section-drop-target { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.bolig-ai-package-suggestion,
+.bolig-ai-package-suggestion > label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bolig-ai-package-suggestion > label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: baseline;
+}
+
+.bolig-ai-package-suggestion select {
+  max-width: 100%;
+}
