@@ -21,7 +21,7 @@ try {
     export async function companyAiAction(body) {
       window.calls.push(body);
       if (body.action === 'draft_offer_conversation') return body.history?.length
-        ? {template:{title:'Pumpebytte',intro:'',included:'',excluded:'Elektrikerarbeid',reservations:'',lines:['Levere sirkulasjonspumpe','Skifte sirkulasjonspumpe'],options:[]}}
+        ? {template:{title:'Pumpebytte',intro:'',included:'',excluded:'Elektrikerarbeid',reservations:'',lines:['Levere sirkulasjonspumpe','Skifte sirkulasjonspumpe'],lineDetails:[{sku:'QA120',price:{amount:1500,includesVat:true}},{sku:'',price:null}],options:[]}}
         : {questions:['Skal leveransen omfatte elektriker?']};
       if (body.action === 'draft_workflow') return { draft: { title: 'Ny overskrift' } };
       if (body.action === 'check_workflow') return { allowed: true };
@@ -219,7 +219,9 @@ try {
   assert.equal(await offerPanel.getByRole('button', { name: /OK, utfør/ }).count(), 0);
   await offerPanel.getByRole('textbox', { name: 'Still et oppfølgingsspørsmål' }).fill('Elektriker inngår ikke.');
   await offerPanel.getByRole('button', { name: 'Send spørsmål' }).click();
-  await offerPanel.getByText('Levere sirkulasjonspumpe', { exact: true }).waitFor();
+  await offerPanel.getByRole('listitem').filter({ hasText: /Levere sirkulasjonspumpe/ }).last().waitFor();
+  await offerPanel.getByText(/Varenr\. QA120/).waitFor();
+  await offerPanel.getByText(/kr inkl\. mva\./).waitFor();
   assert.equal(await offerLines.getByRole('listitem').count(), 0);
   assert.equal(await page.evaluate(() => window.calls.at(-1).history[0].answer), 'Skal leveransen omfatte elektriker?');
   await offerPanel.getByRole('button', { name: 'OK, utfør – legg i tilbudskladden' }).click();

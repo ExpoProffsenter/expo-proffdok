@@ -162,6 +162,7 @@ import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
 import OfferAiDraft from "../ai/OfferAiDraft.jsx";
 import { offerHelpStates } from "../../../supabase/functions/_shared/product-help.mjs";
 import OfferAiTarget from "../ai/OfferAiTarget.jsx";
+import { offerAiLineFields } from "./utils/offerAiLineFields.mjs";
 import {
   buildCustomerOfferLink,
   publishSalesOfferAndBuildLink,
@@ -1833,7 +1834,12 @@ export default function SalesModule({
       ? { id: "butikk-varer", title: "Varer" }
       : { id: `ai-import-${crypto.randomUUID()}`, title: proposal.title };
     const lineDefaults = general ? { quantity: "1", unit: "stk", storeUnitPriceInclVat: "" } : {};
-    const lines = proposal.lines.map(description => ({ ...createEmptyOfferLine(heading), ...lineDefaults, description }));
+    const lines = proposal.lines.map((description, index) => ({
+      ...createEmptyOfferLine(heading),
+      ...lineDefaults,
+      ...offerAiLineFields(proposal.lineDetails?.[index], general),
+      description,
+    }));
     const options = proposal.options.map(option => ({
       ...createEmptyOfferOption(heading), ...lineDefaults, title: option.title, description: option.description,
     }));

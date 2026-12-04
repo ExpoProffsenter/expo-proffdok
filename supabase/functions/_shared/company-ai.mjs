@@ -182,7 +182,7 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
       }
       if (output.rejectedStatus) throw Error('Provider rejected request');
       answer = output.answer;
-      if (offerConversation) answer = parseOfferConversation(answer);
+      if (offerConversation) answer = parseOfferConversation(answer, [...history.map(turn => turn.question), question]);
       if (templating) answer = parseOfferTemplate(answer);
       if (workflow) answer = parseWorkflowDraft(answer, workflow);
     } catch {
