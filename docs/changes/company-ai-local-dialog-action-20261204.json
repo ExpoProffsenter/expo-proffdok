@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Arbeidsflyter direkte fra Spør AI",
+  "change": "En arbeidsflate kan svare på et spørsmål med en eksisterende ProffDok-handling. Slike spørsmål og svar blir igjen i vinduet og inngår ikke i modellens samtalehistorikk. Miljømål BEGGE.",
+  "verification": "Felles Spør AI testes i eksisterende nettleserkontroll. Oppfølging for Boligprosjekter verifiserer at en katalogforespørsel åpner bolig- og varevalg og at lokal kontekst ikke sendes til AI-leverandøren.",
+  "documentation": {
+    "help": { "required": false, "reason": "Den synlige arbeidsflyten dokumenteres sammen med boligfunksjonen." },
+    "architecture": { "required": false, "reason": "Ingen endring i API eller dataflyt til leverandøren." },
+    "setup": { "required": false, "reason": "Eksisterende AI-tilgang." },
+    "module": { "required": false, "reason": "Felles UI for samtalen." }
+  }
+}

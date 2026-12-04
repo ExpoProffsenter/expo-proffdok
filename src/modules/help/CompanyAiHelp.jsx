@@ -23,7 +23,7 @@ function TemplateProposal({ proposal, onApply, busy }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion }) {
   const [context, setContext] = useState(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
@@ -157,8 +157,16 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     event.preventDefault();
     const prompt = question.trim();
     if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
+    const workspaceAnswer = !activeDocument && onWorkspaceQuestion?.(prompt);
+    if (workspaceAnswer) {
+      setTurns(current => [...current, { question: prompt, answer: workspaceAnswer, local: true }]);
+      setQuestion('');
+      setError('');
+      setNotice('');
+      return;
+    }
     const history = recentCompanyAiHistory(visibleTurns
-      .filter(turn => !turn.target || turn.documentId === activeDocument?.id)
+      .filter(turn => !turn.local && (!turn.target || turn.documentId === activeDocument?.id))
       .map(turn => ({ question: turn.question, answer: turn.template ? JSON.stringify(turn.template) : turn.answer })));
     focusAfterReply.current = true;
     run('Henter svar …', activeDocument?.target, async signal => {
@@ -221,7 +229,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
           <div className="company-ai-answer"><strong>Du</strong><p>{turn.question}</p></div>
           {turn.template
             ? <TemplateProposal proposal={turn.template} onApply={turn === activeProposal ? apply : undefined} busy={Boolean(busy)} />
-            : <div className="company-ai-answer"><strong>AI</strong><p>{turn.answer}</p></div>}
+            : <div className="company-ai-answer"><strong>{turn.local ? 'ProffDok' : 'AI'}</strong><p>{turn.answer}</p></div>}
         </li>)}
       </ol>}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
