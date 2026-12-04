@@ -18,6 +18,7 @@ export const BOLIG_HELP_TOPICS = [
     group: ['bolig-catalog', 'bolig-package-choice'].includes(key) ? 'packages' : 'structure',
     title: workflowHelpTitles[key],
     body: <>{steps.map(step => <p key={step}>{step}</p>)}
+      {key === "bolig-catalog" && <p>I grunnpakke eller tilvalgspakke åpner du Hjelp → Spør AI og skriver for eksempel «Finn Oras servantbatteri». Gå tilbake til skjemaet, velg katalogtreff, kontroller antall og avsnitt og trykk «OK, utfør».</p>}
       {key === "bolig-package-choice" && <p>Åpne Hjelp → Spør AI og skriv «Vis pakkevalg». Velg grunnpakke og tilvalg, og trykk «OK, utfør». Gå tilbake til skjemaet for å forhåndsvise og lagre kladden.</p>}
     </>,
   })),

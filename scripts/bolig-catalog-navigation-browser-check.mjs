@@ -14,12 +14,19 @@ fs.writeFileSync(
   path.join(temp, "entry.jsx"),
   `
 import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';import Entry from '${cwd}/src/modules/bolig/BoligEntry.jsx';
+import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
+import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
 const ctx={user_id:'qa',company_id:'firm',role:'manager',enabled:true,licensed:true};const root={id:'root',company_id:'firm',title:'Eksempelprosjekt',reference:'QA',revision:1,archived:false};
 const line={key:'sink',name:'Servant',sku:'S1',quantity:1,unit:'stk',credit_cents:null};
 const sectionNames=['Expo','Bunnventil','Servant og innredning','Elektro'];
 const sharedOptions=sectionNames.map((name,index)=>({id:'section-'+index,name,quantity:1,unit:'stk',price_cents:10000,revision:1,sections:[{id:'s',name}],lines:[{key:'line-'+index,name,section_id:'s',section_name:name,quantity:1,unit:'stk'}]}));
 let orderRevision=0, order=[];
-window.__calls=[];window.__client={rpc:async(name,args)=>{window.__calls.push({name,args});if(name==='bolig_workspace'){if(args.p_action==='context')return {data:ctx};if(args.p_action==='list')return {data:{context:ctx,roots:[root]}};if(args.p_action==='get')return {data:{context:ctx,root,blocks:[],entrances:[],units:[]}};}
+window.__calls=[];window.__aiAllowed=true;window.__productAllowed=true;
+window.__client={rpc(name,args){if(name==='company_ai_context')return {abortSignal:async()=>({data:{...ctx,can_use:window.__aiAllowed}})};return rpc(name,args);}};
+const rpc=async(name,args)=>{
+if(name==='current_user_has_pro_store_catalog_access')return {data:true};
+if(name==='search_pro_store_catalog_smart')return {data:window.__productAllowed?[{id:'prod-1',description:'Oras testbatteri',supplier_product_number:'QA120',supplier_name:'Syntetisk leverandør'}]:[]};
+window.__calls.push({name,args});if(name==='bolig_workspace'){if(args.p_action==='context')return {data:ctx};if(args.p_action==='list')return {data:{context:ctx,roots:[root]}};if(args.p_action==='get')return {data:{context:ctx,root,blocks:[],entrances:[],units:[]}};}
 if(name==='bolig_catalog'&&window.__shared){
  if(args.p_action==='section_order'){
   if(window.__holdOrder){window.__holdOrder=false;await new Promise(resolve=>window.__releaseOrder=resolve);}
@@ -32,9 +39,9 @@ if(name==='bolig_catalog'&&window.__shared){
 }
 if(name==='bolig_catalog')return {data:{context:ctx,root_id:'root',revision:1,packages:[{id:'p1',name:'Bad standard',lines:[line],revision:1,archived:false}],options:[{id:'o1',name:'Ekstra speil',sku:'M1',quantity:1,unit:'stk',price_cents:10000,replace_key:'',deduct_base:false,revision:1,archived:false}],selection:null,history:[]}};
 if(name==='bolig_overview')return {data:{context:ctx,root_id:'root',units:[]}};
-return {error:{code:'42501',message:'Katalogoppslag er ikke aktivert i denne isolerte prøven.'}};}};
+return {error:{code:'42501',message:'Katalogoppslag er ikke aktivert i denne isolerte prøven.'}};};
 for(const [key,value] of [['root','root'],['screen','workspace']])sessionStorage.setItem('expo-proffdok.bolig-ui.v1:qa:firm:'+key,JSON.stringify(value));
-createRoot(document.getElementById('app')).render(<Entry userId="qa" onExit={()=>{}} onOpenProject={()=>{}}/>);`,
+createRoot(document.getElementById('app')).render(<WorkspaceHelpScope help={location.search ? {Assistant:CompanyAiHelp,userId:"qa",key:"qa"} : null}><Entry userId="qa" onExit={()=>{}} onOpenProject={()=>{}}/></WorkspaceHelpScope>);`,
 );
 let server,
   browser,
@@ -285,6 +292,34 @@ try {
   eq(await page.evaluate(() => window.__calls.filter(call => call.args.p_action === "section_order").length), 5,
     "Dropping in the gap inserts before the following heading");
   eq(await page.getByRole("alert").count(), 0, "Reordering does not leave an error");
+  await page.goto("http://127.0.0.1:" + server.address().port + "/?ai=1");
+  await btn("Åpne Eksempelprosjekt").click();
+  await nav.getByRole("button", { name: "Grunnpakker og tilvalgspakker", exact: true }).click();
+  for (const [entryButton, field] of [["Ny grunnpakke", "Varebeskrivelse 1"], ["Ny tilvalgspakke", "Varebeskrivelse 1"]]) {
+    await btn(entryButton).click();
+    const editor = page.getByRole("dialog", { name: entryButton, exact: true });
+    await editor.locator(".workspace-popup-help > summary").click();
+    await editor.getByRole("button", { name: "Spør AI", exact: true }).click();
+    const assistant = editor.locator(".pd-ai-side-panel");
+    const question = assistant.getByRole("textbox", { name: "Hva vil du ha hjelp med?" });
+    await question.fill("Finn Oras servantbatteri");
+    await question.press("Enter");
+    await assistant.getByText(/Jeg har startet varesøket/).waitFor();
+    await assistant.getByRole("button", { name: "Tilbake til skjema", exact: true }).click();
+    await editor.getByRole("button", { name: /Oras testbatteri.*QA120/ }).click();
+    eq(await editor.getByLabel(field, { exact: true }).inputValue(), "", "Picking a catalogue match does not fill the draft before OK");
+    await editor.getByLabel("Antall i vareforslaget").fill("2");
+    await page.evaluate(() => { window.__productAllowed = false; });
+    await editor.getByRole("button", { name: "OK, utfør", exact: true }).click();
+    await editor.getByRole("alert").filter({ hasText: "Varen eller katalogtilgangen er endret" }).waitFor();
+    eq(await editor.getByLabel(field, { exact: true }).inputValue(), "", "A removed match cannot be inserted");
+    await page.evaluate(() => { window.__productAllowed = true; });
+    await editor.getByRole("button", { name: "OK, utfør", exact: true }).click();
+    await editor.getByText("Varen er lagt i kladden. Se over pakken før du lagrer.").waitFor();
+    eq(await editor.getByLabel(field, { exact: true }).inputValue(), "Oras testbatteri", "The selected row is in the right draft");
+    eq(await editor.getByLabel("Antall 1", { exact: true }).inputValue(), "2", "The confirmed quantity is kept");
+    await editor.getByRole("button", { name: "Lukk " + entryButton.toLowerCase(), exact: true }).click();
+  }
   eq(errors, [], "No runtime errors");
   console.log(
     "PASS actual project catalog navigation Chromium: " +

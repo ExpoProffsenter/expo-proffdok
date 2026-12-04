@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useWorkspaceHelpScope } from "../help/WorkspacePopupHelp.jsx";
+import BoligWorkspaceAiHelp from "./BoligWorkspaceAiHelp.jsx";
 import { money, optionBreakdown } from "./boligCatalogClient.js";
 
 function availableOptions(options, base) {
@@ -80,10 +80,6 @@ function PackageSuggestion({ choices, apply, unitLabel }) {
 }
 
 export default function BoligPackageAiHelp({ getChoices, apply, unitLabel }) {
-  const [open, setOpen] = useState(false);
-  const help = useWorkspaceHelpScope();
-  if (!help?.userId || !help.Assistant) return null;
-  const Assistant = help.Assistant;
   function answerPackageQuestion(question) {
     if (!/^(?:(?:kan du |hjelp meg (?:å|med å) )?(?:vis(?:e)?|velg(?:e)?|finn(?:e)?|endr(?:e)?|bytt(?:e)?|fyll(?:e)? ut)|hvilke)\b.*\b(?:grunnpakke[rn]?|pakkevalg(?:et)?|pakker?|tilvalg(?:spakker)?)\b/iu.test(question)) return null;
     const choices = getChoices();
@@ -93,18 +89,6 @@ export default function BoligPackageAiHelp({ getChoices, apply, unitLabel }) {
       : "Pakkevalget må være åpent for redigering med siste pakkegrunnlag. Kontroller skjemaet før du ber om pakkevalg igjen.";
   }
 
-  return <details className="workspace-popup-help" onToggle={event => setOpen(event.currentTarget.open)}
-    onClick={event => event.stopPropagation()} onKeyDownCapture={event => {
-      if (event.key !== "Escape" || !event.currentTarget.open) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.currentTarget.open = false;
-      event.currentTarget.querySelector("summary").focus();
-    }}>
-    <summary>Hjelp</summary>
-    <div className="workspace-popup-help-content">
-      <Assistant key={help.key} userId={help.userId} visible={open} workspace="bolig_package_choice"
-        workspaceLabel="Pakkevalg for bolig eller rom" embedded onWorkspaceQuestion={answerPackageQuestion} />
-    </div>
-  </details>;
+  return <BoligWorkspaceAiHelp workspace="bolig_package_choice" label="Pakkevalg for bolig eller rom"
+    onQuestion={answerPackageQuestion} />;
 }

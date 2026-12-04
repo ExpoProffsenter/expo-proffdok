@@ -1,7 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import BoligImageUpload from "./BoligImageUpload.jsx";
 import BoligCatalogLookup from "./BoligCatalogLookup.jsx";
+import BoligWorkspaceAiHelp from "./BoligWorkspaceAiHelp.jsx";
+import { assistedProductQuestion } from "./boligAssistedProductQuestion.mjs";
+import { boligCatalogRpc } from "./boligCatalogClient.js";
+import { canEditCollaboration } from "./boligCollaborationAccess.js";
+import { getCompanyAiContext } from "../ai/companyAiClient.js";
 import { packageGroups, newPackageLine } from "./boligPackageSections.js";
 function Fold({ title, initialOpen, children }) {
   const [open, setOpen] = useState(initialOpen);
@@ -36,8 +41,20 @@ export default function BoligPackageContentEditor({
   context,
   rootId,
   base = true,
+  revision,
+  draftRevision,
+  checking,
 }) {
   const [target, setTarget] = useState("");
+  const [search, setSearch] = useState(null);
+  const [suggestion, setSuggestion] = useState(null);
+  const [quantity, setQuantity] = useState("1");
+  const [section, setSection] = useState("");
+  const [status, setStatus] = useState("");
+  const [pending, setPending] = useState(false);
+  const request = useRef(null);
+  const live = useRef(null);
+  useEffect(() => () => request.current?.abort(), []);
   const sections = v.sections || [],
     lines = v.lines || [],
     active = sections.some((s) => s.id === target) ? target : "";
@@ -53,8 +70,72 @@ export default function BoligPackageContentEditor({
     return next;
   };
   const add = (id) => c("lines", [...lines, newPackageLine(id)]);
+  live.current = { basis: JSON.stringify(v), checking, revision, draftRevision, suggestion };
+  function addProduct(item, sectionId, amount = 1) {
+    const empty = lines.findIndex(line => !line.name && !line.sku && (line.section_id || "") === sectionId);
+    const line = {
+      ...newPackageLine(sectionId),
+      name: item.name,
+      sku: item.sku,
+      image_url: item.image_url,
+      product_url: item.product_url,
+      fdv_url: item.fdv_url || "",
+      quantity: amount,
+    };
+    c("lines", empty >= 0
+      ? lines.map((current, index) => index === empty ? { ...line, key: current.key } : current)
+      : [...lines, line]);
+  }
+  function onQuestion(question) {
+    const result = assistedProductQuestion(question);
+    if (!result || result.unit) return null;
+    if (request.current || checking || revision !== draftRevision) return "Åpne kladden med siste pakkegrunnlag før du søker etter varer.";
+    setSearch({ query: result.product, id: crypto.randomUUID() });
+    setSuggestion(null);
+    setStatus("");
+    return "Jeg har startet varesøket for denne pakken. Velg Tilbake til skjema, bruk et katalogtreff, og kontroller antall og avsnitt før OK, utfør.";
+  }
+  const validQuantity = /^\d+(?:[.,]\d{1,3})?$/.test(quantity) &&
+    Number(quantity.replace(",", ".")) > 0 && Number(quantity.replace(",", ".")) <= 10000;
+  async function confirmProduct() {
+    if (request.current || !suggestion || checking || !validQuantity) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    setStatus("");
+    const assertCurrent = () => {
+      const state = live.current;
+      if (state.suggestion !== suggestion || state.checking || state.revision !== revision || state.draftRevision !== revision || state.basis !== suggestion.basis) {
+        throw Error("Pakkegrunnlaget eller kladden er endret. Velg varen på nytt.");
+      }
+    };
+    try {
+      assertCurrent();
+      const [freshAi, freshCatalog] = await Promise.all([
+        getCompanyAiContext(controller.signal), boligCatalogRpc(context, rootId),
+      ]);
+      if (controller.signal.aborted) return;
+      if (!freshAi?.can_use || freshAi.company_id !== context.company_id || freshAi.user_id !== context.user_id ||
+          !canEditCollaboration(context, freshCatalog.context, rootId, "edit_catalog")) {
+        throw Error("Firma- eller KI-tilgangen er endret.");
+      }
+      if (freshCatalog.revision !== revision) throw Error("Pakkegrunnlaget er endret. Hent siste versjon før du legger til varen.");
+      await suggestion.verify();
+      if (controller.signal.aborted) return;
+      assertCurrent();
+      addProduct(suggestion.item, section, Number(quantity.replace(",", ".")));
+      setSuggestion(null);
+      setStatus("Varen er lagt i kladden. Se over pakken før du lagrer.");
+    } catch (err) {
+      if (!controller.signal.aborted) setStatus(err.message || "Kunne ikke kontrollere varen.");
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
   return (
     <section className="bolig-content-editor" aria-label="Varer og avsnitt">
+      <BoligWorkspaceAiHelp workspace="bolig_catalog" label={base ? "Grunnpakke" : "Tilvalgspakke"} onQuestion={onQuestion} />
       <div className="bolig-content-editor-heading">
         <div>
           <h4>Varer og avsnitt</h4>
@@ -92,27 +173,37 @@ export default function BoligPackageContentEditor({
         </select>
       </label>
       <BoligCatalogLookup
+        key={search?.id || "manual"}
         context={context}
-        onUse={(item) => {
-          const empty = lines.findIndex(
-            (l) => !l.name && !l.sku && (l.section_id || "") === active,
-          );
-          const line = {
-            ...newPackageLine(active),
-            name: item.name,
-            sku: item.sku,
-            image_url: item.image_url,
-            product_url: item.product_url,
-            fdv_url: item.fdv_url || "",
-          };
-          c(
-            "lines",
-            empty >= 0
-              ? lines.map((l, i) => (i === empty ? { ...line, key: l.key } : l))
-              : [...lines, line],
-          );
+        initialQuery={search?.query}
+        onUse={(item, verify) => {
+          if (request.current) return;
+          if (!search) {
+            addProduct(item, active);
+            return;
+          }
+          setSuggestion({ item, verify, basis: live.current.basis });
+          setSection(active);
+          setQuantity("1");
+          setStatus("");
         }}
       />
+      {search && !suggestion && <button type="button" onClick={() => setSearch(null)}>Avslutt KI-varesøk</button>}
+      {suggestion && <div className="bolig-ai-package-suggestion" aria-label="Vareforslag">
+        <p><strong>{suggestion.item.name}</strong> · {suggestion.item.sku}</p>
+        <label>Antall i vareforslaget
+          <input inputMode="decimal" value={quantity} disabled={pending} onChange={event => setQuantity(event.target.value)} />
+        </label>
+        <label>Avsnitt i vareforslaget
+          <select value={section} disabled={pending} onChange={event => setSection(event.target.value)}>
+            <option value="">Uten avsnitt</option>
+            {sections.map((entry, index) => <option key={entry.id} value={entry.id}>{entry.name || `Nytt avsnitt ${index + 1}`}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={pending || checking || !validQuantity} onClick={confirmProduct}>OK, utfør</button>
+        <button type="button" disabled={pending} onClick={() => { setSuggestion(null); setStatus(""); }}>Velg en annen vare</button>
+      </div>}
+      {status && <p role={suggestion ? "alert" : "status"}>{status}</p>}
       {packageGroups(sections, lines).map((group) => {
         const si = sections.findIndex((s) => s.id === group.id);
         return (

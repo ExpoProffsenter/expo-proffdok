@@ -125,6 +125,9 @@ function PackageEditor({
               change={c}
               context={context}
               rootId={rootId}
+              revision={revision}
+              draftRevision={raw._basis.catalog_revision}
+              checking={checking || busy}
             />
             {audience && (
               <BoligPackageAudience
@@ -319,6 +322,9 @@ function OptionEditor({
               change={c}
               context={context}
               rootId={rootId}
+              revision={revision}
+              draftRevision={raw._basis.catalog_revision}
+              checking={checking || busy}
               base={false}
             />
             <div className="bolig-option-price">
@@ -1063,6 +1069,7 @@ export default function BoligCatalog({
           </section>
           {editing && canWrite && (
             <BoligEditorDialog
+              help={editing.kind === "audience"}
               helpWorkspace="bolig_catalog"
               helpLabel={boligHelpLabels.catalog}
               title={
