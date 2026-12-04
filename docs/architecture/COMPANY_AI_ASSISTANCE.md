@@ -12,6 +12,10 @@ AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befa
 
 I et arbeidspanel, for eksempel **Prosjektmeny**, **Sjekklister**, **Rapport og PDF** eller et redigeringsvindu i Boligprosjekter, åpner du **Hjelp → Spør AI** inne i vinduet. På PC åpner AI til høyre mens skjemaet står synlig. På mobil får AI hele skjermen. Bruk **Skjul AI**, **Tilbake til skjema** eller Escape for å fortsette der du var. Spørsmål, svar og tekst du skriver beholdes så lenge arbeidsvinduet står åpent. Forslag til utfylling vises i samme panel og krever bekreftelse. Etter utfylling gir **Vis i skjema** deg tilbake arbeidsflaten.
 
+## Tilbud med poster fra samtalen
+
+Åpne en redigerbar tilbudskladd i Befaring/Tilbud. Velg **Hjelp → Spør AI → Lag tilbud med poster**. Beskriv arbeidet og svar på eventuelle avklaringsspørsmål, for eksempel om utstyret skal leveres og om elektriker skal inngå. Se over innledning, poster og opsjoner og velg **OK, utfør – legg i tilbudskladden**. Forslaget legges til i den åpne kladden. Fyll inn priser og kontroller tilbudet før det håndteres videre i tilbudsbyggeren. Samtalen sender fagopplysningene du skriver og opptil fire tidligere turer. Eksisterende tilbudsfelter og kundekort følger ikke med fra skjemaet.
+
 ## Malutkast fra Cordel
 
 Åpne tilbudet, velg **Hjelp → Spør AI**, legg ved PDF og skriv hva du vil ha hjelp med, for eksempel «Bruk dette tilbudet som grunnlag for en gjenbrukbar varmepumpemal». ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger før du velger **Send spørsmål**. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal** i tilbudsbyggeren. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør. Assistenten kan legge forslaget inn i det samme tilbudet som var åpent da vedlegget ble valgt.

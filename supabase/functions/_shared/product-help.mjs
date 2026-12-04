@@ -4,6 +4,8 @@ export const helpLabels = Object.freeze({
   ask: 'Spør AI',
   attach: 'Legg ved PDF',
   applyOffer: 'Legg i tilbudskladden',
+  draftOfferWithLines: 'Lag tilbud med poster',
+  applyOfferWithLines: 'OK, utfør – legg i tilbudskladden',
   saveTemplate: 'Lagre som mal',
   integration: 'AI-integrasjon',
   connect: 'Koble til AI',
@@ -115,7 +117,7 @@ export const sharedHelpTopics = [
     steps: ['Åpne et prosjekt fra prosjektlisten. I et åpent prosjekt samler Prosjektmeny fanene under Oppstart, Gjennomføring og Overlevering og garanti.', 'På Min side → Mine planer finner du både Fra ProffDok-prosjekter og Andre fremdriftsplaner. Åpne en plan for å se dine oppgaver.'] },
   { key: 'sales', title: 'Befaring og tilbud', area: ['sales', 'tilbud'], access: 'sales',
     terms: ['befaring', 'tilbud', 'cordel', 'varmepumpe', 'tilbudsmal', 'opsjon', 'pris'],
-    steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.'] },
+    steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `I en redigerbar tilbudskladd velger du Hjelp → ${labels.ask} → ${labels.draftOfferWithLines}. Beskriv arbeidet, svar på spørsmål og gjennomgå poster og opsjoner før ${labels.applyOfferWithLines}. Fyll inn og kontroller prisene i tilbudsbyggeren.`, `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.'] },
   { key: 'sjekklister', title: 'Sjekklister i prosjekt', area: ['sjekklister', 'avvik'], access: 'projects',
     terms: ['sjekkliste', 'trykkprøv', 'sluttkontroll', 'kontrollpunkt', 'utfylling'],
     steps: ['Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },
@@ -180,6 +182,10 @@ export function prependSharedHelp(sections) {
 export function describeAiActions({ offerAccess, hasOpenOffer }) {
   if (!offerAccess) return [];
   return [{
+    name: labels.draftOfferWithLines,
+    current: hasOpenOffer ? 'Brukeren har en redigerbar tilbudskladd åpen.' : 'En redigerbar tilbudskladd må åpnes først.',
+    effect: `Spør om manglende opplysninger. ${labels.applyOfferWithLines} legger de godkjente postene og opsjonene i kladden. Priser og utsending håndteres i tilbudsbyggeren.`,
+  }, {
     name: 'Forslag fra en lagret befaring',
     requires: {
       salgstilgang: true,
