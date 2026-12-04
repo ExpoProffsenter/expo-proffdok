@@ -15,6 +15,9 @@ fs.writeFileSync(
   `
 import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';
 import Rooms from '${cwd}/src/modules/bolig/BoligRooms.jsx';import Catalog from '${cwd}/src/modules/bolig/BoligCatalog.jsx';import '${cwd}/src/modules/bolig/bolig.css';
+import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
+import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
+window.__aiAllowed=true;
 window.__ctx={user_id:'qa',company_id:'firm',role:'manager',enabled:true};window.__calls=[];window.__lose=false;window.__hold=false;window.__waiters=[];window.__deny=false;
 const line=(key,name)=>({key,name,sku:key.toUpperCase(),quantity:1,unit:'stk',credit_cents:key==='basin'?10000:null});
 const common={id:'common-pkg',name:'Fellespakke',lines:[line('heater','Bereder'),line('valve','Felles ventil')],revision:1,archived:false};const bath={id:'bath-pkg',name:'Bad standard',lines:[line('basin','Servant'),line('tap','Batteri')],revision:1,archived:false};
@@ -28,7 +31,8 @@ const propose=p=>{const s=window.__data,pkg=s.packages.find(x=>x.id===p.package_
  if(!p.remove)old.push({scope_id:p.scope_id,room_id:p.scope_id==='common'?null:p.scope_id,room_name:p.scope_id==='common'?'Felles for boligen':s.rooms.find(r=>r.id===p.scope_id).name,package:pkg,options,goods,total_cents:options.reduce((n,o)=>n+o.net_cents,0),catalog_revision:s.revision});
  old.sort((a,b)=>a.scope_id==='common'?-1:b.scope_id==='common'?1:a.scope_id.localeCompare(b.scope_id));
  return {format:'scoped-v1',components:old,package:{name:'Felles- og rompakker',lines:[]},options:old.flatMap(x=>x.options.map(o=>({...o,id:x.scope_id+'/'+o.id}))),goods:old.flatMap(x=>x.goods.map(g=>({...g,key:x.scope_id+'/'+g.key,source_key:g.key,scope_id:x.scope_id,room_id:x.room_id,room_name:x.room_name}))),total_cents:old.reduce((n,x)=>n+x.total_cents,0),catalog_revision:s.revision};};
-window.__client={rpc:async(name,args)=>{const s=window.__data,p=args.p_payload;window.__calls.push({name,args});if(window.__deny)return {error:{code:'42501',message:'Tilgang fjernet'}};
+window.__client={rpc(name,args){if(name==='company_ai_context')return {abortSignal:async()=>({data:{...window.__ctx,can_use:window.__aiAllowed}})};return rpc(name,args);}};
+const rpc=async(name,args)=>{const s=window.__data,p=args.p_payload;window.__calls.push({name,args});if(window.__deny)return {error:{code:'42501',message:'Tilgang fjernet'}};
  const reply=()=>({data:{context:{...window.__ctx},root_id:'root',unit_id:'unit',...JSON.parse(JSON.stringify(s)),components:parts(),root_archived:false}});
  if(name==='bolig_rooms')return {data:{...reply().data,revision:s.rooms_revision}};
  if(name==='bolig_room_content')return {data:{...reply().data,revision:s.rooms_revision,content:null}};
@@ -47,8 +51,8 @@ window.__client={rpc:async(name,args)=>{const s=window.__data,p=args.p_payload;w
   if(window.__lose){window.__lose=false;return {error:{message:'Lagringssvaret gikk tapt.'}};}
  }
  const result=reply();if(window.__hold && args.p_action==='get')return new Promise(resolve=>window.__waiters.push(()=>resolve(result)));return result;
-}};
-const root=createRoot(document.getElementById('app'));window.__render=(mode='unit')=>root.render(<section className="bolig-page" data-qa-role={window.__ctx.role}><h2>Eksempelhuset · Bolig</h2>{mode==='none'?null:<React.Fragment key={window.__ctx.company_id+window.__ctx.role}><Rooms onOpenCatalog={()=>{window.__shortcut=(window.__shortcut||0)+1;}} context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/><Catalog compact context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/></React.Fragment>}</section>);window.__render();`,
+};
+const root=createRoot(document.getElementById('app'));window.__render=(mode='unit')=>root.render(<WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:window.__ctx.user_id,key:window.__ctx.company_id}} className="bolig-page" data-qa-role={window.__ctx.role}><h2>Eksempelhuset · Bolig</h2>{mode==='none'?null:<React.Fragment key={window.__ctx.company_id+window.__ctx.role}><Rooms onOpenCatalog={()=>{window.__shortcut=(window.__shortcut||0)+1;}} context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/><Catalog compact context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/></React.Fragment>}</WorkspaceHelpScope>);window.__render();`,
 );
 let server,
   browser,
@@ -131,6 +135,33 @@ try {
     roomSelect = () => page.locator(".bolig-room-select select");
   await roomSelect().selectOption("bad1");
   await btn("Velg rompakke").click();
+  const panel = page.locator(".pd-ai-side-panel");
+  await dlg().locator(".workspace-popup-help > summary").click();
+  await dlg().getByRole("button", { name: "Spør AI", exact: true }).click();
+  let input = panel.getByRole("textbox", { name: "Hva vil du ha hjelp med?" });
+  await input.fill("Vis pakkevalg");
+  await input.press("Enter");
+  const suggested = panel.getByLabel("Grunnpakke i forslaget");
+  await suggested.selectOption("bath-pkg");
+  await panel.getByRole("checkbox", { name: /Alternativ servant/ }).check();
+  eq(await dlg().getByLabel("Grunnpakke", { exact: true }).inputValue(), "", "Suggestion does not change the open draft before OK");
+  await page.evaluate(() => { window.__aiAllowed = false; });
+  await panel.getByRole("button", { name: "OK, utfør", exact: true }).click();
+  await panel.getByRole("alert").filter({ hasText: "KI-tilgangen eller firmaet er endret" }).waitFor();
+  eq(await page.evaluate(() => window.__calls.some(call => call.args.p_action === "preview")), false, "Revoked KI cannot validate the draft");
+  await page.evaluate(() => { window.__aiAllowed = true; window.__data.revision++; });
+  await panel.getByRole("button", { name: "OK, utfør", exact: true }).click();
+  await panel.getByRole("alert").filter({ hasText: "Pakker, rom eller boligvalg er endret" }).waitFor();
+  eq(await dlg().getByLabel("Grunnpakke", { exact: true }).inputValue(), "", "Stale server revision cannot modify the draft");
+  await page.evaluate(() => { window.__data.revision--; });
+  await panel.getByRole("button", { name: "OK, utfør", exact: true }).click();
+  await panel.getByRole("status").filter({ hasText: "Pakkevalget ligger i kladden" }).waitFor();
+  eq(await dlg().getByLabel("Grunnpakke", { exact: true }).inputValue(), "bath-pkg", "Confirmed choice fills same form");
+  eq(await page.evaluate(() => window.__calls.some(call => call.args.p_action === "save")), false, "KI does not save the package");
+  await panel.getByRole("button", { name: "Tilbake til skjema", exact: true }).click();
+  await dlg().locator("summary").filter({ hasText: /^Flere handlinger$/ }).click();
+  await dlg().getByRole("button", { name: "Forkast pakkeutkast", exact: true }).click();
+  await page.evaluate(() => { window.__calls.length = 0; });
   for (const width of [320, 390, 1024, 1366]) {
     await page.setViewportSize({ width, height: 900 });
     eq(
