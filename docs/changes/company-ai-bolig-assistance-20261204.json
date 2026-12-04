@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Hjelp og Spør AI i butikkens bestillingshjelp",
+  "change": "Min side → Mine boligprosjekter → valgt bolig → Hjelp beboeren med bestilling får et Hjelp-panel. Spør AI er tilgjengelig med AI-tilgang i den ansattes aktive firma. Miljømål BEGGE.",
+  "verification": "Mobil Chromium med syntetiske data: Hjelp, Enter, oppfølgingshistorikk, aktivt firma, ingen boligopplysninger i forespørselen og AI skjult i supportmodus og uten tildeling. Regresjon for boligsamarbeid og kombinerte valg bestod. Live AI i Orvei er ikke verifisert.",
+  "documentation": {
+    "help": { "required": true, "reason": "Viser hvor butikkansatte finner Hjelp og Spør AI." },
+    "architecture": { "required": true, "reason": "Dokumenterer firmascope og hvilke data veiledningen bruker." },
+    "setup": { "required": false, "reason": "Bruker firmaets eksisterende AI-oppsett." },
+    "module": { "required": false, "reason": "Arbeidsflyt og tilgang til bestillingen følger eksisterende regler." }
+  }
+}
