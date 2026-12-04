@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Gjenkjenn oppgitt varenummer i KI-tilbud",
+  "change": "Gjenkjenner bekreftet varenummer når leverandørsvar inneholder bare nummeret eller en merket varenummerfrase i beskrivelsen. Ubekreftede treff og deltreff fyller aldri varenummerfeltet. Miljømål BEGGE. Edge company-ai, ingen migrasjon.",
+  "verification": "Gjentar produksjonsfunnet med merket varenummer i varebeskrivelsen. Kontrollerer adskilt varefelt, avvisning av deltreff og at produkteksempel uten varenummeretikett ikke blir registrert som varenummer.",
+  "documentation": {
+    "help": { "required": false, "reason": "Brukeren bruker samme meny, opplysninger og bekreftelse." },
+    "architecture": { "required": false, "reason": "Samme eksisterende ansvar og datagrense for tilbudsposter." },
+    "setup": { "required": false, "reason": "Krever ingen endring av firmaoppsett." },
+    "module": { "required": false, "reason": "Tilbudsbyggerens felt og lagring er uendret." }
+  }
+}
