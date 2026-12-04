@@ -1,3 +1,5 @@
+import { applyKshmsAiDraft } from '../src/modules/kshms/kshmsAiDraft.mjs';
+import { newExecution, newPoint } from '../src/modules/kshms/kshmsExecutions.mjs';
 import assert from 'node:assert/strict';
 import { handleCompanyAi } from '../supabase/functions/_shared/company-ai.mjs';
 import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
@@ -268,13 +270,22 @@ for (const provider of ['openai', 'anthropic']) {
 for (const [workflow, rpc, role, draft] of [
   ['routine', 'get_kshms_context', 'manage', { title: 'Mottakskontroll', procedure: 'Kontroller antall og synlige skader.' }],
   ['checklist', 'get_kshms_context', 'manage', { title: 'Mottakskontroll', points: [{ title: 'Kontroller antall' }] }],
+  ['sja', 'get_kshms_context', 'enabled', { title: 'SJA mottak', steps: [{ activity: 'Lossing', hazard: 'Fallende last', measures: 'Planlegg avsperring før lossing.' }] }],
+  ['risk', 'get_kshms_context', 'enabled', { title: 'Vurdering av transport', risks: [{ hazard: 'Kryssende ferdsel', planned_measures: 'Avklar rute for gående.' }] }],
+  ['round', 'get_kshms_context', 'enabled', { title: 'Vernerunde', points: [{ title: 'Adkomst', guidance: 'Kontroller at gangveien er fri.' }] }],
   ['hr_template', 'get_hr_context', 'administer', { title: 'Kompetansesamtale', questions: [{ topic: 'Opplæring', prompt: 'Hva ønsker du å lære?' }] }],
 ]) {
-  const scope = { company_id: company, user_id: user, enabled: true, [role]: true };
+  const scope = { company_id: company, user_id: user, enabled: true, manage: false, [role]: true };
   const body = { action: 'draft_workflow', workflow, question: 'Lag et faglig utkast.' };
   for (const provider of ['openai', 'anthropic']) {
     const generated = await call({ provider, body, helpContexts: { [rpc]: scope },
-      providerAnswer: JSON.stringify({ ...draft, forgedCompanyId: otherCompany, published: true }) });
+      providerAnswer: JSON.stringify({
+        ...draft,
+        ...Object.fromEntries(Object.entries(draft).filter(([, rows]) => Array.isArray(rows)).map(([key, rows]) => [
+          key, rows.map(row => ({ ...row, signed: true, owner: 'Ukjent', status: 'ok', probability_after: 1, decision: 'accepted' })),
+        ])),
+        forgedCompanyId: otherCompany, published: true, answers: { forged: { status: 'ok' } }, participants: ['Ukjent'],
+      }) });
     assert.equal(generated.status, 200);
     assert.deepEqual(generated.json.draft, draft);
     const request = generated.providerCalls[0].body;
@@ -294,7 +305,37 @@ for (const [workflow, rpc, role, draft] of [
   assert.deepEqual(confirm.json, { allowed: true });
   assert.equal(confirm.providerCalls.length, 0);
   assert.equal(confirm.dbCalls.length, 0);
+  const revoked = await call({ body: { ...body, action: 'check_workflow', question: '' },
+    helpContexts: { [rpc]: { ...scope, enabled: false } } });
+  assert.equal(revoked.status, 403);
+  assert.equal(revoked.dbCalls.length, 0);
 }
+{
+  const content = newExecution('round', user).content;
+  const [blank] = content.points;
+  const proposal = {
+    title: 'Kontroll',
+    responsible_id: otherCompany,
+    points: [{ title: 'Nytt punkt', image_required: true }],
+    answers: { [blank.id]: { status: 'ok' } },
+  };
+  const filled = applyKshmsAiDraft(content, proposal, 'round', newPoint);
+  assert.equal(filled.points.length, 1);
+  assert.equal(filled.points[0].id, blank.id);
+  assert.equal(filled.points[0].image_required, false);
+  assert.deepEqual(filled.answers, {});
+  assert.equal(filled.responsible_id, user);
+
+  const answered = { ...content, answers: { [blank.id]: { status: 'deviation', comment: 'Egen kommentar' } } };
+  const appended = applyKshmsAiDraft(answered, proposal, 'round', newPoint);
+  assert.deepEqual(appended.points[0], blank);
+  assert.equal(appended.points.length, 2);
+  assert.deepEqual(appended.answers, answered.answers);
+  const full = { ...content, points: Array.from({ length: 100 }, newPoint) };
+  assert.throws(() => applyKshmsAiDraft(full, proposal, 'round', newPoint), /ikke plass/);
+  assert.equal(full.points.length, 100);
+}
+
 const unsupported = await call({ body: { action: 'draft_workflow', workflow: 'employee_record' } });
 assert.equal(unsupported.status, 400);
 assert.equal(unsupported.providerCalls.length, 0);
