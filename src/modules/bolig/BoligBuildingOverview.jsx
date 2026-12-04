@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import Dialogue, {
   DialogueBadge,
   CoordinationGroupDialog,
@@ -702,6 +703,7 @@ export default function BoligBuildingOverview({
                   <X size={20} />
                 </button>
               </header>
+              <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
               <label>
                 Søk bygg eller adresse
                 <input

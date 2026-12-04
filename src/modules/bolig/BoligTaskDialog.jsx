@@ -1,3 +1,4 @@
+import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, UserRoundPen } from "lucide-react";
@@ -48,6 +49,7 @@ export default function BoligTaskDialog({ title, children }) {
               <X size={20} />
             </button>
           </header>
+          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
           {children}
           <footer>
             <button type="button" onClick={() => setOpen(false)}>
