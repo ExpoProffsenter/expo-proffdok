@@ -28,6 +28,7 @@ try {
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
     import Panel from '${root}/src/modules/ui/WorkspacePanel.jsx';
     import BoligDialog from '${root}/src/modules/bolig/BoligEditorDialog.jsx';
+    import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
@@ -49,7 +50,7 @@ try {
         <label>Arbeidskladd<input defaultValue="Opprinnelig" /></label>
         <button>Lagre kladd</button>
       </form>;
-      return <WorkspaceHelpScope help={location.search ? null : {userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+      return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
         <button type="button" onClick={() => setKind('panel')}>Åpne prosjektpanel</button>
         <button type="button" onClick={() => setKind('bolig')}>Åpne boligpanel</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
