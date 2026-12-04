@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Lag tilbud med poster fra KI-samtalen",
+  "change": "Spør AI kan spørre om leveranseomfang og klargjøre innledning, poster og opsjoner for en åpen tilbudskladd. Brukeren bekrefter innsetting. Miljømål BEGGE. Frontend og company-ai uten migrasjon.",
+  "verification": "Simulerte OpenAI- og Claude-svar tester avklaringer, oppfølging, forslag, ugyldig svar og endret tilgang. Chromium tester samtale, kladdbekreftelse og bytte av tilbud med den faktiske assistenten.",
+  "documentation": {
+    "help": { "required": true, "reason": "Delt produktveiledning forklarer menyvalg, avklaringer og knappen for innsetting." },
+    "architecture": { "required": true, "reason": "Beskriver data som sendes, avgrensning og kladdutfylling." },
+    "setup": { "required": false, "reason": "Eksisterende firmaoppsett gjelder." },
+    "module": { "required": false, "reason": "Gjenbruker eksisterende innsetting, prising og tilbudsflyt." }
+  }
+}

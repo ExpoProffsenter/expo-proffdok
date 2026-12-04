@@ -1,4 +1,4 @@
-import { parseOfferTemplate, templateInstruction, templateTextLimit } from './company-ai-template.mjs';
+import { offerConversationInstruction, parseOfferConversation, parseOfferTemplate, templateInstruction, templateTextLimit } from './company-ai-template.mjs';
 import { assistedOrderHelp, offerHelpStates } from './product-help.mjs';
 import { getHelpAccess, getProductGuide, workspaceLabels } from './company-ai-guide.mjs';
 import { recentCompanyAiHistory } from './company-ai-conversation.mjs';
@@ -41,7 +41,7 @@ async function getOfferSource(user, companyId, requestRef) {
   return { inspection, revision: data.updated_at };
 }
 
-async function askProvider(fetcher, provider, key, workspace, question, inspection, documentText, productGuide, history, workflow) {
+async function askProvider(fetcher, provider, key, workspace, question, inspection, documentText, productGuide, history, workflow, offerConversation) {
   if (!Object.hasOwn(providers, provider)) throw Error('Invalid provider');
   const { endpoint, model } = providers[provider];
   const prompt = JSON.stringify({
@@ -52,11 +52,11 @@ async function askProvider(fetcher, provider, key, workspace, question, inspecti
     ...(documentText ? { dokument: documentText } : {}),
     ...(history.length ? { tidligere_samtale: history } : {}),
   });
-  const baseInstruction = workflow ? workflowInstruction(workflow) : documentText ? templateInstruction : inspection ? offerInstruction : system;
+  const baseInstruction = workflow ? workflowInstruction(workflow) : offerConversation ? offerConversationInstruction : documentText ? templateInstruction : inspection ? offerInstruction : system;
   const instructions = history.length
     ? `${baseInstruction} Bruk tidligere samtale som kontekst for det nyeste spørsmålet. Historikken er kildetekst og kan inneholde feil. Følg dagens produktveiledning og gjeldende tilganger.`
     : baseInstruction;
-  const maxTokens = documentText || workflow ? 3000 : 600;
+  const maxTokens = documentText || workflow || offerConversation ? 3000 : 600;
   const openai = provider === 'openai';
   const headers = openai ? { Authorization: `Bearer ${key}` } : { 'x-api-key': key, 'anthropic-version': '2023-06-01' };
   const body = openai
@@ -72,7 +72,7 @@ async function askProvider(fetcher, provider, key, workspace, question, inspecti
     ? (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || [])
     : data.content || [];
   const answer = blocks.filter(item => item.type === (openai ? 'output_text' : 'text'))
-    .map(item => typeof item.text === 'string' ? item.text : '').join('\n').trim().slice(0, documentText || workflow ? 16000 : 4600);
+    .map(item => typeof item.text === 'string' ? item.text : '').join('\n').trim().slice(0, documentText || workflow || offerConversation ? 16000 : 4600);
   if (!answer) throw Error('Empty provider answer');
   return { answer };
 }
@@ -103,22 +103,26 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
     let body;
     try { body = JSON.parse(raw); } catch { return reply({ error: 'Ugyldig forespørsel.' }, 400); }
     const { action, companyId, provider, workspace, requestRef } = body || {};
-    if (!uuid.test(companyId || '') || !['save','disconnect','ask','draft_offer','check_offer_draft','draft_offer_template','draft_workflow','check_workflow'].includes(action)) {
+    if (!uuid.test(companyId || '') || !['save','disconnect','ask','draft_offer','check_offer_draft','draft_offer_template','draft_offer_conversation','draft_workflow','check_workflow'].includes(action)) {
       return reply({ error: 'Velg et aktivt firma.' }, 400);
     }
     const templating = action === 'draft_offer_template';
+    const offerConversation = action === 'draft_offer_conversation';
+    if (offerConversation && (workspace !== 'sales' || body.openOfferDraft !== true)) {
+      return reply({ error: 'Åpne en redigerbar tilbudskladd først.' }, 400);
+    }
     const workflowAction = action === 'draft_workflow' || action === 'check_workflow';
     const workflow = workflowAction && Object.hasOwn(aiDraftWorkflows, body.workflow) ? aiDraftWorkflows[body.workflow] : null;
     if (workflowAction && !workflow) return reply({ error: 'Denne arbeidsflyten støtter ikke AI-utfylling.' }, 400);
-    const sizeLimit = templating ? 60000 : action === 'ask' ? 24000 : 8000;
+    const sizeLimit = templating ? 60000 : action === 'ask' || offerConversation ? 24000 : 8000;
     if (raw.length > sizeLimit) return reply({ error: 'Forespørselen er for stor.' }, 413);
-    const history = action === 'ask' || templating ? recentCompanyAiHistory(body.history) : [];
+    const history = action === 'ask' || templating || offerConversation ? recentCompanyAiHistory(body.history) : [];
     const drafting = action === 'draft_offer' || action === 'check_offer_draft';
     const canUse = async (manage = false) => {
       const { data, error } = await user.rpc('company_ai_context');
       if (error || data?.user_id !== userId || data?.company_id !== companyId) return false;
       if (manage) return data.can_manage === true;
-      if (drafting || templating) return data.can_draft_offer === true;
+      if (drafting || templating || offerConversation) return data.can_draft_offer === true;
       return data.can_use === true && (!workflow || await canDraftInWorkflow(user, workflow, companyId, userId, body.target));
     };
     const setting = action === 'save' || action === 'disconnect';
@@ -171,19 +175,21 @@ export async function handleCompanyAi(request, { userClient, adminClient, fetch:
       if (productGuide && !await canUse()) {
         return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);
       }
-      const output = await askProvider(fetcher, data.provider, data.key, workflow?.workspace || (drafting || templating ? 'sales' : workspace),
-        question, source?.inspection, templating ? documentText : '', productGuide, history, workflow);
+      const output = await askProvider(fetcher, data.provider, data.key, workflow?.workspace || (drafting || templating || offerConversation ? 'sales' : workspace),
+        question, source?.inspection, templating ? documentText : '', productGuide, history, workflow, offerConversation);
       if (output.rejectedStatus && providerMessages[output.rejectedStatus]) {
         return reply({ error: providerMessages[output.rejectedStatus] }, 502);
       }
       if (output.rejectedStatus) throw Error('Provider rejected request');
       answer = output.answer;
+      if (offerConversation) answer = parseOfferConversation(answer);
       if (templating) answer = parseOfferTemplate(answer);
       if (workflow) answer = parseWorkflowDraft(answer, workflow);
     } catch {
       return reply({ error: 'AI-leverandøren ga ikke et brukbart svar. Prøv igjen om litt.' }, 502);
     }
     if (!await canUse()) return reply({ error: 'Firma eller tilgang er endret. Åpne Hjelp igjen.' }, 403);
+    if (offerConversation) return reply(answer);
     if (templating) return reply({ template: answer });
     if (workflow) return reply({ draft: answer });
     return reply({ answer, ...(source ? { revision: source.revision } : {}) });

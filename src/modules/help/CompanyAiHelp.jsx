@@ -11,7 +11,7 @@ import './workspacePopupHelp.css';
 const maxDocumentLength = 18000;
 const noTarget = () => null;
 
-function TemplateProposal({ proposal, onApply, busy }) {
+function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   return <div className="company-ai-answer">
     <strong>{proposal.title}</strong>
     {proposal.intro && <p>{proposal.intro}</p>}
@@ -20,7 +20,7 @@ function TemplateProposal({ proposal, onApply, busy }) {
     {proposal.included && <p>Inkludert: {proposal.included}</p>}
     {proposal.excluded && <p>Ikke inkludert: {proposal.excluded}</p>}
     {proposal.reservations && <p>Forbehold: {proposal.reservations}</p>}
-    {onApply && <button type="button" className="secondary" onClick={onApply} disabled={busy}>{helpLabels.applyOffer}</button>}
+    {onApply && <button type="button" className="secondary" onClick={onApply} disabled={busy}>{offerDraft ? helpLabels.applyOfferWithLines : helpLabels.applyOffer}</button>}
   </div>;
 }
 
@@ -34,6 +34,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const [busy, setBusy] = useState('');
   const [document, setDocument] = useState(null);
   const [proposal, setProposal] = useState(null);
+  const [offerConversation, setOfferConversation] = useState(null);
   const currentRequest = useRef(null);
   const questionInput = useRef(null);
   const panelTrigger = useRef(null);
@@ -44,6 +45,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     && target?.companyId === context.company_id && target.userId === userId ? target : null;
   const activeDocument = document && document.target === activeTarget ? document : null;
   const activeProposal = proposal && proposal.target === activeTarget ? proposal : null;
+  const offerMode = !!activeTarget && offerConversation === activeTarget;
   const visibleTurns = turns.filter(turn => !turn.target || turn.target === activeTarget);
 
   useEffect(() => {
@@ -74,6 +76,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setBusy('');
       setDocument(null);
       setProposal(null);
+      setOfferConversation(null);
     };
     const onWorkProfile = () => {
       const company = readCachedWorkProfileState().active_company_id;
@@ -95,6 +98,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     if (request?.target && request.target !== activeTarget) request.controller.abort();
     setDocument(current => current?.target === activeTarget ? current : null);
     setProposal(current => current?.target === activeTarget ? current : null);
+    setOfferConversation(current => current === activeTarget ? current : null);
     setTurns(current => current.filter(turn => !turn.target || turn.target === activeTarget));
   }, [activeTarget]);
 
@@ -114,6 +118,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     setError('');
     setDocument(null);
     setProposal(null);
+    setOfferConversation(null);
     questionInput.current?.focus();
   }
 
@@ -145,6 +150,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       return;
     }
     run('Leser PDF på denne enheten …', activeTarget, async signal => {
+      setOfferConversation(null);
       setNotice('');
       setProposal(null);
       const { readContractText } = await import('../bolig/boligContractText.js');
@@ -168,14 +174,22 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setNotice('');
       return;
     }
+    const wantsOffer = !activeDocument && !!activeTarget && (offerMode ||
+      /^(?:kan du )?(?:lag(?:e)?|skriv(?:e)?|sett opp|utarbeid(?:e)?)\s+(?:(?:et|mitt|dette|nytt)\s+)*(?:tilbud|tilbudskladd|tilbudsposter)\b/i.test(prompt));
+    const requestTarget = wantsOffer ? activeTarget : activeDocument?.target;
+    if (wantsOffer) {
+      setOfferConversation(activeTarget);
+      setProposal(null);
+    }
     const history = recentCompanyAiHistory(visibleTurns
-      .filter(turn => !turn.local && (!turn.target || turn.documentId === activeDocument?.id))
+      .filter(turn => !turn.local && (wantsOffer ? turn.offerDraft && turn.target === activeTarget
+        : !turn.offerDraft && (!turn.target || turn.documentId === activeDocument?.id)))
       .map(turn => ({ question: turn.question, answer: turn.template ? JSON.stringify(turn.template) : turn.answer })));
     focusAfterReply.current = true;
-    run('Henter svar …', activeDocument?.target, async signal => {
+    run('Henter svar …', requestTarget, async signal => {
       setNotice('');
       const result = await companyAiAction({
-        action: activeDocument ? 'draft_offer_template' : 'ask',
+        action: wantsOffer ? 'draft_offer_conversation' : activeDocument ? 'draft_offer_template' : 'ask',
         openOfferDraft: Boolean(activeTarget),
         companyId: context.company_id, workspace, question: prompt,
         ...(history.length ? { history } : {}),
@@ -183,7 +197,13 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       }, signal);
       if (signal.aborted) return;
       let turn = { question: prompt, answer: result.answer };
-      if (activeDocument) {
+      if (wantsOffer) {
+        if (getAiWorkspaceTarget() !== requestTarget) return;
+        turn = result.template
+          ? { question: prompt, template: result.template, target: requestTarget, offerDraft: true }
+          : { question: prompt, answer: result.questions.join('\n'), target: requestTarget, offerDraft: true };
+        if (turn.template) setProposal(turn);
+      } else if (activeDocument) {
         if (getAiWorkspaceTarget() !== activeDocument.target) return;
         turn = { question: prompt, template: result.template, target: activeDocument.target, documentId: activeDocument.id };
         setProposal(turn);
@@ -212,7 +232,9 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       activeProposal.target.applyTemplate(activeProposal.template);
       setProposal(null);
       setDocument(null);
-      setNotice('Forslaget er lagt i tilbudskladden. Kontroller postene, fyll inn priser og velg Lagre som mal.');
+      setNotice(activeProposal.offerDraft
+        ? 'Forslaget er lagt i tilbudskladden. Kontroller postene og fyll inn priser i tilbudsbyggeren.'
+        : 'Forslaget er lagt i tilbudskladden. Kontroller postene, fyll inn priser og velg Lagre som mal.');
     });
   }
 
@@ -232,12 +254,17 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         {visibleTurns.map((turn, index) => <li key={index}>
           <div className="company-ai-answer"><strong>Du</strong><p>{turn.question}</p></div>
           {turn.template
-            ? <TemplateProposal proposal={turn.template} onApply={turn === activeProposal ? apply : undefined} busy={Boolean(busy)} />
+            ? <TemplateProposal proposal={turn.template} onApply={turn === activeProposal ? apply : undefined} busy={Boolean(busy)} offerDraft={turn.offerDraft} />
             : <div className="company-ai-answer"><strong>{turn.local ? 'ProffDok' : 'AI'}</strong><p>{turn.answer}</p></div>}
         </li>)}
       </ol>}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
       {workspaceLabel && <p>Du jobber i <strong>{workspaceLabel}</strong>.</p>}
+      {activeTarget && !activeDocument && !offerMode && <button type="button" className="secondary" disabled={Boolean(busy)}
+        onClick={() => { setOfferConversation(activeTarget); setProposal(null); questionInput.current?.focus(); }}>
+        {helpLabels.draftOfferWithLines}
+      </button>}
+      {offerMode && <p>Beskriv arbeidet og svar på spørsmål om hva tilbudet skal omfatte.</p>}
       <label>{visibleTurns.length ? 'Still et oppfølgingsspørsmål' : 'Hva vil du ha hjelp med?'}
         <textarea ref={questionInput} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown}
           rows={3} maxLength={1000} disabled={Boolean(busy)} required />

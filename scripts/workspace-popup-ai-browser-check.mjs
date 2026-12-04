@@ -20,6 +20,9 @@ try {
     }
     export async function companyAiAction(body) {
       window.calls.push(body);
+      if (body.action === 'draft_offer_conversation') return body.history?.length
+        ? {template:{title:'Pumpebytte',intro:'',included:'',excluded:'Elektrikerarbeid',reservations:'',lines:['Levere sirkulasjonspumpe','Skifte sirkulasjonspumpe'],options:[]}}
+        : {questions:['Skal leveransen omfatte elektriker?']};
       if (body.action === 'draft_workflow') return { draft: { title: 'Ny overskrift' } };
       if (body.action === 'check_workflow') return { allowed: true };
       return { answer: 'Eksempelsvar' };
@@ -33,6 +36,7 @@ try {
     import BoligDialog from '${root}/src/modules/bolig/BoligEditorDialog.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import AssistantDraft from '${root}/src/modules/ai/CompanyAiWorkflowDraft.jsx';
+    import OfferAiTarget from '${root}/src/modules/ai/OfferAiTarget.jsx';
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
@@ -50,6 +54,8 @@ try {
       const [kind,setKind] = useState('');
       const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
       const panel = useRef(null);
+      const [offerRows,setOfferRows] = useState([]);
+      const [offerKey,setOfferKey] = useState(0);
       useEffect(() => { if (kind === 'panel' || kind === 'bolig' || kind === 'structured') panel.current.showModal(); }, [kind]);
       const draft = <form onSubmit={event => {event.preventDefault(); window.saves++;}}>
         <label>Arbeidskladd<input defaultValue="Opprinnelig" /></label>
@@ -61,6 +67,13 @@ try {
         <button type="button" onClick={() => setKind('bolig')}>Åpne boligpanel</button>
         <button type="button" onClick={() => setKind('structured')}>Åpne HMS-rutine</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
+        <button type="button" onClick={() => setKind('offer')}>Åpne tilbudskladd</button>
+        {kind==='offer' && <>
+          <button type="button" onClick={() => setOfferKey(offerKey+1)}>Bytt tilbudskladd</button>
+          <OfferAiTarget key={offerKey} companyId="firm-a" userId="qa" onApply={proposal=>setOfferRows(proposal.lines)}/>
+          <CompanyAiHelp userId="qa" visible workspace="sales" workspaceLabel="Befaring/Tilbud"/>
+          <ol aria-label="Tilbudsposter">{offerRows.map(row=><li key={row}>{row}</li>)}</ol>
+        </>}
         {kind==='panel' && <Panel dialogRef={panel} title="Prosjektverktøy" onClose={() => setKind('')}>{draft}</Panel>}
         {kind==='bolig' && <Panel dialogRef={panel} title="Boligoppgaver" onClose={() => setKind('')}>{draft}</Panel>}
         {kind==='structured' && <Panel dialogRef={panel} title="HMS-rutine" onClose={() => setKind('')}>
@@ -195,6 +208,27 @@ try {
   await proposal.waitFor({ state: 'detached' });
   assert.equal(await heading.inputValue(), 'Ny overskrift');
   assert.equal(await page.evaluate(() => window.saves), 0);
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Åpne tilbudskladd' }).click();
+  await page.getByRole('button', { name: 'Spør AI' }).click();
+  const offerPanel = page.locator('.pd-ai-side-panel');
+  const offerLines = page.getByRole('list', { name: 'Tilbudsposter' });
+  await offerPanel.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' }).fill('Lag et tilbud på pumpebytte.');
+  await offerPanel.getByRole('button', { name: 'Send spørsmål' }).click();
+  await offerPanel.getByText('Skal leveransen omfatte elektriker?', { exact: true }).waitFor();
+  assert.equal(await offerPanel.getByRole('button', { name: /OK, utfør/ }).count(), 0);
+  await offerPanel.getByRole('textbox', { name: 'Still et oppfølgingsspørsmål' }).fill('Elektriker inngår ikke.');
+  await offerPanel.getByRole('button', { name: 'Send spørsmål' }).click();
+  await offerPanel.getByText('Levere sirkulasjonspumpe', { exact: true }).waitFor();
+  assert.equal(await offerLines.getByRole('listitem').count(), 0);
+  assert.equal(await page.evaluate(() => window.calls.at(-1).history[0].answer), 'Skal leveransen omfatte elektriker?');
+  await offerPanel.getByRole('button', { name: 'OK, utfør – legg i tilbudskladden' }).click();
+  await offerLines.getByText('Skifte sirkulasjonspumpe', { exact: true }).waitFor();
+  assert.equal(await offerLines.getByRole('listitem').count(), 2);
+  await offerPanel.getByRole('button', { name: 'Tilbake til skjema' }).click();
+  await page.getByRole('button', { name: 'Bytt tilbudskladd' }).click();
+  await page.getByRole('button', { name: 'Spør AI' }).click();
+  assert.equal(await offerPanel.getByText('Skal leveransen omfatte elektriker?', { exact: true }).count(), 0);
   await page.goto(url + '?uten-tilgang');
   await page.getByRole('button', { name: 'Åpne prosjektpanel' }).click();
   const noScope = page.getByRole('dialog', { name: 'Prosjektverktøy' });
