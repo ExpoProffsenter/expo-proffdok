@@ -1,5 +1,6 @@
 import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
+import BoligPackageAiHelp from "./BoligPackageAiHelp.jsx";
+import { getCompanyAiContext } from "../ai/companyAiClient.js";
 import {canEditCollaboration} from "./boligCollaborationAccess.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -288,6 +289,50 @@ export default function BoligPackageChoices({
       new Set(replacements).size !== replacements.length);
   const conflict =
     !!data && !!draft && !equal(draft.basis, packageChoiceBasis(data));
+  const aiState = useRef(null);
+  const aiTarget = JSON.stringify([context.user_id, context.company_id, root.id, unit.id, scope]);
+  aiState.current = { open, target: aiTarget, data, draft, allowed: canWrite && !busy && !loading && !conflict && !proposal };
+  function getAiChoices() {
+    const next = aiState.current;
+    return next.open && next.allowed && next.draft && !next.draft.remove ? next : null;
+  }
+  async function applyAiChoices(previous, next, signal) {
+    const ensureCurrent = () => {
+      const active = getAiChoices();
+      if (!active || active.target !== previous.target || active.draft !== previous.draft ||
+          !equal(packageChoiceBasis(active.data), previous.draft.basis) || operation.current) {
+        throw Error("Boligen, pakkegrunnlaget eller kladden er endret. Be om et nytt forslag.");
+      }
+    };
+    const checkAi = async () => {
+      const fresh = await getCompanyAiContext(signal);
+      if (fresh?.can_use !== true || fresh.user_id !== context.user_id || fresh.company_id !== context.company_id) {
+        throw Error("KI-tilgangen eller firmaet er endret.");
+      }
+    };
+    ensureCurrent();
+    await checkAi();
+    if (signal.aborted) return;
+    ensureCurrent();
+    const fresh = await packageChoicesRpc(context, root.id, unit.id, "preview", next.basis, {
+      scope_id: scope,
+      package_id: next.package_id,
+      option_ids: next.option_ids,
+      remove: false,
+      clear_allocations: !!next.clear_allocations,
+    });
+    if (signal.aborted) return;
+    if (!fresh.proposal || fresh.root_archived || !canEditCollaboration(context, fresh.context, root.id, "edit_choices")) {
+      throw Error("Du har ikke lenger tilgang til å endre pakkevalget.");
+    }
+    await checkAi();
+    if (signal.aborted) return;
+    ensureCurrent();
+    if (!writeBoligDraft(keyFor(scope), next)) throw Error("Utkastet kunne ikke sikres lokalt. Prøv igjen.");
+    aiState.current = { ...aiState.current, draft: next };
+    setDraft(next);
+    setError("");
+  }
   const transact = async (action) => {
     if (
       !canWrite ||
@@ -490,7 +535,8 @@ export default function BoligPackageChoices({
               <X size={20} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig_package_choice" label="Pakkevalg for bolig eller rom" />
+          {open && <BoligPackageAiHelp key={aiTarget} getChoices={getAiChoices}
+            apply={applyAiChoices} unitLabel={`${unit.number} · ${label}`} />}
           {draft && data && canWrite && (
             <>
               {onOpenCatalog && (

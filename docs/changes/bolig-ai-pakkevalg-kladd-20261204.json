@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Velg ekte pakker i KI-samtalen",
+  "change": "Spør AI i bolig- eller rompakkeskjemaet viser eksisterende grunnpakker og kompatible tilvalg i en lokal svarvisning. OK, utfør kontrollerer tilgang og serverens pakkegrunnlag før vanlig kladd oppdateres. Miljømål BEGGE, uten migrasjon.",
+  "verification": "Chromium med syntetiske boliger kjører det faktiske KI-panelet og pakkeeditoren. Kontrollerer valg, tilbakekalt KI-tilgang, bekreftet kladd og separat lagring.",
+  "documentation": {
+    "help": { "required": true, "reason": "Forklarer hvordan brukeren kan be om pakkevalg fra samtalen." },
+    "architecture": { "required": true, "reason": "Dokumenterer lokal håndtering og kontroll før kladdutfylling." },
+    "setup": { "required": false, "reason": "Eksisterende KI-tildeling gjelder." },
+    "module": { "required": false, "reason": "Serverens eksisterende pakke-, forhåndsvisnings- og lagringskontrakter brukes." }
+  }
+}
