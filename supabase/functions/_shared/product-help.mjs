@@ -26,6 +26,17 @@ export const stocktakeIntro = [
   'Skann strekkoden, eller søk på varenummer eller navn. Velg riktig leverandør. Uten treff kan du legge inn varenummer, leverandør og beskrivelse manuelt.',
 ];
 
+export const assistedOrderHelp = Object.freeze({
+  workspace: 'bolig_assistance',
+  label: 'Bestillingshjelp for beboere',
+  steps: Object.freeze([
+    'Kontroller bolignummeret. Åpne «Se grunnpakken» og gå gjennom publiserte tilvalg med beboeren.',
+    'Velg «Lagre valg til senere» hvis beboeren vil fortsette en annen gang.',
+    'Velg «Se over valget» når beboeren er klar. Kontroller varer og pris sammen. Fyll inn navn, la beboeren bekrefte samtykke og velg «Bekreft på vegne av beboeren».',
+    'Kontakt prosjektleder hvis boligen er låst eller fristen er utløpt.',
+  ]),
+});
+
 export const sharedHelpTopics = [
   { key: 'start', title: 'Startside og prosjekt', area: ['prosjekt', 'prosjektliste'], access: 'all',
     terms: ['startside', 'prosjektliste', 'åpne prosjekt', 'mine planer'],

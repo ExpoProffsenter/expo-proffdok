@@ -5,6 +5,22 @@ dialog.bolig-collaboration-dialog[open]{display:flex;flex-direction:column}
 .bolig-collaboration-dialog>header h2{font-size:25px;line-height:1.2;margin:0;color:#fff;overflow-wrap:anywhere}
 .bolig-collaboration-dialog>header button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:transparent;color:#fff;border:1px solid #8aabb8;border-radius:6px}
 .bolig-collaboration-dialog > .bolig-resident-frame { flex: 1; width: 100%; height: auto; min-height: 0; border: 0; }
+.bolig-assisted-help {
+  flex: 0 0 auto;
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 0 16px;
+  background: #edf5f7;
+  border-bottom: 1px solid #c4d5db;
+}
+.bolig-assisted-help summary {
+  padding: 12px 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.bolig-assisted-help ol:not(.company-ai-conversation) { margin: 0 0 12px; padding-left: 24px; }
+.bolig-assisted-help li + li { margin-top: 6px; }
+.bolig-assisted-help .company-ai-help { margin-bottom: 12px; }
 .bolig-collaboration-dialog > .bolig-portal-preview-note { flex: none; margin: 0; padding: 12px 24px; background: #edf5f7; }
 .bolig-collaboration-body{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:20px 24px;background:#fff;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.45}
 .bolig-collaboration-body>button{align-self:flex-start}

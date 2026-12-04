@@ -1,4 +1,4 @@
-import { describeAiActions, sharedHelpTopics } from './product-help.mjs';
+import { assistedOrderHelp, describeAiActions, sharedHelpTopics } from './product-help.mjs';
 
 // This guide contains product instructions only. It contains no tenant records.
 export const workspaceLabels = Object.freeze({
@@ -15,6 +15,7 @@ export const workspaceLabels = Object.freeze({
   firmaadmin: 'Firmaadmin',
   standalone_checklists: 'Sjekklister',
   bolig: 'Boligprosjekter',
+  [assistedOrderHelp.workspace]: assistedOrderHelp.label,
   kshms: 'KS/HMS',
   hr: 'HR',
   hjelp: 'Hjelp',
@@ -77,6 +78,12 @@ export async function getHelpAccess(user, companyId, userId) {
 }
 
 export function getProductGuide({ workspace, question, previousQuestions = '', access, openOfferDraft }) {
+  if (workspace === assistedOrderHelp.workspace) {
+    return {
+      veiledning: [{ title: assistedOrderHelp.label, steps: assistedOrderHelp.steps }],
+      handlinger: [],
+    };
+  }
   const query = question.toLocaleLowerCase('nb-NO');
   const previous = previousQuestions.toLocaleLowerCase('nb-NO');
   const ranked = sharedHelpTopics

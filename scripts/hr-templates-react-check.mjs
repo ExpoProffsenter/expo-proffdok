@@ -16,7 +16,11 @@ try{
   const context={company_id:'firm',user_id:'admin',administer:true};
   let records=[],revoked=false,lateGet=null,loseWrite=false;const calls=[];
   const reorder=v=>Array.isArray(v)?v.map(reorder):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,reorder(v[k])])):v;
-  w.__client={rpc:async(name,args)=>{
+  w.__client={rpc(name,args){
+   if(name==='company_ai_context')return {abortSignal:async()=>({data:{...context,can_use:false}})};
+   return hrRpc(name,args);
+  }};
+  async function hrRpc(name,args){
    calls.push({name,args:structuredClone(args)});assert.equal(args.p_company_id,'firm');
    if(revoked)return {error:{code:'42501',message:'Maltilgang avslått'}};
    if(lateGet&&name==='hr_template_get')return await new Promise(resolve=>lateGet.resolve=resolve);
@@ -34,7 +38,7 @@ try{
    assert(record,'Unknown fixture record '+name);
    if(name==='hr_template_history')return {data:{context,versions:record.versions.slice().reverse().map(v=>({revision:v.revision,archived:v.archived,saved_at:v.saved_at,title:v.content.title})),next:null}};
    assert.equal(name,'hr_template_get');const result=pack(record);if(args.p_version)result.version=structuredClone(record.versions.find(v=>v.revision===args.p_version));return {data:result};
-  }};
+  }
   w.eval((Array.isArray(bundled)?bundled[0]:bundled).output.find(o=>o.type==='chunk').code);
   const act=w.__act,buttons=()=>[...w.document.querySelectorAll('button')],button=text=>{const b=buttons().find(b=>b.textContent.trim()===text);assert(b,'Missing '+text+' | '+w.document.body.textContent); return b;};
   const click=async text=>act(async()=>button(text).click());

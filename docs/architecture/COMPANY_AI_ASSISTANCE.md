@@ -16,6 +16,8 @@ AI-hjelp ligger i det felles hjelpepanelet. Veiledningen dekker prosjekter, befa
 
 ## Hva AI-en vet om appen
 
+[AI-handlinger i Expo ProffDok](COMPANY_AI_WORKFLOWS.md) beskriver bekreftelse, modulrettigheter og arbeidsflytene for utfylling.
+
 Hjelp og Spør AI bruker de samme grunnleggende arbeidsstegene fra `supabase/functions/_shared/product-help.mjs`. Vanlig Hjelp har i tillegg søk, videoer, detaljveiledninger og egne fagkapitler. Noen faktiske knappnavn og tilbudsstatuser er kodeverdier som både appen og veiledningen bruker. Endre disse verdiene og de relevante stegene sammen med arbeidsflyten.
 
 Spør AI viser tidligere spørsmål og svar i den åpne arbeidsøkten. Enter sender spørsmålet. Shift+Enter setter inn linjeskift. Feltet tømmes etter et svar, og beholder teksten ved feil. **Ny samtale** tømmer historikken. Hjelp kan lukkes og åpnes igjen i samme arbeidsflate. Samtalen lagres ikke i databasen eller i nettleserlagring. Ved bytte av firma, bruker eller hjelpekontekst starter en ny samtale.
