@@ -1,8 +1,9 @@
 import React, {useState} from "react";
 import CompanyAiHelp from "../help/CompanyAiHelp.jsx";
+import {assistedProductQuestion} from './boligAssistedProductQuestion.mjs';
 import {assistedOrderHelp} from "../../../supabase/functions/_shared/product-help.mjs";
 
-export default function BoligAssistedHelp({userId, choosingUnit = false, readOnly = false}) {
+export default function BoligAssistedHelp({userId, choosingUnit = false, readOnly = false, onProductQuestion, children}) {
   const [open, setOpen] = useState(false);
 
   return <details className="bolig-assisted-help" onToggle={event => setOpen(event.currentTarget.open)}>
@@ -13,7 +14,12 @@ export default function BoligAssistedHelp({userId, choosingUnit = false, readOnl
         <p>For å bruke «Spør AI» må du ha fått AI-tilgang i firmaet du representerer.</p>
       </> : <ol>{assistedOrderHelp.steps.map(step => <li key={step}>{step}</li>)}</ol>}
       <CompanyAiHelp userId={userId} visible={open}
-        workspace={assistedOrderHelp.workspace} workspaceLabel={assistedOrderHelp.label}/>
+        workspace={assistedOrderHelp.workspace} workspaceLabel={assistedOrderHelp.label}
+        onWorkspaceQuestion={onProductQuestion && (question => {
+          const request = assistedProductQuestion(question);
+          return request && onProductQuestion(request);
+        })}/>
+      {children}
     </>}
   </details>;
 }

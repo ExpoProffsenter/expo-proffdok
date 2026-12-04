@@ -42,13 +42,13 @@ export function catalogProduct(item) {
     price: price == null ? null : String(Number(price)),
   };
 }
-export default function BoligCatalogLookup({ context, onUse }) {
+export default function BoligCatalogLookup({ context, onUse, initialQuery = "" }) {
   const readContext = () => context.collaboration_root ? collaborationRpc('bolig_my_collaborations',{p_root_id:context.collaboration_root},context.user_id).then(r=>r.context) : boligRpc();
   const scope = `${context.user_id}:${context.company_id}`;
   const [access, setAccess] = useState({ scope, status: "checking" });
   const [sources, setSources] = useState([]),
     [source, setSource] = useState(""),
-    [query, setQuery] = useState(""),
+    [query, setQuery] = useState(initialQuery),
     [results, setResults] = useState([]),
     [message, setMessage] = useState(""),
     [loading, setLoading] = useState(false);
@@ -106,7 +106,7 @@ export default function BoligCatalogLookup({ context, onUse }) {
       ++epoch.current;
       events.forEach((e) => window.removeEventListener(e, revoke));
     };
-  }, [context.company_id, context.user_id]);
+  }, [context.company_id, context.user_id, context.collaboration_root]);
   useEffect(() => {
     const ticket = ++epoch.current;
     setResults([]);
@@ -117,11 +117,23 @@ export default function BoligCatalogLookup({ context, onUse }) {
       setLoading(true);
       try {
         const client = getAppSupabaseClient();
-        const matches = await (source === "internal"
+        let matches;
+        let fdvSource = source;
+        if (initialQuery) {
+          const { data, error } = await client.rpc(source === "internal"
+            ? "search_internal_store_catalog_prices_smart" : "search_pro_store_catalog_smart",
+          { p_query: query.trim(), p_limit: 12 });
+          if (error && !["42501", "PGRST202"].includes(error.code)) throw error;
+          if (!error) {
+            matches = data ?? [];
+            if (source === "internal") fdvSource = "prices";
+          }
+        }
+        matches ??= await (source === "internal"
           ? searchStoreCatalog(client, query.trim(), 12)
           : searchProStoreCatalog(client, query.trim(), 12));
         if (ticket !== epoch.current) return;
-        const found = await withCatalogFdv(matches, source, requestCatalogFdv.bind(null, client));
+        const found = await withCatalogFdv(matches, fdvSource, requestCatalogFdv.bind(null, client));
         const current = await readContext();
         if (ticket !== epoch.current) return;
         if (
@@ -144,7 +156,7 @@ export default function BoligCatalogLookup({ context, onUse }) {
       clearTimeout(timer);
       ++epoch.current;
     };
-  }, [query, source, available, context.company_id, context.user_id]);
+  }, [query, source, available, initialQuery, context.company_id, context.user_id, context.collaboration_root]);
   if (access.scope !== scope || access.status === "checking")
     return <p className="bolig-catalog-access-note" role="status">Kontrollerer katalogtilgangen … Du kan legge inn varelinjer manuelt mens du venter.</p>;
   if (access.status === "changed")
