@@ -12,15 +12,13 @@ import {newShopLine, shopPayload, shopPhoto} from "./boligShopCore.js";
 import {MAX_EXPO_SUBSECTION_LENGTH} from "./boligExpoSections.js";
 import {signedCents} from "./boligCustomizationClient.js";
 import {quantity as formatQuantity} from "./boligDeliveryClient.js";
-import CompanyAiHelp from "../help/CompanyAiHelp.jsx";
-import {assistedOrderHelp} from "../../../supabase/functions/_shared/product-help.mjs";
+import BoligAssistedHelp from "./BoligAssistedHelp.jsx";
 import "./boligCollaboration.css";
 
 const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
 
 export default function BoligAssistedOrder({context, root, unit, onClose, onConfirmed}) {
   const [data, setData] = useState(null);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [draft, setDraft] = useState(initialDraft);
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -342,14 +340,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     }}>Legg til vare for denne boligen</button>;
 
   return <Dialog title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
-    {portal && <details className="bolig-assisted-help" onToggle={event => setHelpOpen(event.currentTarget.open)}>
-      <summary>Hjelp</summary>
-      {readOnly ? <p>Denne visningen er skrivebeskyttet. Logg inn med prosjekttilgang for å hjelpe beboeren med valg og bestilling.</p> : <>
-        <ol>{assistedOrderHelp.steps.map(step => <li key={step}>{step}</li>)}</ol>
-        <CompanyAiHelp userId={context.user_id} visible={helpOpen}
-          workspace={assistedOrderHelp.workspace} workspaceLabel={assistedOrderHelp.label}/>
-      </>}
-    </details>}
+    {portal && <BoligAssistedHelp userId={context.user_id} readOnly={readOnly}/>}
     <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
     <main className="bolig-resident-page bolig-portal-page bolig-assisted-page"><div className="bolig-resident-card">
       <h2>Bolig {unitLabel}</h2>

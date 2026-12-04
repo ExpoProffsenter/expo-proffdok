@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Hjelp og Spør AI før butikkansatte velger bolig",
+  "change": "Boligsamarbeid viser Hjelp øverst i prosjektets boligvelger for ansatte med tilgang til bestillingshjelp. Spør AI bruker eksisterende AI-tilgang i aktivt firma. Miljømål BEGGE.",
+  "verification": "Lokal build, AI-sjekk og boligsamarbeidets React-regresjoner bestod. Chromium på mobilbredde verifiserte AI før boligvalg med simulert leverandørsvar, Enter, oppfølgingshistorikk, aktivt firma, ingen boligdata og sperre ved manglende eller tilbakekalt tilgang. Den eksisterende bestillingshjelpen ble testet på nytt.",
+  "documentation": {
+    "help": { "required": true, "reason": "Beskriver hvor Hjelp finnes før og etter boligvalg." },
+    "architecture": { "required": true, "reason": "Dokumenterer butikkens nye inngang til eksisterende AI-arbeidsområde." },
+    "setup": { "required": false, "reason": "Firmaets eksisterende AI-oppsett brukes." },
+    "module": { "required": false, "reason": "Funksjonen bruker eksisterende boligsamarbeid og bestillingshjelp." }
+  }
+}

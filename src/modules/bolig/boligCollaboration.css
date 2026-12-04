@@ -14,10 +14,13 @@ dialog.bolig-collaboration-dialog[open]{display:flex;flex-direction:column}
   border-bottom: 1px solid #c4d5db;
 }
 .bolig-assisted-help summary {
+  min-height: 44px;
+  box-sizing: border-box;
   padding: 12px 4px;
   cursor: pointer;
   font-weight: 700;
 }
+.bolig-assisted-help > p { margin: 0 4px 12px; }
 .bolig-assisted-help ol:not(.company-ai-conversation) { margin: 0 0 12px; padding-left: 24px; }
 .bolig-assisted-help li + li { margin-top: 6px; }
 .bolig-assisted-help .company-ai-help { margin-bottom: 12px; }
