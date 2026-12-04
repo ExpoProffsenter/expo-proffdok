@@ -316,6 +316,49 @@ for (const [workflow, rpc, role, draft] of [
   assert.equal(revoked.dbCalls.length, 0);
 }
 {
+  const week = '2026-11-30';
+  const categoryId = '3d196cc7-906b-4dd2-aae2-718b73266ee2';
+  for (const [workflow, kind, unit, valid, invalid] of [
+    ['time_entry', 'work', 'hours', '7,5', '25'],
+    ['expense_entry', 'expense', 'nok', '125,50', '-5'],
+  ]) {
+    const context = { company_id: company, user_id: user };
+    const sheet = { user_id: user, revision: 3, state: 'draft', export_locked: false };
+    const settings = { enabled: true, categories: [{ id: categoryId, kind, unit, active: true }] };
+    const data = { context, employee: { user_id: user }, settings, sheet };
+    const body = { action: 'draft_workflow', workflow, question: 'Skriv merknad og antall.', target: { week, categoryId, revision: 3 } };
+    for (const provider of ['openai', 'anthropic']) {
+      const result = await call({ provider, body, helpContexts: { time_sheet_get: data },
+        providerAnswer: JSON.stringify({ quantity: valid, note: 'Faglig merknad', on: week, project_id: otherCompany, files: [user] }) });
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.json.draft, { quantity: valid.replace(',', '.'), note: 'Faglig merknad' });
+      assert(result.rpcCalls.some(([name, args]) => name === 'time_sheet_get' && args.p_week === week && !args.p_employee_id));
+      const prompt = JSON.stringify(result.providerCalls[0].body);
+      assert(!prompt.includes(categoryId) && !prompt.includes(week) && !prompt.includes(user));
+    }
+    const clipped = await call({ body, helpContexts: { time_sheet_get: data },
+      providerAnswer: JSON.stringify({ quantity: invalid, note: 'Faglig merknad' }) });
+    assert.deepEqual(clipped.json.draft, { note: 'Faglig merknad' });
+    for (const override of [
+      { employee: { user_id: otherCompany } }, { sheet: { ...sheet, state: 'approved' } },
+      { sheet: { ...sheet, export_locked: true } }, { sheet: { ...sheet, revision: 4 } },
+      { settings: { ...settings, categories: [{ ...settings.categories[0], kind: 'absence' }] } },
+    ]) {
+      const denied = await call({ body: { ...body, action: 'check_workflow' }, helpContexts: { time_sheet_get: { ...data, ...override } } });
+      assert.equal(denied.status, 403);
+      assert.equal(denied.dbCalls.length, 0);
+    }
+  }
+  const body = { action: 'draft_workflow', workflow: 'supplier_order_note', question: 'Be om leveringsbekreftelse.' };
+  const result = await call({ body, helpContexts: { supplier_order_context: { contacts: [{ email: 'private@example.invalid' }] } },
+    providerAnswer: JSON.stringify({ message: 'Vennligst bekreft levering.', email: 'forged@example.invalid', items: [company] }) });
+  assert.deepEqual(result.json.draft, { message: 'Vennligst bekreft levering.' });
+  assert(!JSON.stringify(result.providerCalls[0].body).includes('private@example.invalid'));
+  const denied = await call({ body: { ...body, action: 'check_workflow' } });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.providerCalls.length, 0);
+}
+{
   const content = newExecution('round', user).content;
   const [blank] = content.points;
   const proposal = {
