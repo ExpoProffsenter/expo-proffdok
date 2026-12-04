@@ -1,3 +1,4 @@
+import { kshmsToolsHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 import {isRpcConflict} from '../app/rpcErrors.mjs';
 import { useEffect,useId,useRef,useState } from 'react';
 import { getAppSupabaseClient } from '../access/appSupabaseClientRegistry.js';
@@ -181,8 +182,8 @@ export default function KshmsDeviations({context,request,projectId=null,ruhOnly=
    <div className="ks-row">
     <h3>{projectId?(ruhOnly?'RUH for dette prosjektet':'Avvik fra avvikssentralen'):inspection?'Tilsynsoversikt':view==='mine'?'Mine avvik':'Avvikssentral'}</h3>
     <div className="ks-actions">
-     {!readOnly&&!ruhOnly&&<button type="button" disabled={busy||caseLoading||overview?.project?.locked||Boolean(projectId&&!overview)} onClick={()=>newCase()}>Registrer avvik</button>}
-     {!readOnly&&(!projectId||ruhOnly)&&<button type="button" disabled={busy||caseLoading||overview?.project?.locked||Boolean(projectId&&!overview)} onClick={()=>newCase({category:'ruh',source_kind:'company',project_id:projectId})}>Registrer RUH</button>}
+     {!readOnly&&!ruhOnly&&<button type="button" disabled={busy||caseLoading||overview?.project?.locked||Boolean(projectId&&!overview)} onClick={()=>newCase()}>{kshmsToolsHelp.newDeviation}</button>}
+     {!readOnly&&(!projectId||ruhOnly)&&<button type="button" disabled={busy||caseLoading||overview?.project?.locked||Boolean(projectId&&!overview)} onClick={()=>newCase({category:'ruh',source_kind:'company',project_id:projectId})}>{kshmsToolsHelp.newRuh}</button>}
      {!projectId&&view==='register'&&onOpenExtract&&<button type="button" className="secondary" onClick={()=>switchView('inspection')}>Vis tilsynsoversikt</button>}
      {!projectId&&view!=='register'&&<button type="button" className="secondary" onClick={()=>switchView('register')}>Til avvikssentralen</button>}
      {inspection&&onOpenExtract&&<button type="button" className="secondary" onClick={onOpenExtract}>Dokumentuttrekk</button>}

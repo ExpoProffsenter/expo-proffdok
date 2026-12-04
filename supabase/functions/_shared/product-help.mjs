@@ -16,6 +16,36 @@ export const helpLabels = Object.freeze({
 
 const labels = helpLabels;
 
+export const kshmsToolsHelp = Object.freeze({
+  workspace: 'kshms_tools',
+  label: 'KS/HMS-verktøy',
+  sja: 'SJA',
+  sjaOverview: 'Sikker jobb-analyse',
+  newSja: 'Ny SJA',
+  rounds: 'Vernerunder/kontroller',
+  newRound: 'Ny vernerunde / kontroll',
+  risk: 'Risikovurdering',
+  newRisk: 'Ny risikovurdering',
+  deviations: 'Avvik/RUH',
+  newDeviation: 'Registrer avvik',
+  newRuh: 'Registrer RUH',
+  progress: 'Fremdriftsplaner',
+  newPlan: 'Ny fremdriftsplan',
+});
+
+const ks = kshmsToolsHelp;
+const ksAreas = ['kshms', ks.workspace];
+
+export const projectKshmsLabels = Object.freeze({
+  openSja: 'Åpne SJA',
+  createSja: 'Opprett SJA',
+  createRuh: 'Registrer RUH',
+  createRound: 'Opprett vernerunde',
+  createRisk: 'Opprett risikovurdering 5×5',
+});
+const projectKs = projectKshmsLabels;
+
+
 export const offerHelpStates = Object.freeze({
   import: Object.freeze(['Forespørsel', 'Befaring', 'Tilbud']),
   inspection: Object.freeze(['Befaring', 'Tilbud']),
@@ -52,9 +82,24 @@ export const sharedHelpTopics = [
   { key: 'project-progress', title: 'Prosjektets fremdrift', area: ['fremdrift', 'prosjektering'], access: 'projects',
     terms: ['fremdrift', 'arbeidsoperasjon', 'planlegg', 'bemanning', 'frist'],
     steps: ['Åpne prosjektets Fremdrift. Legg inn arbeidsoperasjoner og kontroller dato og ansvarlig. Velg Lagre fremdriftsplan når planen er klar.', 'På Min side → Mine planer kan brukeren åpne planen og se egne oppgaver.'] },
-  { key: 'kshms-progress', title: 'KS/HMS og fremdriftsplaner', area: ['kshms'], access: 'kshms',
-    terms: ['hms', 'ks', 'vernerunde', 'sja', 'ruh', 'risikovurdering', 'fremdriftsplan'],
-    steps: ['For en selvstendig plan, åpne KS/HMS → Fremdriftsplaner → Ny fremdriftsplan. Skriv navn og velg Opprett plan. Legg til Arbeidsoperasjoner når planbyggeren er åpen.', 'For sikker jobbanalyse i et prosjekt, åpne Avvik/SJA/RUH → Opprett SJA. Beskriv jobben, farene og tiltakene sammen med arbeidslaget. Bruk Åpne SJA for eksisterende analyser.'] },
+  { key: 'kshms-sja', title: 'Sikker jobbanalyse i KS/HMS', area: ksAreas, access: 'kshms',
+    terms: ['sja', 'sikker jobbanalyse', 'sikker jobb-analyse', 'jobbanalyse', 'jobb-analyse'],
+    steps: [`I KS/HMS-verktøy, lukk AI-panelet og velg ${ks.sja} under Daglig arbeid. Velg så ${ks.newSja}. Fra hovedsiden i KS/HMS kan du også velge Daglig arbeid → ${ks.sjaOverview} → ${ks.newSja}.`, 'Velg et aktivt prosjekt eller bruk Manuelt / eksternt oppdrag. Beskriv jobben, farene og tiltakene sammen med arbeidslaget. Lagre som utkast hvis dere skal fortsette senere.', 'I en redigerbar SJA kan Få forslag med AI foreslå arbeidstrinn, farer og tiltak. Se gjennom forslaget, velg OK, utfør for å fylle kladden og lagre med Lagre utkast.'] },
+  { key: 'kshms-rounds', title: 'Vernerunde og kontroll i KS/HMS', area: ksAreas, access: 'kshms',
+    terms: ['vernerunde', 'vernerund', 'vernerunder', 'vernerunde / kontroll'],
+    steps: [`I KS/HMS → Verktøy og maler, velg ${ks.rounds} → ${ks.newRound}. Velg egne punkter eller en publisert sjekklistemal. Lagre underveis og dokumenter kontroll og oppfølging før fullføring.`] },
+  { key: 'kshms-risk', title: 'Risikovurdering i KS/HMS', area: ksAreas, access: 'kshms',
+    terms: ['risikovurder', 'risikovurdering', '5×5', '5x5'],
+    steps: [`I KS/HMS → Verktøy og maler, velg ${ks.risk} → ${ks.newRisk}. Prosjekt kan velges i skjemaet. Vurder risiko før og etter tiltak, og dokumenter oppfølging og beslutning.`] },
+  { key: 'kshms-deviations', title: 'Avvik og RUH i KS/HMS', area: ksAreas, access: 'kshms',
+    terms: ['ruh', 'uønsket hendelse', 'registrere avvik', 'melde avvik', 'avvikssentral', 'nestenulykk'],
+    steps: [`I KS/HMS → Verktøy og maler, velg ${ks.deviations}. Velg deretter ${ks.newRuh} for en uønsket hendelse eller ${ks.newDeviation} for et avvik. Beskriv hendelsen og det som faktisk ble gjort. Velg ansvarlig og frist før lagring.`] },
+  { key: 'kshms-progress', title: 'Selvstendig fremdriftsplan i KS/HMS', area: ksAreas, access: 'kshms',
+    terms: ['fremdriftsplan', 'selvstendig plan', 'eksternt oppdrag', 'arbeidsoperasjon'],
+    steps: [`For en selvstendig plan, åpne KS/HMS → Verktøy og maler → ${ks.progress} → ${ks.newPlan} hvis du kan opprette planer. Skriv navn og velg Opprett plan. Legg til arbeidsoperasjoner når planbyggeren er åpen.`] },
+  { key: 'kshms-project-documents', title: 'SJA, RUH og kontroller fra et prosjekt', area: ['avvik'], access: 'kshmsProject',
+    terms: ['sja', 'sikker jobbanalyse', 'sikker jobb-analyse', 'opprett sja', 'vernerunde', 'risikovurdering', 'ruh', 'prosjektets ks/hms', 'avvik/sja/ruh', 'fra prosjektet', 'fra prosjektmeny'],
+    steps: [`Når du vil starte direkte fra et lagret prosjekt, åpne Prosjektmeny → Avvik/SJA/RUH. Velg ${projectKs.openSja} og deretter ${projectKs.createSja}. For eksisterende analyser åpner du samme gruppe. I de øvrige gruppene finner du ${projectKs.createRuh}, ${projectKs.createRound} og ${projectKs.createRisk}. Oppretting krever at prosjektet kan redigeres.`] },
   { key: 'kshms-checklist-subforms', title: 'Firmaets Sjekklistemaler', area: ['kshms', 'standalone_checklists'], access: 'kshmsManager',
     terms: ['sjekklistemal', 'sjekklistesentral', 'lage sjekkliste', 'ny sjekkliste', 'sjekkliste for', 'trykkprøv'],
     steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`] },

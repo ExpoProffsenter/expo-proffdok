@@ -1,3 +1,4 @@
+import { kshmsToolsHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {kshmsRpc} from './kshmsAccess.js';
 import {progressSession} from './kshmsProgressClient.mjs';
@@ -105,7 +106,7 @@ export default function KshmsProgressPlans({context,active=true}){
  const dirtyChanged=useCallback(value=>setDirty(value),[]);
  if(!active)return null;
  return <section className="ks-progress" aria-label="Fremdriftsplaner i KS/HMS">
-  <div className="ks-progress-header"><div><small>KS/HMS · Fremdriftsplaner</small><h2>{selected?.title||'Fremdriftsplaner'}</h2><p>{selected?[selected.reference,selected.address].filter(Boolean).join(' · '): 'Planlegg oppdrag med datoer, fag og personer.'}</p></div>{manage&&<button type="button" disabled={busy||dirty} onClick={()=>{setCreating(true);setEditing(false);setForm(empty);}}>Ny fremdriftsplan</button>}</div>
+  <div className="ks-progress-header"><div><small>KS/HMS · Fremdriftsplaner</small><h2>{selected?.title||'Fremdriftsplaner'}</h2><p>{selected?[selected.reference,selected.address].filter(Boolean).join(' · '): 'Planlegg oppdrag med datoer, fag og personer.'}</p></div>{manage&&<button type="button" disabled={busy||dirty} onClick={()=>{setCreating(true);setEditing(false);setForm(empty);}}>{kshmsToolsHelp.newPlan}</button>}</div>
   {error&&<p role="alert" className="ks-error">{error}</p>}
   {(creating||editing)&&manage&&<form className="ks-card" onSubmit={saveDetails}><h3>{editing?'Endre planopplysninger':'Ny fremdriftsplan'}</h3><div className="ks-progress-fields">{[['title','Navn på planen',160],['address','Adresse',250],['reference','Prosjektnummer / referanse',100]].map(([key,label,max])=><label key={key}>{label}<input required={key==='title'} maxLength={max} value={form[key]} onChange={e=>setForm(f=>({...f,[key]:e.target.value}))}/></label>)}</div><button disabled={busy}>{editing?'Lagre planopplysninger':'Opprett plan'}</button> <button type="button" className="secondary" onClick={()=>{setCreating(false);setEditing(false);}}>Avbryt</button></form>}
   <details className="ks-progress-plan-choice" open={choosing||!selected} onToggle={e=>setChoosing(e.currentTarget.open)}><summary>{selected?'Bytt plan / finn arkiverte':'Velg fremdriftsplan'}</summary>

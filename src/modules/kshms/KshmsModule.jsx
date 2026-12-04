@@ -1,3 +1,4 @@
+import { kshmsToolsHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 import {isRpcConflict} from '../app/rpcErrors.mjs';
 import { routineNumber } from './kshmsJobChoices.mjs';
 import { useEffect,useId,useRef,useState } from 'react';
@@ -276,7 +277,7 @@ export default function KshmsModule({context,deviationRequest,personalOnly=false
     <div className="ks-daily-entries">
      <button type="button" onClick={()=>openWorkspace('rounds')}><span><strong>Vernerunder og kontroller</strong><small>Planlagte, pågående og fullførte gjennomføringer</small></span><span aria-hidden="true">→</span></button>
      <button type="button" onClick={()=>openWorkspace('risk')}><span><strong>Risikovurdering</strong><small>Vurder risiko og dokumenter tiltak</small></span><span aria-hidden="true">→</span></button>
-     <button type="button" onClick={()=>openWorkspace('sja')}><span><strong>Sikker jobb-analyse</strong><small>Forbered arbeidet sammen med deltakerne</small></span><span aria-hidden="true">→</span></button>
+     <button type="button" onClick={()=>openWorkspace('sja')}><span><strong>{kshmsToolsHelp.sjaOverview}</strong><small>Forbered arbeidet sammen med deltakerne</small></span><span aria-hidden="true">→</span></button>
     </div>
    </section>
    <section className="ks-daily-followups" aria-label="Oppfølging i KS/HMS">
