@@ -17,7 +17,7 @@ import "./boligCollaboration.css";
 
 const initialDraft = {offer_ids: [], offer_id: "", name: "", staff_name: "", confirmed: false};
 
-export default function BoligAssistedOrder({context, root, unit, onClose, onConfirmed}) {
+export default function BoligAssistedOrder({context, root, unit, onClose, onConfirmed, initialProductQuery = ""}) {
   const [data, setData] = useState(null);
   const [draft, setDraft] = useState(initialDraft);
   const [review, setReview] = useState(false);
@@ -30,6 +30,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
   const [newSubsection, setNewSubsection] = useState(null);
   const [parentSection, setParentSection] = useState("");
   const [shopLookup, setShopLookup] = useState(false);
+  const [productSearch, setProductSearch] = useState(initialProductQuery);
+  const [guidedChoice, setGuidedChoice] = useState(false);
   const [shopAttempt, setShopAttempt] = useState(null);
   const [shopNotice, setShopNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -221,7 +223,7 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
 
   async function saveShopChoice(event) {
     event.preventDefault();
-    if (readOnly || sending.current || photoBusy || !shopLine) return;
+    if (readOnly || sending.current || photoBusy || !shopLine || (guidedChoice && shopLookup)) return;
     setError("");
     let attempt = shopAttempt;
     if (!attempt) {
@@ -254,6 +256,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
       setDraft(current => ({...current, confirmed: false}));
       setShopLine(null);
       setShopLookup(false);
+      setProductSearch("");
+      setGuidedChoice(false);
       setShopAttempt(null);
       setShopNotice(`${attempt.name} er tilgjengelig under ${attempt.section_name} for bolig ${unit.number}. Beboeren kan velge varen i portalen.`);
     } catch (err) {
@@ -329,18 +333,39 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
     </div>;
   }
 
+  function openShopChoice(query = "") {
+    setShopLine(newShopLine());
+    setShopSection("");
+    setNewSubsection(null);
+    setShopNotice("");
+    setPhotoError("");
+    setProductSearch(query);
+    setGuidedChoice(Boolean(query));
+    if (query) {
+      setShopLookup(true);
+      setReview(false);
+    }
+  }
+
+  const startGuidedChoice = ({product}) => {
+    if (busy || priceEdit || shopLine || shopAttempt || shared.remoteChanged) return "Gjør ferdig eller avbryt det du holder på med før du begynner på et nytt tilvalg.";
+    if (readOnly || !canAddShopChoice) return "Denne boligen er ikke åpen for nye tilvalg med din tilgang.";
+    openShopChoice(product);
+    return "Velg et katalogtreff under Ny vare for denne boligen. Der kan du velge et eksisterende Expo-avsnitt eller lage et nytt underavsnitt.";
+  };
+
+  useEffect(() => {
+    if (initialProductQuery && !shopLine && !guidedChoice && !readOnly && canAddShopChoice && !busy && !shopNotice && productSearch) {
+      openShopChoice(initialProductQuery);
+    }
+  }, [initialProductQuery, canAddShopChoice, readOnly, busy, shopLine, guidedChoice, shopNotice, productSearch]);
+
   const close = () => {if (!sending.current) onClose();};
   const addShopChoiceButton = <button className="bolig-assisted-tool" type="button"
-    disabled={readOnly || busy || !!priceEdit} onClick={() => {
-      setShopLine(newShopLine());
-      setShopSection("");
-      setNewSubsection(null);
-      setShopNotice("");
-      setPhotoError("");
-    }}>Legg til vare for denne boligen</button>;
+    disabled={readOnly || busy || !!priceEdit} onClick={() => openShopChoice()}>Legg til vare for denne boligen</button>;
 
   return <Dialog help={false} title="Hjelp beboeren med bestilling" busy={busy} onClose={close} className="bolig-collaboration-dialog">
-    {portal && <BoligAssistedHelp userId={context.user_id} readOnly={readOnly}/>}
+    {portal && <BoligAssistedHelp userId={context.user_id} readOnly={readOnly} onProductQuestion={startGuidedChoice}/>}
     <ResidentFrame title="Beboerens valg – bestillingshjelp" onEscape={close}>
     <main className="bolig-resident-page bolig-portal-page bolig-assisted-page"><div className="bolig-resident-card">
       <h2>Bolig {unitLabel}</h2>
@@ -381,9 +406,11 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
         </section> : <>
           {canAddShopChoice && (shopLine ? <form className="bolig-portal-info" onSubmit={saveShopChoice}>
             <h3>Ny vare for bolig {unit.number}</h3>
+            {guidedChoice && <p>{shopLookup ? "Hvilken vare vil du bruke? Velg fra katalogtreffene." :
+              "Vil du bruke et eksisterende avsnitt under Expo eller opprette et nytt underavsnitt? Kontroller deretter pris og antall."}</p>}
             <fieldset disabled={busy || photoBusy || !!shopAttempt}>
               <legend>Beboeren kan velge varen på sin eksisterende beboerlenke.</legend>
-              {newSubsection === null ? <label>Tilvalgsavsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
+              {(!guidedChoice || !shopLookup) && (newSubsection === null ? <label>Tilvalgsavsnitt<select required value={shopSection} onChange={event => setShopSection(event.target.value)}>
                 <option value="">Velg avsnitt</option>
                 {shopSections.map(section => <option key={section} value={section}>{section}</option>)}
               </select></label> : <>
@@ -395,8 +422,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
                     onChange={event => setNewSubsection(event.target.value)} placeholder="F.eks. Knagger og tilbehør"/>
                   <small>Underavsnittet vises på denne boligen når du publiserer varen.</small>
                 </label>
-              </>}
-              {parentSections.length > 0 && <button type="button" onClick={() => {
+              </>)}
+              {(!guidedChoice || !shopLookup) && parentSections.length > 0 && <button type="button" onClick={() => {
                 if (newSubsection === null) {
                   const selectedParent = shopSection.split(" / ")[0];
                   setParentSection(parentSections.includes(selectedParent) ? selectedParent
@@ -404,8 +431,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
                 }
                 setNewSubsection(newSubsection === null ? "" : null);
               }}>{newSubsection === null ? "Nytt underavsnitt" : "Velg et eksisterende avsnitt"}</button>}
-              <button type="button" onClick={() => setShopLookup(open => !open)}>{shopLookup ? "Skjul varesøk" : "Finn vare i din katalog"}</button>
-              {shopLookup && <Lookup context={{...context, collaboration_root: root.id}} onUse={item => {
+              {(!guidedChoice || !shopLookup) && <button type="button" onClick={() => setShopLookup(open => !open)}>{shopLookup ? "Skjul varesøk" : "Finn vare i din katalog"}</button>}
+              {shopLookup && <Lookup context={{...context, collaboration_root: root.id}} initialQuery={productSearch} onUse={item => {
                 setShopLine(newShopLine(item));
                 setShopLookup(false);
               }}/>}
@@ -436,8 +463,8 @@ export default function BoligAssistedOrder({context, root, unit, onClose, onConf
                 <button type="button" onClick={() => {setPhotoError(""); setShopLine(current => ({...current, image_url: ""}));}}>Fjern bilde</button>
               </div>}
             </fieldset>
-            <button type="button" disabled={busy || photoBusy || !!shopAttempt} onClick={() => {setShopLine(null); setShopLookup(false); setError("");}}>Avbryt</button>
-            <button type="submit" disabled={busy || photoBusy}>{shopAttempt ? "Kontroller samme lagring igjen" : "Publiser som tilvalg"}</button>
+            <button type="button" disabled={busy || photoBusy || !!shopAttempt} onClick={() => {setShopLine(null); setShopLookup(false); setProductSearch(""); setGuidedChoice(false); setError("");}}>Avbryt</button>
+            <button type="submit" disabled={busy || photoBusy || (guidedChoice && shopLookup)}>{shopAttempt ? "Kontroller samme lagring igjen" : guidedChoice ? "OK, utfør – publiser som tilvalg" : "Publiser som tilvalg"}</button>
           </form> : addShopChoiceButton)}
           <ChoiceCards showMeetingGuidance={false} data={portal} draft={draft} disabled={busy || shared.remoteChanged} onChange={choice => {
             shared.markEdited();

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Finn katalogvarer og velg Expo-avsnitt fra Spør AI",
+  "change": "Produktspørsmål i butikkhjelpen åpner valg av bolig, katalogtreff, eksisterende Expo-avsnitt eller nytt underavsnitt. OK, utfør publiserer via ordinær boligavgrenset tilvalgsflyt etter gjennomgang. Miljømål BEGGE.",
+  "verification": "Nettlesertest for butikkhjelp bruker den konkrete Oras-forespørselen med simulerte katalogtreff. Den kontrollerer at ingenting publiseres før bolig, vare, nytt underavsnitt og pris er gjennomgått. Full lokal build og boliggrensekontroll.",
+  "documentation": {
+    "help": { "required": true, "reason": "Butikkhjelpen forklarer valg av bolig, vare og avsnitt direkte i samtalen." },
+    "architecture": { "required": false, "reason": "Varesøket og publisering bruker ordinære tilgangsgjerder, kilder og RPC-er." },
+    "setup": { "required": false, "reason": "Bruker eksisterende AI- og katalogtilgang." },
+    "module": { "required": false, "reason": "Ingen endring av boligdata eller modulrettigheter." }
+  }
+}
