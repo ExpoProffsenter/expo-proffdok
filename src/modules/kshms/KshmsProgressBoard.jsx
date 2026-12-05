@@ -1,3 +1,5 @@
+import {helpLabels,projectTaskDraftHelp} from '../../../supabase/functions/_shared/product-help.mjs';
+import ProjectTaskAiDraft from '../progress/ProjectTaskAiDraft.jsx';
 import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
 import {validCrew} from './kshmsProgressStaffing.mjs';
 import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
@@ -16,7 +18,7 @@ const bandLabel=band=>`${shortDate(band.from)}${band.to!==band.from?'–'+shortD
 const views=new Map();
 let bodyLocks=0,originalOverflow='';
 
-function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,returnFocusTarget}){
+function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,returnFocusTarget,helpProps}){
  const ref=useRef(null),id=useId(),opened=useRef(onOpen),focusReturn=useRef(returnFocusTarget);opened.current=onOpen;focusReturn.current=returnFocusTarget;
  useEffect(()=>{
   const previous=document.activeElement;
@@ -28,15 +30,15 @@ function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,ret
  },[]);
  // The main workspace closes only via Tilbake; OS capture cancel must not dismiss it.
  return <dialog ref={ref} className={'ks-plan-dialog'+(side?' ks-plan-drawer':'')+(expanded?' ks-plan-expanded':'')} aria-labelledby={id} onCancel={e=>{e.preventDefault();e.stopPropagation();if(!expanded)onClose();}} onClick={e=>{if(!expanded&&e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
-  <div className="ks-plan-dialog-head"><h3 id={id}>{title}</h3><button type="button" className="secondary" aria-label={expanded?'Lukk planbygger':'Lukk planvindu'} onClick={onClose}>{expanded?'Tilbake':'Lukk'}</button></div><WorkspacePopupHelp label="Fremdriftsplan" />{side?<div className="ks-plan-drawer-body">{children}</div>:children}
+  <div className="ks-plan-dialog-head"><h3 id={id}>{title}</h3><button type="button" className="secondary" aria-label={expanded?'Lukk planbygger':'Lukk planvindu'} onClick={onClose}>{expanded?'Tilbake':'Lukk'}</button></div><WorkspacePopupHelp label="Fremdriftsplan" assistantProps={helpProps}/>{side?<div className="ks-plan-drawer-body">{children}</div>:children}
  </dialog>;
 }
 
-function OperationPicker({onAdd,onClose,operations,aiDraft,standardOperations=[]}){
+function OperationPicker({onAdd,onClose,operations,aiDraft,taskHelp,standardOperations=[]}){
  const [search,setSearch]=useState(''),[trade,setTrade]=useState('');
  const groups=useMemo(()=>progressCodeGroups(search,trade),[search,trade]);
  const choice=o=><button type="button" key={o.id} className="secondary ks-code-choice" onClick={()=>onAdd({...o,trade:trade||o.trade})}><b>{o.nsCode}</b><span>{o.title.split(' · ').slice(1).join(' · ')}<small>{o.nsKind==='system'?'Systemkode':'Bygningsdel'} · {o.trades.join(', ')}</small></span><span aria-hidden="true">+</span></button>;
- return <PlanDialog title="Legg til arbeidsoperasjon" side onClose={onClose}>
+ return <PlanDialog title="Legg til arbeidsoperasjon" side onClose={onClose} helpProps={taskHelp}>
   {aiDraft}
   <div className="ks-plan-standard-choices">{standardOperations.length>0&&<details open><summary>Standardoppgaver fra tilbudsbyggeren</summary><div className="ks-plan-more">{standardOperations.map(o=><button type="button" className="secondary" key={o.id} onClick={()=>onAdd(o)}>{o.title}</button>)}</div></details>}</div>
   <p className="ks-plan-hint">Søk etter kode eller navn. Åpne en hovedkode for å velge underkode. Du kan tilpasse navn og fag etterpå.</p>
@@ -99,7 +101,7 @@ function ActivityDrawer({participantHint,people=[],excludeSundays,activity,readO
  </PlanDialog>;
 }
 
-export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,loading,error,notice,onPlanChange,onSave,operations,stateKey,launchToken,onExport,people=[],onDismiss,tools=null,standardOperations=[],participantHint=null,dateOnly=false,onOpenActivity=null,returnFocusTarget,aiPlan}){
+export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,loading,error,notice,onPlanChange,onSave,operations,stateKey,launchToken,onExport,people=[],onDismiss,tools=null,standardOperations=[],participantHint=null,dateOnly=false,onOpenActivity=null,returnFocusTarget,aiPlan,verifyTaskDraft}){
  const openActivity=id=>onOpenActivity?onOpenActivity(id):setEditing(id);
  const firstDate=()=>plan.activities.flatMap(a=>a.sessions).map(s=>s.date).sort()[0]||todayOslo();
  const initial=views.get(stateKey)||{},excludeSundays=plan.excludeSundays===true;
@@ -172,6 +174,21 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
   const added={id,title:operation?.title||'Ny arbeidsoperasjon',trade:operation?.trade||'',resource:'',status:'Ikke startet',sessions:periodSessions({from:date,to:date,startTime:'08:00',endTime:'16:00',excludeSundays}),...(operation?{nsCode:operation.nsCode,nsKind:operation.nsKind,sourceSuggestionId:operation.id}:{})};
   changed({...plan,activities:[...plan.activities,added]});setPicker(false);setEditing(id);
  };
+ const taskHelp=verifyTaskDraft&&aiPlan?.workflow==='progress_project'?{
+  entryLabel:helpLabels.use,
+  suggestion:{
+   ...projectTaskDraftHelp,
+   answer:projectTaskDraftHelp.steps.join(' '),
+   guide:scope=>scope.companyId===aiPlan.companyId&&scope.userId===aiPlan.userId&&
+    <ProjectTaskAiDraft scope={scope} project={meta.title} people={people} plan={plan} onVerify={verifyTaskDraft}
+     onApply={(fields,basis)=>{
+      if(!editable||plan!==basis)throw Error('Tilgangen eller kladden er endret.');
+      if(plan.activities.length>=500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
+      const id=newPlanId(),row={id,...fields,resource:'',status:'Ikke startet',sessions:[]};
+      changed({...plan,activities:[...plan.activities,row]});setPicker(false);setEditing(id);
+     }}/>,
+  },
+ }:undefined;
  const begin=(event,a,b,mode)=>{
   if(!editable||event.button!==0)return;
   event.preventDefault();event.stopPropagation();
@@ -249,7 +266,7 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
   </div>
   </>}
 
-  {picker&&editable&&<OperationPicker standardOperations={standardOperations} operations={operations} onAdd={add} onClose={()=>setPicker(false)}
+  {picker&&editable&&<OperationPicker standardOperations={standardOperations} operations={operations} onAdd={add} onClose={()=>setPicker(false)} taskHelp={taskHelp}
    aiDraft={aiPlan&&<CompanyAiWorkflowDraft key={JSON.stringify([aiPlan.workflow,aiPlan.id,aiPlan.revision])}
      workflow={aiPlan.workflow} companyId={aiPlan.companyId} userId={aiPlan.userId}
      target={{id:aiPlan.id,revision:aiPlan.revision}} draft={plan}
