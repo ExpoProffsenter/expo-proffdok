@@ -255,6 +255,17 @@ export const boligHelpTopics = [
       `Velg ${bh.previewChoice}, kontroller samlet innhold og pris, og velg ${bh.saveChoice} når valget er klart. Kontroller deretter boligvalgets publiserte grunnlag i den ordinære flyten.`] },
 ];
 
+export const hrOnboardingHelp = Object.freeze({
+  label:'Klargjør oppstarts- eller opplæringsmal',
+  question:'Hvordan lager jeg en generell oppstarts- eller opplæringsmal?',
+  guideLabel:'Klargjør oppstartsmal',
+  steps:Object.freeze([
+    'Med tilgang til å administrere samtalemaler åpner du HR → Samtalemaler → Hjelp → Bruk KI → Klargjør oppstartsmal.',
+    'Velg første uke, oppfølging etter første måned eller opplæring i en ny arbeidsoppgave. Velg de generelle temaene dere vil ta opp.',
+    'Se over spørsmålene og velg OK, utfør for å opprette en ny oppfølgingsmal som kladd. Kontroller den og velg Lagre mal når den er klar.',
+  ]),
+});
+
 export const sharedHelpTopics = [
   ...boligHelpTopics,
   { key: 'start', title: 'Startside og prosjekt', area: ['prosjekt', 'prosjektliste'], access: 'all',
@@ -293,6 +304,8 @@ export const sharedHelpTopics = [
   { key: 'kshms-checklist-subforms', title: 'Firmaets Sjekklistemaler', area: ['kshms', 'standalone_checklists'], access: 'kshmsManager',
     terms: ['sjekklistemal', 'sjekklistesentral', 'lage sjekkliste', 'ny sjekkliste', 'sjekkliste for', 'trykkprøv'],
     steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`, ...checklistCopyHelp.steps.slice(0, 3)] },
+  { key: 'hr-onboarding', title: 'Oppstart og generell opplæring', area: ['hr_templates'], access: 'hrTemplateAdmin',
+    terms: ['oppstartsmal','opplæringsmal','første arbeidsuke','onboarding'], steps: hrOnboardingHelp.steps },
   { key: 'hr-time-registration' , title: 'HR, Min side og timeføring', area: ['hr', 'innlogging'], access: 'hr',
     terms: ['hr', 'time', 'utlegg', 'lønnsfil', 'timeføring', 'medarbeider'],
     steps: ['For å føre tid, åpne Min side → Mine timer. Velg Ny registrering, dato, kategori og eventuelt prosjekt. Firmaet må ha aktivert timeføring.', 'Firmaadmin åpner HR → Timer og utlegg → Timeoppsett for å styre oppsettet. Velg Lagre timeoppsett etter en endring.'] },

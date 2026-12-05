@@ -8,6 +8,10 @@ SJA, risikovurdering 5×5 og vernerunde med egne sjekkpunkter støtter samme kla
 
 Ved generering kommer faggrunnlaget fra det brukeren skriver. Firmaets KS/HMS-tilgang kreves for AI-forslag i de tre nye kladdtypene. Produktet sender spørsmålet og den valgte kladdtypen til AI-funksjonen. Kladdens eksisterende innhold, bilder, person- og prosjektopplysninger fra skjemaet følger ikke med. ProffDok henter ikke medarbeidere, referater, sykefravær eller annen fortrolig HR-informasjon til forespørselen. Bruk av slikt materiale er en egen produktavklaring.
 
+### Generell oppstarts- og opplæringsmal i HR
+
+**HR → Samtalemaler → Hjelp → Bruk KI → Klargjør oppstartsmal** tar utgangspunkt i første arbeidsuke, oppfølging etter første måned eller opplæring i en ny oppgave. Velg generelle temaer og se over forslagene. **OK, utfør** sjekker gjeldende firma, bruker, KI-tilgang og tillatelse til å administrere samtalemaler. Forslaget åpnes som en ny **Oppfølgingssamtale** i den ordinære malredigeringen. Eksisterende ulagret arbeid må håndteres i malredigeringen før en ny oppstartsmal kan klargjøres. Bruk **Lagre mal** for å lagre når den er gjennomgått. Valg og spørsmål behandles lokalt. Ingen medarbeideropplysninger, svar eller samtalereferater inngår.
+
 I nye avviksmeldinger og RUH kan AI formulere tittel og hendelse fra det brukeren skriver. I en redigerbar, åpen sak kan den foreslå teksten i Videre oppfølging. Ansvar, frist, faktisk utførte tiltak, kontroll og lukking håndteres i den vanlige flyten. Skjemaet sender bare det brukeren skriver i AI-feltet.
 
 Redigerbare prosjektplaner og egne fremdriftsplaner i KS/HMS kan foreslå arbeidsoperasjoner og fag. **OK, utfør** legger til operasjoner som mangler i kladden. De starter uten datoer, tider eller bemanning. Serveren kontrollerer at aktiv bruker kan redigere riktig plan og at lagret revisjon er den samme ved forslag og godkjenning. Plan-ID og revisjon brukes til intern kontroll. AI-leverandøren får spørsmålet fra AI-feltet og formatet for forslaget. Planinnhold, deltakere og eksisterende perioder hentes ikke inn i leverandørforespørselen.
