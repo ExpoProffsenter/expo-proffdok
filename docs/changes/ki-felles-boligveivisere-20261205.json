@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Åpne bygg- og oppgangskladd fra felles Spør AI",
+  "change": "Felles assistent viser de eksisterende kladdveiviserne i aktivt boligoppsett. Det ordinære skjemaet åpnes etter bekreftet utfylling.",
+  "verification": "Syntetisk nettleserprøve i faktisk Bolig-arbeidsflate dekker begge veivisere, bekreftet utfylling på mobil og PC, kontekstbytte, manglende tilgang og ordinære kladder uten lagring.",
+  "documentation": {
+    "help": {"required": true, "reason": "Oppdaterer A–Å-veiledningen med felles inngang og ordinær lagring."},
+    "architecture": {"required": true, "reason": "Dokumenterer omfang og kladdkontroll."},
+    "setup": {"required": false, "reason": "Eksisterende tilgang og boligoppsett brukes."},
+    "module": {"required": false, "reason": "Bygg, oppganger og ordinær lagring beholder samme kontrakt."}
+  }
+}

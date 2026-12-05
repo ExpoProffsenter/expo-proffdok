@@ -8,12 +8,13 @@ import {boligDraftKey, readBoligDraft, writeBoligDraft} from './boligClient.js';
 const buildingNameKey = name => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('nb-NO');
 const mayEdit = context => context.enabled && context.role === 'manager';
 
-export default function BoligBuildingDraftHelp({context, record, busy, draftName, onFill}) {
+export default function BoligBuildingDraftHelp({context, record, busy, draftName, onFill, showInWorkspace}) {
   const allowed = mayEdit(context) && !record.root.archived && !busy;
   const latest = useRef(null);
   useLayoutEffect(() => { latest.current = {context, record, allowed, draftName, onFill}; });
   if (!allowed) return null;
-  return <WorkspacePopupHelp workspace="bolig_structure" label="Legg til bygg" assistantProps={{
+  return <WorkspacePopupHelp workspace="bolig_structure" label="Legg til bygg"
+    guideKey={showInWorkspace && boligDraftKey(context, record.root.id, 'building-names')} assistantProps={{
     entryLabel: helpLabels.use,
     suggestion: {
       ...boligBuildingDraftHelp,
