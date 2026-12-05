@@ -198,6 +198,9 @@ try {
           <label><input type="checkbox" checked={fdvSelected} onChange={event=>setFdvSelected(event.target.checked)}/> Syntetisk kladd med mangler</label>
         </>}
         <button type="button" onClick={() => setKind('description')}>Åpne prosjektbeskrivelse</button>
+        {kind==='description' && <header><HeaderHelp scopeKey="qa-description" aiUserId="qa" aiWorkspace="prosjektinfo" aiWorkspaceLabel="Prosjektbeskrivelse">
+          <p>Felles hjelp for prosjekt</p>
+        </HeaderHelp></header>}
         {kind==='description' && renderProjectDescriptionPanel({
           project:describedProject,setProject:setDescribedProject,projectDescriptionTemplates,
           descriptionDraftProjectId:'qa-desc',
@@ -400,10 +403,16 @@ try {
     await page.goto(url);
     await page.getByRole('button',{name:'Åpne prosjektbeskrivelse'}).click();
     const view = page.getByRole('region',{name:'Prosjektbeskrivelse'});
-    await view.locator('.workspace-popup-help').getByText('Hjelp',{exact:true}).click();
-    await view.getByRole('button',{name:'Bruk KI'}).click();
     const panel = page.locator('.pd-ai-side-panel');
-    await panel.getByRole('button',{name:'Bygg prosjektbeskrivelsen'}).click();
+    if (width === 390) {
+      await view.locator('.workspace-popup-help').getByText('Hjelp',{exact:true}).click();
+      await view.getByRole('button',{name:'Bruk KI'}).click();
+      await panel.getByRole('button',{name:'Bygg prosjektbeskrivelsen'}).click();
+    } else {
+      await page.locator('header').getByRole('button',{name:'Hjelp',exact:true}).click();
+      await page.locator('.header-help-panel').getByRole('button',{name:'Spør AI',exact:true}).click();
+      await panel.getByRole('button',{name:'Bygg prosjektbeskrivelsen'}).click();
+    }
     await panel.getByLabel('Vil du begynne med en standardtekst?').selectOption({label:'Flisarbeid'});
     await panel.getByLabel('Hva skal leveres?').fill('Legg flis i et fiktivt prøverom.');
     await panel.getByLabel('Hva må kunde og UE vite før oppstart?').fill('Avklar adkomst før oppstart.');

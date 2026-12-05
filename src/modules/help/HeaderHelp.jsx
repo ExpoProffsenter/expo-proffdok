@@ -3,7 +3,7 @@ import {CircleHelp} from 'lucide-react';
 import WorkspacePanel from '../ui/WorkspacePanel.jsx';
 import './headerHelp.css';
 import CompanyAiHelp from './CompanyAiHelp.jsx';
-import { useWorkspaceAiEntry } from './WorkspacePopupHelp.jsx';
+import { useWorkspaceAiEntry, useWorkspaceAiGuides } from './WorkspacePopupHelp.jsx';
 import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
 import {WORK_PROFILE_EVENT,readCachedWorkProfileState} from '../access/workProfileClient.js';
 
@@ -13,6 +13,7 @@ export default function HeaderHelp({scopeKey,aiUserId,aiWorkspace,aiWorkspaceLab
  const [helpVisited,setHelpVisited]=useState(false);
  const [helpEntry,setHelpEntry]=useState(null);
  const workspaceEntry=useWorkspaceAiEntry();
+ const workspaceGuides=useWorkspaceAiGuides();
  const dialog=useRef(null);
  const activeCompany=useRef('');
  useEffect(()=>{
@@ -34,7 +35,8 @@ export default function HeaderHelp({scopeKey,aiUserId,aiWorkspace,aiWorkspaceLab
  },[open]);
  return <>
   {aiUserId&&<CompanyAiHelp key={`${scopeKey}:${aiContextKey}:${workspaceEntry?.scopeKey || ""}`} userId={aiUserId} visible workspace={aiWorkspace} workspaceLabel={aiWorkspaceLabel}
-    entryLabel={helpLabels.use} helpEntry={open ? helpEntry : null} workspaceEntry={workspaceEntry?.host} suggestion={workspaceEntry?.suggestion}/>}
+    entryLabel={helpLabels.use} helpEntry={open ? helpEntry : null} workspaceEntry={workspaceEntry?.host} suggestion={workspaceEntry?.suggestion}
+    workspaceGuides={workspaceGuides}/>}
   <button type="button" className="secondary header-help-button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setHelpVisited(true);setOpen(true);}}><CircleHelp size={19} aria-hidden="true"/>Hjelp</button>
   {helpVisited&&<WorkspacePanel help={false} dialogRef={dialog} title="Hjelp" subtitle="VEILEDNING MENS DU ARBEIDER" className="header-help-panel" closeOnBackdrop={false} wide closeLabel="Lukk hjelp" onCancel={event=>event.stopPropagation()} onClose={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>{open&&<div ref={setHelpEntry}/>}{open&&children}</WorkspacePanel>}
  </>;

@@ -78,6 +78,10 @@ Kommende arbeidsområder samles i naturlige grupper. Boligpakken omfatter bygg o
 
 Spør AI, tilbudstekst og strukturerte kladdforslag bruker samme firmatilgang, leverandør og sidepanel. Arbeidsflytene beskriver hvilke felt som kan fylles, hvilken konto og kladd som gjelder, og hvordan brukeren gir klarsignal. Forslag og samtaler kan skjules mens arbeidet fortsetter.
 
+I **Prosjektbeskrivelse** kan brukeren åpne **Bygg prosjektbeskrivelsen** fra toppfeltets **Bruk KI** eller **Hjelp → Spør AI**. Klikk valget eller skriv det nøyaktige navnet i samtalen. Den samme lokale veiviseren åpnes med tillatelsene og kladden til den aktive arbeidsflaten. Valget trekkes tilbake når arbeidsflaten lukkes.
+
+I et redigerbart boligprosjekts **Oppsett → Bygg og boliger** viser felles **Spør AI** valget **Klargjør flere bygg**. Når et boligbygg er lagret, vises også **Klargjør oppganger**. Etter OK, utfør åpnes det utfylte, ordinære skjemaet. Bruk skjemaets vanlige lagringsknapp.
+
 For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, prosjektoppgaver, varer og lager, FDV, rapporter, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
 
 ### Dokumentmottak og produktkilder

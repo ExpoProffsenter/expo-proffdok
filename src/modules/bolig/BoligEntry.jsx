@@ -197,6 +197,8 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
   const alive = useRef(true),
     selection = useRef(0),
     workspaceHeading = useRef(null);
+  const buildingForm = useRef(null);
+  const entranceForm = useRef(null);
   const [ctx, setCtx] = useState(context),
     [roots, setRoots] = useState([]),
     [record, setRecord] = useState(null),
@@ -402,6 +404,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
     });
   const canWrite =
     ctx.enabled && ctx.role === "manager" && !record?.root.archived;
+  const showStructureGuides = screen === "workspace" && view === "setup" && setupArea === "structure" && !projectInfoOpen;
   const activeBlocks = record?.blocks.filter((b) => !b.archived) || [];
   const apartmentBlocks = activeBlocks.filter(
     (b) => !b.building_type || b.building_type === "apartment",
@@ -743,7 +746,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                       />
                       {canWrite ? (
                         <div className="bolig-setup">
-                          <details>
+                          <details ref={buildingForm}>
                             <summary>{boligHelpLabels.addBuilding}</summary>
                             <DraftForm
                               key={record.root.id + "block"}
@@ -767,13 +770,16 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                                     />
                                   </label>
                                   <BoligBuildingDraftHelp context={ctx} record={record} busy={busy}
-                                    draftName={v.name} onFill={(name) => c("name", name)}/>
+                                    draftName={v.name} showInWorkspace={showStructureGuides} onFill={(name) => {
+                                      c("name", name);
+                                      buildingForm.current.open = true;
+                                    }}/>
                                 </>
                               )}
                             </DraftForm>
                           </details>
                           {apartmentBlocks.length ? (
-                            <details>
+                            <details ref={entranceForm}>
                               <summary>{boligHelpLabels.addEntrance}</summary>
                               <DraftForm
                                 key={record.root.id + "entrance"}
@@ -825,7 +831,11 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                                       onChange={(value) => c("counts", value)}
                                     />
                                     <BoligEntranceDraftHelp context={ctx} record={record} blocks={apartmentBlocks}
-                                      busy={busy} draft={v} initial={entranceInitial} onFill={changeFields} />
+                                      busy={busy} draft={v} initial={entranceInitial} showInWorkspace={showStructureGuides}
+                                      onFill={(fields) => {
+                                        changeFields(fields);
+                                        entranceForm.current.open = true;
+                                      }} />
                                   </>
                                 )}
                               </DraftForm>

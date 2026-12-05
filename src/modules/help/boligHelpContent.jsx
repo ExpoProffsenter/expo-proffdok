@@ -24,6 +24,7 @@ export const BOLIG_HELP_TOPICS = [
     title: workflowHelpTitles[key],
     body: <>{steps.map(step => <p key={step}>{step}</p>)}
       {key === "bolig-structure" && <>
+      <p>I et redigerbart boligprosjekt kan du åpne Bruk KI øverst i Oppsett → Bygg og boliger og velge Klargjør flere bygg eller Klargjør oppganger. Når du har gjennomgått valget og trykket OK, utfør, åpnes det utfylte skjemaet. Velg Tilbake til skjema og lagre på vanlig måte.</p>
       {boligBuildingDraftHelp.steps.map(step => <p key={step}>{step}</p>)}
       {boligEntranceDraftHelp.steps.map(step => <p key={step}>{step}</p>)}
       <p>Åpne «Bygg nytt prosjekt» og velg Hjelp → Spør AI i den tomme veiviseren. Skriv for eksempel «Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg, 3 etasjer per oppgang og 2 boliger per etasje».</p>
