@@ -37,16 +37,16 @@ export function WorkspaceHelpScope({ help, ...props }) {
   </HelpContext.Provider>;
 }
 
-export default function WorkspacePopupHelp({ workspace, label, assistantProps, guideKey }) {
+export default function WorkspacePopupHelp({ workspace, label, assistantProps, guideKey, guideCompanyId }) {
   const scope = useWorkspaceHelpScope();
   const setGuides = useContext(AiEntryContext)?.setGuides;
   const suggestion = assistantProps?.suggestion;
   useLayoutEffect(() => {
     if (!scope?.userId || !scope.Assistant || !guideKey || !suggestion?.guide || !setGuides) return;
-    const guide = { key: guideKey, suggestion, label };
+    const guide = { key: guideKey, suggestion, label, companyId: guideCompanyId };
     setGuides(current => [...current.filter(item => item.key !== guideKey), guide]);
     return () => setGuides(current => current.filter(item => item !== guide));
-  }, [scope?.userId, scope?.Assistant, guideKey, suggestion, label, setGuides]);
+  }, [scope?.userId, scope?.Assistant, guideKey, suggestion, label, guideCompanyId, setGuides]);
   if (!scope?.userId || !scope.Assistant) return null;
   return <PopupHelp key={scope.key} Assistant={scope.Assistant} userId={scope.userId}
     workspace={workspace ?? scope.workspace} label={label ?? scope.label} assistantProps={assistantProps} />;

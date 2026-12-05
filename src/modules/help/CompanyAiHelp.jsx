@@ -30,7 +30,7 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry: entryHost, workspaceEntryCompanyId, suggestion: entrySuggestion, workspaceGuides = [] }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry: entryHost, workspaceEntryCompanyId, suggestion: entrySuggestion, workspaceGuides: registeredGuides = [] }) {
   const [context, setContext] = useState(null);
   const isEntryAvailable = !workspaceEntryCompanyId || context?.company_id === workspaceEntryCompanyId;
   const workspaceEntry = isEntryAvailable ? entryHost : null;
@@ -39,6 +39,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const [accessRetry, setAccessRetry] = useState(0);
   const [open, setOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const workspaceGuides = registeredGuides.filter(guide => !guide.companyId || guide.companyId === context?.company_id);
   const [workspaceGuideKey, setWorkspaceGuideKey] = useState(null);
   const workspaceGuide = workspaceGuides.find(item => item.key === workspaceGuideKey);
   useEffect(() => {
@@ -228,8 +229,8 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       guide.guideLabel?.toLocaleLowerCase('nb-NO') === prompt.toLocaleLowerCase('nb-NO'));
     const opensEntryGuide = !activeDocument && suggestion?.guide && suggestion.guideLabel?.toLocaleLowerCase('nb-NO') === prompt.toLocaleLowerCase('nb-NO');
     if (guideChoice || opensEntryGuide) {
-      if (guideChoice) setWorkspaceGuideKey(guideChoice.key);
-      else setShowGuide(true);
+      setWorkspaceGuideKey(guideChoice?.key ?? null);
+      setShowGuide(!guideChoice);
       setQuestion('');
       setNotice('');
       setError('');
@@ -392,14 +393,17 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         </label>
         <button type="button" onClick={apply} disabled={Boolean(busy) || !templateName.trim()}>Lagre som firmamal</button>
       </div>}
-      {suggestion?.guide && (showGuide
-        ? suggestion.guide({ companyId: context.company_id, userId, close: () => { setShowGuide(false); setOpen(false); } })
+      {!workspaceGuide && suggestion?.guide && (showGuide
+        ? <>
+            {suggestion.guide({ companyId: context.company_id, userId, close: () => { setShowGuide(false); setOpen(false); } })}
+            {workspaceGuides.length > 0 && <button type="button" className="secondary" onClick={() => setShowGuide(false)}>Tilbake til veiviservalg</button>}
+          </>
         : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{suggestion.guideLabel || helpLabels.fillProject}</button>)}
       {workspaceGuide ? <section key={workspaceGuide.key} aria-label={workspaceGuide.suggestion.guideLabel}>
         <p><strong>{workspaceGuide.label}</strong></p>
         {workspaceGuide.suggestion.guide({ companyId: context.company_id, userId })}
         <button type="button" className="secondary" onClick={() => setWorkspaceGuideKey(null)}>Tilbake til veiviservalg</button>
-      </section> : workspaceGuides.length > 0 && <div className="company-ai-actions" aria-label="Veivisere i arbeidsflaten">
+      </section> : !showGuide && workspaceGuides.length > 0 && <div className="company-ai-actions" aria-label="Veivisere i arbeidsflaten">
         {workspaceGuides.map(({key, suggestion: guide}) => <button key={key} type="button" className="secondary"
           disabled={Boolean(busy)} onClick={() => setWorkspaceGuideKey(key)}>{guide.guideLabel}</button>)}
       </div>}

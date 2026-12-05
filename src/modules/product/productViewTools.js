@@ -51,10 +51,11 @@ export function createProductViewTools({
     removeManualProduct,
     addCatalogProduct,
     catalogScope,
+    documentationGuideScope,
     showReportSelectorWhenLocked = false
   }) {
     const setCategoryOpen = (title, value) => setOpenProductSections(prev => ({...prev, ...Object.fromEntries(effectiveProductSections.map(section => [section.title, section.title === title && value]))}));
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "project-products-workspace", children: [(0, import_jsx_runtime.jsx)(ProductDocumentationSummary,{sections:effectiveProductSections,checked,docs:productDocs,getManual:getManualProductsForSection,showAi:Boolean(addCatalogProduct)&&!isProjectLocked,onOpen:title=>setCategoryOpen(title,true)}, "documentation-summary"), ...effectiveProductSections.map((s) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "project-products-workspace", children: [(0, import_jsx_runtime.jsx)(ProductDocumentationSummary,{sections:effectiveProductSections,checked,docs:productDocs,getManual:getManualProductsForSection,showAi:Boolean(addCatalogProduct)&&!isProjectLocked,guideScope:documentationGuideScope,onOpen:title=>setCategoryOpen(title,true)}, "documentation-summary"), ...effectiveProductSections.map((s) => {
       const manualForSection = getManualProductsForSection(s.title);
       const visibleStandardItems = isProjectLocked ? (s.items || []).filter((i) => !!checked[i]) : s.items || [];
       const visibleManualItems = isProjectLocked ? manualForSection.filter((p) => hasValue(p?.name) || hasValue(p?.fdvUrl) || hasValue(p?.comment)) : manualForSection;
