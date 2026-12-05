@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Referatutdrag som kilde for prosjektoppgaver",
+  "change": "Klargjør oppgavekladd kan hente merkede oppgaver fra et innlimt referatutdrag, med synlig kildelinje og eventuell frist.",
+  "verification": "Syntetisk Chromium verifiserer valg, endret utdrag, beholdt manuelt felt, kilde og frist, eksplisitt bekreftelse, angre og ordinær prosjektflyt uten modellkall eller lagring.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser nye valg og formatet for innlimt referat."},
+    "architecture": {"required": true, "reason": "Dokumenterer lokal behandling og bekreftelse før oppgaver legges i planen."},
+    "module": {"required": false, "reason": "Beholder planens eksisterende kladd- og lagringskontrakt."},
+    "setup": {"required": false, "reason": "Ingen oppsettsendring."}
+  }
+}

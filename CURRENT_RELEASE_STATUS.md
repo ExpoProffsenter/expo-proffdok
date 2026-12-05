@@ -1,8 +1,8 @@
 # Gjeldende KI-leveranse – 5. desember 2026
 
-[PR #471](https://github.com/ExpoProffsenter/expo-proffdok/pull/471) er i produksjon på `749d028e`. **Bruk KI** samler de eksisterende forslagene i SJA, avvik/RUH, vernerunder, risikovurdering og rutiner. Fast Demo Sandbox kjører `06f6b46e` og bestod preflight med samme produksjonsbaseline.
+[PR #472](https://github.com/ExpoProffsenter/expo-proffdok/pull/472) er i produksjon på `e6c391e9`. **Bruk KI** åpner forslag til sjekkpunkter, HR-samtalemal, leverandørmelding og arbeidsoperasjoner. Fast Demo Sandbox kjører `95643b78` med grønn miljøkontroll.
 
-Neste pakke ligger på `fase45b-ki-maler-bestilling-plan-20261205` med miljømål BEGGE. Den samler forslag til sjekklistemaler, HR-samtalemaler, leverandørmeldinger og firmaets fremdriftsplan i **Bruk KI**. Live Claude krever en aktiv Anthropic-tilkobling i et testfirma.
+Neste pakke er `fase45b-ki-referat-oppgavekladd-20261206` med miljømål BEGGE. Et innlimt referatutdrag kan gi oppgaver i prosjektets eksisterende KI-veiviser. Kildelinjer og uttrykkelige frister vises ved gjennomgang. Utdraget behandles lokalt.
 
 ---
 
