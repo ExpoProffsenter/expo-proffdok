@@ -41,6 +41,7 @@ import BoligProjectDocuments from "./BoligProjectDocuments.jsx";
 import BoligPreparation from "./BoligPreparation.jsx";
 import BoligAdditionalContacts from "./BoligAdditionalContacts.jsx";
 import BoligResidentImport from "./BoligResidentImport.jsx";
+import BoligBuildingDraftHelp from "./BoligBuildingDraftHelp.jsx";
 import {
   Building2,
   Home,
@@ -748,15 +749,19 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                               submitLabel={boligHelpLabels.saveBuilding}
                             >
                               {(v, c) => (
-                                <label>
-                                  Byggnavn
-                                  <input
-                                    required
-                                    maxLength={100}
-                                    value={v.name}
-                                    onChange={(e) => c("name", e.target.value)}
-                                  />
-                                </label>
+                                <>
+                                  <label>
+                                    Byggnavn
+                                    <input
+                                      required
+                                      maxLength={100}
+                                      value={v.name}
+                                      onChange={(e) => c("name", e.target.value)}
+                                    />
+                                  </label>
+                                  <BoligBuildingDraftHelp context={ctx} record={record} busy={busy}
+                                    draftName={v.name} onFill={(name) => c("name", name)}/>
+                                </>
                               )}
                             </DraftForm>
                           </details>

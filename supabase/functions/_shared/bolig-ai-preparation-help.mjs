@@ -22,3 +22,14 @@ export const boligNoticeDraftHelp = Object.freeze({
     'OK, utfør fyller overskrift og melding i kladden. Gå tilbake og bruk ordinær lagring når teksten er klar.',
   ]),
 });
+
+export const boligBuildingDraftHelp = Object.freeze({
+  label:'Planlegg bygg i samme prosjekt',
+  question:'Hvordan klargjør jeg navn på flere bygg?',
+  guideLabel:'Klargjør flere bygg',
+  steps:Object.freeze([
+    'Åpne Oppsett → Bygg og boliger → Legg til bygg. Velg Hjelp → Bruk KI → Klargjør flere bygg.',
+    'Skriv ett byggnavn per linje. Velg Se over byggene. Kontroller hvilke bygg som finnes i prosjektet, og velg ett nytt navn til kladden.',
+    'Velg OK, utfør for å fylle Byggnavn. Velg Tilbake til skjema og Lagre bygg. Åpne bygglisten igjen for å velge neste navn.',
+  ]),
+});
