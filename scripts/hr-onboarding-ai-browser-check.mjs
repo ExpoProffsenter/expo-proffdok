@@ -32,6 +32,7 @@ try {
     import React from '${root}/node_modules/react/index.js';
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
     import Templates from '${root}/src/modules/hr/HrConversationTemplates.jsx';
+    import HeaderHelp from '${root}/src/modules/help/HeaderHelp.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
@@ -40,6 +41,7 @@ try {
     publishWorkProfileState({active_company_id:context.company_id});
     createRoot(document.getElementById('app')).render(
       <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa',key:'qa',workspace:'hr'}}>
+        <header><HeaderHelp scopeKey="hr-qa" aiUserId="qa" aiWorkspace="hr"/></header>
         <Templates context={context}/>
       </WorkspaceHelpScope>
     );
@@ -73,8 +75,12 @@ try {
     await page.goto(url);
     const templates=page.locator('details.hr-templates'),panel=page.locator('.pd-ai-side-panel');
     await templates.locator(':scope > summary').click();
-    await templates.locator('.workspace-popup-help summary').click();
-    await templates.getByRole('button',{name:'Bruk KI',exact:true}).click();
+    if (width===390) {
+      await templates.locator('.workspace-popup-help summary').click();
+      await templates.getByRole('button',{name:'Bruk KI',exact:true}).click();
+    } else {
+      await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    }
     await panel.getByRole('button',{name:'Klargjør oppstartsmal'}).click();
     const review=panel.getByRole('button',{name:'Se over oppstartsmalen'});
     assert.equal(await review.isDisabled(),true);
