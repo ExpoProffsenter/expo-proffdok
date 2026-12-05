@@ -13,6 +13,10 @@ const workflowHelpTitles = {
 
 export const BOLIG_HELP_TOPICS = [
   ...ORIGINAL_TOPICS,
+  {id:"contracts-document-intake",group:"contracts",title:"Foreslå plassering av en kontraktsfil",body:(
+    <><p>Åpne «Kontrakter» i riktig boligprosjekt og velg «Last opp dokument». Velg PDF, JPG eller PNG. Med KI-tilgang i firmaet og rett til å laste opp i prosjektet kan du trykke «Foreslå dokumentplassering».</p>
+    <p>Kontroller prosjekt og dokumenttype. «OK, utfør» fyller kladden. Velg «Last opp og lagre» når du er klar. Hvis dokumentet allerede finnes og du har en revidert fil, velg «Dokument» og riktig original for å lagre en ny versjon. Filen leses lokalt på enheten.</p></>
+  )},
   ...boligHelpTopics.map(({ key, steps }) => ({
     id: key,
     group: ['bolig-catalog', 'bolig-package-choice'].includes(key) ? 'packages' : 'structure',

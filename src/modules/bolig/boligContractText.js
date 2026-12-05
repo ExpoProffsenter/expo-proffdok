@@ -7,7 +7,7 @@ const abortable=async(promise,signal)=>{
  const cancelled=new Promise((_,reject)=>{cancel=()=>reject(new DOMException('Avbrutt','AbortError'));signal.addEventListener('abort',cancel,{once:true});});
  try{return await Promise.race([promise,cancelled]);}finally{signal.removeEventListener('abort',cancel);}
 };
-export async function readContractText(blob,{signal,onProgress=()=>{}}={}){
+export async function readContractText(blob,{signal,onProgress=()=>{},pageLimit=200}={}){
  let pdf,worker,renderer,stopped=false,ocrClosing,rendererClosing;
  const closeOcr=()=>{if(worker&&!ocrClosing)ocrClosing=worker.terminate().catch(()=>{});return ocrClosing;};
  const closeRenderer=()=>{if(renderer&&!rendererClosing)rendererClosing=renderer.destroy().catch(()=>{});return rendererClosing;};
@@ -31,8 +31,9 @@ export async function readContractText(blob,{signal,onProgress=()=>{}}={}){
    try{pdf=await renderer.loadDocument(new Uint8Array(await blob.arrayBuffer()));}catch{throw Error('Dokumentet kunne ikke leses. Kontroller at PDF-en åpner uten passord, eller lag en ny PDF-kopi.');}abort(signal);
    const count=await pdf.getPageCount();
    if(count>200)throw Error('Dokumentet har mer enn 200 sider. Del det opp før tekstgjenkjenning.');
-   for(let number=1;number<=count;number++){
-    abort(signal);onProgress({page:number,total:count,stage:'text'});
+   const pagesToRead=Math.min(count,pageLimit);
+   for(let number=1;number<=pagesToRead;number++){
+    abort(signal);onProgress({page:number,total:pagesToRead,stage:'text'});
     const page=await pdf.getPage(number-1);
     try{
      const text=clean(await page.getText());
@@ -42,7 +43,7 @@ export async function readContractText(blob,{signal,onProgress=()=>{}}={}){
       const scale=Math.min(2.5,2600/Math.max(originalWidth,originalHeight));
       const image=await page.render({scale,colorSpace:'RGBA',renderFormFields:false});abort(signal);
       const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
-      try{canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(image.data),image.width,image.height),0,0);pages.push(await ocr(canvas,number,count));}
+      try{canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(image.data),image.width,image.height),0,0);pages.push(await ocr(canvas,number,pagesToRead));}
       finally{canvas.width=canvas.height=0;}
      }
      if(pages.at(-1).text.length>50000)throw Error('En side har for mye tekst. Del opp dokumentet.');
