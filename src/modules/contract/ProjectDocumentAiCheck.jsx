@@ -2,13 +2,14 @@ import {useState} from 'react';
 import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels, projectDocumentCheckHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 
-export default function ProjectDocumentAiCheck({files}) {
+export default function ProjectDocumentAiCheck({files, guideScope}) {
   const suggestion = {
     ...projectDocumentCheckHelp,
     answer:projectDocumentCheckHelp.steps.join(' '),
     guide:() => <DocumentCheck files={files}/>,
   };
   return <WorkspacePopupHelp workspace="tilbud" label="Avtalegrunnlag"
+    guideKey={guideScope && `agreement:${guideScope.key}`} guideCompanyId={guideScope?.companyId}
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }
 

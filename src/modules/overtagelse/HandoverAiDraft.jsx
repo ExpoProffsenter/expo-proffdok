@@ -3,7 +3,7 @@ import {getCompanyAiContext} from '../ai/companyAiClient.js';
 import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels, projectHandoverDraftHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 
-export default function HandoverAiDraft({projectId, projectName, handover, setHandover, readOnly}) {
+export default function HandoverAiDraft({projectId, projectName, handover, setHandover, readOnly, guideScope}) {
   const latest = useRef({handover, readOnly});
   useLayoutEffect(() => { latest.current = {handover, readOnly}; });
   if (readOnly || !projectId) return null;
@@ -12,7 +12,8 @@ export default function HandoverAiDraft({projectId, projectName, handover, setHa
     answer: projectHandoverDraftHelp.steps.join(' '),
     guide: scope => <HandoverProposal {...scope} projectName={projectName} latest={latest} setHandover={setHandover}/>,
   };
-  return <WorkspacePopupHelp key={projectId} workspace="overtagelse"
+  return <WorkspacePopupHelp key={projectId} workspace="overtagelse" label="Overtagelse"
+    guideKey={guideScope && `handover:${guideScope.key}`} guideCompanyId={guideScope?.companyId}
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }
 

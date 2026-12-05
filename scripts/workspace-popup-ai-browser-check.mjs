@@ -155,7 +155,8 @@ try {
         <button type="button" onClick={() => setKind('report')}>Åpne prøverapport</button>
         <button type="button" onClick={() => setKind('handover')}>Åpne prøvemerknad</button>
         <button type="button" onClick={() => setKind('handover-readonly')}>Les prøvemerknad</button>
-        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}, {name:'Avtale – Øst_rev1.PDF'}, {name:'Avtale – Øst versjon B.pdf'}, {name:'Avtale – Øst_v2.docx'}, {name:'Kontroll 1.pdf'}, {name:'Kontroll 20.pdf'}]}/></section>}
+        {(kind==='documents'||kind.startsWith('handover')) && <header><HeaderHelp scopeKey={kind} aiUserId="qa" aiWorkspace={kind==='documents'?'tilbud':'overtagelse'}/></header>}
+        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck guideScope={{key:"qa-agreement",companyId:"firm-a"}} files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}, {name:'Avtale – Øst_rev1.PDF'}, {name:'Avtale – Øst versjon B.pdf'}, {name:'Avtale – Øst_v2.docx'}, {name:'Kontroll 1.pdf'}, {name:'Kontroll 20.pdf'}]}/></section>}
         {kind==='report' && <HeaderHelp scopeKey="qa-report" aiUserId="qa" aiWorkspace="rapport"/>}
         {kind==='report' && <ProjectReportWorkspace projectName="Syntetisk rapport" onClose={()=>setKind('')} onPdf={()=>{window.saves++;}}>
           <KshmsProjectReportChoice report={{enabled:true,kshmsEnabled:reportSelection!=='controls',aiScope:{key:'qa-report',companyId:'firm-a',userId:'qa'},
@@ -170,7 +171,7 @@ try {
         </ProjectReportWorkspace>}
         {kind.startsWith('handover') && <section aria-label="Prøvemerknad">
           <HandoverAiDraft projectId="qa-handover" projectName="Syntetisk sluttbefaring" handover={handover}
-            setHandover={setHandover} readOnly={kind==='handover-readonly'}/>
+            setHandover={setHandover} guideScope={{key:"qa-handover",companyId:"firm-a"}} readOnly={kind==='handover-readonly'}/>
           <label>Prosjektets merknadsfelt<textarea value={handover.kommentar}
             onChange={event=>setHandover({...handover,kommentar:event.target.value})}/></label>
           <output aria-label="Overtagelsesdato">{handover.dato}</output>
@@ -636,8 +637,12 @@ try {
     await report.waitFor({state:'detached'});
     assert.equal(await page.evaluate(()=>window.deliveryTarget),'contract');
     const documents=page.getByRole('region',{name:'Prøvevedlegg'});
-    await documents.locator('.workspace-popup-help summary').click();
-    await documents.getByRole('button',{name:'Bruk KI'}).click();
+    if (width===390) {
+      await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    } else {
+      await documents.locator('.workspace-popup-help summary').click();
+      await documents.getByRole('button',{name:'Bruk KI'}).click();
+    }
     await panel.getByRole('button',{name:'Sjekk filnavnet før opplasting'}).click();
     const filename=panel.getByLabel('Hva heter filen du vil legge ved?');
     await filename.fill('  AVTALE – ØST.PDF ');
@@ -658,10 +663,19 @@ try {
     const handover=page.getByRole('region',{name:'Prøvemerknad'});
     const trigger=handover.locator('.workspace-popup-help');
     assert.equal(await trigger.count(),0);
+    await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).waitFor();
+    assert.equal(await panel.getByRole('button',{name:'Klargjør merknadskladd'}).count(),0);
+    assert.equal(await panel.getByRole('button',{name:'Sjekk filnavnet før opplasting'}).count(),0);
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
     await page.getByRole('button',{name:'Åpne prøvemerknad'}).click();
     const text=page.getByLabel('Prosjektets merknadsfelt');
-    await trigger.locator('summary').click();
-    await trigger.getByRole('button',{name:'Bruk KI'}).click();
+    if (width===390) {
+      await trigger.locator('summary').click();
+      await trigger.getByRole('button',{name:'Bruk KI'}).click();
+    } else {
+      await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    }
     await panel.getByRole('button',{name:'Klargjør merknadskladd'}).click();
     await panel.getByLabel('Hva ble observert på sluttbefaringen?').fill('Fiktiv fuktprøve kontrollert.');
     await panel.getByLabel('Hva gjenstår, og hvem følger opp?').fill('Testleder kontrollerer fuger.');

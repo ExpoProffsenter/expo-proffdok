@@ -6961,6 +6961,7 @@ ${appLink}`;
           tilbud: projectScopedTilbud,
           setTilbud,
           uploadTilbudFiles,
+          agreementGuideScope: projectAiGuideScope,
           readOnly: isReadOnly || isUnderleverandorView || isProjectSupportReadOnly || isProjectLocked,
           showSalesContractTools: !isReadOnly && !isUnderleverandorView,
           onProjectSynced: () => refreshProjectFromCloud(true, true)
@@ -6971,6 +6972,7 @@ ${appLink}`;
           projectGuideStats, projectHasOvertagelse, overtagelseHasDraftContent, overtagelseIsSignedByBoth,
           emptyOvertagelse, getWarrantyYears, warrantyTermsPdfFileName, saveProject,
           completeOvertagelseAndLock, sendProjectCompletionEmailToCustomer,
+          handoverGuideScope: projectAiGuideScope,
           handoverDraftReadOnly: isReadOnly || isUnderleverandorView || isProjectSupportReadOnly
         }),
         tab === "chat" && renderProjectChatPanel({
