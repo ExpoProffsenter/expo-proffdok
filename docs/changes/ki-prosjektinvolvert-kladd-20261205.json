@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "KI-kladd for prosjektinvolverte",
+  "change": "Prosjektinvolverte kan klargjøres gjennom de eksisterende kontaktfeltene. Forslaget viser prosjekt, mottaker, firma, rolle, kontaktopplysninger og prosjektmailvalg før OK, utfør. Det legges bare i kontaktkladden.",
+  "verification": "Syntetisk React- og nettleser-QA dekker mobil/PC, fersk KI-tilgang, endret kontaktliste, prosjektbytte, skrivevern, duplikat e-post og at ingen lagring, portaltilgang, invitasjon eller e-post skjer ved utfylling.",
+  "documentation": {
+    "help": { "required": true, "reason": "Hjelp forklarer skillet mellom kontaktkladd, vanlig lagring og portaltilgang." },
+    "architecture": { "required": true, "reason": "Arbeidsflyten beskriver fersk tilgang, stale state og ingen ekstern effekt." },
+    "setup": { "required": false, "reason": "Eksisterende KI- og prosjekttilganger brukes." },
+    "module": { "required": false, "reason": "Kontaktlisten beholder eksisterende lagring og e-postflyt." }
+  }
+}
