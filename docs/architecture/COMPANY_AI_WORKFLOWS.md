@@ -62,3 +62,15 @@ Kommende arbeidsområder samles i naturlige grupper. Boligpakken omfatter bygg o
 Spør AI, tilbudstekst og strukturerte kladdforslag bruker samme firmatilgang, leverandør og sidepanel. Arbeidsflytene beskriver hvilke felt som kan fylles, hvilken konto og kladd som gjelder, og hvordan brukeren gir klarsignal. Forslag og samtaler kan skjules mens arbeidet fortsetter.
 
 For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, prosjektoppgaver, varer og lager, FDV, rapporter, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
+
+### Dokumentmottak og produktkilder
+
+I Boligprosjekter kan en navngitt kontraktsadministrator med firmaets KI-tilgang velge **Foreslå dokumentplassering** etter filvalg i **Kontrakter → Last opp dokument**. ProffDok bruker filnavnet og overskrifter fra de to første sidene til å foreslå hovedkontrakt, vedlegg eller tillegg i det åpne prosjektet. Lesing og OCR skjer lokalt. Forslaget viser kilde og mål. Usikre treff og typiske tegninger får ingen foreslått kontraktstype. ProffDok sammenligner filens innhold med gjeldende versjoner i prosjektet. Samme tittel vises som mulig ny versjon. **OK, utfør** kontrollerer ordinær kontraktstilgang og KI-tilgang på nytt og fyller ut kladden. Opplasting bruker vanlig **Last opp og lagre**. Filen behandles av det private kontraktsområdet.
+
+Videre leveranser:
+
+- Felles opplastingspunkt for flere filer med eget mål og egen status per fil. Vis prosjekt, bygg, bolig og mottakere, og la usikre filer stå uavklart. Private kontrakter og dokumenter som kan deles med beboere må gå via hver sin tilgangskontroll.
+- Tegningsregister med tegningsnummer og revisjon. Oppdag samme fil på tvers av filnavn, foreslå ny versjon ved samme dokumentnummer, og kontroller aktuell versjon før den erstattes. Vis hvilke filer som ble lagret ved delvis feil, og la brukeren prøve resten igjen uten å duplisere de lagrede.
+- Kontrakter og referater kan gi utkast til ansvar, frister og oppgaver med sidehenvisninger. ProffDok må vise hvem som får se utdraget, logge hvem som godkjente det og la brukeren avklare usikre datoer. Dokumenttekst er en kilde til opplysninger, mens handlinger styres av brukerens bekreftelse og tilgang.
+- Produktbilder i varekatalogen bør ha lenke til kilden, opplysninger om bruksrett og treff på eksakt varenummer og variant. Gjennomgå særskilt farge og størrelse før kobling. Produktbilder kan gjenbrukes fra katalogen i butikkhjelp, tilbud og pakker.
+- Kopier av sjekklister og maler får ny kladd, egen historikk og redigerbare endringer. Signaturer, utførte kontroller, godkjenninger og varsler følger originalen.
