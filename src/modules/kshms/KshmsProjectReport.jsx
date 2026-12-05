@@ -1,4 +1,5 @@
 import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
+import { helpLabels, reportSelectionHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { kshmsRpc } from './kshmsAccess.js';
 import { formatDeviationDateTime } from '../deviations/deviationDates.mjs';
@@ -117,11 +118,42 @@ export function useKshmsProjectReport({ context, userId, projectId, disabled = f
 
 export function KshmsProjectReportChoice({ report }) {
   if (!report.enabled) return null;
+  const keys = report.kshmsEnabled ? documentKeys : ['runs'];
+  const data = report.reportData;
+  const groups = keys.map(key => ({key, rows:data[key] ?? []})).filter(group => group.rows.length);
+  const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
+  const chooseLabel = report.kshmsEnabled ? 'Velg KS/HMS til rapport' : 'Velg prosjektkontroller til rapport';
+  const reviewCounts = [
+    [(data.sjas ?? []).filter(row => row.status !== 'signed').length, 'SJA uten signatur'],
+    [(data.ruhs ?? []).filter(row => ['open','in_progress'].includes(row.status)).length, 'RUH som ikke er lukket'],
+    [[...(data.rounds ?? []), ...(data.risks ?? [])].filter(row => row.status === 'draft').length, 'Vernerunder eller risikovurderinger under arbeid'],
+  ];
+  const suggestion = {
+    ...reportSelectionHelp,
+    answer:reportSelectionHelp.steps.join(' '),
+    guide:() => <div className="company-ai-answer">
+      <p>{total ? 'Dette er valgt i rapportforhåndsvisningen.' : data.checkSelection
+        ? 'Ingen dokumenter er tatt med fra dokumentvelgeren.'
+        : 'Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.'}</p>
+      {groups.length > 0 && <ul aria-label="Valgte dokumentgrupper">
+        {groups.map(({key,rows}) => <li key={key}>{headings[key]} · {rows.length}</li>)}
+      </ul>}
+      {report.kshmsEnabled && reviewCounts.some(([count]) => count > 0) && <>
+        <strong>Sjekk før rapporten deles</strong>
+        <ul aria-label="Dokumenter som må vurderes">
+          {reviewCounts.filter(([count]) => count > 0).map(([count,label]) => <li key={label}>{label} · {count}</li>)}
+        </ul>
+      </>}
+      <p>Bruk Tilbake til skjema og {chooseLabel} hvis du vil endre valget. Kontroller dokumentene før du velger å lage PDF.</p>
+    </div>,
+  };
   return <section className="ks-module ks-report-choice">
     <h3>{report.kshmsEnabled?'Kontroller og KS/HMS i prosjektrapporten':'Prosjektkontroller i rapporten'}</h3>
     <p>Velg fullførte prosjektkontroller fra lagret historikk. Svar, bilder og eventuelle signaturer følger den valgte kontrollen. Eldre kontroller uten tegnet signatur merkes tydelig. {report.kshmsEnabled?'SJA betyr sikker jobbanalyse. RUH betyr rapport om uønsket hendelse. Du kan også velge SJA, RUH, vernerunder og risikovurderinger. Utkast merkes tydelig. ':''}Rapporten kan deles med kunde, så kontroller innholdet før du tar det med.</p>
-    <p>{documentKeys.reduce((n,key)=>n+(report.reportData[key]?.length||0),0)} dokumenter valgt.</p>
-    <button type="button" onClick={() => report.prepareExport('preview')}>{report.kshmsEnabled?'Velg KS/HMS til rapport':'Velg prosjektkontroller til rapport'}</button>
+    <p>{total} dokumenter valgt.</p>
+    <WorkspacePopupHelp workspace="rapport" label="Dokumentvalg i rapporten"
+      assistantProps={{entryLabel:helpLabels.use,suggestion}}/>
+    <button type="button" onClick={() => report.prepareExport('preview')}>{chooseLabel}</button>
   </section>;
 }
 

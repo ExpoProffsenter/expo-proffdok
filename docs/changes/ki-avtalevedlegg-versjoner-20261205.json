@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Finn mulige andre versjoner av et avtalevedlegg",
+  "change": "Avtalegrunnlag sammenligner filnavnet med prosjektets viste vedlegg. Tydelige revisjonsmerker i samme filtype vises som mulige versjoner.",
+  "verification": "Nettleserprøve med syntetiske avtalevedlegg: likt filnavn, revisjonsmerker, ulik filtype, nummersuffiks og fil uten treff.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser hvordan brukeren sjekker mulige andre versjoner."},
+    "architecture": {"required": true, "reason": "Avgrenser hvilke filopplysninger som sammenlignes lokalt."},
+    "setup": {"required": false, "reason": "Funksjonen bruker eksisterende tilgang og oppsett."},
+    "module": {"required": false, "reason": "Opplasting og vedleggskontrakter bruker eksisterende skjema."}
+  }
+}
