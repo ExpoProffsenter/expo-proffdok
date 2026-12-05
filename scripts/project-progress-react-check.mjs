@@ -71,7 +71,7 @@ try{
  await picker.getByRole('button',{name:'Bruk KI',exact:true}).click();
  await picker.getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
  await picker.getByLabel('Hva skal gjøres?').fill('Planlagt kontrollrunde');
- await picker.getByLabel('Legg til én planlagt periode').check();
+ await picker.getByRole('button',{name:'Legg til periode',exact:true}).click();
  await picker.getByLabel('Startdato',{exact:true}).fill('2026-12-05');
  await picker.getByLabel('Sluttdato',{exact:true}).fill('2026-12-07');
  await picker.getByLabel('Til kl.',{exact:true}).fill('07:00');
@@ -79,14 +79,24 @@ try{
  await picker.getByRole('alert').filter({hasText:'Til-tid må være senere enn fra-tid'}).waitFor();
  eq((await draft()).plan.activities.length,0,'invalid hours cannot fill a draft');
  await picker.getByLabel('Til kl.',{exact:true}).fill('14:00');
+ await picker.getByRole('button',{name:'Legg til periode',exact:true}).click();
+ const second = picker.getByRole('group',{name:'Planlagt periode 2'});
+ await second.getByLabel('Startdato',{exact:true}).fill('2026-12-07');
+ await second.getByLabel('Fra kl.',{exact:true}).fill('13:00');
+ await picker.getByRole('button',{name:'Se over oppgaven'}).click();
+ await picker.getByRole('alert').filter({hasText:/Periode 2.*overlapper/}).waitFor();
+ await second.getByLabel('Fra kl.',{exact:true}).fill('14:00');
+ await picker.getByRole('button',{name:'Legg til periode',exact:true}).click();
+ await picker.getByRole('button',{name:'Fjern periode 3'}).click();
  await picker.getByRole('button',{name:'Se over oppgaven'}).click();
  await proposal.getByText(/08:00–14:00 · 2 arbeidsøkter/).waitFor();
+ await proposal.getByText(/14:00–16:00 · 1 arbeidsøkt/).waitFor();
  eq((await draft()).plan.activities.length,0,'period preview is local until confirmation');
  await picker.getByRole('button',{name:'OK, utfør'}).click();
  await drawer().waitFor();
  const scheduled=(await draft()).plan.activities[0];
  eq(scheduled.sessions.map(({date,startTime,endTime})=>[date,startTime,endTime]),
-  [['2026-12-05','08:00','14:00'],['2026-12-07','08:00','14:00']],'confirmed period follows ordinary Sunday exclusion and exact hours');
+  [['2026-12-05','08:00','14:00'],['2026-12-07','08:00','14:00'],['2026-12-07','14:00','16:00']],'confirmed periods follow ordinary Sunday exclusion and allow adjacent shifts');
  eq(await drawer().getByLabel('Sluttdato',{exact:true}).inputValue(),'2026-12-07');
  eq(await page.evaluate(()=>window.writes),0,'confirmed period remains an unsaved plan draft');
  await drawer().getByRole('button',{name:'Tilbake til oversikten',exact:true}).click();

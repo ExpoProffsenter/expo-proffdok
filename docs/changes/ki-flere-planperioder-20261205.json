@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Legg flere perioder på en oppgavekladd med Bruk KI",
+  "change": "Brukeren kan legge til, endre og fjerne planlagte perioder i samme oppgavekladd. Gjennomgangen viser hver periode. Planbyggerens regler brukes før kladden fylles.",
+  "verification": "Nettleserprøve i prosjektplanen med syntetiske data, flere perioder, overlapp, ugyldig tid, søndager, bekreftelse og ordinær angre.",
+  "documentation": {
+    "help": {"required": true, "reason": "Delt produktveiledning beskriver den nye periodeknappen."},
+    "architecture": {"required": true, "reason": "Dokumenterer flere perioder og det samme kladdgrunnlaget."},
+    "setup": {"required": false, "reason": "Eksisterende firmatilgang og prosjektplan brukes."},
+    "module": {"required": false, "reason": "Planbygger og lagring bruker samme kontrakter som før."}
+  }
+}
