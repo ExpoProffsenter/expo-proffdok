@@ -109,7 +109,7 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 
 ### Én oppgave i prosjektets fremdriftsplan
 
-**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag og én valgfri deltaker fra prosjektfirmaets aktive brukere. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon** uten fastsatt periode. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
+**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag, én valgfri deltaker fra prosjektfirmaets aktive brukere og eventuelt én planlagt periode. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon**. For en valgt periode bruker veiviseren samme validering som planbyggeren og viser antall arbeidsøkter. En oppgave kan fortsatt klargjøres uten planlagte tider. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
 
 ### FDV-mangler i prosjektets produktliste
 

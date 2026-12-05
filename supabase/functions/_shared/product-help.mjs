@@ -89,8 +89,8 @@ export const projectTaskDraftHelp = Object.freeze({
   guideLabel: 'Klargjør oppgavekladd',
   steps: Object.freeze([
     'Åpne Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner. Velg Hjelp → Bruk KI → Klargjør oppgavekladd.',
-    'Skriv hva som skal gjøres og velg eventuelt fag og deltaker. Velg Se over oppgaven og kontroller prosjektet og feltene før du trykker OK, utfør.',
-    'Oppgaven åpnes i Rediger arbeidsoperasjon. Legg til en periode ved behov, og bruk Lagre fremdriftsplan når alt er klart.',
+    'Skriv hva som skal gjøres og velg eventuelt fag, deltaker og én planlagt periode. Velg Se over oppgaven og kontroller prosjektet, feltene og arbeidsøktene før OK, utfør.',
+    'Oppgaven åpnes i Rediger arbeidsoperasjon. Kontroller eventuelle arbeidsøkter. Bruk Lagre fremdriftsplan når planen er klar.',
   ]),
 });
 

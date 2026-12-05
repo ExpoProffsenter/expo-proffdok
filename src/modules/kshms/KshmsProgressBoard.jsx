@@ -180,11 +180,11 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
    ...projectTaskDraftHelp,
    answer:projectTaskDraftHelp.steps.join(' '),
    guide:scope=>scope.companyId===aiPlan.companyId&&scope.userId===aiPlan.userId&&
-    <ProjectTaskAiDraft scope={scope} project={meta.title} people={people} plan={plan} onVerify={verifyTaskDraft}
+    <ProjectTaskAiDraft scope={scope} project={meta.title} people={people} plan={plan} excludeSundays={excludeSundays} onVerify={verifyTaskDraft}
      onApply={(fields,basis)=>{
       if(!editable||plan!==basis)throw Error('Tilgangen eller kladden er endret.');
       if(plan.activities.length>=500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
-      const id=newPlanId(),row={id,...fields,resource:'',status:'Ikke startet',sessions:[]};
+      const id=newPlanId(),row={id,...fields,resource:'',status:'Ikke startet'};
       changed({...plan,activities:[...plan.activities,row]});setPicker(false);setEditing(id);
      }}/>,
   },
