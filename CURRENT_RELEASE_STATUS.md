@@ -1,4 +1,12 @@
-# Gjeldende AI-leveranse – 4. desember 2026
+# Gjeldende KI-leveranse – 5. desember 2026
+
+[PR #469](https://github.com/ExpoProffsenter/expo-proffdok/pull/469) er i produksjon på `5b75d677`. **Bruk KI** kan åpne klargjøring av en HR-oppstartsmal eller kopiering av en firmamal i Sjekklistesentral. Fast Demo Sandbox kjører `bb80b4e3` og bestod preflight med produksjonsbaseline `5b75d677`. PR-en inneholder verifisering og tilbakeføring.
+
+Neste pakke ligger på `fase45b-ki-timer-utlegg-oppgaver-20261205` med miljømål BEGGE. Den åpner forslag til timer, utlegg og arbeidsoperasjoner fra **Bruk KI**. Appkode følger Preview, CI og egen TEST OK. Det trengs ingen migrering eller ny Edge-versjon.
+
+---
+
+# Tidligere AI-leveranse – 4. desember 2026
 
 [PR #427](https://github.com/ExpoProffsenter/expo-proffdok/pull/427) er publisert. Production kjører main `794b4e8e9b11d17053e0e9e2a6d2f115f8fda974` med Edge `company-ai` v10. Demo Sandbox kjører `4fcffcf63e25f0dd531ec3e669093aa090a37935` med Edge v17 ved start av neste pakke. Vercel bekreftet READY på begge faste adresser, og de publiserte Edge-versjonene hadde samme bunthash.
 

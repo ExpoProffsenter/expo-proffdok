@@ -22,7 +22,7 @@ export function TimeField({label,children}){
  })}</label>;
 }
 const fmt=n=>Number(n||0).toLocaleString('nb-NO',{maximumFractionDigits:2});
-export default function TimeSheet({context,employeeId=null,initialWeek=null,onBack}){
+export default function TimeSheet({context,employeeId=null,initialWeek=null,onBack,sharedAiVisible=true}){
  const [week,setWeek]=useState(initialWeek||weekStart()),[loaded,setValue]=useState(null),[editor,setEditor]=useState(null),[projects,setProjects]=useState([]),[projectNext,setProjectNext]=useState(null),[projectQuery,setProjectQuery]=useState('');
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[conflict,setConflict]=useState(false),[history,setHistory]=useState(null),[reviewNote,setReviewNote]=useState(''),[copyOn,setCopyOn]=useState(moveDate(osloToday(),-1)),[timer,setTimer]=useState(null),[timerPause,setTimerPause]=useState(0),[showAllDays,setShowAllDays]=useState(false),[entryIntent,setEntryIntent]=useState('manual');
  const sessionRef=useRef(null),ticket=useRef(0),busyRef=useRef(false),valueRef=useRef(null),editorRef=useRef(null);
@@ -88,6 +88,7 @@ export default function TimeSheet({context,employeeId=null,initialWeek=null,onBa
    : ['work','overtime'].includes(category.kind)&&category.unit==='hours'?'time_entry':null
   : null;
  const DraftAssistant=aiScope?.DraftAssistant;
+ const draftScope=editor&&category&&JSON.stringify([key,editor.id,category.id,sheet?.revision??0]);
  const changeWeek=next=>{if(editorRef.current&&!window.confirm('Registreringen er ikke lagret. Vil du bytte uke?'))return;changeEditor(null);setWeek(next);};
  const closeEditor=()=>changeEditor(null);
  const download=id=>run(async(session,current)=>{const file=await downloadTimeReceipt(session,id);if(current())saveTimeDownload(file.blob,file.name);});
@@ -120,9 +121,11 @@ export default function TimeSheet({context,employeeId=null,initialWeek=null,onBa
   {editor&&value&&<DeviationDialog title="Registrer timer eller utlegg" context={context.company_name||'Min side'} closeLabel="Lukk registrering" busy={busy} onClose={closeEditor} returnFocusTarget={restoreOpener}><form className="time-editor" onSubmit={event=>{event.preventDefault();if(!editable)return;run(async(session,current)=>{const row={...editor,quantity:editor.mode==='quantity'?String(editor.quantity).replace(',','.'):editor.quantity};const next=rows.some(r=>r.id===row.id)?rows.map(r=>r.id===row.id?row:r):[...rows,row];const r=await command(session,'save',next);if(current()){changeEditor(null);install(r);setNotice('Registreringen er lagret.');}});}}><fieldset disabled={busy||!editable}>
    {error&&<p role="alert" className="time-error">{error}</p>}
    {entryIntent==='timer'&&<p className="ux-scope-note">Velg kategori og prosjekt. Trykk «Start tidtaking nå» når opplysningene er riktige. Ingen tidtaking er startet ennå.</p>}
-   {DraftAssistant&&aiScope.userId===context.user_id&&editable&&aiWorkflow&&
-    <DraftAssistant key={JSON.stringify([key,editor.id,category.id,sheet?.revision??0])} companyId={context.company_id}
+   {DraftAssistant&&sharedAiVisible&&aiScope.userId===context.user_id&&editable&&aiWorkflow&&
+    <DraftAssistant key={draftScope} companyId={context.company_id}
       userId={context.user_id} workflow={aiWorkflow} draft={editor} disabled={busy}
+      sharedEntry={!employeeId?{scopeKey:draftScope,workspace:'innlogging',
+        guideLabel:aiWorkflow==='expense_entry'?'Lag forslag til utlegg':'Lag forslag til timer'}:undefined}
       target={{week,categoryId:category.id,revision:sheet?.revision??0}}
       onApply={draft=>changeEditor({...editor,...draft})}/>}
    <div className="time-fields"><TimeField label="Dato"><input type="date" required min={week} max={moveDate(week,6)} value={editor.on} onChange={e=>changeEditor({...editor,on:e.target.value})}/></TimeField><TimeField label="Kategori"><select required value={editor.category_id} onChange={e=>{const c=categories.find(c=>c.id===e.target.value);changeEditor({...editor,category_id:e.target.value,mode:c?.unit==='hours'?editor.mode:'quantity'});}}><option value="">Velg kategori</option>{categories.filter(c=>c.active||c.id===editor.category_id).map(c=><option key={c.id} value={c.id}>{c.name} · {TIME_UNITS[c.unit]}</option>)}</select></TimeField>

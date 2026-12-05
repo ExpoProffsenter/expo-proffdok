@@ -6,7 +6,7 @@ import {build} from 'vite';
 import react from '@vitejs/plugin-react';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=process.cwd();let browser,checks=0,views=0;const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++;};
-const bundled=await build({root,configFile:false,logLevel:'silent',plugins:[react(),{name:'time-read-boundary',enforce:'pre',resolveId(id){if(id.endsWith('/hrAccess.js'))return '\0time-reads';},load(id){if(id==='\0time-reads')return 'export const hrRpc=(name,args)=>window.timeApi(name,args);';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(root,'scripts/fixtures/time-subflows-036-harness.jsx'),output:{inlineDynamicImports:true}}}});
+const bundled=await build({root,configFile:false,logLevel:'silent',plugins:[react(),{name:'time-read-boundary',enforce:'pre',resolveId(id){if(id.endsWith('/hrAccess.js'))return '\0time-reads';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0time-ai';},load(id){if(id==='\0time-reads')return 'export const hrRpc=(name,args)=>window.timeApi(name,args);';if(id==='\0time-ai')return 'export const getAppSupabaseClient=()=>window.aiClient;';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(root,'scripts/fixtures/time-subflows-036-harness.jsx'),output:{inlineDynamicImports:true}}}});
 const js=bundled.output.find(x=>x.type==='chunk').code,css=bundled.output.filter(x=>x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
 const server=http.createServer((req,res)=>{res.setHeader('content-type','text/html;charset=utf-8');res.end('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script type="module">'+js.replaceAll('</script','<\\/script')+'</script>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 try{
@@ -75,6 +75,47 @@ try{
  const expense=await page.getByLabel('Kategori',{exact:true}).getByRole('option').evaluateAll(nodes=>nodes.find(n=>n.textContent.startsWith('Utlegg ·'))?.value);assert(expense,'native expense category');await page.getByLabel('Kategori',{exact:true}).selectOption(expense);await measure('expense and receipt fields');
  eq(await page.getByLabel('Merknad',{exact:true}).evaluate((n,handle)=>n===handle,note),true,'same editor DOM through units/mode changes');eq(await page.getByLabel('Merknad',{exact:true}).inputValue(),'Bevart usendt time- og utleggstekst','same unsent note');
  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Ny registrering',exact:true}).waitFor();
+ for(const [workflow,width,label,question] of [
+  ['time_entry',390,'Lag forslag til timer','2,5 timer med montering'],
+  ['expense_entry',1363,'Lag forslag til utlegg','125,50 kroner for materiell'],
+ ]){
+  await page.setViewportSize({width,height:936});
+  await page.getByRole('button',{name:'Ny registrering',exact:true}).click();
+  if(workflow==='expense_entry')await page.getByLabel('Kategori',{exact:true}).selectOption(expense);
+  const dialog=page.getByRole('dialog',{name:'Registrer timer eller utlegg',exact:true});
+  const trigger=dialog.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true});
+  await trigger.click();
+  const panel=dialog.locator('.pd-ai-side-panel');
+  await panel.getByRole('button',{name:label,exact:true}).click();
+  await panel.getByLabel('Hva vil du lage?').fill(question);
+  await panel.getByRole('button',{name:'Lag forslag',exact:true}).click();
+  await panel.locator('.company-ai-answer p').filter({hasText:'Syntetisk KI-merknad'}).waitFor();
+  eq(await dialog.getByLabel('Merknad',{exact:true}).inputValue(),'','model result does not fill the form before approval');
+  if(workflow==='expense_entry'){
+   await dialog.getByLabel('Merknad',{exact:true}).evaluate(input=>{
+    const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set;
+    set.call(input,'Endret kladd');input.dispatchEvent(new Event('input',{bubbles:true}));
+   });
+   await panel.getByText('Kladden er endret. Lag forslaget på nytt.',{exact:true}).waitFor();
+   eq(await panel.getByRole('button',{name:'OK, utfør',exact:true}).isEnabled(),false,'stale result cannot overwrite edited note');
+   await panel.getByRole('button',{name:'Lag forslag',exact:true}).click();
+  }
+  await panel.getByRole('button',{name:'OK, utfør',exact:true}).click();
+  await panel.getByText('Forslaget er lagt inn i kladden.',{exact:false}).waitFor();
+  await panel.getByRole('button',{name:'Tilbake til skjema',exact:true}).click();
+  eq(await dialog.getByLabel('Merknad',{exact:true}).inputValue(),'Syntetisk KI-merknad','confirmed text enters the existing time draft');
+  await dialog.getByRole('button',{name:'Avbryt',exact:true}).click();
+ }
+ const aiCalls=await page.evaluate(()=>window.qa.aiCalls);
+ eq(aiCalls.map(({workflow,action})=>[workflow,action]),[
+  ['time_entry','draft_workflow'],['time_entry','check_workflow'],
+  ['expense_entry','draft_workflow'],['expense_entry','draft_workflow'],['expense_entry','check_workflow'],
+ ],'shared panel uses existing draft and permission-check actions');
+ for(const {action,question,target,...request} of aiCalls){
+  eq(Object.keys(request).sort(),['companyId','workflow'],'only existing scope parameters are shared');
+  eq(Object.keys(target).sort(),['categoryId','revision','week'],'no existing form fields are sent');
+  eq(Boolean(question),action==='draft_workflow','confirmation sends no prompt to the model');
+ }
  await page.getByRole('button',{name:'Vis historikk',exact:true}).click();await page.locator('.time-history').waitFor();await page.locator('.time-history>details>summary').first().click();await measure('history reader');
  await page.getByRole('button',{name:'QA administrasjon',exact:true}).click();await page.getByRole('button',{name:'Hent uker i perioden',exact:true}).waitFor();await measure('review period');
  await page.getByRole('button',{name:'Timeoppsett',exact:true}).click();await page.getByRole('button',{name:'Lagre timeoppsett',exact:true}).waitFor();await measure('settings categories and payroll fields');

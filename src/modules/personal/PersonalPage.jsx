@@ -89,7 +89,7 @@ export default function PersonalPage({context,kshmsContext,hrContext,userId,auth
   {screen==='time'&&rights.hr&&timeAccess.listed&&<>
    {timeAccess.pending&&<p role="status">Kontrollerer firmaets timeføring …</p>}
    {timeAccess.error&&<p role="alert">{timeAccess.error} <button type="button" onClick={timeAccess.retry}>Kontroller timeføring igjen</button></p>}
-   <TimeSurface visible={timeAccess.allowed}><Suspense fallback={<p role="status">Henter mine timer …</p>}><PersonalTimeWorkspace key={scope} context={hrContext}/></Suspense></TimeSurface>
+   <TimeSurface visible={timeAccess.allowed}><Suspense fallback={<p role="status">Henter mine timer …</p>}><PersonalTimeWorkspace key={scope} context={hrContext} sharedAiVisible={timeAccess.allowed}/></Suspense></TimeSurface>
   </>}
   {screen==='handbook'&&rights.kshms&&<Suspense fallback={<p role="status">Henter personalhåndboka …</p>}><KshmsModule context={kshmsContext} personalOnly/></Suspense>}
   {screen==='hr'&&rights.hr&&<Suspense fallback={<p role="status">Kontrollerer dine oppfølginger …</p>}><HrModule key={scope} context={hrContext} audience="personal" initialEmployeeId={selection.scope===scope?selection.employeeId:null} onEmployeeSelect={id=>setSelection(previous=>previous.scope===scope?{...previous,employeeId:id}:previous)}/></Suspense>}
