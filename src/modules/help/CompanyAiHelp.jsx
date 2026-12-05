@@ -35,6 +35,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const [availability, setAvailability] = useState('loading');
   const [accessRetry, setAccessRetry] = useState(0);
   const [open, setOpen] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState([]);
   const [notice, setNotice] = useState('');
@@ -105,6 +106,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       currentRequest.current = null;
       setContext(null);
       setOpen(false);
+      setShowGuide(false);
       setQuestion('');
       setTurns([]);
       setNotice('');
@@ -152,6 +154,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
 
   function startNewConversation() {
     setTurns([]);
+    setShowGuide(false);
     setQuestion('');
     setNotice('');
     setError('');
@@ -368,6 +371,9 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         </label>
         <button type="button" onClick={apply} disabled={Boolean(busy) || !templateName.trim()}>Lagre som firmamal</button>
       </div>}
+      {suggestion?.guide && (showGuide
+        ? suggestion.guide({ companyId: context.company_id, userId })
+        : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{helpLabels.fillProject}</button>)}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
       {shownWorkspace && <p>Du jobber i <strong>{shownWorkspace}</strong>.</p>}
       {entryLabel && suggestedQuestion && !visibleTurns.length && !activeDocument && !question && !offerMode &&
