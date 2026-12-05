@@ -1,8 +1,8 @@
 # Gjeldende KI-leveranse – 5. desember 2026
 
-[PR #469](https://github.com/ExpoProffsenter/expo-proffdok/pull/469) er i produksjon på `5b75d677`. **Bruk KI** kan åpne klargjøring av en HR-oppstartsmal eller kopiering av en firmamal i Sjekklistesentral. Fast Demo Sandbox kjører `bb80b4e3` og bestod preflight med produksjonsbaseline `5b75d677`. PR-en inneholder verifisering og tilbakeføring.
+[PR #470](https://github.com/ExpoProffsenter/expo-proffdok/pull/470) er i produksjon på `e75c0b7`. **Bruk KI** åpner forslag til timer, utlegg og arbeidsoperasjoner. Fast Demo Sandbox kjører `37c27ea` og bestod preflight med produksjonsbaseline `e75c0b7`. PR-en inneholder verifisering og tilbakeføring.
 
-Neste pakke ligger på `fase45b-ki-timer-utlegg-oppgaver-20261205` med miljømål BEGGE. Den åpner forslag til timer, utlegg og arbeidsoperasjoner fra **Bruk KI**. Appkode følger Preview, CI og egen TEST OK. Det trengs ingen migrering eller ny Edge-versjon.
+Neste pakke ligger på `fase45b-ki-kshms-kladd-20261205` med miljømål BEGGE. Den samler forslag til SJA, avvik/RUH, vernerunder, risikovurdering og rutiner under **Bruk KI**. Claude-formatet testes med simulerte svar. Demo Sandbox har ingen Anthropic-tilkobling. Appkode følger Preview, CI og egen TEST OK.
 
 ---
 

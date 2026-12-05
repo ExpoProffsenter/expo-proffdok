@@ -226,6 +226,8 @@ export default function KshmsDeviations({context,request,projectId=null,ruhOnly=
    {row&&!editable?<Snapshot row={row}/>:<form noValidate={isRuh} onSubmit={e=>{e.preventDefault();save('save');}}>
     {canSuggest&&<CompanyAiWorkflowDraft key={aiScope} companyId={companyId} userId={userId}
       workflow={aiWorkflow} draft={form} disabled={busy||caseLoading}
+      sharedEntry={{scopeKey:`deviation:${aiScope}`,workspace:'kshms',
+        guideLabel:row?'Foreslå videre oppfølging':isRuh?'Lag forslag til RUH':'Lag forslag til avvik'}}
       onApply={proposal=>updateForm({...form,...approvedFields(proposal,aiDraftWorkflows[aiWorkflow].fields)})}/>}
     <fieldset disabled={busy||caseLoading||!editable} className="ks-case-fields"><legend>Hendelse og ansvar</legend>
      {isRuh&&registrationIssues.length>0&&<div className="ks-closure-missing" role="alert" tabIndex={-1} ref={registrationSummary}><strong>Dette mangler før du kan registrere RUH</strong><ul>{registrationIssues.map(item=><li key={item.key}><button type="button" className="secondary" onClick={()=>registrationFields.current[item.key]?.focus()}>{item.label}</button></li>)}</ul></div>}
