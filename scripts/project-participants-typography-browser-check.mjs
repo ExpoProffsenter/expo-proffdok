@@ -22,8 +22,6 @@ import {createRoot} from '${cwd}/node_modules/react-dom/client.js';
 import * as runtime from '${cwd}/node_modules/react/jsx-runtime.js';
 import Fields from '${cwd}/src/modules/project/ProjectInformationFields.jsx';
 import {installProjectParticipantsUx} from '${cwd}/src/modules/project/projectParticipantsUxV3.jsx';
-import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
-import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
 import '${cwd}/src/style.css';
 import '${cwd}/src/modules/project/projectWorkspace.css';
 import '${cwd}/src/modules/ui/proffdokWorkspace.css';
@@ -40,15 +38,15 @@ function App(){
  const hasActiveProjectWorkspace=true,projectId="qa",isProjectSupportReadOnly=false,isProjectLocked=locked,isReadOnly=false;
  const [project,setProject]=useState({projectName:'Syntetisk prosjekt',responsible:'QA ansvarlig',date:'2026-11-02',address:'Testveien',postnr:'0001',city:'Oslo',customer:'QA kunde',customerEmail:'customer@example.invalid',customerPhone:'90000000',notes:''});
  const [slot,setSlot]=useState(false);window.moveParticipants=()=>setSlot(true);
- return <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa-user',key:'participants-qa',workspace:'tilgang',label:'Deltakere og tilganger'}}><div data-expo-app-shell="true" data-expo-project-shell="1" data-project-participants-name="Syntetisk prosjekt" {...${participantProps}}><main>
+ return <div data-expo-app-shell="true" data-expo-project-shell="1" data-project-participants-name="Syntetisk prosjekt" {...${participantProps}}><main>
   <section className="project-info-editor"><h2>Rediger kunde- og prosjektinfo</h2><Fields project={project} setProject={setProject} Input={Input} Textarea={Textarea}/></section>
   {slot&&<section><h2>Deltakere og tilganger</h2><div data-project-participants-slot="1"/></section>}
   <button data-project-navigation="true" onClick={()=>window.left=true}>Tilbake</button>
- </main></div></WorkspaceHelpScope>;
+ </main></div>;
 }
 createRoot(document.getElementById('app')).render(<App/>);installProjectParticipantsUx();
 `);
- const result=await build({root:cwd,configFile:false,logLevel:'silent',resolve:{alias:{'react/jsx-runtime':path.join(cwd,'node_modules/react/jsx-runtime.js')}},plugins:[react(),{name:'participants-typography-transport',enforce:'pre',resolveId(id){if(id.endsWith('/salesSupabase.js'))return '\0client';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0registry';if(id.endsWith('/progressPlanSupabase.js'))return '\0safe';if(id.endsWith('/moduleAccessClient.js'))return '\0rpc';if(id.endsWith('/companyAiClient.js'))return '\0ai';},load(id){if(id==='\0client')return 'export const createDefaultSalesSupabaseClient=()=>({from(){window.writes++;throw Error("Unexpected database access");},functions:{invoke(){window.mails++;throw Error("Unexpected email");}}});';if(id==='\0registry')return 'export const whenAppSupabaseClientRegistered=()=>{};export const getAppSupabaseClient=()=>null;';if(id==='\0safe')return 'export const isProgressSafePreviewMode=()=>true;';if(id==='\0rpc')return 'export const rpcWithStoredSession=(...args)=>window.rpc(...args);';if(id==='\0ai')return 'export const getCompanyAiContext=async()=>({company_id:window.company,user_id:"qa-user",can_use:window.aiAllowed});export const companyAiAction=async()=>({answer:"Syntetisk svar"});';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(temp,'entry.jsx'),output:{inlineDynamicImports:true}}}});
+ const result=await build({root:cwd,configFile:false,logLevel:'silent',resolve:{alias:{'react/jsx-runtime':path.join(cwd,'node_modules/react/jsx-runtime.js')}},plugins:[react(),{name:'participants-typography-transport',enforce:'pre',resolveId(id){if(id.endsWith('/salesSupabase.js'))return '\0client';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0registry';if(id.endsWith('/progressPlanSupabase.js'))return '\0safe';if(id.endsWith('/moduleAccessClient.js'))return '\0rpc';if(id.endsWith('/companyAiClient.js'))return '\0ai';},load(id){if(id==='\0client')return 'export const createDefaultSalesSupabaseClient=()=>({auth:{getUser:async()=>({data:{user:{id:"qa-user"}}})},from(){window.writes++;throw Error("Unexpected database access");},functions:{invoke(){window.mails++;throw Error("Unexpected email");}}});';if(id==='\0registry')return 'export const whenAppSupabaseClientRegistered=()=>{};export const getAppSupabaseClient=()=>null;';if(id==='\0safe')return 'export const isProgressSafePreviewMode=()=>true;';if(id==='\0rpc')return 'export const rpcWithStoredSession=(...args)=>window.rpc(...args);';if(id==='\0ai')return 'export const getCompanyAiContext=async()=>({company_id:window.company,user_id:"qa-user",can_use:window.aiAllowed});export const companyAiAction=async()=>({answer:"Syntetisk svar"});';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(temp,'entry.jsx'),output:{inlineDynamicImports:true}}}});
  const js=result.output.find(x=>x.type==='chunk').code,css=result.output.filter(x=>x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
  server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html;charset=utf-8');res.end('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script type="module">'+js.replaceAll('</script','<\\/script')+'</script>');});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

@@ -1,6 +1,7 @@
 import {useId, useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
-import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
+import CompanyAiHelp from '../help/CompanyAiHelp.jsx';
+import WorkspacePopupHelp, {WorkspaceHelpScope} from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels, projectParticipantDraftHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 
 const participantTypes = Object.freeze([
@@ -12,7 +13,7 @@ const participantTypes = Object.freeze([
   {value:'other', label:'Annen prosjektinvolvert', role:''},
 ]);
 
-export default function ProjectParticipantsAiDraft({projectId, projectName, fingerprint, readOnly, onApply}) {
+export default function ProjectParticipantsAiDraft({projectId, projectName, fingerprint, readOnly, userId, onApply}) {
   const snapshot = {projectId, projectName:projectName || projectId, fingerprint, readOnly};
   const latest = useRef(snapshot);
   useLayoutEffect(() => {latest.current = snapshot;});
@@ -21,9 +22,10 @@ export default function ProjectParticipantsAiDraft({projectId, projectName, fing
     answer:projectParticipantDraftHelp.steps.join(' '),
     guide:scope => <ParticipantProposal {...scope} snapshot={snapshot} latest={latest} onApply={onApply}/>,
   };
-  if (readOnly) return null;
-  return <WorkspacePopupHelp workspace="tilgang" label="Prosjektinvolverte"
-    assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
+  if (readOnly || !userId) return null;
+  const help = {Assistant:CompanyAiHelp,userId,key:`participants:${userId}:${projectId}`,workspace:'tilgang',label:'Prosjektinvolverte'};
+  return <WorkspaceHelpScope help={help}><WorkspacePopupHelp workspace="tilgang" label="Prosjektinvolverte"
+    assistantProps={{entryLabel:helpLabels.use,suggestion}}/></WorkspaceHelpScope>;
 }
 
 function ParticipantProposal({companyId, userId, snapshot, latest, onApply}) {

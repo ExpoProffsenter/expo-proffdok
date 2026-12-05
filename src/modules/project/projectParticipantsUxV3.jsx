@@ -235,6 +235,7 @@ function ProjectParticipantsPanel({ projectId, projectName, readOnly }) {
   const [subject, setSubject] = useState('Oppdatering fra prosjektet');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [aiUserId, setAiUserId] = useState('');
   const allowLeaveRef = useRef(false);
   const lastFocusRef = useRef(null);
 
@@ -258,6 +259,16 @@ function ProjectParticipantsPanel({ projectId, projectName, readOnly }) {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [client, projectId, safePreview]);
+
+  useEffect(() => {
+    let active = true;
+    setAiUserId('');
+    if (readOnly || typeof client?.auth?.getUser !== 'function') return () => { active = false; };
+    client.auth.getUser().then(({data}) => {
+      if (active && !participantViewIsReadOnly(projectId)) setAiUserId(clean(data?.user?.id));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [client, projectId, readOnly]);
 
   useEffect(() => {
     dispatchDirty(projectId, dirty);
@@ -438,7 +449,7 @@ function ProjectParticipantsPanel({ projectId, projectName, readOnly }) {
           <h3>Prosjektinvolverte</h3>
           <p>{readOnly ? "Prosjektet er skrivebeskyttet. Du kan lese kontaktlisten, men ikke endre den eller sende e-post her." : "Felles kontakt- og distribusjonsliste for prosjektet. Trykk Enter for neste person."}</p>
           <ProjectParticipantsAiDraft projectId={projectId} projectName={projectName}
-            fingerprint={currentFingerprint} readOnly={readOnly} onApply={applyParticipantDraft}/>
+            fingerprint={currentFingerprint} readOnly={readOnly} userId={aiUserId} onApply={applyParticipantDraft}/>
         </div>
         <div className="project-participants-actions">
           <button type="button" className="project-participants-secondary" onClick={addRow} disabled={readOnly}>+ Legg til</button>
