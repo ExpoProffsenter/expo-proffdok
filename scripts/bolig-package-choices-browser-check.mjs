@@ -16,7 +16,6 @@ fs.writeFileSync(
 import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';
 import Rooms from '${cwd}/src/modules/bolig/BoligRooms.jsx';import Catalog from '${cwd}/src/modules/bolig/BoligCatalog.jsx';import '${cwd}/src/modules/bolig/bolig.css';
 import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
-import HeaderHelp from '${cwd}/src/modules/help/HeaderHelp.jsx';
 import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
 window.__aiAllowed=true;
 window.__ctx={user_id:'qa',company_id:'firm',role:'manager',enabled:true};window.__calls=[];window.__lose=false;window.__hold=false;window.__waiters=[];window.__deny=false;
@@ -53,7 +52,7 @@ const rpc=async(name,args)=>{const s=window.__data,p=args.p_payload;window.__cal
  }
  const result=reply();if(window.__hold && args.p_action==='get')return new Promise(resolve=>window.__waiters.push(()=>resolve(result)));return result;
 };
-const root=createRoot(document.getElementById('app'));window.__render=(mode='unit')=>root.render(<WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:window.__ctx.user_id,key:window.__ctx.company_id}} className="bolig-page" data-qa-role={window.__ctx.role}><HeaderHelp scopeKey={window.__ctx.company_id} aiUserId={window.__ctx.user_id} aiWorkspace="bolig"/><h2>Eksempelhuset · Bolig</h2>{mode==='none'?null:<React.Fragment key={window.__ctx.company_id+window.__ctx.role}><Rooms onOpenCatalog={()=>{window.__shortcut=(window.__shortcut||0)+1;}} context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/><Catalog compact context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/></React.Fragment>}</WorkspaceHelpScope>);window.__render();`,
+const root=createRoot(document.getElementById('app'));window.__render=(mode='unit')=>root.render(<WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:window.__ctx.user_id,key:window.__ctx.company_id}} className="bolig-page" data-qa-role={window.__ctx.role}><h2>Eksempelhuset · Bolig</h2>{mode==='none'?null:<React.Fragment key={window.__ctx.company_id+window.__ctx.role}><Rooms onOpenCatalog={()=>{window.__shortcut=(window.__shortcut||0)+1;}} context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/><Catalog compact context={{...window.__ctx}} root={{id:'root',archived:false}} unit={{id:'unit',number:'Bolig'}}/></React.Fragment>}</WorkspaceHelpScope>);window.__render();`,
 );
 let server,
   browser,
@@ -137,7 +136,8 @@ try {
   await roomSelect().selectOption("bad1");
   await btn("Velg rompakke").click();
   const panel = page.locator(".pd-ai-side-panel");
-  await dlg().locator(".workspace-ai-spot").getByRole("button", { name: "Bruk KI", exact: true }).click();
+  await dlg().locator(".workspace-popup-help > summary").click();
+  await dlg().getByRole("button", { name: "Spør KI", exact: true }).click();
   let input = panel.getByRole("textbox", { name: "Hva vil du ha hjelp med?" });
   await input.fill("Vis pakkevalg");
   await input.press("Enter");

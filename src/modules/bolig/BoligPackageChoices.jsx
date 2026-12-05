@@ -536,7 +536,6 @@ export default function BoligPackageChoices({
             </button>
           </header>
           {open && <BoligPackageAiHelp key={aiTarget} getChoices={getAiChoices}
-            guideScope={getAiChoices() && {key:aiTarget,companyId:context.company_id,userId:context.user_id}}
             apply={applyAiChoices} unitLabel={`${unit.number} · ${label}`} />}
           {draft && data && canWrite && (
             <>

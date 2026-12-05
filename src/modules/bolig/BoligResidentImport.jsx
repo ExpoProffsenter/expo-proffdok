@@ -1,6 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
-import {WorkspaceAiSpot} from '../help/WorkspacePopupHelp.jsx';
 import Dialog from './BoligEditorDialog.jsx';
 import {useBoligImportAiReview} from './BoligImportAiReview.jsx';
 import {boligRpc, boligDraftKey, readBoligDraft, writeBoligDraft, clearBoligDraft} from './boligClient.js';
@@ -92,8 +91,6 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
     },
   });
   return <Dialog title="Importer beboere" helpWorkspace="bolig_residents" helpLabel="Importer beboere" helpAssistantProps={helpAssistantProps} busy={busy} onClose={onClose} className="bolig-preparation-dialog bolig-resident-import-dialog">
-    {helpAssistantProps && <WorkspaceAiSpot scopeKey={key} companyId={context.company_id}
-      userId={context.user_id} workspace="bolig_residents" suggestion={helpAssistantProps.suggestion}/>}
     <div className="bolig-preparation-body bolig-resident-import">
       <p>Opprett bygg og boliger og kontroller bolignumrene først. Importen fyller bare kontaktopplysninger i eksisterende boliger. Flere eierrader samles på én bolig med én felles beboerportal.</p>
       {saved && <p role="status">Kontaktene er lagret. Ingen invitasjoner eller varsler er sendt. Kontroller boligene og opprett deretter felles portalinvitasjoner.</p>}

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import {WorkspaceAiSpot} from "../help/WorkspacePopupHelp.jsx";
 import BoligWorkspaceAiHelp from "./BoligWorkspaceAiHelp.jsx";
 import { money, optionBreakdown } from "./boligCatalogClient.js";
 
@@ -80,13 +79,9 @@ function PackageSuggestion({ choices, apply, unitLabel }) {
   </span>;
 }
 
-export default function BoligPackageAiHelp({ getChoices, apply, unitLabel, guideScope }) {
+export default function BoligPackageAiHelp({ getChoices, apply, unitLabel }) {
   function answerPackageQuestion(question) {
     if (!/^(?:(?:kan du |hjelp meg (?:å|med å) )?(?:vis(?:e)?|velg(?:e)?|finn(?:e)?|endr(?:e)?|bytt(?:e)?|fyll(?:e)? ut)|hvilke)\b.*\b(?:grunnpakke[rn]?|pakkevalg(?:et)?|pakker?|tilvalg(?:spakker)?)\b/iu.test(question)) return null;
-    return renderPackageSuggestion();
-  }
-
-  function renderPackageSuggestion() {
     const choices = getChoices();
     return choices
       ? <PackageSuggestion choices={{ target: choices.target, draft: choices.draft, packages: choices.data.packages,
@@ -94,11 +89,6 @@ export default function BoligPackageAiHelp({ getChoices, apply, unitLabel, guide
       : "Pakkevalget må være åpent for redigering med siste pakkegrunnlag. Kontroller skjemaet før du ber om pakkevalg igjen.";
   }
 
-  return <>
-    <BoligWorkspaceAiHelp workspace="bolig_package_choice" label="Pakkevalg for bolig eller rom"
-      onQuestion={answerPackageQuestion} />
-    {guideScope && <WorkspaceAiSpot scopeKey={guideScope.key} companyId={guideScope.companyId}
-      userId={guideScope.userId} workspace="bolig_package_choice"
-      suggestion={{workspaceLabel:"Pakkevalg for bolig eller rom",guideLabel:"Vis pakkevalg",guide:renderPackageSuggestion}}/>}
-  </>;
+  return <BoligWorkspaceAiHelp workspace="bolig_package_choice" label="Pakkevalg for bolig eller rom"
+    onQuestion={answerPackageQuestion} />;
 }
