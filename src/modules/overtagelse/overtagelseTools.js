@@ -185,7 +185,7 @@ export function renderOvertagelsePanel({
   project, setProject, projectId, overtagelse, setOvertagelse, warranty, isProjectLocked, projectDirty, persistedProjectHasOvertagelse,
   projectGuideStats, projectHasOvertagelse, overtagelseHasDraftContent, overtagelseIsSignedByBoth,
   emptyOvertagelse, getWarrantyYears, warrantyTermsPdfFileName, saveProject,
-  completeOvertagelseAndLock, sendProjectCompletionEmailToCustomer, handoverDraftReadOnly
+  completeOvertagelseAndLock, sendProjectCompletionEmailToCustomer, handoverDraftReadOnly, handoverGuideScope
 }) {
   const draftReadOnly = handoverDraftReadOnly || isProjectLocked || persistedProjectHasOvertagelse ||
     Boolean(overtagelse.enabled || overtagelse.signUtførende || overtagelse.signUtførendeImage ||
@@ -219,7 +219,7 @@ export function renderOvertagelsePanel({
               ),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { margin: 0 }, children: "Bekreft at overtagelsen er gjennomført (krever signatur fra utførende og kunde)" })
             ] }),
-            jsx(HandoverAiDraft, {projectId, projectName:project.projectName || project.address, handover:overtagelse, setHandover:setOvertagelse, readOnly:draftReadOnly}, projectId),
+            jsx(HandoverAiDraft, {projectId, projectName:project.projectName || project.address, handover:overtagelse, setHandover:setOvertagelse, readOnly:draftReadOnly, guideScope:handoverGuideScope}, projectId),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Textarea, { label: "Kommentar / merknader fra sluttbefaring", disabled: isProjectLocked, value: overtagelse.kommentar || "", onChange: (v) => setOvertagelse({ ...emptyOvertagelse(), ...overtagelse, kommentar: v }) }),
             warranty?.enabled && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "item", style: warranty?.termsAccepted ? { borderColor: "#bbf7d0", background: "#ecfdf5" } : { borderColor: "#fde68a", background: "#fffbeb" }, children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: `📑 Garantivilkår ${getWarrantyYears(warranty)} år` }),
