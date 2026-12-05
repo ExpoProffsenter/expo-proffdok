@@ -1,7 +1,7 @@
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {build} from 'vite';import react from '@vitejs/plugin-react';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');let checks=0;const eq=(a,b,l)=>{assert.deepEqual(a,b,l);checks++;};
 const cwd=process.cwd(),temp=fs.mkdtempSync(path.join(os.tmpdir(),'project-plan-')),entry=path.join(temp,'entry.jsx');
-fs.writeFileSync(entry,`import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';import Planner from '${cwd}/src/modules/progress/ProjectProgressPlanner.jsx';import Personal from '${cwd}/src/modules/personal/PersonalPage.jsx';const root=createRoot(document.getElementById('app'));window.render=(mode='project')=>root.render(mode==='off'?null:mode==='personal'?React.createElement(Personal,{key:window.company,context:{...window.context(),personal_page:true,company_hr:true,company_kshms:false},userId:window.actor,authUser:{id:window.actor},hrContext:null}):React.createElement(Planner,{key:window.company,projectId:'project'}));window.render();`);
+fs.writeFileSync(entry,`import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';import Planner from '${cwd}/src/modules/progress/ProjectProgressPlanner.jsx';import Personal from '${cwd}/src/modules/personal/PersonalPage.jsx';import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';const root=createRoot(document.getElementById('app'));window.render=(mode='project')=>root.render(mode==='off'?null:mode==='personal'?React.createElement(Personal,{key:window.company,context:{...window.context(),personal_page:true,company_hr:true,company_kshms:false},userId:window.actor,authUser:{id:window.actor},hrContext:null}):React.createElement(WorkspaceHelpScope,{help:{Assistant:CompanyAiHelp,userId:window.actor,key:window.company,workspace:'fremdrift'}},React.createElement(Planner,{key:window.company,projectId:'project'})));window.render();`);
 const result=await build({root:cwd,configFile:false,logLevel:'silent',define:{'import.meta.env.VITE_EXPO_BACKEND_TARGET':'"sandbox"'},plugins:[react(),{name:'synthetic',enforce:'pre',resolveId(id){if(id==='https://esm.sh/jspdf@2.5.1')return '\0pdf';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0client';if(id.endsWith('/salesSupabase.js'))return '\0sales';},load(id){if(id==='\0pdf')return `export {jsPDF} from '${process.env.KSHMS_JSPDF_PATH}';`;if(id==='\0client')return 'export const getAppSupabaseClient=()=>window.client';if(id==='\0sales')return 'export const createDefaultSalesSupabaseClient=()=>window.client;export const getSalesSupportCompanyId=()=>null';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:entry,output:{inlineDynamicImports:true}}}});
 const js=result.output.find(x=>x.type==='chunk').code,css=result.output.filter(x=>x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
 const logo=fs.readFileSync('public/brands/ringside-rorleggerbedrift.png');
@@ -9,16 +9,16 @@ const server=http.createServer((req,res)=>{if(req.url==='/logo.png'){res.setHead
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});page=await browser.newPage({viewport:{width:1280,height:950}});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.addInitScript(()=>{
-  window.company='firm';window.actor='owner';window.locked=false;window.denied=false;window.hold=false;window.waiters=[];window.calls=[];window.writes=0;window.simple=false;window.expired=false;
+  window.company='firm';window.actor='owner';window.aiAllowed=true;window.writeAllowed=true;window.locked=false;window.denied=false;window.hold=false;window.waiters=[];window.calls=[];window.writes=0;window.simple=false;window.expired=false;
   window.saved=JSON.parse(sessionStorage.getItem('project-plan')||'null')||{id:'project',company_id:'firm',revision:0,locked:false,customerVisible:false,plan:{version:1,excludeSundays:true,activities:[],source:null}};
   window.context=()=>({company_id:window.company,user_id:window.actor,enabled:true});
   window.client={auth:{getUser:async()=>({data:{user:{id:window.actor}}})},
   rpc(name,args){
-   if(name==='company_ai_context')return {abortSignal:async()=>({data:{...window.context(),can_use:false}})};
+   if(name==='company_ai_context')return {abortSignal:async()=>({data:{...window.context(),can_use:window.aiAllowed}})};
    return window.client.progressRpc(name,args);
   },progressRpc:async(name,args)=>{
    window.calls.push({name,args:structuredClone(args)});if(window.denied)return {error:{code:'42501',message:'Tilgang tilbakekalt'}};
-   const context=window.context();if(name==='work_profile_company_profile')return {data:{companyId:window.company,companyName:'Aktivt kursfirma',logoUrl:location.origin+'/logo.png'}};
+   const context=window.context();if(name==='project_progress_plan_write_allowed')return {data:window.writeAllowed&&!window.locked};if(name==='work_profile_company_profile')return {data:{companyId:window.company,companyName:'Aktivt kursfirma',logoUrl:location.origin+'/logo.png'}};
    if(name==='project_progress_editor'){
     if(window.company!=='firm')return {error:{message:'Feil arbeidsprofil'}};
     if(args.p_plan){if(window.locked)return {error:{message:'Låst'}};if(args.p_revision!==window.saved.revision)return {error:{code:'PT409',message:'Planen er endret i en annen økt'}};window.writes++;window.saved={...window.saved,revision:window.saved.revision+1,plan:structuredClone(args.p_plan),customerVisible:args.p_customer_visible};sessionStorage.setItem('project-plan',JSON.stringify(window.saved));}
@@ -34,6 +34,39 @@ try{
  });
  await page.goto('http://127.0.0.1:'+server.address().port+'/');const button=n=>page.getByRole('button',{name:n,exact:true}),builder=()=>page.locator('dialog.ks-plan-expanded[open]'),drawer=()=>page.getByRole('dialog',{name:'Rediger arbeidsoperasjon'}),draft=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('expo:project-progress-draft:')))||'null'));
  const options=async()=>{const d=builder().locator(':scope .module-guide').first();await d.locator(':scope > summary').click();};
+ await builder().waitFor();
+ await page.setViewportSize({width:390,height:850});
+ await button('+ Arbeidsoperasjoner').first().click();
+ const picker=page.getByRole('dialog',{name:'Legg til arbeidsoperasjon'});
+ await picker.locator('.workspace-popup-help summary').click();
+ await picker.getByRole('button',{name:'Bruk KI',exact:true}).click();
+ await picker.getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
+ await picker.getByLabel('Hva skal gjøres?').fill('Kontroller prøveleveransen');
+ await picker.getByLabel('Hvilket fag gjelder oppgaven?').fill('Rørlegger');
+ await picker.getByLabel('Hvem skal delta?').selectOption('worker');
+ await picker.getByRole('button',{name:'Se over oppgaven'}).click();
+ const proposal=picker.locator('.pd-ai-side-panel dl');
+ await proposal.getByText('Kursprosjekt',{exact:true}).waitFor();
+ await proposal.getByText('Kursmontør',{exact:true}).waitFor();
+ eq(await draft(),null,'preview has not written even a local plan');
+ await page.evaluate(()=>{window.writeAllowed=false;});
+ await picker.getByRole('button',{name:'OK, utfør'}).click();
+ await picker.getByRole('alert').filter({hasText:'redigeringstilgangen er endret'}).waitFor();
+ eq(await draft(),null,'revoked write permission cannot fill draft');
+ await page.evaluate(()=>{window.writeAllowed=true;window.aiAllowed=false;});
+ await picker.getByRole('button',{name:'OK, utfør'}).click();
+ await picker.getByRole('alert').filter({hasText:'KI-tilgangen eller arbeidsfirmaet er endret'}).waitFor();
+ eq(await draft(),null,'revoked AI cannot fill draft');
+ await page.evaluate(()=>{window.aiAllowed=true;});
+ await picker.getByRole('button',{name:'OK, utfør'}).click();
+ await drawer().waitFor();
+ const task=(await draft()).plan.activities[0];
+ eq([task.title,task.trade,task.assigneeIds,task.sessions],['Kontroller prøveleveransen','Rørlegger',['worker'],[]],'accepted task enters the ordinary unscheduled plan draft');
+ eq(await page.evaluate(()=>window.writes),0,'accepted task does not save the plan');
+ await drawer().getByRole('button',{name:'Tilbake til oversikten',exact:true}).click();
+ await button('Angre').click();
+ eq((await draft()).plan.activities.length,0,'undo uses the ordinary plan history');
+ await page.setViewportSize({width:1280,height:950});
  await builder().waitFor();eq(await page.locator('.ks-timeline-row').count(),0);await options();await button('Hent arbeidsoperasjoner fra tilbud').click();await page.getByRole('status').filter({hasText:'arbeidsoperasjoner er hentet'}).waitFor();eq((await draft()).plan.activities.length,1);eq((await draft()).plan.source.type,'accepted-offer');eq(await page.evaluate(()=>window.writes),0,'offer import is draft only');
  await button('Hent arbeidsoperasjoner fra tilbud').click();await page.getByText('Ingen nye arbeidsoperasjoner fra tilbudet.',{exact:true}).waitFor();eq((await draft()).plan.activities.length,1,'no duplicate import');
  await page.locator('button.ks-timeline-label').first().click();await drawer().waitFor();eq(await drawer().getByText('Ekstra servant',{exact:true}).count(),1,'offer options remain visible');await drawer().getByLabel('Antall personer (valgfritt)',{exact:true}).fill('4');await drawer().locator('.ks-plan-participants summary').click();await drawer().getByLabel('Kursmontør',{exact:true}).check();await drawer().getByRole('button',{name:'+ Legg til periode',exact:true}).click();await drawer().getByRole('button',{name:'Tilbake til oversikten',exact:true}).click();await button('Lagre fremdriftsplan').click();await page.getByText('Fremdriftsplanen er lagret.',{exact:true}).waitFor();eq(await page.evaluate(()=>window.saved.plan.activities[0].crewSize),4);eq(await page.evaluate(()=>window.saved.plan.activities[0].assigneeIds),['worker']);

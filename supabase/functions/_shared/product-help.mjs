@@ -82,6 +82,18 @@ export const projectDescriptionHelp = Object.freeze({
   ]),
 });
 
+export const projectTaskDraftHelp = Object.freeze({
+  workspaceLabel: 'Arbeidsoperasjoner',
+  question: 'Hvordan klargjør jeg én prosjektoppgave?',
+  label: 'Gå gjennom oppgavevalgene',
+  guideLabel: 'Klargjør oppgavekladd',
+  steps: Object.freeze([
+    'Åpne Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner. Velg Hjelp → Bruk KI → Klargjør oppgavekladd.',
+    'Skriv hva som skal gjøres og velg eventuelt fag og deltaker. Velg Se over oppgaven og kontroller prosjektet og feltene før du trykker OK, utfør.',
+    'Oppgaven åpnes i Rediger arbeidsoperasjon. Legg til en periode ved behov, og bruk Lagre fremdriftsplan når alt er klart.',
+  ]),
+});
+
 export const kshmsToolsHelp = Object.freeze({
   workspace: 'kshms_tools',
   label: 'KS/HMS-verktøy',
@@ -190,7 +202,7 @@ export const sharedHelpTopics = [
     steps: [checklistCopyHelp.steps[3], 'Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },
   { key: 'project-progress', title: 'Prosjektets fremdrift', area: ['fremdrift', 'prosjektering'], access: 'projects',
     terms: ['fremdrift', 'arbeidsoperasjon', 'planlegg', 'bemanning', 'frist'],
-    steps: ['Åpne prosjektets Fremdrift. Legg inn arbeidsoperasjoner og kontroller dato og ansvarlig. Velg Lagre fremdriftsplan når planen er klar.', 'På Min side → Mine planer kan brukeren åpne planen og se egne oppgaver.'] },
+    steps: ['Åpne prosjektets Fremdrift. Legg inn arbeidsoperasjoner og kontroller dato og ansvarlig. Velg Lagre fremdriftsplan når planen er klar.', ...projectTaskDraftHelp.steps, 'På Min side → Mine planer kan brukeren åpne planen og se egne oppgaver.'] },
   { key: 'kshms-sja', title: 'Sikker jobbanalyse i KS/HMS', area: ksAreas, access: 'kshms',
     terms: ['sja', 'sikker jobbanalyse', 'sikker jobb-analyse', 'jobbanalyse', 'jobb-analyse'],
     steps: [`I KS/HMS-verktøy, lukk AI-panelet og velg ${ks.sja} under Daglig arbeid. Velg så ${ks.newSja}. Fra hovedsiden i KS/HMS kan du også velge Daglig arbeid → ${ks.sjaOverview} → ${ks.newSja}.`, 'Velg et aktivt prosjekt eller bruk Manuelt / eksternt oppdrag. Beskriv jobben, farene og tiltakene sammen med arbeidslaget. Lagre som utkast hvis dere skal fortsette senere.', 'I en redigerbar SJA kan Få forslag med AI foreslå arbeidstrinn, farer og tiltak. Se gjennom forslaget, velg OK, utfør for å fylle kladden og lagre med Lagre utkast.'] },

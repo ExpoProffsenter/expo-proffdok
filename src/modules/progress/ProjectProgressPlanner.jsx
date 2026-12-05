@@ -15,15 +15,19 @@ async function projectRpc(name,args){const c=getAppSupabaseClient();if(!c)throw 
 export default function ProjectProgressPlanner({projectId,onDirtyChange}){
  const client=useMemo(()=>getProgressSupabaseClient(),[]),session=useMemo(()=>projectProgressSession({rpc:projectRpc,projectId}),[projectId]);
  const [value,setValue]=useState(null),[plan,setPlan]=useState(null),[meta,setMeta]=useState(null),[customerVisible,setCustomerVisible]=useState(false),[dirty,setDirty]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[checking,setChecking]=useState(true),[conflict,setConflict]=useState(null);
+ const [taskDraftAllowed,setTaskDraftAllowed]=useState(false);
  const live=useRef(false),epoch=useRef(0),state=useRef({}),exportRef=useRef(null),busyRef=useRef(false);state.current={value,plan,meta,customerVisible,dirty};
  const current=t=>live.current&&epoch.current===t;
  const draftKey=v=>v.context.company_id+':'+v.context.user_id+':'+projectId;
  const refresh=async()=>{
-  const ticket=++epoch.current;setChecking(true);setError('');setValue(null);setPlan(null);setMeta(null);setConflict(null);setBusy(false);busyRef.current=false;
+  const ticket=++epoch.current;setChecking(true);setTaskDraftAllowed(false);setError('');setValue(null);setPlan(null);setMeta(null);setConflict(null);setBusy(false);busyRef.current=false;
   if(document.visibilityState==='hidden')return;
-  try{const fresh=await session.get();if(!current(ticket))return;const m=await loadInternalProgressProjectMeta(client,projectId);if(!current(ticket))return;if(!m||m.id!==projectId)throw Error('Prosjektet er ikke tilgjengelig.');
+  try{const fresh=await session.get();if(!current(ticket))return;const [m,writeAllowed]=await Promise.all([
+   loadInternalProgressProjectMeta(client,projectId),
+   fresh.record.locked?false:projectRpc('project_progress_plan_write_allowed',{p_project_id:projectId}).catch(()=>false),
+  ]);if(!current(ticket))return;if(!m||m.id!==projectId)throw Error('Prosjektet er ikke tilgjengelig.');
    const k=draftKey(fresh),local=drafts.get(k),matching=local&&local.revision===fresh.record.revision;
-   setValue(fresh);setMeta({...m,companyName:m.row?.data?.company?.name||m.row?.data?.company?.companyName||'Expo ProffDok',planReference:m.requestRef});
+   setTaskDraftAllowed(writeAllowed===true);setValue(fresh);setMeta({...m,companyName:m.row?.data?.company?.name||m.row?.data?.company?.companyName||'Expo ProffDok',planReference:m.requestRef});
    setPlan(matching?local.plan:fresh.record.plan);setCustomerVisible(matching?local.customerVisible:fresh.record.customerVisible);setDirty(Boolean(matching));setConflict(local&&!matching?local:null);
    if(matching)setNotice('Ulagret kladd er gjenopprettet. Lagre når planen er klar.');
   }catch(e){if(current(ticket))setError(e.message);}finally{if(current(ticket))setChecking(false);}
@@ -56,6 +60,17 @@ export default function ProjectProgressPlanner({projectId,onDirtyChange}){
  if(checking)return <p role="status">Kontrollerer tilgang og henter fremdriftsplanen …</p>;
  if(!value||!plan||!meta)return <div role="alert">{error||'Planen er ikke tilgjengelig.'}<button type="button" onClick={refresh}>Prøv igjen</button></div>;
  if(conflict)return <section role="alert"><h3>Du har en annen ulagret kladd</h3><p>Planen er endret på serveren. Velg hvilken versjon du vil arbeide videre med.</p><button type="button" onClick={()=>{drafts.delete(draftKey(value));setConflict(null);setDirty(false);}}>Bruk lagret plan</button><button type="button" onClick={()=>{drafts.set(draftKey(value),{...conflict,revision:value.record.revision});setPlan(conflict.plan);setCustomerVisible(conflict.customerVisible);setDirty(true);setConflict(null);}}>Fortsett med min kladd</button></section>;
+ const verifyTaskDraft=async person=>{
+  const ticket=epoch.current;
+  const [fresh,allowed]=await Promise.all([
+   session.get(),
+   projectRpc('project_progress_plan_write_allowed',{p_project_id:projectId}),
+  ]);
+  if(!current(ticket)||busyRef.current||allowed!==true||fresh.record.locked||fresh.record.revision!==value.record.revision)
+   throw Error('Planen eller redigeringstilgangen er endret. Åpne siste plan på nytt.');
+  if(person&&!fresh.people?.some(item=>item.id===person.id&&item.name===person.name))
+   throw Error('Deltakerlisten er endret. Hent siste lagrede plan og velg deltaker på nytt.');
+ };
  const tools=<details className="module-guide"><summary>Prosjektvalg, tilbud og deling</summary>
   <div className="ks-plan-project-tools-content">
    <div className="ks-plan-project-identity"><p><strong>{meta.title}</strong>{meta.address?' · '+meta.address:''}</p>
@@ -69,5 +84,5 @@ export default function ProjectProgressPlanner({projectId,onDirtyChange}){
    <ProgressPlanExportActions projectId={projectId} dirty={dirty||busy} shareOnly/>
   </div>
  </details>;
- return <KshmsProgressBoard key={draftKey(value)} plan={plan} meta={{...meta,title:meta.title}} readOnly={value.record.locked} dirty={dirty} saving={busy} loading={false} error={error} notice={notice} onPlanChange={change} onSave={save} operations={KSHMS_PROGRESS_OPERATIONS} standardOperations={STANDARD_PROGRESS_OPERATIONS} people={value.people||[]} stateKey={'project:'+draftKey(value)} launchToken={0} aiPlan={{workflow:'progress_project',id:projectId,revision:value.record.revision,companyId:value.context.company_id,userId:value.context.user_id}} tools={tools} onExport={exportPlan} participantHint="Deltakerne hentes fra prosjektets firma. Valget gir tilgang til egne aktive oppgaver på Min side, og gir ikke redigeringstilgang til prosjektet."/>;
+ return <KshmsProgressBoard key={draftKey(value)} plan={plan} meta={{...meta,title:meta.title}} readOnly={value.record.locked} dirty={dirty} saving={busy} loading={false} error={error} notice={notice} onPlanChange={change} onSave={save} operations={KSHMS_PROGRESS_OPERATIONS} standardOperations={STANDARD_PROGRESS_OPERATIONS} people={value.people||[]} stateKey={'project:'+draftKey(value)} launchToken={0} aiPlan={{workflow:'progress_project',id:projectId,revision:value.record.revision,companyId:value.context.company_id,userId:value.context.user_id}} verifyTaskDraft={taskDraftAllowed?verifyTaskDraft:null} tools={tools} onExport={exportPlan} participantHint="Deltakerne hentes fra prosjektets firma. Valget gir tilgang til egne aktive oppgaver på Min side, og gir ikke redigeringstilgang til prosjektet."/>;
 }
