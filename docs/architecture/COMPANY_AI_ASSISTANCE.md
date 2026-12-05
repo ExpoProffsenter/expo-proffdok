@@ -22,6 +22,8 @@ Fra **Nytt generelt tilbud** eller **Nytt våtromstilbud** velger du **Hjelp →
 
 I en åpen, redigerbar tilbudskladd kan du også legge ved en PDF og bruke **Legg i tilbudskladden**, kontrollere poster og priser og velge **Lagre som mal**. PDF-filen blir på enheten. Firmaets AI-leverandør mottar teksten brukeren godkjenner med **Lag forslag til firmamal** eller **Send spørsmål**.
 
+Fra et eksisterende generelt tilbud eller våtromstilbud kan du be Spør AI om en ny kladd basert på tilbudet. Forslaget viser før- og etterbeløp for prosentvis endring av prisede poster uten varenummer og for eksplisitte nye mengder på m²-poster. Appen beregner prisene med gjeldende tilbudslogikk. Forslaget behandles lokalt. **OK, utfør – opprett ny tilbudskladd** kontrollerer tilgang, saksbehandler og valgt grunnlag før den oppretter en ny salgssak. Vedlegg, bilder, publiserte versjoner og kundeaksept blir i opprinnelig sak.
+
 ## Hva AI-en vet om appen
 
 [AI-handlinger i Expo ProffDok](COMPANY_AI_WORKFLOWS.md) beskriver bekreftelse, modulrettigheter og arbeidsflytene for utfylling.

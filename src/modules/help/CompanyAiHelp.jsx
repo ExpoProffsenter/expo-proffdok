@@ -49,8 +49,9 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const focusAfterReply = useRef(false);
   const lastCompany = useRef('');
   const target = useSyncExternalStore(subscribeAiWorkspaceTarget, getAiWorkspaceTarget, noTarget);
-  const activeTarget = !embedded && context?.can_draft_offer && target?.workspace === workspace
+  const workspaceTarget = !embedded && context?.can_draft_offer && target?.workspace === workspace
     && target?.companyId === context.company_id && target.userId === userId ? target : null;
+  const activeTarget = workspaceTarget?.applyTemplate ? workspaceTarget : null;
   const directTemplate = context?.can_draft_offer && pdfTemplate?.companyId === context.company_id ? pdfTemplate : null;
   const documentTarget = directTemplate || activeTarget;
   const currentPdfTarget = useRef(null);
@@ -64,7 +65,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const activeDocument = document && document.target === documentTarget ? document : null;
   const activeProposal = proposal && proposal.target === documentTarget ? proposal : null;
   const offerMode = !!activeTarget && offerConversation === activeTarget;
-  const visibleTurns = turns.filter(turn => !turn.target || turn.target === documentTarget);
+  const visibleTurns = turns.filter(turn => !turn.target || turn.target === documentTarget || turn.target === workspaceTarget);
 
   useEffect(() => {
     let check;
@@ -129,8 +130,8 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     setDocument(current => current?.target === documentTarget ? current : null);
     setProposal(current => current?.target === documentTarget ? current : null);
     setOfferConversation(current => current === activeTarget ? current : null);
-    setTurns(current => current.filter(turn => !turn.target || turn.target === documentTarget));
-  }, [activeTarget, documentTarget]);
+    setTurns(current => current.filter(turn => !turn.target || turn.target === documentTarget || turn.target === workspaceTarget));
+  }, [activeTarget, documentTarget, workspaceTarget]);
 
   useEffect(() => {
     if (busy || !focusAfterReply.current) return;
@@ -202,13 +203,14 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       ? 'Lag en gjenbrukbar firmamal av postene, leveransebeskrivelsen og tilvalgene i dokumentet.'
       : '');
     if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
-    const workspaceAnswer = !activeDocument && (pdfTemplate && /\bpdf\b/i.test(prompt)
+    const attachedAnswer = !activeDocument && workspaceTarget?.onQuestion?.(prompt);
+    const workspaceAnswer = attachedAnswer || (!activeDocument && (pdfTemplate && /\bpdf\b/i.test(prompt)
       ? directTemplate
         ? 'Velg «Legg ved PDF» i dette panelet. Se over teksten, velg «Lag forslag til firmamal», og lagre malen når du har kontrollert forslaget.'
         : 'Firmamaler fra PDF krever tilgang til tilbud i firmaet du representerer.'
-      : onWorkspaceQuestion?.(prompt));
+      : onWorkspaceQuestion?.(prompt)));
     if (workspaceAnswer) {
-      setTurns(current => [...current, { question: prompt, answer: workspaceAnswer, local: true }]);
+      setTurns(current => [...current, { question: prompt, answer: workspaceAnswer, local: true, target: attachedAnswer ? workspaceTarget : null }]);
       setQuestion('');
       setError('');
       setNotice('');
@@ -329,7 +331,8 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
           <div className="company-ai-answer"><strong>Du</strong><p>{turn.question}</p></div>
           {turn.template
             ? <TemplateProposal proposal={turn.template} onApply={!directTemplate && turn === activeProposal ? apply : undefined} busy={Boolean(busy)} offerDraft={turn.offerDraft} />
-            : <div className="company-ai-answer"><strong>{turn.local ? 'ProffDok' : 'AI'}</strong><p>{turn.answer}</p></div>}
+            : <div className="company-ai-answer"><strong>{turn.local ? 'ProffDok' : 'AI'}</strong>
+                {typeof turn.answer === 'string' ? <p>{turn.answer}</p> : turn.answer}</div>}
         </li>)}
       </ol>}
       {directTemplate && activeProposal && <div className="company-ai-answer">
