@@ -104,3 +104,11 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 ### Én oppgave i prosjektets fremdriftsplan
 
 **Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag og én valgfri deltaker fra prosjektfirmaets aktive brukere. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon** uten fastsatt periode. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
+
+### FDV-mangler i prosjektets produktliste
+
+**Produkter → Hjelp → Bruk KI → Se FDV-mangler** viser valgte standardprodukter og navngitte manuelle produkter som mangler lenke. Kontrollen bruker de eksisterende lenkefeltene. Den verifiserer ikke innholdet eller at lenken virker. **Åpne** på en kategori utvider den ordinære produktlisten. Brukeren går tilbake til skjemaet, kontrollerer produsentlenken og fyller den inn selv. Produktnavn, lenker og status behandles lokalt i veiviseren. Ingen modellkall, endring i produktmaster eller automatisk lagring inngår.
+
+### Oppfølgingspunkter før overlevering
+
+I **Rapport**, **Overtagelse** og **Garanti** har **Før overlevering** inngangen **Hjelp → Bruk KI → Se punkter før overlevering**. Veiviseren viser prosjektoversiktens eksisterende oppfølgingspunkter og viser garantigrunnlagets mangler der garanti gjelder. Opplysninger behandles lokalt. Snarveiene åpner ordinær arbeidsflate. Kontroll av rapportvalget, dokumenter, kontrakt, signaturer og utstedelse følger de vanlige skjemaene og tilgangene.
