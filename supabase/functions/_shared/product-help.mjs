@@ -154,6 +154,28 @@ export const offerHelpStates = Object.freeze({
   inspection: Object.freeze(['Befaring', 'Tilbud']),
 });
 
+export const orderReviewHelp = Object.freeze({
+  question:'Hva må jeg kontrollere før jeg forhåndsviser varebestillingen?',
+  label:'Kontroller varebestillingen',
+  guideLabel:'Sjekk bestillingskladden',
+  steps:Object.freeze([
+    'I den åpne bestillingskladden velger du Hjelp → Bruk KI → Sjekk bestillingskladden.',
+    'Se hvilke felt eller vareantall du bør rette. Rett antall i Varebestilling eller i plukklisten der varene ble valgt.',
+    'Bruk den ordinære forhåndsvisningen for å kontrollere varer og mottaker. Sending krever eget valg.',
+  ]),
+});
+
+export const stocktakeReviewHelp = Object.freeze({
+  question:'Hvilke områder gjenstår i varetellingen?',
+  label:'Se status i varetellingen',
+  guideLabel:'Se hva som gjenstår i tellingen',
+  steps:Object.freeze([
+    'Åpne en lagret varetelling med områder. Velg Hjelp → Bruk KI → Se hva som gjenstår i tellingen.',
+    'Se hvilke områder som pågår eller er pauset. Fortsett i Hyller og områder etter å ha kontrollert stoppmerknaden.',
+    'Bruk kontrollfilen og sjekk lageret og importvalget i Cordel før du eventuelt importerer.',
+  ]),
+});
+
 export const stocktakeIntro = [
   'Velg Varetelling i Prissøk for å åpne tellingen direkte. Velg hylle før søk eller skanning. Opprett én telling for lageret. Firmaets tellere kan åpne samme telling på sine enheter.',
   'Skann strekkoden, eller søk på varenummer eller navn. Velg riktig leverandør. Uten treff kan du legge inn varenummer, leverandør og beskrivelse manuelt.',
@@ -257,10 +279,12 @@ export const sharedHelpTopics = [
     steps: ['Velg hovedprosjektet før du åpner bygg og bolig. Bruk Oppsett til prosjektstrukturen. Åpne Grunnpakke og tilvalg for å kontrollere det boligen skal få velge fra.', 'Et skjult tilvalg vises ikke for beboeren. Velg Gjenopprett for å gjøre det tilgjengelig i katalogen igjen. Kontroller deretter boligens publiserte valggrunnlag. Bruk Se som beboer for å kontrollere visningen.'] },
   { key: 'prissok', title: 'Prissøk og varer', area: ['pris', 'prissok', 'price_search'], access: 'price',
     terms: ['prissøk', 'varenummer', 'plukkliste', 'varebestilling'],
-    steps: ['I Prissøk kan du bruke Søk varer til oppslag og Plukklister til arbeidslisten. Åpne varebestilling går til den samme bestillingsfunksjonen som Varebestilling i menyen.', 'Kontroller varene og mottakeren. En bestilling sendes først etter Se over bestillingen og Send bestilling.'] },
+    steps: ['I Prissøk kan du bruke Søk varer til oppslag og Plukklister til arbeidslisten. Åpne varebestilling går til den samme bestillingsfunksjonen som Varebestilling i menyen.', 'Kontroller varene og mottakeren. En bestilling sendes først etter Se over bestillingen og Send bestilling.', ...orderReviewHelp.steps] },
   { key: 'stocktake', title: 'Varetelling', area: ['stocktake'], access: 'stocktake',
     terms: ['varetell', 'skanne', 'strekkode', 'telle lager', 'hylle'],
-    steps: stocktakeIntro },
+    steps: [...stocktakeIntro, ...stocktakeReviewHelp.steps] },
+  { key:'order-review', title:'Kontroll av varebestilling', area:['catalog_order','prissok'], access:'all',
+    terms:['varebestilling','bestillingskladd','leverandør','vareantall'], steps:orderReviewHelp.steps },
   { key: 'produkter', title: 'Prosjektprodukter og FDV', area: ['produkter', 'fdv', 'rapport'], access: 'projects',
     terms: ['fdv', 'produkt', 'dokumentasjon', 'datablad', 'rapport'],
     steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', ...projectFdvHelp.steps] },
