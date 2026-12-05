@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Fyll ut prosjektkladden med veiledede spørsmål",
+  "change": "Ett spørsmål om gangen for navn, nummer, ansvarlig og intern merknad ved prosjektaktivering. Se gjennom forslag og fyll ordinær kladd med OK, utfør.",
+  "verification": "Chromium på mobil og PC kontrollerer spørsmål, beholdte svar ved lukking, godkjent utfylling av fire felt, uendret oppretting og ingen uautorisert lagring eller sending.",
+  "documentation": {
+    "help": { "required": true, "reason": "Den delte veiledningen beskriver utfyllingen og vanlig prosjektaktivering." },
+    "architecture": { "required": true, "reason": "Den lokale veiviseren bruker samme KI-tilgang og beskytter eksisterende kladd." },
+    "setup": { "required": false, "reason": "Eksisterende KI- og prosjekttilganger gjelder også for veiviseren." },
+    "module": { "required": false, "reason": "Prosjektaktiveringen beholder form, servertilgang og lagring." }
+  }
+}
