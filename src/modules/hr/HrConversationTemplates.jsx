@@ -150,7 +150,8 @@ export default function HrConversationTemplates({context,targetRef,startRequest,
     {view&&view.version.revision!==draft.revision&&<p className="hr-notice" role="status">Viser utgave {view.version.revision}. Gjeldende malutgave er {draft.revision}.</p>}
     {mode==='edit'&&!draft.archived?<fieldset disabled={busy||conflict}>
      <CompanyAiWorkflowDraft key={`${scope}:${draft.id}:${draft.revision}`} workflow="hr_template"
-      companyId={companyId} userId={userId} draft={draft.content} disabled={busy||conflict} onApply={applyAiDraft}/>
+      companyId={companyId} userId={userId} draft={draft.content} disabled={busy||conflict} onApply={applyAiDraft}
+      sharedEntry={{scopeKey:`hr-template:${draft.id}:${draft.revision}`,workspace:'hr_templates',guideLabel:'Lag forslag til samtalemal'}}/>
      <p className="hr-hint">Malnavn gjør malen lett å finne, for eksempel «Årlig samtale – butikk». Kort innledning forklarer hvordan samtalen skal forberedes. Samtaletype hjelper dere å kjenne igjen formålet med malen.</p>
      <div className="hr-fields"><Field label="Malnavn"><input value={draft.content.title} maxLength={120} onChange={e=>change({title:e.target.value})}/></Field><Field label="Samtaletype"><select value={draft.content.kind} onChange={e=>change({kind:e.target.value})}>{Object.entries(HR_TEMPLATE_KINDS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field></div>
      <Field label="Kort innledning"><textarea rows={2} maxLength={1000} value={draft.content.intro} onChange={e=>change({intro:e.target.value})}/></Field>

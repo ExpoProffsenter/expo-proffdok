@@ -16,6 +16,11 @@ try {
   const client=path.join(temp,'client.js');
   await fs.writeFile(client,`
     export function getAppSupabaseClient(){ return {
+      functions:{invoke:async(name,{body})=>{
+        if(name!=='company-ai')throw Error('Unexpected function '+name);
+        window.modelCalls.push(body);
+        return {data:body.action==='draft_workflow'?{draft:{intro:'Generell syntetisk innledning'}}:{allowed:true}};
+      }},
       rpc:(name,args)=>{
         if(name==='company_ai_context')return {abortSignal:async()=>({
           data:{company_id:window.workCompany,user_id:'qa',can_use:window.aiAllowed},
@@ -37,7 +42,7 @@ try {
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     const context={company_id:'qa-company',user_id:'qa',administer:!location.search};
-    window.workCompany=context.company_id;window.hrAllowed=true;window.aiAllowed=true;window.calls=[];
+    window.workCompany=context.company_id;window.hrAllowed=true;window.aiAllowed=true;window.calls=[];window.modelCalls=[];
     publishWorkProfileState({active_company_id:context.company_id});
     createRoot(document.getElementById('app')).render(
       <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa',key:'qa',workspace:'hr'}}>
@@ -107,6 +112,17 @@ try {
     assert.equal(await templates.getByLabel('Samtaletype').inputValue(),'followup');
     assert.equal(await templates.getByRole('navigation',{name:'Spørsmål i malen'}).locator('li').count(),4);
     assert.equal(await templates.locator('.workspace-popup-help').count(),0,'An existing dirty template must retain the editor.');
+    await templates.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    await panel.getByRole('button',{name:'Lag forslag til samtalemal',exact:true}).click();
+    await panel.getByLabel('Hva vil du lage?').fill('Fiktiv samtalemal');
+    await panel.getByRole('button',{name:'Lag forslag',exact:true}).click();
+    await panel.getByRole('button',{name:'OK, utfør',exact:true}).waitFor();
+    assert.notEqual(await templates.getByLabel('Kort innledning').inputValue(),'Generell syntetisk innledning');
+    await panel.getByRole('button',{name:'OK, utfør',exact:true}).click();
+    await panel.getByRole('button',{name:'Tilbake til skjema',exact:true}).click();
+    assert.equal(await templates.getByLabel('Kort innledning').inputValue(),'Generell syntetisk innledning');
+    assert.deepEqual(await page.evaluate(()=>window.modelCalls.map(({action,workflow})=>[action,workflow])),
+      [['draft_workflow','hr_template'],['check_workflow','hr_template']]);
     await templates.getByRole('button',{name:'Forhåndsvis mal'}).click();
     await templates.getByText(/Hvem følger opp og når møtes dere igjen/i).waitFor();
     const calls=await page.evaluate(()=>window.calls);

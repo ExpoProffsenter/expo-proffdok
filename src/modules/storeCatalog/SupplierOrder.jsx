@@ -76,7 +76,10 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
   catch(e){setError(e.message);setUncertain(e.uncertain!==false);}
   finally{busyRef.current=false;setBusy(false);}
  };
- const newOrder=()=>{setPreview(null);setSent(false);setError('');setRemember(false);attempt.current=null;setExcluded([]);};
+ const newOrder=event=>{
+  event.preventDefault();
+  setPreview(null);setSent(false);setError('');setRemember(false);attempt.current=null;setExcluded([]);
+ };
  const workspaceActions=sent?<button type="button" onClick={newOrder}>Ny bestilling</button>:preview?<>
   <button type="button" onClick={()=>void send()} disabled={busy||!allowed}>{busy?'Sender …':uncertain?'Prøv sending igjen':'Send bestilling'}</button>
   {!uncertain?<button type="button" className="secondary" disabled={busy} onClick={()=>{setPreview(null);setError('');}}>Rediger bestilling</button>:null}
@@ -105,8 +108,10 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
     <fieldset disabled={busy||!allowed}>
      {!busy&&allowed&&<OrderAiReview items={items.filter(item=>selected.includes(item.id))} name={name} email={email}
       address={address} workspace="prissok" inDialog guideScope={{key:formId,companyId,userId:aiScope?.userId}} previewLabel="Forhåndsvis bestilling" quantityAllowed={validQuantity}/>}
-     {DraftAssistant&&<DraftAssistant key={JSON.stringify([companyId,aiScope.userId])} companyId={companyId}
-      userId={aiScope.userId} workflow="supplier_order_note" draft={aiDraft} disabled={busy||!allowed}
+     {DraftAssistant&&allowed&&!busy&&<DraftAssistant key={JSON.stringify([companyId,aiScope.userId])} companyId={companyId}
+      userId={aiScope.userId} workflow="supplier_order_note" draft={aiDraft}
+      sharedEntry={{scopeKey:`supplier-note:${formId}`,workspace:'prissok',
+        guideLabel:'Lag forslag til leverandørmelding',inExistingPanel:true}}
       onApply={({message:nextMessage})=>setMessage(nextMessage)}/>}
      <div className="supplierOrderFields">
       <label>Lagret leverandør<select aria-label="Lagret leverandør" value={contact} onChange={e=>chooseContact(e.target.value)}><option value="">Skriv inn leverandør selv</option>{context.contacts.map(c=><option key={c.id} value={c.id}>{c.name} – {c.email}</option>)}</select></label>

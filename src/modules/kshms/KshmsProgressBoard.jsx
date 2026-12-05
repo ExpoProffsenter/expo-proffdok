@@ -272,7 +272,8 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
   {picker&&editable&&<OperationPicker standardOperations={standardOperations} operations={operations} onAdd={add} onClose={()=>setPicker(false)} taskHelp={taskHelp}
    aiDraft={aiPlan&&<CompanyAiWorkflowDraft key={JSON.stringify([aiPlan.workflow,aiPlan.id,aiPlan.revision])}
      workflow={aiPlan.workflow} companyId={aiPlan.companyId} userId={aiPlan.userId}
-     sharedEntry={taskHelp?{scopeKey:'project-operation:'+stateKey,workspace:'fremdrift',guideLabel:'Foreslå arbeidsoperasjoner'}:undefined}
+     sharedEntry={taskHelp||aiPlan.workflow==='progress_company'?{scopeKey:`plan-operation:${stateKey}:${aiPlan.revision}`,
+       workspace:aiPlan.workflow==='progress_company'?'kshms':'fremdrift',guideLabel:'Foreslå arbeidsoperasjoner'}:undefined}
      target={{id:aiPlan.id,revision:aiPlan.revision}} draft={plan}
      onApply={proposal=>{changed(appendAiProgressOperations(plan,proposal.activities,aiPlan.workflow));setPicker(false);}}/>}/>}
   {activity&&<ActivityDrawer participantHint={participantHint} key={activity.id} activity={activity} excludeSundays={excludeSundays} people={people} readOnly={readOnly} saving={saving} error={error} notice={notice} onChange={changeActivity} onClose={()=>setEditing('')} onSave={onSave} onRemove={()=>{changed({...plan,activities:plan.activities.filter(a=>a.id!==activity.id)});setEditing('');}} onMove={direction=>{const rows=[...plan.activities],index=rows.findIndex(a=>a.id===activity.id),to=index+direction;if(to>=0&&to<rows.length){[rows[index],rows[to]]=[rows[to],rows[index]];changed({...plan,activities:rows});}}}/>}
