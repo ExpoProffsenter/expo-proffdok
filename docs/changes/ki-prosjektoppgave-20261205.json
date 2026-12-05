@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør én prosjektoppgave med Bruk KI",
+  "change": "Veiviseren klargjør navn, fag og én valgfri deltaker i den ordinære fremdriftsplankladden. Bekreftelse sjekker prosjekt, planversjon, deltaker og tilgang. Dato og lagring velges i vanlig planbygger.",
+  "verification": "Prosjektplanleggerens Chromium-scenario dekker gjennomgang, deltaker, bortfalt skrive- og KI-tilgang, lokal usatt periode, uendret serverplan og angre. Den eksisterende planen testes videre med import, bemanning, lagring og gjenoppretting.",
+  "documentation": {
+    "help": {"required": true, "reason": "Den nye inngangen og ordinær lagring skal finnes i Hjelp og produktveiledningen."},
+    "architecture": {"required": true, "reason": "Beskriv hva som kontrolleres og føres inn i den eksisterende kladden."},
+    "setup": {"required": false, "reason": "Eksisterende prosjekt- og KI-tilgang brukes, uten nytt oppsett."},
+    "module": {"required": false, "reason": "Eksisterende planformat, lagringsflyt og tilgangsregler brukes videre."}
+  }
+}

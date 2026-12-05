@@ -100,3 +100,7 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 ### Prosjektbeskrivelse
 
 **Prosjektbeskrivelse → Hjelp → Bruk KI → Bygg prosjektbeskrivelsen** gir de samme standardtekstene som prosjektets skjema. Svar på hva som skal leveres og hva kunde og UE trenger å vite. **Se over beskrivelsen** viser teksten og hvem som kan få lese den. **OK, utfør** kontrollerer firma, bruker, KI-tilgang og gjeldende tekst før forslaget legges nederst i den åpne kladden. Vanlig prosjektlagring brukes videre. Standardtekst og svar behandles lokalt.
+
+### Én oppgave i prosjektets fremdriftsplan
+
+**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag og én valgfri deltaker fra prosjektfirmaets aktive brukere. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon** uten fastsatt periode. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
