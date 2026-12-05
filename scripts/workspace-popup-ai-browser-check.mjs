@@ -156,8 +156,9 @@ try {
         <button type="button" onClick={() => setKind('handover')}>Åpne prøvemerknad</button>
         <button type="button" onClick={() => setKind('handover-readonly')}>Les prøvemerknad</button>
         {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}, {name:'Avtale – Øst_rev1.PDF'}, {name:'Avtale – Øst versjon B.pdf'}, {name:'Avtale – Øst_v2.docx'}, {name:'Kontroll 1.pdf'}, {name:'Kontroll 20.pdf'}]}/></section>}
+        {kind==='report' && <HeaderHelp scopeKey="qa-report" aiUserId="qa" aiWorkspace="rapport"/>}
         {kind==='report' && <ProjectReportWorkspace projectName="Syntetisk rapport" onClose={()=>setKind('')} onPdf={()=>{window.saves++;}}>
-          <KshmsProjectReportChoice report={{enabled:true,kshmsEnabled:reportSelection!=='controls',
+          <KshmsProjectReportChoice report={{enabled:true,kshmsEnabled:reportSelection!=='controls',aiScope:{key:'qa-report',companyId:'firm-a',userId:'qa'},
             reportData:reportSelection==='empty'?{checkSelection:true}:reportSelection?{
               runs:[{id:'control'}],sjas:[{status:'draft',title:'Syntetisk intern SJA'},{status:'signed'}],
               ruhs:[{status:'in_progress'},{status:'closed'}], risks:[{status:'draft'}],
@@ -557,7 +558,7 @@ try {
     async function openReportGuide() {
       const closedHelp=choice.locator('.workspace-popup-help:not([open]) summary');
       if (await closedHelp.count()) await closedHelp.click({timeout:8000});
-      await choice.getByRole('button',{name:'Bruk KI'}).click({timeout:8000});
+      await choice.locator('.workspace-popup-help').getByRole('button',{name:'Bruk KI'}).click({timeout:8000});
       await panel.getByRole('button',{name:'Tilbake til skjema'}).waitFor({timeout:8000});
       const guide=panel.getByRole('button',{name:'Se valgte dokumenter'});
       if (await guide.isVisible()) await guide.click({timeout:8000});
@@ -565,6 +566,17 @@ try {
     async function closeReportGuide() {
       await panel.getByRole('button',{name:'Tilbake til skjema'}).click({timeout:8000});
     }
+    const sharedEntry=choice.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI'});
+    await sharedEntry.click();
+    const shared=report.locator('.pd-ai-side-panel');
+    if (width === 390) {
+      await shared.getByRole('button',{name:'Se valgte dokumenter',exact:true}).click();
+    } else {
+      await shared.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Se valgte dokumenter');
+      await shared.getByRole('button',{name:'Send spørsmål',exact:true}).click();
+    }
+    await shared.getByText('Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.',{exact:true}).waitFor();
+    await closeReportGuide();
     await openReportGuide();
     await panel.getByText('Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.',{exact:true}).waitFor();
     await closeReportGuide();
@@ -589,6 +601,13 @@ try {
     await closeReportGuide();
     assert.deepEqual(await page.evaluate(()=>window.calls),[]);
     assert.equal(await page.evaluate(()=>window.saves),0);
+    await sharedEntry.click();
+    await shared.getByText('Ingen dokumenter er tatt med fra dokumentvelgeren.',{exact:true}).waitFor();
+    await page.evaluate(()=>window.changeAccess('firm-b',true));
+    await shared.waitFor({state:'detached'});
+    await sharedEntry.waitFor({state:'detached'});
+    await page.evaluate(()=>window.changeAccess('firm-a',true));
+    await sharedEntry.waitFor();
     const reportSummary=report.locator('details.ux-preview');
     await reportSummary.locator(':scope > summary').click();
     await reportSummary.locator('.workspace-popup-help summary').click();

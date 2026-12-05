@@ -1,6 +1,6 @@
 import {helpLabels,projectTaskDraftHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 import ProjectTaskAiDraft from '../progress/ProjectTaskAiDraft.jsx';
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
+import WorkspacePopupHelp, {WorkspaceAiSpot} from "../help/WorkspacePopupHelp.jsx";
 import {validCrew} from './kshmsProgressStaffing.mjs';
 import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
 import { appendAiProgressOperations } from './kshmsProgressAi.mjs';
@@ -18,7 +18,7 @@ const bandLabel=band=>`${shortDate(band.from)}${band.to!==band.from?'–'+shortD
 const views=new Map();
 let bodyLocks=0,originalOverflow='';
 
-function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,returnFocusTarget,helpProps}){
+function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,returnFocusTarget,helpProps,sharedHelp}){
  const ref=useRef(null),id=useId(),opened=useRef(onOpen),focusReturn=useRef(returnFocusTarget);opened.current=onOpen;focusReturn.current=returnFocusTarget;
  useEffect(()=>{
   const previous=document.activeElement;
@@ -30,7 +30,7 @@ function PlanDialog({title,onClose,onOpen,children,side=false,expanded=false,ret
  },[]);
  // The main workspace closes only via Tilbake; OS capture cancel must not dismiss it.
  return <dialog ref={ref} className={'ks-plan-dialog'+(side?' ks-plan-drawer':'')+(expanded?' ks-plan-expanded':'')} aria-labelledby={id} onCancel={e=>{e.preventDefault();e.stopPropagation();if(!expanded)onClose();}} onClick={e=>{if(!expanded&&e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
-  <div className="ks-plan-dialog-head"><h3 id={id}>{title}</h3><button type="button" className="secondary" aria-label={expanded?'Lukk planbygger':'Lukk planvindu'} onClick={onClose}>{expanded?'Tilbake':'Lukk'}</button></div><WorkspacePopupHelp label="Fremdriftsplan" assistantProps={helpProps}/>{side?<div className="ks-plan-drawer-body">{children}</div>:children}
+  <div className="ks-plan-dialog-head"><h3 id={id}>{title}</h3><button type="button" className="secondary" aria-label={expanded?'Lukk planbygger':'Lukk planvindu'} onClick={onClose}>{expanded?'Tilbake':'Lukk'}</button></div><WorkspacePopupHelp label="Fremdriftsplan" assistantProps={helpProps}/>{sharedHelp}{side?<div className="ks-plan-drawer-body">{children}</div>:children}
  </dialog>;
 }
 
@@ -185,10 +185,13 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
       if(!editable||plan!==basis)throw Error('Tilgangen eller kladden er endret.');
       if(plan.activities.length+fields.length>500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
       const rows=fields.map(task=>({id:newPlanId(),...task,resource:'',status:'Ikke startet'}));
-      changed({...plan,activities:[...plan.activities,...rows]});setPicker(false);setEditing(rows.length===1?rows[0].id:'');
+      changed({...plan,activities:[...plan.activities,...rows]});setPicker(false);setEditing(rows.length===1?rows[0].id:'');scope.close();
      }}/>,
   },
  }:undefined;
+ const sharedTaskHelp=taskHelp&&editable&&surface==='schedule'&&!picker&&!editing&&
+  <WorkspaceAiSpot scopeKey={'project-task:'+stateKey} companyId={aiPlan.companyId} userId={aiPlan.userId}
+   workspace="fremdrift" suggestion={taskHelp.suggestion}/>;
  const begin=(event,a,b,mode)=>{
   if(!editable||event.button!==0)return;
   event.preventDefault();event.stopPropagation();
@@ -273,5 +276,5 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
      onApply={proposal=>{changed(appendAiProgressOperations(plan,proposal.activities,aiPlan.workflow));setPicker(false);}}/>}/>}
   {activity&&<ActivityDrawer participantHint={participantHint} key={activity.id} activity={activity} excludeSundays={excludeSundays} people={people} readOnly={readOnly} saving={saving} error={error} notice={notice} onChange={changeActivity} onClose={()=>setEditing('')} onSave={onSave} onRemove={()=>{changed({...plan,activities:plan.activities.filter(a=>a.id!==activity.id)});setEditing('');}} onMove={direction=>{const rows=[...plan.activities],index=rows.findIndex(a=>a.id===activity.id),to=index+direction;if(to>=0&&to<rows.length){[rows[index],rows[to]]=[rows[to],rows[index]];changed({...plan,activities:rows});}}}/>}
  </section>;
- return expanded?<PlanDialog title={meta.title||'Fremdriftsplan'} onOpen={restoreViewport} expanded returnFocusTarget={returnFocusTarget||returnToLauncher} onClose={()=>{setExpanded(false);onDismiss?.();}}>{content}</PlanDialog>:<div className="ks-plan-launcher"><p>Åpne fremdriftsplanen eller bemanningsplanen.</p><button type="button" ref={scheduleLauncher} onClick={()=>{setSurface('schedule');setExpanded(true);}}>Åpne fremdriftsplan</button> {!dateOnly&&<button type="button" className="secondary" ref={staffingLauncher} onClick={()=>{setSurface('staffing');setExpanded(true);}}>Åpne bemanningsplan</button>}{dirty&&<p>Du har ulagrede endringer i kladden.</p>}</div>;
+ return expanded?<PlanDialog title={meta.title||'Fremdriftsplan'} onOpen={restoreViewport} expanded sharedHelp={sharedTaskHelp} returnFocusTarget={returnFocusTarget||returnToLauncher} onClose={()=>{setExpanded(false);onDismiss?.();}}>{content}</PlanDialog>:<div className="ks-plan-launcher"><p>Åpne fremdriftsplanen eller bemanningsplanen.</p><button type="button" ref={scheduleLauncher} onClick={()=>{setSurface('schedule');setExpanded(true);}}>Åpne fremdriftsplan</button> {!dateOnly&&<button type="button" className="secondary" ref={staffingLauncher} onClick={()=>{setSurface('staffing');setExpanded(true);}}>Åpne bemanningsplan</button>}{dirty&&<p>Du har ulagrede endringer i kladden.</p>}</div>;
 }

@@ -12,16 +12,16 @@ export function useWorkspaceAiGuides() {
   return useContext(AiEntryContext)?.guides ?? emptyGuides;
 }
 
-export function WorkspaceAiSpot({ scopeKey, suggestion }) {
+export function WorkspaceAiSpot({ scopeKey, suggestion, companyId, userId, workspace }) {
   const scope = useWorkspaceHelpScope();
   const setEntry = useContext(AiEntryContext)?.setEntry;
   const host = useRef(null);
   useLayoutEffect(() => {
-    if (!scope?.userId || !setEntry || !host.current) return;
-    const entry = { host: host.current, suggestion, scopeKey };
+    if (!scope?.userId || (userId && userId !== scope.userId) || !setEntry || !host.current) return;
+    const entry = { host: host.current, suggestion, scopeKey, companyId, workspace };
     setEntry(entry);
     return () => setEntry(current => current === entry ? null : current);
-  }, [scope?.userId, setEntry, scopeKey, suggestion]);
+  }, [scope?.userId, setEntry, scopeKey, suggestion, companyId, userId, workspace]);
   return scope?.userId && <div ref={host} className="workspace-ai-spot" />;
 }
 
