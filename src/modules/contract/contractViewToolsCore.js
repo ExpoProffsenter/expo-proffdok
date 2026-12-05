@@ -41,6 +41,7 @@ export function createContractViewTools({
     tilbud,
     setTilbud,
     uploadTilbudFiles,
+    agreementGuideScope,
     readOnly = false
   }) {
     const normalized = {
@@ -681,7 +682,7 @@ export function createContractViewTools({
                       : "Last opp tilbud, akseptbevis, kontrakt eller andre avtaledokumenter. Dokumentene lagres på prosjektet og vises i kundelinken."
                   }
                 ),
-                !readOnly && jsx(ProjectDocumentAiCheck, {files}),
+                !readOnly && jsx(ProjectDocumentAiCheck, {files, guideScope:agreementGuideScope}),
                 !readOnly && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
                   "label",
                   {
