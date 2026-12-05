@@ -89,8 +89,8 @@ export const projectTaskDraftHelp = Object.freeze({
   guideLabel: 'Klargjør oppgavekladd',
   steps: Object.freeze([
     'Åpne Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner. Velg Hjelp → Bruk KI → Klargjør oppgavekladd.',
-    'Skriv hva som skal gjøres og velg eventuelt fag og deltaker. Velg Se over oppgaven og kontroller prosjektet og feltene før du trykker OK, utfør.',
-    'Oppgaven åpnes i Rediger arbeidsoperasjon. Legg til en periode ved behov, og bruk Lagre fremdriftsplan når alt er klart.',
+    'Skriv hva som skal gjøres og velg eventuelt fag, deltaker og én planlagt periode. Velg Se over oppgaven og kontroller prosjektet, feltene og arbeidsøktene før OK, utfør.',
+    'Oppgaven åpnes i Rediger arbeidsoperasjon. Kontroller eventuelle arbeidsøkter. Bruk Lagre fremdriftsplan når planen er klar.',
   ]),
 });
 
@@ -183,6 +183,7 @@ export const orderReviewHelp = Object.freeze({
   steps:Object.freeze([
     'I den åpne bestillingskladden velger du Hjelp → Bruk KI → Sjekk bestillingskladden.',
     'Se hvilke felt eller vareantall du bør rette. Rett antall i Varebestilling eller i plukklisten der varene ble valgt.',
+    'I Varebestilling kan du velge Finn vare til bestillingskladden, velge et katalogtreff og bekrefte antallet før varen legges i kladden.',
     'Bruk den ordinære forhåndsvisningen for å kontrollere varer og mottaker. Sending krever eget valg.',
   ]),
 });
@@ -194,6 +195,7 @@ export const stocktakeReviewHelp = Object.freeze({
   steps:Object.freeze([
     'Åpne en lagret varetelling med områder. Velg Hjelp → Bruk KI → Se hva som gjenstår i tellingen.',
     'Se hvilke områder som pågår eller er pauset. Fortsett i Hyller og områder etter å ha kontrollert stoppmerknaden.',
+    'På eget område under telling kan du klargjøre en stoppmerknad. Se over teksten og velg OK, utfør for å fylle merknadsfeltet. Pause og ferdigstilling gjøres i området.',
     'Bruk kontrollfilen og sjekk lageret og importvalget i Cordel før du eventuelt importerer.',
   ]),
 });
@@ -255,6 +257,17 @@ export const boligHelpTopics = [
       `Velg ${bh.previewChoice}, kontroller samlet innhold og pris, og velg ${bh.saveChoice} når valget er klart. Kontroller deretter boligvalgets publiserte grunnlag i den ordinære flyten.`] },
 ];
 
+export const hrOnboardingHelp = Object.freeze({
+  label:'Klargjør oppstarts- eller opplæringsmal',
+  question:'Hvordan lager jeg en generell oppstarts- eller opplæringsmal?',
+  guideLabel:'Klargjør oppstartsmal',
+  steps:Object.freeze([
+    'Med tilgang til å administrere samtalemaler åpner du HR → Samtalemaler → Hjelp → Bruk KI → Klargjør oppstartsmal.',
+    'Velg første uke, oppfølging etter første måned eller opplæring i en ny arbeidsoppgave. Velg de generelle temaene dere vil ta opp.',
+    'Se over spørsmålene og velg OK, utfør for å opprette en ny oppfølgingsmal som kladd. Kontroller den og velg Lagre mal når den er klar.',
+  ]),
+});
+
 export const sharedHelpTopics = [
   ...boligHelpTopics,
   { key: 'start', title: 'Startside og prosjekt', area: ['prosjekt', 'prosjektliste'], access: 'all',
@@ -293,6 +306,8 @@ export const sharedHelpTopics = [
   { key: 'kshms-checklist-subforms', title: 'Firmaets Sjekklistemaler', area: ['kshms', 'standalone_checklists'], access: 'kshmsManager',
     terms: ['sjekklistemal', 'sjekklistesentral', 'lage sjekkliste', 'ny sjekkliste', 'sjekkliste for', 'trykkprøv'],
     steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`, ...checklistCopyHelp.steps.slice(0, 3)] },
+  { key: 'hr-onboarding', title: 'Oppstart og generell opplæring', area: ['hr_templates'], access: 'hrTemplateAdmin',
+    terms: ['oppstartsmal','opplæringsmal','første arbeidsuke','onboarding'], steps: hrOnboardingHelp.steps },
   { key: 'hr-time-registration' , title: 'HR, Min side og timeføring', area: ['hr', 'innlogging'], access: 'hr',
     terms: ['hr', 'time', 'utlegg', 'lønnsfil', 'timeføring', 'medarbeider'],
     steps: ['For å føre tid, åpne Min side → Mine timer. Velg Ny registrering, dato, kategori og eventuelt prosjekt. Firmaet må ha aktivert timeføring.', 'Firmaadmin åpner HR → Timer og utlegg → Timeoppsett for å styre oppsettet. Velg Lagre timeoppsett etter en endring.'] },
