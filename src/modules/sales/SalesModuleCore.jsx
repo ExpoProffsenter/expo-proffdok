@@ -162,6 +162,9 @@ import { createPublishedOfferPdf } from "./services/salesOfferPdf.js";
 import OfferAiDraft from "../ai/OfferAiDraft.jsx";
 import { offerHelpStates } from "../../../supabase/functions/_shared/product-help.mjs";
 import OfferAiTarget from "../ai/OfferAiTarget.jsx";
+import OfferAiCopyProposal, { newOfferCopyValues } from "./components/OfferAiCopyProposal.jsx";
+import { offerCopyRequest } from "./utils/salesOfferCopy.js";
+import { insertSalesOfferCopy } from "./services/salesOfferCopyPersistence.js";
 import { offerAiLineFields } from "./utils/offerAiLineFields.mjs";
 import {
   buildCustomerOfferLink,
@@ -363,6 +366,7 @@ export default function SalesModule({
   const [selectedOfferTemplateId, setSelectedOfferTemplateId] = useState("");
   const [offerTemplateActionBusy, setOfferTemplateActionBusy] = useState(false);
   const [offerFormReady, setOfferFormReady] = useState(false);
+  const copySourceRef = useRef(null);
   const [selectedInspectionPhoto, setSelectedInspectionPhoto] = useState(null);
   const [companyProfile, setCompanyProfile] = useState({
     companyName: "",
@@ -1854,6 +1858,63 @@ export default function SalesModule({
         options: [...current.options, ...options],
       };
     });
+  }
+
+  const canCopyOffer = integrationMode === "app" && activeSupabase && salesCompanyId && authUser?.id
+    && selectedRequest && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
+    && (mode === "detail" || (mode === "offer-builder" && offerFormReady));
+  copySourceRef.current = canCopyOffer ? {
+    key: caseHandlerRequestScopeRef.current.key,
+    request: selectedRequest,
+    editor: mode === "offer-builder" ? offerForm : null,
+  } : null;
+
+  function answerOfferCopyQuestion(question) {
+    if (!offerCopyRequest(question)) return null;
+    const source = copySourceRef.current;
+    if (!source) return "Åpne et eksisterende tilbud med poster før du ber om en kopi.";
+    const sourceData = {
+      ...source,
+      form: source.editor || buildOfferFormFromRequest(source.request),
+      storeOffer: isStoreOfferRequest(source.request),
+    };
+    if (!sourceData.form.lines.some(line => !line.__storeOfferMeta && String(line.description || "").trim())) {
+      return "Tilbudet mangler poster å bruke som grunnlag for en kopi.";
+    }
+    return <OfferAiCopyProposal source={sourceData} values={newOfferCopyValues(question)} companyId={salesCompanyId} userId={authUser.id}
+      createCopy={createAiOfferCopy} />;
+  }
+
+  async function createAiOfferCopy(source, copiedForm, operation, signal) {
+    const current = () => !signal.aborted && caseHandlerRequestScopeRef.current.active
+      && copySourceRef.current?.key === source.key && copySourceRef.current.request === source.request
+      && copySourceRef.current.editor === source.editor;
+    if (!current()) throw Error("Tilbudet er endret. Be om en ny kopi.");
+    const { request, storeOffer } = source;
+    if ([request.customer, request.address, request.postnr, request.city].some(value => !String(value || "").trim())) {
+      throw Error("Kompletter kunde, adresse, postnummer og sted på tilbudet før du kopierer.");
+    }
+    const handler = await validateSalesCaseHandler(activeSupabase, salesCompanyId, request.responsibleUserId || authUser.id, storeOffer);
+    if (!current()) throw Error("Tilbudet eller arbeidsflaten er endret. Be om en ny kopi.");
+    operation.ref ||= createRequestId(latestRequestsRef.current);
+    const copied = await insertSalesOfferCopy(activeSupabase, {
+      request, form: copiedForm, companyId: salesCompanyId, storeOffer, handler,
+      requestId: operation.ref, operationId: operation.token,
+    });
+    if (!current()) return operation.ref;
+    const nextRequests = [copied, ...latestRequestsRef.current.filter(row => row.id !== copied.id)];
+    latestRequestsRef.current = nextRequests;
+    setRequests(nextRequests);
+    saveRequests(nextRequests, salesStorageKey);
+    const initial = buildOfferFormFromRequest(copied);
+    offerFormHydratedRequestIdRef.current = copied.id;
+    offerFormSavedBaselineRef.current = createOfferFormChangeSignature(initial);
+    setOfferForm(initial);
+    setOfferFormReady(true);
+    setOfferDraftSaveStatus("saved");
+    setSelectedRequestId(copied.id);
+    setMode("offer-builder");
+    return copied.id;
   }
 
   function updateOfferForm(field, value) {
@@ -3550,7 +3611,7 @@ export default function SalesModule({
         && offerFormReady && !selectedRequest.__summaryOnly && !isSimpleOrderRequest(selectedRequest)
         && offerHelpStates.import.includes(selectedRequest.status) &&
         <OfferAiTarget key={caseHandlerRequestScopeRef.current.key}
-          companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport}/>}
+          companyId={salesCompanyId} userId={authUser.id} onApply={applyAIImport} onQuestion={answerOfferCopyQuestion}/>}
       <SalesOfferBuilder
         selectedRequest={selectedRequest}
         offerAiDraft={integrationMode === "app" && salesCompanyId && authUser?.id
@@ -3640,6 +3701,9 @@ if (mode === "survey-plan" && selectedRequest) {
 
   if (mode === "detail" && selectedRequest) {
     return (
+      <>
+      {canCopyOffer && <OfferAiTarget key={caseHandlerRequestScopeRef.current.key}
+        companyId={salesCompanyId} userId={authUser.id} onQuestion={answerOfferCopyQuestion} />}
       <SalesDetailView
         caseHandlerControl={integrationMode === "app" ? <SalesCaseHandlerControl request={selectedRequest} client={activeSupabase} companyId={salesCompanyId} storeOffer={isStoreOfferRequest(selectedRequest)} onSaved={handler => {
           const nextRequests = latestRequestsRef.current.map(request => request.id === selectedRequest.id ? { ...request, ...salesCaseHandlerFields(handler) } : request);
@@ -3684,6 +3748,7 @@ if (mode === "survey-plan" && selectedRequest) {
           summary,
         }}
       />
+      </>
     );
   }
 

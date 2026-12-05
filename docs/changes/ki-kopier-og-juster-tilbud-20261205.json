@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Kopier tilbud og juster priser eller areal med Spør AI",
+  "change": "Fra åpent generelt tilbud eller våtromstilbud kan brukeren klargjøre en ny kladd. Forslaget viser prosentvis endring på prisede poster uten varenummer og nye mengder på m²-poster. En bekreftelse oppretter én ny kladd. Miljømål BEGGE.",
+  "verification": "Nettleserkontroll med syntetisk tilbud, 18 prosent påslag, beskyttet varelinje, arealendring, gjenåpnet forslag, tilbakekalt tilgang og isolert kladdopprettelse.",
+  "documentation": {
+    "help": { "required": true, "reason": "Viser hvordan man ber om en kopi og bekrefter kladden." },
+    "architecture": { "required": true, "reason": "Beskriver lokal prisberegning, bekreftelse og kildegrense." },
+    "setup": { "required": false, "reason": "Bruker eksisterende KI- og tilbudstilgang." },
+    "module": { "required": false, "reason": "Vanlig redigerbar tilbudskladd uten ny modul eller lagringsmodell." }
+  }
+}
