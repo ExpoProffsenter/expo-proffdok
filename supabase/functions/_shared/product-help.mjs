@@ -113,9 +113,31 @@ export const projectDeliveryHelp = Object.freeze({
   label: 'Vis neste steg før overlevering',
   guideLabel: 'Se punkter før overlevering',
   steps: Object.freeze([
-    'Åpne Før overlevering i Rapport, Overtagelse eller Garanti. Velg Hjelp → Bruk KI → Se punkter før overlevering.',
-    'Åpne et punkt for å finne riktig skjema. På garantiprosjekter kan du også gå til garantigrunnlaget.',
+    'Åpne Før overlevering i Rapport og PDF, Overtagelse eller Garanti. Velg Hjelp → Bruk KI → Se punkter før overlevering.',
+    'Åpne et punkt for å finne riktig skjema. På garantiprosjekter kan du gå direkte til garantigrunnlaget eller Avtalegrunnlag.',
     'Se over rapport og dokumenter. Bruk de vanlige skjemaene for signering, ferdigstilling og garanti.',
+  ]),
+});
+
+export const projectDocumentCheckHelp = Object.freeze({
+  question: 'Hvordan sjekker jeg om avtalevedlegget allerede finnes?',
+  label: 'Kontroller avtalevedlegg',
+  guideLabel: 'Sjekk filnavnet før opplasting',
+  steps: Object.freeze([
+    'Åpne Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting.',
+    'Skriv filnavnet med filendelse. Ved likt navn sjekker du versjon, dato og innhold selv.',
+    'Vedlegg vises i kundelinken. Kontroller hvem som kan se dokumentet og bruk Last opp tilbud / kontrakt fra skjemaet.',
+  ]),
+});
+
+export const projectHandoverDraftHelp = Object.freeze({
+  question: 'Hvordan klargjør jeg merknader fra sluttbefaringen?',
+  label: 'Klargjør merknader fra sluttbefaringen',
+  guideLabel: 'Klargjør merknadskladd',
+  steps: Object.freeze([
+    'Åpne Overtagelse og velg Hjelp ved merknadsfeltet → Bruk KI → Klargjør merknadskladd før signering.',
+    'Beskriv hva dere så på sluttbefaringen og hvem som følger opp eventuelle restpunkter. Velg Se over merknadskladden.',
+    'OK, utfør legger teksten nederst i Kommentar / merknader fra sluttbefaring. Se over teksten og velg Lagre utkast i skjemaet.',
   ]),
 });
 
@@ -264,6 +286,9 @@ export const sharedHelpTopics = [
   { key: 'produkter', title: 'Prosjektprodukter og FDV', area: ['produkter', 'fdv', 'rapport'], access: 'projects',
     terms: ['fdv', 'produkt', 'dokumentasjon', 'datablad', 'rapport'],
     steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', ...projectFdvHelp.steps] },
+  { key: 'project-delivery', title: 'Avtalevedlegg og overlevering', area: ['tilbud', 'rapport', 'overtagelse', 'garanti'], access: 'projects',
+    terms: ['avtalevedlegg', 'filnavn', 'sluttbefaring', 'overtagelse', 'garanti', 'overlevering'],
+    steps: [...projectDocumentCheckHelp.steps, ...projectHandoverDraftHelp.steps, ...projectDeliveryHelp.steps] },
   { key: 'tilgang', title: 'Prosjektdeltakere og tilganger', area: ['tilgang'], access: 'projects',
     terms: ['deltaker', 'kontrollør', 'kundeportal', 'underentreprenør', 'kontaktliste'],
     steps: [...projectParticipantDraftHelp.steps, ...portalAccessDraftHelp.steps, 'Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert.'] },

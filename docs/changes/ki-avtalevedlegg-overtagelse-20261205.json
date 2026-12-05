@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "KI-sjekk for avtalevedlegg og merknadskladd til overtagelse",
+  "change": "Avtalegrunnlag kan sammenligne et oppgitt filnavn med eksisterende vedlegg. Overtagelse kan legge gjennomgåtte observasjoner og oppfølgingspunkter i merknadsfeltet. Før overlevering vises i rapportdialogen med snarveier til ordinære skjemaer.",
+  "verification": "Syntetisk nettleserprøve kontrollerer likt og ulikt filnavn, godkjenning før utfylling, prosjekt- og kladdendring, bytte av arbeidsfirma, manglende KI-tilgang og rapportdialog.",
+  "documentation": {
+    "help": {"required": true, "reason": "Dokumenterer plassering og steg i Hjelp og felles KI-veiledning."},
+    "architecture": {"required": true, "reason": "Dokumenterer lokal behandling og grensen mot ordinær lagring."},
+    "setup": {"required": false, "reason": "Bruker eksisterende KI- og prosjekttilgang."},
+    "module": {"required": false, "reason": "Bruker eksisterende prosjektfelt, kontraktflyt og rapportdialog."}
+  }
+}

@@ -1,5 +1,6 @@
 // FASE 25B AVTALESUM OG ENDRINGSPOSTER: Strukturerte tillegg/fradrag med beløp inkl. mva., løpende gjeldende avtalesum og bakoverkompatible sammendrag. Opprinnelig tilbud overskrives aldri. Ingen database-/backendendring.
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+import ProjectDocumentAiCheck from './ProjectDocumentAiCheck.jsx';
 
 const import_jsx_runtime = { jsx, jsxs, Fragment };
 
@@ -680,6 +681,7 @@ export function createContractViewTools({
                       : "Last opp tilbud, akseptbevis, kontrakt eller andre avtaledokumenter. Dokumentene lagres på prosjektet og vises i kundelinken."
                   }
                 ),
+                !readOnly && jsx(ProjectDocumentAiCheck, {files}),
                 !readOnly && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
                   "label",
                   {
