@@ -42,6 +42,7 @@ import BoligPreparation from "./BoligPreparation.jsx";
 import BoligAdditionalContacts from "./BoligAdditionalContacts.jsx";
 import BoligResidentImport from "./BoligResidentImport.jsx";
 import BoligBuildingDraftHelp from "./BoligBuildingDraftHelp.jsx";
+import BoligEntranceDraftHelp from "./BoligEntranceDraftHelp.jsx";
 import {
   Building2,
   Home,
@@ -108,14 +109,15 @@ function DraftForm({
   const key = boligDraftKey(context, root, name);
   const [value, setValue] = useState(() => readBoligDraft(key, initial));
   const [warning, setWarning] = useState("");
-  const change = (field, next) => {
-    const v = { ...value, [field]: next };
+  const changeFields = (fields) => {
+    const v = { ...value, ...fields };
     if (!writeBoligDraft(key, v))
       setWarning(
         "Nettleseren kunne ikke sikre kladden lokalt. Behold siden åpen.",
       );
     setValue(v);
   };
+  const change = (field, next) => changeFields({ [field]: next });
   return (
     <form
       onSubmit={async (e) => {
@@ -131,7 +133,7 @@ function DraftForm({
       }}
     >
       <fieldset disabled={busy}>
-        {children(value, change)}
+        {children(value, change, changeFields)}
         <button type="submit">{submitLabel}</button>
       </fieldset>
       {warning ? <p role="status">{warning}</p> : null}
@@ -404,6 +406,11 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
   const apartmentBlocks = activeBlocks.filter(
     (b) => !b.building_type || b.building_type === "apartment",
   );
+  const entranceInitial = {
+    block_id: apartmentBlocks[0]?.id,
+    address: "",
+    counts: "4,4,4,4,4,4",
+  };
   const entrances =
     record?.entrances.filter(
       (e) => !e.archived && activeBlocks.some((b) => b.id === e.block_id),
@@ -774,11 +781,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                                 root={record.root.id}
                                 name="entrance"
                                 busy={busy}
-                                initial={{
-                                  block_id: apartmentBlocks[0].id,
-                                  address: "",
-                                  counts: "4,4,4,4,4,4",
-                                }}
+                                initial={entranceInitial}
                                 onSubmit={(v) =>
                                   change("entrance", {
                                     ...v,
@@ -789,7 +792,7 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                                 }
                                 submitLabel={boligHelpLabels.saveEntrance}
                               >
-                                {(v, c) => (
+                                {(v, c, changeFields) => (
                                   <>
                                     <label>
                                       Blokk
@@ -821,6 +824,8 @@ function BoligWorkspace({ context, visit, onClose, onOpenProject }) {
                                       value={v.counts}
                                       onChange={(value) => c("counts", value)}
                                     />
+                                    <BoligEntranceDraftHelp context={ctx} record={record} blocks={apartmentBlocks}
+                                      busy={busy} draft={v} initial={entranceInitial} onFill={changeFields} />
                                   </>
                                 )}
                               </DraftForm>

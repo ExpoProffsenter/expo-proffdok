@@ -31,6 +31,7 @@ try {
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
     import ResidentImport from '${root}/src/modules/bolig/BoligResidentImport.jsx';
     import BuildingDraftHelp from '${root}/src/modules/bolig/BoligBuildingDraftHelp.jsx';
+    import EntranceDraftHelp from '${root}/src/modules/bolig/BoligEntranceDraftHelp.jsx';
     import ResidentNotice from '${root}/src/modules/bolig/BoligResidentNoticeComposer.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
@@ -49,17 +50,27 @@ try {
         {id:'old-unit',entrance_id:'entry-c',number:'101',archived:true,additional_contacts:[]}]};
     const data={tasks:[],notices:[],units};
     const context={company_id:'firm-a',user_id:'qa',enabled:true,role:'manager'};
+    const emptyEntrance={block_id:'block-a',address:'',counts:'4,4,4,4,4,4'};
     function App(){
       const [kind,setKind]=useState('');
       const [draftName,setDraftName]=useState('');
       const [buildingRecord,setBuildingRecord]=useState(record);
+      const [entranceDraft,setEntranceDraft]=useState(emptyEntrance);
       window.changeBuildingRevision=()=>setBuildingRecord(previous=>({...previous,root:{...previous.root,revision:previous.root.revision+1}}));
+      window.setEntranceDraft=setEntranceDraft;
       return <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa',key:kind,workspace:'bolig'}}>
         <button type="button" onClick={()=>setKind('resident-import')}>Åpne prøveimport</button>
         <button type="button" onClick={()=>setKind('resident-import-shop')}>Prøveimport uten prosjektlederrolle</button>
         <button type="button" onClick={()=>setKind('resident-notice')}>Åpne prøvevarsel</button>
         <button type="button" onClick={()=>setKind('buildings')}>Åpne prøvebygg</button>
         <button type="button" onClick={()=>setKind('buildings-shop')}>Prøvebygg uten prosjektlederrolle</button>
+        <button type="button" onClick={()=>setKind('entrances')}>Åpne prøveoppganger</button>
+        <button type="button" onClick={()=>setKind('entrances-shop')}>Prøveoppganger uten prosjektlederrolle</button>
+        {kind.startsWith('entrances')&&<section aria-label="Oppgangskladd">
+          <output aria-label="Ordinær oppgangskladd">{JSON.stringify(entranceDraft)}</output>
+          <EntranceDraftHelp context={kind==='entrances'?context:{...context,role:'shop'}} record={buildingRecord}
+            blocks={buildingRecord.blocks} draft={entranceDraft} initial={emptyEntrance} onFill={setEntranceDraft}/>
+        </section>}
         {kind.startsWith('buildings')&&<section aria-label="Byggkladd">
           <label>Byggnavn<input value={draftName} onChange={event=>setDraftName(event.target.value)}/></label>
           <BuildingDraftHelp context={kind==='buildings'?context:{...context,role:'shop'}}
@@ -244,9 +255,60 @@ try {
     assert.deepEqual(await page.evaluate(()=>window.providerCalls),[]);
     assert.deepEqual(await page.evaluate(()=>window.boligCommands),['work_profile_company_profile']);
     assert.equal(await page.evaluate(()=>window.saves),0);
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await page.getByRole('button',{name:'Prøveoppganger uten prosjektlederrolle'}).click();
+    const entrance=page.getByRole('region',{name:'Oppgangskladd'});
+    assert.equal(await entrance.locator('.workspace-popup-help').count(),0);
+    await page.getByRole('button',{name:'Åpne prøveoppganger'}).click();
+    await entrance.locator('.workspace-popup-help summary').click();
+    await entrance.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Klargjør oppganger'}).click();
+    const first=panel.getByRole('group',{name:'Oppgang 1',exact:true});
+    await first.getByRole('combobox',{name:'Bygg',exact:true}).selectOption('block-a');
+    await first.getByLabel('Adresse',{exact:true}).fill('Testveien 1');
+    await first.getByLabel('Boliger per etasje').fill('4,1');
+    await panel.getByRole('button',{name:'Legg til en oppgang'}).click();
+    const second=panel.getByRole('group',{name:'Oppgang 2',exact:true});
+    await second.getByRole('combobox',{name:'Bygg',exact:true}).selectOption('block-b');
+    await second.getByLabel('Adresse',{exact:true}).fill('testveien  1');
+    const reviewEntrances=panel.getByRole('button',{name:'Se over oppgangene'});
+    await second.getByLabel('Boliger per etasje').fill('3,0,2');
+    await reviewEntrances.click();
+    await panel.getByRole('alert').filter({hasText:'1–20 boliger'}).waitFor();
+    await second.getByLabel('Boliger per etasje').fill('3,3,2');
+    await reviewEntrances.click();
+    await panel.getByRole('alert').filter({hasText:'oppgitt flere ganger'}).waitFor();
+    await second.getByLabel('Adresse',{exact:true}).fill('Testveien 4');
+    await reviewEntrances.click();
+    await panel.getByRole('listitem').filter({hasText:'Finnes i prosjektet'}).waitFor();
+    await panel.getByRole('listitem').filter({hasText:'Bygg B · Testveien 4 · 3 etasjer · 8 boliger'}).waitFor();
+    const chooseEntrance=panel.getByRole('combobox',{name:'Oppgang til kladden'});
+    assert.equal(await chooseEntrance.getByRole('option').count(),2);
+    await chooseEntrance.selectOption({label:'Bygg B · Testveien 4'});
+    const fillEntrance=panel.getByRole('button',{name:'OK, utfør'});
+    await page.evaluate(()=>{window.aiAllowed=false;});
+    await fillEntrance.click();
+    await panel.getByRole('alert').filter({hasText:'KI-tilgangen eller arbeidsfirmaet er endret'}).waitFor();
+    await page.evaluate(()=>{window.aiAllowed=true; window.changeBuildingRevision();});
+    await fillEntrance.click();
+    await panel.getByRole('alert').filter({hasText:'Boligoppsettet er endret'}).waitFor();
+    await panel.getByRole('button',{name:'Endre oppgangslisten'}).click();
+    await reviewEntrances.click();
+    await chooseEntrance.selectOption({label:'Bygg B · Testveien 4'});
+    await page.evaluate(()=>window.setEntranceDraft({block_id:'block-a',address:'Behold min kladd',counts:'4,4,4,4,4,4'}));
+    await fillEntrance.click();
+    await panel.getByRole('alert').filter({hasText:'allerede endringer'}).waitFor();
+    assert.match(await entrance.getByLabel('Ordinær oppgangskladd').textContent(), /Behold min kladd/);
+    await page.evaluate(()=>window.setEntranceDraft({block_id:'block-a',address:'',counts:'4,4,4,4,4,4'}));
+    await fillEntrance.click();
+    await panel.getByRole('status').filter({hasText:'Kladden er fylt ut'}).waitFor();
+    assert.deepEqual(JSON.parse(await entrance.getByLabel('Ordinær oppgangskladd').textContent()),{block_id:'block-b',address:'Testveien 4',counts:'3,3,2'});
+    assert.deepEqual(await page.evaluate(()=>window.providerCalls),[]);
+    assert.deepEqual(await page.evaluate(()=>window.boligCommands),['work_profile_company_profile']);
+    assert.equal(await page.evaluate(()=>window.saves),0);
     await page.close();
   }
-  console.log('Housing AI: synthetic import, matching, role, tenant, revoke, notice audience, stale draft and no commands/mobile/desktop passed.');
+  console.log('Housing AI: synthetic import, matching, role, tenant, revoke, notice audience, building names, multiple entrances, stale drafts and no writes on mobile/desktop passed.');
 } finally {
   await browser?.close();
   if(server) await new Promise(resolve=>server.close(resolve));
