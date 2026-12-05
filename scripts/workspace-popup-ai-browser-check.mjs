@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
+import { contractAssetsPlugin } from './bolig-contract-assets.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { jsPDF } = await import(process.env.KSHMS_JSPDF_NODE_PATH || './qa/node_modules/jspdf/dist/jspdf.node.min.js');
 const root = process.cwd();
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'workspace-popup-ai-'));
 let browser;
@@ -17,10 +19,11 @@ try {
   await fs.writeFile(client, `
     export async function getCompanyAiContext() {
       if (window.aiContextFails) throw Error('Midlertidig nettfeil');
-      return { company_id: window.company, user_id: 'qa', can_use: window.aiAllowed, can_draft_offer: true };
+      return { company_id: window.company, user_id: 'qa', can_use: window.aiAllowed, can_draft_offer: window.aiMayDraft !== false };
     }
     export async function companyAiAction(body) {
       window.calls.push(body);
+      if (body.action === 'draft_offer_template') return {template:{title:'Mal for flislegging',intro:'Flisarbeider',included:'',excluded:'',reservations:'',lines:['Legge gulvflis'],options:[{title:'Mosaikk',description:'Mosaikk i dusjsone'}]}};
       if (body.action === 'draft_offer_conversation') return body.history?.length
         ? {template:{title:'Pumpebytte',intro:'',included:'',excluded:'Elektrikerarbeid',reservations:'',lines:['Levere sirkulasjonspumpe','Skifte sirkulasjonspumpe'],lineDetails:[{sku:'QA120',price:{amount:1500,includesVat:true}},{sku:'',price:null}],options:[]}}
         : {questions:['Skal leveransen omfatte elektriker?']};
@@ -39,12 +42,21 @@ try {
     import AssistantDraft from '${root}/src/modules/ai/CompanyAiWorkflowDraft.jsx';
     import OfferAiTarget from '${root}/src/modules/ai/OfferAiTarget.jsx';
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
+    import SalesRequestForm from '${root}/src/modules/sales/components/SalesRequestForm.jsx';
+    import {markStoreOfferLaunch} from '${root}/src/modules/sales/services/salesStoreOffers.js';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     window.calls = [];
     window.company = 'firm-a';
     window.aiAllowed = true;
     window.saves = 0;
+    window.savedTemplates = [];
+    const offerClient = {
+      from: table => ({insert: values => ({ select: () => ({ single: async () => {
+        window.savedTemplates.push({table,values});
+        return {data:{id:'qa-template'},error:null};
+      }})})}),
+    };
     publishWorkProfileState({active_company_id: window.company});
     window.changeAccess = (company, allowed) => {
       window.company = company;
@@ -69,6 +81,11 @@ try {
         <button type="button" onClick={() => setKind('structured')}>Åpne HMS-rutine</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
         <button type="button" onClick={() => setKind('offer')}>Åpne tilbudskladd</button>
+        <button type="button" onClick={() => setKind('pdf-wet')}>PDF våtrom</button>
+        <button type="button" onClick={() => { markStoreOfferLaunch(); setKind('pdf-store'); }}>PDF generelt</button>
+        {kind.startsWith('pdf-') && <SalesRequestForm isDirectOffer form={{}}
+          onUpdateForm={()=>{}} onBack={()=>setKind('')} onSubmit={()=>window.saves++}
+          caseHandlerCompanyId="firm-a" caseHandlerClient={offerClient} />}
         {kind==='offer' && <>
           <button type="button" onClick={() => setOfferKey(offerKey+1)}>Bytt tilbudskladd</button>
           <OfferAiTarget key={offerKey} companyId="firm-a" userId="qa" onApply={proposal=>setOfferRows(proposal.lines)}/>
@@ -88,23 +105,33 @@ try {
   `);
 
   const outputs = await build({
-    root, configFile: false, logLevel: 'silent', plugins: [react({ jsxRuntime: 'classic' })],
+    root, configFile: false, logLevel: 'silent', plugins: [react(), contractAssetsPlugin()],
     define: { 'process.env.NODE_ENV': '"production"' },
-    resolve: { alias: { '../ai/companyAiClient.js': client, './companyAiClient.js': client } },
-    build: { write: false, lib: { entry, formats: ['iife'], name: 'PopupAI', cssFileName: 'popup-ai' } },
+    resolve: { alias: {
+      'react/jsx-runtime': path.join(root, 'node_modules/react/jsx-runtime.js'),
+      '../ai/companyAiClient.js': client,
+      './companyAiClient.js': client,
+    } },
+    build: { write: false, lib: { entry, formats: ['es'], name: 'PopupAI', cssFileName: 'popup-ai' } },
   });
   const files = (Array.isArray(outputs) ? outputs[0] : outputs).output;
-  const js = files.find(item => item.type === 'chunk').code;
+  const js = files.find(item => item.type === 'chunk' && item.isEntry).code;
   const css = files.filter(item => item.fileName.endsWith('.css')).map(item => item.source).join('\n');
+  const assets = new Map(files.map(item => ['/' + item.fileName, item.type === 'chunk' ? item.code : item.source]));
   server = http.createServer((req, res) => {
     if (req.url === '/app.js') {
       res.setHeader('Content-Type', 'text/javascript');
       res.end(js);
       return;
     }
+    if (assets.has(req.url)) {
+      res.setHeader('Content-Type', req.url.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
+      res.end(assets.get(req.url));
+      return;
+    }
     res.setHeader('Content-Type', 'text/html;charset=utf-8');
     res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-      <style>${css}</style><div id="app"></div><script src="/app.js"></script>`);
+      <style>${css}</style><div id="app"></div><script type="module" src="/app.js"></script>`);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
@@ -169,6 +196,7 @@ try {
     await page.close();
   }
   const page = await browser.newPage();
+  page.on('pageerror', error => console.error(error));
   await page.goto(url);
   await page.getByRole('button', { name: 'Verktøy og maler' }).click();
   const tools = page.getByRole('dialog', { name: 'KS/HMS-verktøy' });
@@ -242,6 +270,51 @@ try {
   await page.getByText('Tilgangen til Spør AI må tildeles av firmaadmin i firmaet du representerer.', {exact:true}).waitFor();
   assert.equal(await page.getByRole('button', {name:'Spør AI',exact:true}).count(), 0);
   assert.equal(await offerLines.getByRole('listitem').count(), 2, 'Access refresh preserves the offer draft');
+  const testPdf = new jsPDF();
+  testPdf.text('Testgrunnlag: Legge gulvflis og tilby mosaikk i dusjsonen.', 15, 20);
+  const pdf = { name:'syntetisk-tilbud.pdf', mimeType:'application/pdf', buffer:Buffer.from(testPdf.output('arraybuffer')) };
+  for (const [opener, title, templateKind] of [
+    ['PDF generelt', 'Nytt generelt tilbud', 'store-offer-complete-v2'],
+    ['PDF våtrom', 'Nytt våtromstilbud', undefined],
+  ]) {
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+    await page.goto(url);
+    await page.getByRole('button', {name:opener,exact:true}).click();
+    const entry = page.getByRole('dialog', {name:title});
+    await entry.locator('summary').filter({hasText:'Hjelp'}).click();
+    await entry.getByRole('button', {name:'Spør AI',exact:true}).click();
+    const panel = entry.locator('.pd-ai-side-panel');
+    await panel.getByRole('textbox', {name:'Hva vil du ha hjelp med?'}).fill('Kan jeg laste opp en PDF som ny tilbudsmal?');
+    await panel.getByRole('button', {name:'Send spørsmål'}).click();
+    await panel.getByText(/Velg «Legg ved PDF» i dette panelet/).waitFor();
+    assert.equal(await page.evaluate(() => window.calls.length), 0);
+    await panel.getByLabel('Legg ved PDF', {exact:true}).setInputFiles(pdf);
+    const source = panel.getByRole('textbox', {name:/Tekst fra syntetisk-tilbud/});
+    await source.waitFor();
+    assert.match(await source.inputValue(), /Testgrunnlag: Legge gulvflis/);
+    assert.equal(await page.evaluate(() => window.calls.length), 0, 'Selecting a PDF only extracts text locally');
+    await panel.getByRole('button', {name:'Lag forslag til firmamal'}).click();
+    await panel.getByText('Legge gulvflis', {exact:true}).waitFor();
+    assert.equal(await page.evaluate(() => window.savedTemplates.length), 0);
+    await panel.getByRole('textbox', {name:'Navn på firmamalen'}).fill('QA firmamal');
+    await page.evaluate(() => { window.aiMayDraft = false; });
+    await panel.getByRole('button', {name:'Lagre som firmamal'}).click();
+    await panel.getByRole('alert').filter({hasText:'Tilgangen eller arbeidsflaten er endret'}).waitFor();
+    assert.equal(await page.evaluate(() => window.savedTemplates.length), 0);
+    await page.evaluate(() => { window.aiMayDraft = true; });
+    await panel.getByRole('button', {name:'Lagre som firmamal'}).click();
+    await panel.getByText(/Firmamalen «QA firmamal» er lagret/).waitFor();
+    const { table, values } = await page.evaluate(() => window.savedTemplates[0]);
+    assert.equal(table, 'sales_offer_templates');
+    assert.equal(values.company_id, 'firm-a');
+    assert.equal(values.created_by, 'qa');
+    assert.equal(values.name, 'QA firmamal');
+    assert.equal(values.payload.templateKind, templateKind);
+    assert.equal(values.payload.lines[0].description, 'Legge gulvflis');
+    assert.equal(values.payload.lines[0].amount, '');
+    assert.equal(values.payload.options[0].title, 'Mosaikk');
+    assert.equal(await page.evaluate(() => window.saves), 0, 'PDF to template does not submit the offer form');
+  }
   await page.goto(url + '?uten-tilgang');
   await page.getByRole('button', { name: 'Åpne prosjektpanel' }).click();
   const noScope = page.getByRole('dialog', { name: 'Prosjektverktøy' });

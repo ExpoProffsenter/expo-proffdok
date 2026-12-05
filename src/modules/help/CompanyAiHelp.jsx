@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
 import { companyAiHistoryTurns, recentCompanyAiHistory } from '../../../supabase/functions/_shared/company-ai-conversation.mjs';
 import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
@@ -29,7 +29,7 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate }) {
   const [context, setContext] = useState(null);
   const [availability, setAvailability] = useState('loading');
   const [accessRetry, setAccessRetry] = useState(0);
@@ -41,6 +41,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const [busy, setBusy] = useState('');
   const [document, setDocument] = useState(null);
   const [proposal, setProposal] = useState(null);
+  const [templateName, setTemplateName] = useState('');
   const [offerConversation, setOfferConversation] = useState(null);
   const currentRequest = useRef(null);
   const questionInput = useRef(null);
@@ -50,10 +51,20 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const target = useSyncExternalStore(subscribeAiWorkspaceTarget, getAiWorkspaceTarget, noTarget);
   const activeTarget = !embedded && context?.can_draft_offer && target?.workspace === workspace
     && target?.companyId === context.company_id && target.userId === userId ? target : null;
-  const activeDocument = document && document.target === activeTarget ? document : null;
-  const activeProposal = proposal && proposal.target === activeTarget ? proposal : null;
+  const directTemplate = context?.can_draft_offer && pdfTemplate?.companyId === context.company_id ? pdfTemplate : null;
+  const documentTarget = directTemplate || activeTarget;
+  const currentPdfTarget = useRef(null);
+  useLayoutEffect(() => {
+    currentPdfTarget.current = directTemplate;
+    return () => { currentPdfTarget.current = null; };
+  }, [directTemplate]);
+  const isCurrentTarget = source => source?.save
+    ? currentPdfTarget.current === source
+    : getAiWorkspaceTarget() === source;
+  const activeDocument = document && document.target === documentTarget ? document : null;
+  const activeProposal = proposal && proposal.target === documentTarget ? proposal : null;
   const offerMode = !!activeTarget && offerConversation === activeTarget;
-  const visibleTurns = turns.filter(turn => !turn.target || turn.target === activeTarget);
+  const visibleTurns = turns.filter(turn => !turn.target || turn.target === documentTarget);
 
   useEffect(() => {
     let check;
@@ -114,12 +125,12 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
 
   useEffect(() => {
     const request = currentRequest.current;
-    if (request?.target && request.target !== activeTarget) request.controller.abort();
-    setDocument(current => current?.target === activeTarget ? current : null);
-    setProposal(current => current?.target === activeTarget ? current : null);
+    if (request?.target && request.target !== documentTarget) request.controller.abort();
+    setDocument(current => current?.target === documentTarget ? current : null);
+    setProposal(current => current?.target === documentTarget ? current : null);
     setOfferConversation(current => current === activeTarget ? current : null);
-    setTurns(current => current.filter(turn => !turn.target || turn.target === activeTarget));
-  }, [activeTarget]);
+    setTurns(current => current.filter(turn => !turn.target || turn.target === documentTarget));
+  }, [activeTarget, documentTarget]);
 
   useEffect(() => {
     if (busy || !focusAfterReply.current) return;
@@ -163,19 +174,23 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   function readFile(event) {
     const file = event.target.files[0];
     event.target.value = '';
-    if (!file || !activeTarget) return;
+    if (!file || !documentTarget) return;
     if (!/\.pdf$/i.test(file.name) || file.size > 8 * 1024 * 1024) {
       setError('Velg en PDF på opptil 8 MB.');
       return;
     }
-    run('Leser PDF på denne enheten …', activeTarget, async signal => {
+    run('Leser PDF på denne enheten …', documentTarget, async signal => {
       setOfferConversation(null);
       setNotice('');
       setProposal(null);
       const { readContractText } = await import('../bolig/boligContractText.js');
       const pages = await readContractText(new Blob([file], { type: 'application/pdf' }), { signal });
-      if (!signal.aborted && getAiWorkspaceTarget() === activeTarget) {
-        setDocument({ id: Symbol(), target: activeTarget, name: file.name, text: pages.map(page => page.text).filter(Boolean).join('\n\n') });
+      if (!signal.aborted && isCurrentTarget(documentTarget)) {
+        const extracted = pages.map(page => page.text).filter(Boolean).join('\n\n');
+        setDocument({ id: Symbol(), target: documentTarget, name: file.name, text: extracted });
+        if (extracted.trim().length < 40) {
+          setNotice('PDF-en ga lite lesbar tekst. Lim inn den relevante teksten i feltet før du lager malforslaget.');
+        }
       }
     });
   }
@@ -183,9 +198,15 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   function ask(event) {
     event.preventDefault();
     event.stopPropagation();
-    const prompt = question.trim();
+    const prompt = question.trim() || (directTemplate && activeDocument
+      ? 'Lag en gjenbrukbar firmamal av postene, leveransebeskrivelsen og tilvalgene i dokumentet.'
+      : '');
     if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
-    const workspaceAnswer = !activeDocument && onWorkspaceQuestion?.(prompt);
+    const workspaceAnswer = !activeDocument && (pdfTemplate && /\bpdf\b/i.test(prompt)
+      ? directTemplate
+        ? 'Velg «Legg ved PDF» i dette panelet. Se over teksten, velg «Lag forslag til firmamal», og lagre malen når du har kontrollert forslaget.'
+        : 'Firmamaler fra PDF krever tilgang til tilbud i firmaet du representerer.'
+      : onWorkspaceQuestion?.(prompt));
     if (workspaceAnswer) {
       setTurns(current => [...current, { question: prompt, answer: workspaceAnswer, local: true }]);
       setQuestion('');
@@ -200,6 +221,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setOfferConversation(activeTarget);
       setProposal(null);
     }
+    if (activeDocument) setProposal(null);
     const history = recentCompanyAiHistory(visibleTurns
       .filter(turn => !turn.local && (wantsOffer ? turn.offerDraft && turn.target === activeTarget
         : !turn.offerDraft && (!turn.target || turn.documentId === activeDocument?.id)))
@@ -223,8 +245,9 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
           : { question: prompt, answer: result.questions.join('\n'), target: requestTarget, offerDraft: true };
         if (turn.template) setProposal(turn);
       } else if (activeDocument) {
-        if (getAiWorkspaceTarget() !== activeDocument.target) return;
+        if (!isCurrentTarget(activeDocument.target)) return;
         turn = { question: prompt, template: result.template, target: activeDocument.target, documentId: activeDocument.id };
+        if (directTemplate) setTemplateName(result.template.title);
         setProposal(turn);
       }
       setTurns(current => [...current, turn]);
@@ -235,7 +258,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   function onQuestionKeyDown(event) {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     event.preventDefault();
-    if (!event.repeat && !busy && !badDocument && question.trim()) {
+    if (!event.repeat && !busy && !badDocument && (question.trim() || (directTemplate && activeDocument))) {
       if (embedded) ask(event);
       else event.currentTarget.form.requestSubmit();
     }
@@ -243,11 +266,21 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
 
   function apply() {
     if (!activeProposal) return;
+    const name = templateName.trim();
+    if (directTemplate && !name) return;
     run('Kontrollerer tilgang …', activeProposal.target, async signal => {
       const fresh = await getCompanyAiContext(signal);
       if (signal.aborted) return;
       if (fresh?.company_id !== context.company_id || fresh.user_id !== userId || !fresh.can_draft_offer
-        || getAiWorkspaceTarget() !== activeProposal.target) throw Error('Tilgangen eller tilbudet er endret. Åpne tilbudet på nytt.');
+        || !isCurrentTarget(activeProposal.target)) throw Error('Tilgangen eller arbeidsflaten er endret. Åpne Hjelp på nytt.');
+      if (directTemplate) {
+        await directTemplate.save(userId, name, activeProposal.template);
+        if (signal.aborted || !isCurrentTarget(activeProposal.target)) return;
+        setProposal(null);
+        setDocument(null);
+        setNotice(`Firmamalen «${name}» er lagret. Du finner den under «Bruk firmamal» i tilbudsbyggeren.`);
+        return;
+      }
       activeProposal.target.applyTemplate(activeProposal.template);
       setProposal(null);
       setDocument(null);
@@ -281,6 +314,13 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open && visible}
       onClick={() => setOpen(value => !value)}>{open && visible ? 'Skjul AI' : helpLabels.ask}</button>
     <AiSidePanel open={open && visible} onClose={() => setOpen(false)} triggerRef={panelTrigger}>
+      {directTemplate && <div className="company-ai-answer">
+        <strong>Lag firmamal fra PDF</strong>
+        <p>Malen blir tilgjengelig for {directTemplate.label}. Du kan lage den før du registrerer en kunde. PDF-en kan være opptil 8 MB.</p>
+        <label>{helpLabels.attach}
+          <input type="file" accept="application/pdf,.pdf" onChange={readFile} disabled={Boolean(busy)} />
+        </label>
+      </div>}
       {visibleTurns.length > 0 && <div className="company-ai-actions">
         <button type="button" className="secondary" disabled={Boolean(busy)} onClick={startNewConversation}>Ny samtale</button>
       </div>}
@@ -288,10 +328,17 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         {visibleTurns.map((turn, index) => <li key={index}>
           <div className="company-ai-answer"><strong>Du</strong><p>{turn.question}</p></div>
           {turn.template
-            ? <TemplateProposal proposal={turn.template} onApply={turn === activeProposal ? apply : undefined} busy={Boolean(busy)} offerDraft={turn.offerDraft} />
+            ? <TemplateProposal proposal={turn.template} onApply={!directTemplate && turn === activeProposal ? apply : undefined} busy={Boolean(busy)} offerDraft={turn.offerDraft} />
             : <div className="company-ai-answer"><strong>{turn.local ? 'ProffDok' : 'AI'}</strong><p>{turn.answer}</p></div>}
         </li>)}
       </ol>}
+      {directTemplate && activeProposal && <div className="company-ai-answer">
+        <p>Kontroller tekst og poster før du lagrer. Fyll inn prisene når du bruker malen i et tilbud.</p>
+        <label>Navn på firmamalen
+          <input value={templateName} maxLength={120} onChange={event => setTemplateName(event.target.value)} disabled={Boolean(busy)} />
+        </label>
+        <button type="button" onClick={apply} disabled={Boolean(busy) || !templateName.trim()}>Lagre som firmamal</button>
+      </div>}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
       {workspaceLabel && <p>Du jobber i <strong>{workspaceLabel}</strong>.</p>}
       {activeTarget && !activeDocument && !offerMode && <button type="button" className="secondary" disabled={Boolean(busy)}
@@ -299,9 +346,9 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         {helpLabels.draftOfferWithLines}
       </button>}
       {offerMode && <p>Beskriv arbeidet og svar på spørsmål om hva tilbudet skal omfatte.</p>}
-      <label>{visibleTurns.length ? 'Still et oppfølgingsspørsmål' : 'Hva vil du ha hjelp med?'}
+      <label>{directTemplate && activeDocument ? 'Hva skal malen ta med? (valgfritt)' : visibleTurns.length ? 'Still et oppfølgingsspørsmål' : 'Hva vil du ha hjelp med?'}
         <textarea ref={questionInput} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown}
-          rows={3} maxLength={1000} disabled={Boolean(busy)} required />
+          rows={3} maxLength={1000} disabled={Boolean(busy)} required={!(directTemplate && activeDocument)} />
       </label>
       {activeTarget && <label>{helpLabels.attach}
         <input type="file" accept="application/pdf,.pdf" onChange={readFile} disabled={Boolean(busy)} />
@@ -319,7 +366,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       <small>Enter sender. Shift+Enter gir linjeskift.</small>
       <small>Spørsmålet, opptil {companyAiHistoryTurns} tidligere spørsmål med svar og eventuell vedleggstekst sendes til firmaets AI-leverandør.</small>
       <button type={embedded ? 'button' : 'submit'} onClick={embedded ? ask : undefined}
-        disabled={Boolean(busy) || !question.trim() || Boolean(badDocument)}>Send spørsmål</button>
+        disabled={Boolean(busy) || (!question.trim() && !(directTemplate && activeDocument)) || Boolean(badDocument)}>{directTemplate && activeDocument ? 'Lag forslag til firmamal' : 'Send spørsmål'}</button>
       {busy && <p role="status">{busy}</p>}
       {error && <p role="alert">{error}</p>}
       {notice && <div className="company-ai-answer" role="status">{notice}</div>}
