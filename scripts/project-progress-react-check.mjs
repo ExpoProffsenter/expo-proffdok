@@ -33,7 +33,7 @@ try{
   },from:table=>{const query={select:()=>query,eq:()=>query,order:()=>query,then:resolve=>resolve({data:[]}),maybeSingle:async()=>({data:table==='projects'?{id:'project',title:'Kursprosjekt',data:{company:{name:'GAMMELT FIRMA',logoUrl:'/wrong-logo.png'},project:{projectName:'Kursprosjekt',workflowType:window.simple?'simple_order':'project',salesOrigin:{publicToken:'offer',requestRef:'KURS-1'}}}}:{plan:structuredClone(window.saved.plan)}})};return query;}};
  });
  await page.goto('http://127.0.0.1:'+server.address().port+'/');const button=n=>page.getByRole('button',{name:n,exact:true}),builder=()=>page.locator('dialog.ks-plan-expanded[open]'),drawer=()=>page.getByRole('dialog',{name:'Rediger arbeidsoperasjon'}),draft=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('expo:project-progress-draft:')))||'null'));
- const options=async()=>{const d=builder().locator(':scope .module-guide').first();await d.locator(':scope > summary').click();};
+ const options=async()=>{const d=builder().locator(':scope .module-guide').first();if(await d.getAttribute('open')===null)await d.locator(':scope > summary').click();};
  await builder().waitFor();
  await page.setViewportSize({width:390,height:850});
  const sharedEntry=()=>builder().locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true});
