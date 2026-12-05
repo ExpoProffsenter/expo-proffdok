@@ -13,6 +13,7 @@ export default function BoligEditorDialog({
   help = true,
   helpWorkspace = "bolig",
   helpLabel = "Boligprosjekter",
+  helpAssistantProps,
 }) {
   const dialog = useRef(null);
   // A removed native dialog cannot reliably restore focus itself. Capture the
@@ -56,7 +57,7 @@ export default function BoligEditorDialog({
           <X size={20} />
         </button>
       </header>
-      {help && <WorkspacePopupHelp workspace={helpWorkspace} label={helpLabel} />}
+      {help && <WorkspacePopupHelp workspace={helpWorkspace} label={helpLabel} assistantProps={helpAssistantProps} />}
       {children}
     </dialog>,
     document.body,

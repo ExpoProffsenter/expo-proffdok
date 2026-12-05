@@ -16,6 +16,7 @@ import {
   downloadResidentNotice,
 } from "./boligResidentNoticePdf.mjs";
 import "./boligNotice.css";
+import {useBoligNoticeAiDraft} from "./BoligNoticeAiDraft.jsx";
 import { selectNoticeBuildings, noticeBuildingsLabel } from "./boligNoticeAudience.mjs";
 export default function BoligResidentNoticeComposer({
   context,
@@ -129,8 +130,10 @@ export default function BoligResidentNoticeComposer({
         saved: null,
       });
       setSuccess("");
+      return true;
     } catch (e) {
       setError(e.message);
+      return false;
     }
   };
   useEffect(() => {
@@ -308,6 +311,25 @@ export default function BoligResidentNoticeComposer({
     }
   };
   const disabled = busy || !!draft.pending;
+  const canPrepareNotice = () => valid() && !revoked && !operating.current && !latest.current.pending &&
+    (!latest.current.saved || latest.current.saved.mode === "draft");
+  const assistantProps = useBoligNoticeAiDraft({
+    basis: {
+      allowed: canPrepareNotice(),
+      revision: JSON.stringify([scope, root.revision, draft, selected.map(({id}) => id), missing.map(({id}) => id)]),
+      companyId: context.company_id,
+      userId: context.user_id,
+      projectName: root.name || root.title || "Åpent boligprosjekt",
+      audienceLabel,
+      recipientCount: selected.length,
+      missingCount: missing.length,
+      title: draft.title,
+      body: draft.body,
+      start: draft.start,
+      end: draft.end,
+    },
+    onApply: fields => canPrepareNotice() && patch(fields),
+  });
   if (revoked)
     return (
       <Dialog title="Tilgangen er endret" onClose={onClose}>
@@ -320,6 +342,9 @@ export default function BoligResidentNoticeComposer({
       busy={busy}
       onClose={onClose}
       className="bolig-notice-composer"
+      helpWorkspace="bolig_notice"
+      helpLabel="Beboervarsel"
+      helpAssistantProps={assistantProps}
     >
       <p className="bolig-notice-intro">
         Velg hvem varslet gjelder, skriv meldingen og se resultatet. Lagre

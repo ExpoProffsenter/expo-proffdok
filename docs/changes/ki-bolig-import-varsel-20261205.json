@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Kontroller beboerimport og klargjør beboervarsel med Bruk KI",
+  "change": "Lokal kontroll av kolonner og boligkoblinger i den ordinære beboerimporten og forslag til overskrift og melding i varselkladden.",
+  "verification": "Syntetiske prøver av kolonnevalg, boligtreff, flere eiere, fersk kladd, mottakere, firma, rolle og KI-tilgang på mobil og PC.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer veiviserne og de ordinære kontrollene i Hjelp og KI."},
+    "architecture": {"required": true, "reason": "Dokumenterer lokale data og grensen mot lagring og publisering."},
+    "setup": {"required": false, "reason": "Eksisterende Bolig- og KI-tilgang brukes."},
+    "module": {"required": false, "reason": "Import-, varsel- og portalflytene bruker eksisterende modulkontrakter."}
+  }
+}
