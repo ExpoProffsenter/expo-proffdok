@@ -4,7 +4,7 @@
   "change": "Lokal analyse av filnavn og forsidetekst for å klargjøre kontraktstype og tittel i det valgte boligprosjektet. Vis tegn på duplikat eller ny versjon og kontroller tilgang på nytt før kladden fylles. Miljømål BEGGE.",
   "verification": "Kontraktskontroller for filgateway, indeks og gjennomgang bestått. Nettleserscenarier dekker lesing av PDF, sperre ved tapt KI-tilgang, godkjent kladdutfylling uten opplasting, tegning og identiske filer med ulike filnavn.",
   "documentation": {
-    "help": { "required": true, "reason": "Viser hvor brukeren kan be om plassering og hvordan originalen lagres." },
+    "help": { "required": true, "reason": "Veiledning ved dokumentforslaget viser hvordan kladden fylles og originalen lagres." },
     "architecture": { "required": true, "reason": "Beskriver lokal lesing, eksisterende private lagringsflyt og videre arbeid." },
     "setup": { "required": false, "reason": "Bruker eksisterende firma- og kontraktstilgang." },
     "module": { "required": false, "reason": "Samme kontraktskladd, filtyper og serverlagring som før." }
