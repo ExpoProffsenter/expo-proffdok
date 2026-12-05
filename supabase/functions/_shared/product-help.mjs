@@ -94,6 +94,31 @@ export const projectTaskDraftHelp = Object.freeze({
   ]),
 });
 
+export const projectFdvHelp = Object.freeze({
+  workspaceLabel: 'Produkter og FDV',
+  question: 'Hvordan finner jeg hvilke produkter som mangler FDV?',
+  label: 'Vis hva jeg gjør med FDV',
+  guideLabel: 'Se FDV-mangler',
+  matches: /(?:fdv|datablad).*(?:mangl|status)|(?:mangl|status).*(?:fdv|datablad)/i,
+  steps: Object.freeze([
+    'Åpne prosjektets Produkter → Hjelp → Bruk KI → Se FDV-mangler. Oversikten viser valgte produkter uten FDV- eller databladlenke.',
+    'Åpne kategorien fra oversikten. Velg Tilbake til skjema og fyll inn riktig produsentlenke på produktet.',
+    'Åpne Rapport for å kontrollere hva som blir med i leveransen.',
+  ]),
+});
+
+export const projectDeliveryHelp = Object.freeze({
+  workspaceLabel: 'Før overlevering',
+  question: 'Hva står igjen før jeg kan overlevere prosjektet?',
+  label: 'Vis neste steg før overlevering',
+  guideLabel: 'Se punkter før overlevering',
+  steps: Object.freeze([
+    'Åpne Før overlevering i Rapport, Overtagelse eller Garanti. Velg Hjelp → Bruk KI → Se punkter før overlevering.',
+    'Åpne et punkt for å finne riktig skjema. På garantiprosjekter kan du også gå til garantigrunnlaget.',
+    'Se over rapport og dokumenter. Bruk de vanlige skjemaene for signering, ferdigstilling og garanti.',
+  ]),
+});
+
 export const kshmsToolsHelp = Object.freeze({
   workspace: 'kshms_tools',
   label: 'KS/HMS-verktøy',
@@ -238,7 +263,7 @@ export const sharedHelpTopics = [
     steps: stocktakeIntro },
   { key: 'produkter', title: 'Prosjektprodukter og FDV', area: ['produkter', 'fdv', 'rapport'], access: 'projects',
     terms: ['fdv', 'produkt', 'dokumentasjon', 'datablad', 'rapport'],
-    steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', 'Bruk prosjektets Rapport til å kontrollere dokumentasjonen som skal leveres.'] },
+    steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', ...projectFdvHelp.steps] },
   { key: 'tilgang', title: 'Prosjektdeltakere og tilganger', area: ['tilgang'], access: 'projects',
     terms: ['deltaker', 'kontrollør', 'kundeportal', 'underentreprenør', 'kontaktliste'],
     steps: [...projectParticipantDraftHelp.steps, ...portalAccessDraftHelp.steps, 'Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert.'] },
