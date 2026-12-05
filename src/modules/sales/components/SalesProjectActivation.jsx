@@ -3,6 +3,7 @@
 // Legacy Butikktilbud og Systemadmin-supportmodus er fortsatt sperret fra prosjektaktivering.
 // Enkel ordre kan videreføres enten som Enkel ordre eller som ordinært prosjekt.
 
+import React, { useLayoutEffect, useMemo, useRef } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -20,6 +21,8 @@ import {
   isStoreOfferRequest,
 } from "../services/salesStoreOffers.js";
 import { getSimpleOrderActivationMode } from "../services/salesSimpleOrder.js";
+
+import ProjectActivationAiGuide from "./ProjectActivationAiGuide.jsx";
 
 const activationSuggestion = {
   ...projectActivationHelp,
@@ -101,6 +104,31 @@ export default function SalesProjectActivation({
     ? getSimpleOrderActivationMode(selectedRequest?.id)
     : "project";
   const createSimpleOrder = simpleOrder && activationMode === "simple_order";
+  const activeDraft = useRef(null);
+  const guide = useRef(null);
+  const updateField = useRef(onUpdateProjectForm);
+  const requestId = selectedRequest?.id;
+  useLayoutEffect(() => {
+    guide.current = null;
+  }, [requestId]);
+  useLayoutEffect(() => {
+    updateField.current = onUpdateProjectForm;
+    activeDraft.current = supportMode || createSimpleOrder || projectActivationBusy ? null : projectForm;
+    return () => { activeDraft.current = null; };
+  }, [projectForm, supportMode, createSimpleOrder, projectActivationBusy, requestId, onUpdateProjectForm]);
+
+  const suggestion = useMemo(() => ({
+    ...activationSuggestion,
+    guide: ({ companyId, userId }) => <ProjectActivationAiGuide key={`${requestId}:${companyId}:${userId}`} companyId={companyId} userId={userId} sessionRef={guide}
+      getDraft={() => ({ ...activeDraft.current })} applyDraft={(basis, changes) => {
+        const current = activeDraft.current;
+        if (getSalesSupportCompanyId() || !current || Object.keys(basis).some(key => (current[key] ?? "") !== basis[key])) {
+          throw Error("Prosjektkladden er endret. Start med gjeldende kladd før du fyller ut på nytt.");
+        }
+        for (const [key, value] of Object.entries(changes)) updateField.current(key, value);
+      }} />,
+  }), [requestId]);
+
 
   // Behold denne eksplisitte sperren separat. Critical build check verifiserer
   // at supportmodus aldri kan nå ordinær prosjektaktivering.
@@ -166,7 +194,7 @@ export default function SalesProjectActivation({
 
           <form className="sales-form-panel" onSubmit={onSubmit}>
             {!createSimpleOrder && <WorkspaceAiSpot scopeKey={`project-activation:${selectedRequest.id}`}
-              suggestion={activationSuggestion} />}
+              suggestion={suggestion} />}
             {simpleOrder ? (
               <div className="sales-form-preview" style={{ marginTop: 0 }}>
                 <h2>{createSimpleOrder ? "Enkel ordre" : "Ordinært prosjekt"}</h2>
