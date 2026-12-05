@@ -1,4 +1,4 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
+import WorkspacePopupHelp, {WorkspaceAiSpot} from "../help/WorkspacePopupHelp.jsx";
 import { helpLabels, reportSelectionHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { kshmsRpc } from './kshmsAccess.js';
@@ -103,6 +103,7 @@ export function useKshmsProjectReport({ context, userId, projectId, disabled = f
   };
   return {
     enabled,kshmsEnabled, reportData, prepareExport,
+    aiScope: enabled && {key:scope,companyId:context.company_id,userId},
     isCurrent: snapshot => active() && (!snapshot?.scope || snapshot.scope === scope)&&(!snapshot?.exportRevision||snapshot.exportRevision===sequence.current),
     chooser: dialog?.scope === scope && enabled ? { kind: dialog.kind,kshmsEnabled, choices, selection, busy, error,
       toggle: (key, id) => setSelection(previous => ({ ...previous, [key]: previous[key].includes(id) ? previous[key].filter(value => value !== id) : [...previous[key], id] })),
@@ -130,6 +131,7 @@ export function KshmsProjectReportChoice({ report }) {
   ];
   const suggestion = {
     ...reportSelectionHelp,
+    workspaceLabel: "Dokumentvalg i rapporten",
     answer:reportSelectionHelp.steps.join(' '),
     guide:() => <div className="company-ai-answer">
       <p>{total ? 'Dette er valgt i rapportforhåndsvisningen.' : data.checkSelection
@@ -153,6 +155,8 @@ export function KshmsProjectReportChoice({ report }) {
     <p>{total} dokumenter valgt.</p>
     <WorkspacePopupHelp workspace="rapport" label="Dokumentvalg i rapporten"
       assistantProps={{entryLabel:helpLabels.use,suggestion}}/>
+    {report.aiScope && !report.chooser && <WorkspaceAiSpot scopeKey={`report-selection:${report.aiScope.key}`}
+      companyId={report.aiScope.companyId} userId={report.aiScope.userId} workspace="rapport" suggestion={suggestion}/>}
     <button type="button" onClick={() => report.prepareExport('preview')}>{chooseLabel}</button>
   </section>;
 }

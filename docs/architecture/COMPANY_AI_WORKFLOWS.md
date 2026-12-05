@@ -82,7 +82,9 @@ I **Prosjektbeskrivelse** kan brukeren åpne **Bygg prosjektbeskrivelsen** fra t
 
 I et redigerbart boligprosjekts **Oppsett → Bygg og boliger** viser felles **Spør AI** valget **Klargjør flere bygg**. Når et boligbygg er lagret, vises også **Klargjør oppganger**. Etter OK, utfør åpnes det utfylte, ordinære skjemaet. Bruk skjemaets vanlige lagringsknapp.
 
-For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, prosjektoppgaver, varer og lager, FDV, rapporter, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
+I en åpen, redigerbar **Fremdriftsplan** og i **Rapport og PDF** åpner **Bruk KI** den felles samtalen inne i arbeidsvinduet. Velg **Klargjør oppgavekladd** eller **Se valgte dokumenter**, eller skriv valgets navn. Panelet følger den åpne planen eller det aktuelle rapportvalget og lukkes når arbeidsvinduet lukkes eller tilgangen bortfaller.
+
+For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, varer og lager, FDV, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
 
 ### Dokumentmottak og produktkilder
 
