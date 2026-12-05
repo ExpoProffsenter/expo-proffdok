@@ -1,7 +1,7 @@
 import {useId, useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
 
-export default function ChecklistCopyAiGuide({templates, companyId, userId, onCopy}) {
+export default function ChecklistCopyAiGuide({templates, companyId, userId, onCopy, onCopied}) {
   const id = useId();
   const [selection, setSelection] = useState('');
   const [proposal, setProposal] = useState(null);
@@ -24,7 +24,10 @@ export default function ChecklistCopyAiGuide({templates, companyId, userId, onCo
       if (access?.can_use !== true || access.company_id !== companyId || access.user_id !== userId) {
         throw new Error('KI-tilgangen eller arbeidsfirmaet er endret.');
       }
-      if (await onCopy(proposal, request.signal) && !request.signal.aborted) setCopied(true);
+      if (await onCopy(proposal, request.signal) && !request.signal.aborted) {
+        setCopied(true);
+        onCopied?.();
+      }
     } catch (cause) {
       if (!request.signal.aborted) setError(cause.message);
     } finally {

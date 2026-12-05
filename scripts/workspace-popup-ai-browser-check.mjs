@@ -150,7 +150,7 @@ try {
         <label>Arbeidskladd<input defaultValue="Opprinnelig" /></label>
         <button>Lagre kladd</button>
       </form>;
-      return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+      return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:kind==='checklist'?'kshms':'sales',label:'Befaring/Tilbud'}}>
         <button type="button" onClick={() => setKind('documents')}>Åpne prøvevedlegg</button>
         <button type="button" onClick={() => setKind('report')}>Åpne prøverapport</button>
         <button type="button" onClick={() => setKind('handover')}>Åpne prøvemerknad</button>
@@ -223,7 +223,10 @@ try {
           accessEmailMessage:portalMessage,setAccessEmailMessage:setPortalMessage,
         })}
         <button type="button" onClick={() => setKind('checklist')}>Åpne sjekklistesentral</button>
-        {kind==='checklist' && <ChecklistCentral context={window.checklistContext}/>}
+        {kind==='checklist' && <>
+          <header><HeaderHelp scopeKey="qa-checklist" aiUserId="qa" aiWorkspace="kshms"/></header>
+          <ChecklistCentral context={window.checklistContext}/>
+        </>}
         <button type="button" onClick={() => setKind('activation')}>Åpne prosjektaktivering</button>
         {kind==='activation' && <>
           <header><HeaderHelp scopeKey="qa" aiUserId={location.search ? null : "qa"} aiWorkspace="sales" aiWorkspaceLabel="Befaring/Tilbud" aiContextKey="qa-sales">
@@ -322,8 +325,12 @@ try {
     await page.goto(url);
     await page.getByRole('button', {name:'Åpne sjekklistesentral'}).click();
     const popup = page.locator('.ks-checklists .workspace-popup-help');
-    await popup.getByText('Hjelp', {exact:true}).click();
-    await popup.getByRole('button',{name:'Bruk KI'}).click();
+    if (width===390) {
+      await popup.getByText('Hjelp', {exact:true}).click();
+      await popup.getByRole('button',{name:'Bruk KI'}).click();
+    } else {
+      await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    }
     const panel = page.locator('.pd-ai-side-panel');
     await panel.getByRole('button',{name:'Kopier en firmamal'}).click();
     const choices = panel.getByRole('combobox',{name:'Hvilken firmamal vil du kopiere?'});
