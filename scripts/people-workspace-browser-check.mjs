@@ -34,8 +34,15 @@ function App(){const[mode,setMode]=useState('hr');window.qa.show=setMode;return 
 `);
 const omitted=/\/(PrivateContact|HrConversations|HrSickLeaveCases|HrPracticeConversation|KshmsDeviations|KshmsChecklistCentral|KshmsExecutions|KshmsSja|KshmsInspectionExtract|KshmsDocumentPdfButton|KshmsAssignmentReminders|KshmsReviewReminder|OrganizationChart)\.jsx$/;
 const result=await build({root,configFile:false,logLevel:'silent',define:{'process.env.NODE_ENV':'"production"','import.meta.env.VITE_EXPO_BACKEND_TARGET':'"production"'},resolve:{alias:{react:path.join(root,'node_modules/react'),'react-dom':path.join(root,'node_modules/react-dom')}},plugins:[react(),{name:'isolated-people-design',enforce:'pre',resolveId(id){if(/\/(hrAccess|kshmsAccess)\.js$/.test(id))return '\0rpc';if(/\/TimeEntryPoint\.jsx$/.test(id))return '\0time';if(omitted.test(id))return '\0private';},load(id){if(id==='\0rpc')return 'export const hrRpc=(...args)=>window.rpc(...args);export const kshmsRpc=(...args)=>window.rpc(...args);';if(id==='\0time')return 'export const HrTimeEntry=()=>null;';if(id==='\0private')return 'export default function(){return null;}';},transform(code,id){if(process.env.PEOPLE_DESIGN_BEFORE==='1'&&id.endsWith('/proffdokWorkspace.css'))return {code:code.replace("@import './proffdokPeopleWorkspace.css';",''),map:null};}}],build:{write:false,minify:false,lib:{entry:path.join(temp,'entry.jsx'),formats:['es'],name:'PeopleDesign',cssFileName:'people'}}});
-const output=(Array.isArray(result)?result[0]:result).output,js=output.find(x=>x.type==='chunk').code,css=output.filter(x=>x.type==='asset'&&x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
-const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script type="module">'+js.replaceAll('</script','<\\/script')+'</script>');});
+const output=(Array.isArray(result)?result[0]:result).output;
+const chunks=new Map(output.filter(part=>part.type==='chunk').map(part=>['/'+part.fileName,part.code]));
+const entry=output.find(part=>part.type==='chunk'&&part.isEntry);
+const css=output.filter(part=>part.type==='asset'&&part.fileName.endsWith('.css')).map(part=>part.source).join('\n');
+const server=http.createServer((req,res)=>{
+ if(chunks.has(req.url)){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.end(chunks.get(req.url));return;}
+ res.setHeader('Content-Type','text/html; charset=utf-8');
+ res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script type="module" src="/'+entry.fileName+'"></script>');
+});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});const page=await browser.newPage();const errors=[],outbound=[];

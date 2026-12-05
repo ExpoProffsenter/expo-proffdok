@@ -1,8 +1,8 @@
 # Gjeldende KI-leveranse – 5. desember 2026
 
-[PR #472](https://github.com/ExpoProffsenter/expo-proffdok/pull/472) er i produksjon på `e6c391e9`. **Bruk KI** åpner forslag til sjekkpunkter, HR-samtalemal, leverandørmelding og arbeidsoperasjoner. Fast Demo Sandbox kjører `95643b78` med grønn miljøkontroll.
+[PR #473](https://github.com/ExpoProffsenter/expo-proffdok/pull/473) er i produksjon på `60a2163e`. **Hent oppgaver fra referat** tar inn merkede oppgaver fra innlimt tekst. Fast Demo Sandbox kjører `3d9f3ba2` med grønn miljøkontroll.
 
-Neste pakke er `fase45b-ki-referat-oppgavekladd-20261206` med miljømål BEGGE. Et innlimt referatutdrag kan gi oppgaver i prosjektets eksisterende KI-veiviser. Kildelinjer og uttrykkelige frister vises ved gjennomgang. Utdraget behandles lokalt.
+Neste pakke er `fase45b-ki-referat-pdf-20261206` med miljømål BEGGE. Samme veiviser kan lese merkede oppgaver fra PDF lokalt og vise filnavn, sidetall og oppgitt frist.
 
 ---
 
