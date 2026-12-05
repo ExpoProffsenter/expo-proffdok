@@ -102,9 +102,9 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
 
   if (!enabled) return null;
   const rows = spec.rows && result?.draft?.[spec.rows[0]];
-  return <section className="company-ai-help" aria-label={`AI-hjelp for ${spec.label}`}>
+  return <section className="company-ai-help" aria-label={`KI-hjelp for ${spec.label}`}>
     <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open} disabled={disabled || busy}
-      onClick={() => setOpen(!open)}>{open ? 'Skjul AI' : 'Få forslag med AI'}</button>
+      onClick={() => setOpen(!open)}>{open ? 'Skjul KI' : 'Få forslag med AI'}</button>
     <AiSidePanel open={open} onClose={() => setOpen(false)} triggerRef={panelTrigger}
       returnLabel={notice ? 'Vis i skjema' : 'Tilbake til skjema'}>
       <label>Hva vil du lage?

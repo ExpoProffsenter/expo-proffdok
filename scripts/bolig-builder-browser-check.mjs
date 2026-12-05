@@ -882,8 +882,8 @@ try {
   await aiPage.getByRole('button', { name: 'Bygg nytt prosjekt', exact: true }).click();
   const aiBuilder = aiPage.getByRole('dialog', { name: 'Bygg nytt prosjekt' });
   await aiBuilder.locator('summary').getByText('Hjelp', { exact: true }).click();
-  await aiBuilder.getByRole('button', { name: 'Spør AI' }).click();
-  const builderAi = aiBuilder.getByRole('dialog', {name:'Spør AI'});
+  await aiBuilder.getByRole('button', { name: 'Spør KI' }).click();
+  const builderAi = aiBuilder.getByRole('dialog', {name:'Spør KI'});
   const builderName = aiBuilder.getByLabel('Prosjektnavn', {exact:true});
   await builderAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' })
     .fill('Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg og 3 etasjer per oppgang.');
@@ -899,13 +899,13 @@ try {
   await aiPage.evaluate(() => { window.aiAllowed = true; });
   await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
   await builderName.fill('Manuelt navn');
-  await aiBuilder.getByRole('button', {name:'Spør AI'}).click();
+  await aiBuilder.getByRole('button', {name:'Spør KI'}).click();
   await applyLayout.click();
   await builderAi.getByText(/Prosjektkladden er endret/).waitFor();
   assert.equal(await builderName.inputValue(), 'Manuelt navn');
   await builderAi.getByRole('button', {name:'Tilbake til skjema'}).click();
   await builderName.fill('');
-  await aiBuilder.getByRole('button', {name:'Spør AI'}).click();
+  await aiBuilder.getByRole('button', {name:'Spør KI'}).click();
   await builderAi.getByRole('textbox', { name:'Still et oppfølgingsspørsmål' })
     .fill('Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg, 3 etasjer per oppgang og 2 boliger per etasje.');
   await builderAi.getByRole('button', {name:'Send spørsmål'}).click();

@@ -137,7 +137,7 @@ try {
   await btn("Velg rompakke").click();
   const panel = page.locator(".pd-ai-side-panel");
   await dlg().locator(".workspace-popup-help > summary").click();
-  await dlg().getByRole("button", { name: "Spør AI", exact: true }).click();
+  await dlg().getByRole("button", { name: "Spør KI", exact: true }).click();
   let input = panel.getByRole("textbox", { name: "Hva vil du ha hjelp med?" });
   await input.fill("Vis pakkevalg");
   await input.press("Enter");

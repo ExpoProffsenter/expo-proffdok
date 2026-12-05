@@ -74,7 +74,7 @@ try {
  const helpButton=page.getByRole('button',{name:'Hjelp',exact:true});
  await helpButton.click();
  const help=page.getByRole('dialog',{name:'Hjelp',exact:true});
- await help.getByRole('button',{name:'Spør AI',exact:true}).click();
+ await help.getByRole('button',{name:'Spør KI',exact:true}).click();
  await help.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Forklar sjekklisten');
  await help.getByRole('button',{name:'Send spørsmål'}).click();
  const aiError=help.getByRole('alert');

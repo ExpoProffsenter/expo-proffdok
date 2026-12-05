@@ -1,7 +1,7 @@
 // Product metadata shared by app controls, the manual and the assistant.
 // Keep customer information and internal implementation details out of this module.
 export const helpLabels = Object.freeze({
-  ask: 'Spør AI',
+  ask: 'Spør KI',
   use: 'Bruk KI',
   fillProject: 'Fyll ut prosjektkladden',
   attach: 'Legg ved PDF',
@@ -192,7 +192,7 @@ export const orderReviewHelp = Object.freeze({
   label:'Kontroller varebestillingen',
   guideLabel:'Sjekk bestillingskladden',
   steps:Object.freeze([
-    'I den åpne bestillingskladden velger du Hjelp → Bruk KI → Sjekk bestillingskladden.',
+    'I den åpne bestillingskladden velger du Bruk KI → Sjekk bestillingskladden.',
     'Se hvilke felt eller vareantall du bør rette. Rett antall i Varebestilling eller i plukklisten der varene ble valgt.',
     'I Varebestilling kan du velge Finn vare til bestillingskladden, velge et katalogtreff og bekrefte antallet før varen legges i kladden.',
     'Bruk den ordinære forhåndsvisningen for å kontrollere varer og mottaker. Sending krever eget valg.',
@@ -204,7 +204,7 @@ export const stocktakeReviewHelp = Object.freeze({
   label:'Se status i varetellingen',
   guideLabel:'Se hva som gjenstår i tellingen',
   steps:Object.freeze([
-    'Åpne en lagret varetelling med områder. Velg Hjelp → Bruk KI → Se hva som gjenstår i tellingen.',
+    'Åpne en lagret varetelling med områder. Velg Bruk KI → Se hva som gjenstår i tellingen.',
     'Se hvilke områder som pågår eller er pauset. Fortsett i Hyller og områder etter å ha kontrollert stoppmerknaden.',
     'På eget område under telling kan du klargjøre en stoppmerknad. Se over teksten og velg OK, utfør for å fylle merknadsfeltet. Pause og ferdigstilling gjøres i området.',
     'Bruk kontrollfilen og sjekk lageret og importvalget i Cordel før du eventuelt importerer.',

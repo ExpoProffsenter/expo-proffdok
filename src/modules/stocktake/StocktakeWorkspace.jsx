@@ -88,7 +88,7 @@ export default function StocktakeWorkspace({context,visible=true}) {
    <label>Telledato<input required type="date" value={saved.create.date} onChange={e=>persist({create:{...saved.create,date:e.target.value}})}/></label></div><button disabled={busy||loading}>{busy?'Oppretter …':'Opprett telling'}</button></form>:null}
   {active&&page?<>
    <div className="stocktakeSession"><div><small>{page.session.count_date} · {page.session.warehouse}</small><h3>{page.session.title}</h3><p>{page.session_total??page.total} registrerte varelinjer · {page.session.closed?'Avsluttet – klar for eksport':'Åpen – deles med firmaets tellere'}</p></div><span className="stocktakeBadge">{page.session.closed?'Avsluttet':'Pågår'}</span></div>
-   {areaMode&&visible&&!loading&&<StocktakeAiReview key={active}
+   {areaMode&&visible&&!loading&&<StocktakeAiReview key={active} guideScope={{key:`stocktake:${active}`,companyId:context.company_id}}
      areas={page.areas} closed={page.session.closed} hasDraft={hasDraft||hasAreaDraft} hasPending={pending}
      hasLines={Boolean(page.session_total??page.total)} cordelAllowed={cordelAllowed} stopDraft={stopDraft}/>}
    {areaMode?<StocktakeAreas areas={page.areas} selectedId={saved.areaId} userId={context.user_id} closed={page.session.closed} disabled={busy||pending||loading||hasDraft} name={saved.areaName||''} onName={areaName=>persist({areaName})} note={saved.areaNotes?.[saved.areaId]??area?.note??''} onNote={note=>persist({areaNotes:{...state.current.areaNotes,[saved.areaId]:note}})} onSelect={selectArea} onCommand={input=>command(input)}/>:null}
