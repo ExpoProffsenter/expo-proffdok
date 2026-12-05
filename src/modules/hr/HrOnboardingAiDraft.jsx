@@ -33,10 +33,11 @@ export default function HrOnboardingAiDraft({companyId,userId,basis,readAccess,o
     guide: scope => <OnboardingProposal {...scope} targetCompany={companyId} targetUser={userId} latest={latest}/>,
   };
   return <WorkspacePopupHelp workspace="hr_templates" label="Samtalemaler"
+    guideKey={`hr-onboarding:${companyId}:${userId}`} guideCompanyId={companyId} guideWorkspace="hr"
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }
 
-function OnboardingProposal({companyId,userId,targetCompany,targetUser,latest}) {
+function OnboardingProposal({companyId,userId,targetCompany,targetUser,latest,close}) {
   const [stageId,setStageId] = useState('');
   const [selected,setSelected] = useState([]);
   const [proposal,setProposal] = useState(null);
@@ -84,6 +85,7 @@ function OnboardingProposal({companyId,userId,targetCompany,targetUser,latest}) 
       if (latest.current.basis !== proposal.basis || !latest.current.onApply(proposal.content)) {
         throw Error('Den åpne malen er endret. Gå tilbake og se over et nytt forslag.');
       }
+      close?.();
     } catch (cause) {
       if (!request.signal.aborted) setError(cause.message);
     } finally {

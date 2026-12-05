@@ -120,13 +120,14 @@ export default function KshmsChecklistCentral({context,active=true}) {
   ...checklistCopyHelp,
   answer: checklistCopyHelp.steps.join(' '),
   guide: access => access.companyId === companyId && access.userId === userId &&
-   <ChecklistCopyAiGuide templates={copyTemplates} companyId={companyId} userId={userId} onCopy={copyFromAssistant}/>,
+   <ChecklistCopyAiGuide templates={copyTemplates} companyId={companyId} userId={userId} onCopy={copyFromAssistant} onCopied={access.close}/>,
  };
  const visible=(data?.templates||[]).filter(row=>!row.archived&&(!trade||row.draft.trade===trade||row.draft.trade==='Felles – alle fag')&&`${row.draft.title} ${row.draft.trade}`.toLocaleLowerCase('nb-NO').includes(query.toLocaleLowerCase('nb-NO')));
  return <div className="ks-checklists">
   <div className="ks-card"><h3>Sjekklistesentral</h3><p>Bygg firmaets sjekklister og velg fag. Trykk «Lagre og publiser» når listen er klar. Prosjektbrukere kan hente den under Sjekklister i alle prosjekttyper. Våtrom har også inngangen under Fag/utstyr.</p><p className="ks-field-hint">En publisert utgave er fast. Endringer publiseres som en ny versjon. Prosjekter beholder utgaven de har hentet inn.</p>
    {active && data && !editor && context.manage && context.enabled &&
-    <WorkspacePopupHelp workspace="kshms" label="Sjekklistesentral" assistantProps={{entryLabel:helpLabels.use,suggestion:copySuggestion}}/>}
+    <WorkspacePopupHelp workspace="kshms" label="Sjekklistesentral"
+      guideKey={`checklist-copy:${companyId}:${userId}`} guideCompanyId={companyId} guideWorkspace="kshms" assistantProps={{entryLabel:helpLabels.use,suggestion:copySuggestion}}/>}
    <div className="ks-checklist-actions"><button type="button" disabled={busy||!data} onClick={()=>choose(null)}>{helpLabels.newChecklist}</button>{cached&&<button type="button" className="secondary" disabled={busy} onClick={()=>{setEditor(cached);setDirty(true);setError('');}}>Fortsett lokalt utkast</button>}<button type="button" className="secondary" disabled={busy} onClick={()=>load().catch(cause=>setError(cause.message))}>Oppdater sjekklister</button></div>
   </div>
   {error&&!editor&&<p role="alert" className="ks-error">{error}</p>}{notice&&<p role="status" className="ks-notice">{notice}</p>}

@@ -401,7 +401,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{suggestion.guideLabel || helpLabels.fillProject}</button>)}
       {workspaceGuide ? <section key={workspaceGuide.key} aria-label={workspaceGuide.suggestion.guideLabel}>
         <p><strong>{workspaceGuide.label}</strong></p>
-        {workspaceGuide.suggestion.guide({ companyId: context.company_id, userId })}
+        {workspaceGuide.suggestion.guide({ companyId: context.company_id, userId, close: () => { setWorkspaceGuideKey(null); setOpen(false); } })}
         <button type="button" className="secondary" onClick={() => setWorkspaceGuideKey(null)}>Tilbake til veiviservalg</button>
       </section> : !showGuide && workspaceGuides.length > 0 && <div className="company-ai-actions" aria-label="Veivisere i arbeidsflaten">
         {workspaceGuides.map(({key, suggestion: guide}) => <button key={key} type="button" className="secondary"
