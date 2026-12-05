@@ -66,6 +66,37 @@ try{
  await button('Hent lagret plan').click();
  await builder().waitFor();
  eq(await draft(),null,'original work surface can discard the draft');
+ await sharedEntry().click();
+ await shared().getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
+ await shared().getByLabel('Hva skal gjøres?').fill('Eksisterende oppgave i veiviseren');
+ await shared().getByText('Hent oppgaver fra referat',{exact:true}).click();
+ const source=shared().getByLabel('Referatutdrag');
+ await source.fill('Dato for møtet: 04.12.2026\n- Oppgave: Avklar rørtrasé; frist: 18.12.2026\nTiltak: Kontroller ventiler');
+ await shared().getByRole('button',{name:'Finn oppgaver',exact:true}).click();
+ const importSelected=shared().getByRole('button',{name:'Legg valgte i oppgavekladden',exact:true});
+ eq(await importSelected.isEnabled(),false,'no tasks selected by default');
+ await shared().getByRole('checkbox',{name:'Avklar rørtrasé',exact:true}).check();
+ await source.fill('Dato for møtet: 04.12.2026\n- Oppgave: Avklar ny rørtrasé; frist: 18.12.2026\nTiltak: Kontroller ventiler');
+ eq(await importSelected.count(),0,'editing the excerpt invalidates the proposed selection');
+ await shared().getByRole('button',{name:'Finn oppgaver',exact:true}).click();
+ await shared().getByRole('checkbox',{name:'Avklar ny rørtrasé',exact:true}).check();
+ await importSelected.click();
+ eq(await shared().getByLabel('Hva skal gjøres?').inputValue(),'Avklar ny rørtrasé');
+ await shared().getByRole('button',{name:'Se over oppgavene',exact:true}).click();
+ await shared().getByText('Referatutdrag, linje 2',{exact:true}).waitFor();
+ await shared().getByText('18.12.2026',{exact:true}).waitFor();
+ eq(await draft(),null,'referat review does not modify the plan');
+ await shared().getByRole('button',{name:'OK, utfør',exact:true}).click();
+ await shared().waitFor({state:'detached'});
+ eq((await draft()).plan.activities.map(({title,sessions})=>[title,sessions]),[
+  ['Eksisterende oppgave i veiviseren',[]],['Avklar ny rørtrasé',[]],
+ ],'only selected tasks are appended and deadlines do not schedule sessions automatically');
+ eq(await page.evaluate(()=>window.aiCalls),[],'referat is processed locally');
+ eq(await page.evaluate(()=>window.writes),0,'referat does not submit project changes');
+ await button('Angre').click();
+ await options();
+ await button('Hent lagret plan').click();
+ await builder().waitFor();
  await button('+ Arbeidsoperasjoner').first().click();
  const picker=page.getByRole('dialog',{name:'Legg til arbeidsoperasjon'});
  const operationAi=picker.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true});
