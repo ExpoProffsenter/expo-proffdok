@@ -111,7 +111,7 @@ export function createProjectOverviewTools({
     return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, { className: "projectInfoSection", title: simpleOrder ? "Ordrebeskrivelse" : "Prosjektbeskrivelse", icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_lucide_react.ClipboardCheck, {}), children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "note", children: simpleOrder ? "Legg inn praktisk informasjon som er relevant for utførelsen av ordren. Enkel ordre har ingen kundelenke." : "Her kan prosjektleder legge inn praktisk prosjektbeskrivelse og informasjon som kunde og underentreprenører skal kunne lese i sine prosjektlenker." }),
       descriptionDraftProjectId && !simpleOrder && (0, import_jsx_runtime.jsx)(ProjectDescriptionAiDraft, {
-        project, templates: projectDescriptionTemplates, setProject
+        project, projectId: descriptionDraftProjectId, templates: projectDescriptionTemplates, setProject
       }, descriptionDraftProjectId),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollapsibleBlock, { title: "Standardtekster", defaultOpen: !hasValue(project.projectDescription), children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "note", children: simpleOrder ? "Trykk på en mal for å legge den inn nederst i ordrebeskrivelsen. Teksten kan redigeres fritt etterpå." : "Trykk på en mal for å legge den inn nederst i prosjektbeskrivelsen. Teksten kan redigeres fritt etterpå." }),

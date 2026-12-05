@@ -30,12 +30,17 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry, suggestion }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry, suggestion, workspaceGuides = [] }) {
   const [context, setContext] = useState(null);
   const [availability, setAvailability] = useState('loading');
   const [accessRetry, setAccessRetry] = useState(0);
   const [open, setOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [workspaceGuideKey, setWorkspaceGuideKey] = useState(null);
+  const workspaceGuide = workspaceGuides.find(item => item.key === workspaceGuideKey);
+  useEffect(() => {
+    if (workspaceGuideKey && !workspaceGuide) setWorkspaceGuideKey(null);
+  }, [workspaceGuideKey, workspaceGuide]);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState([]);
   const [notice, setNotice] = useState('');
@@ -107,6 +112,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       setContext(null);
       setOpen(false);
       setShowGuide(false);
+      setWorkspaceGuideKey(null);
       setQuestion('');
       setTurns([]);
       setNotice('');
@@ -155,6 +161,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   function startNewConversation() {
     setTurns([]);
     setShowGuide(false);
+    setWorkspaceGuideKey(null);
     setQuestion('');
     setNotice('');
     setError('');
@@ -214,6 +221,15 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       ? 'Lag en gjenbrukbar firmamal av postene, leveransebeskrivelsen og tilvalgene i dokumentet.'
       : '');
     if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
+    const guideChoice = !activeDocument && workspaceGuides.find(({suggestion: guide}) =>
+      guide.guideLabel?.toLocaleLowerCase('nb-NO') === prompt.toLocaleLowerCase('nb-NO'));
+    if (guideChoice) {
+      setWorkspaceGuideKey(guideChoice.key);
+      setQuestion('');
+      setNotice('');
+      setError('');
+      return;
+    }
     const attachedAnswer = !activeDocument && workspaceTarget?.onQuestion?.(prompt);
     const workspaceAnswer = attachedAnswer || (!activeDocument && (pdfTemplate && /\bpdf\b/i.test(prompt)
       ? directTemplate
@@ -374,6 +390,14 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       {suggestion?.guide && (showGuide
         ? suggestion.guide({ companyId: context.company_id, userId })
         : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{suggestion.guideLabel || helpLabels.fillProject}</button>)}
+      {workspaceGuide ? <section key={workspaceGuide.key} aria-label={workspaceGuide.suggestion.guideLabel}>
+        <p><strong>{workspaceGuide.label}</strong></p>
+        {workspaceGuide.suggestion.guide({ companyId: context.company_id, userId })}
+        <button type="button" className="secondary" onClick={() => setWorkspaceGuideKey(null)}>Tilbake til veiviservalg</button>
+      </section> : workspaceGuides.length > 0 && <div className="company-ai-actions" aria-label="Veivisere i arbeidsflaten">
+        {workspaceGuides.map(({key, suggestion: guide}) => <button key={key} type="button" className="secondary"
+          disabled={Boolean(busy)} onClick={() => setWorkspaceGuideKey(key)}>{guide.guideLabel}</button>)}
+      </div>}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
       {shownWorkspace && <p>Du jobber i <strong>{shownWorkspace}</strong>.</p>}
       {entryLabel && suggestedQuestion && !visibleTurns.length && !activeDocument && !question && !offerMode &&

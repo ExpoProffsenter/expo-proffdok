@@ -2,9 +2,14 @@ import React, { createContext, useContext, useLayoutEffect, useRef, useState } f
 
 const HelpContext = createContext(null);
 const AiEntryContext = createContext(null);
+const emptyGuides = [];
 
 export function useWorkspaceAiEntry() {
   return useContext(AiEntryContext)?.entry;
+}
+
+export function useWorkspaceAiGuides() {
+  return useContext(AiEntryContext)?.guides ?? emptyGuides;
 }
 
 export function WorkspaceAiSpot({ scopeKey, suggestion }) {
@@ -26,13 +31,22 @@ export function useWorkspaceHelpScope() {
 
 export function WorkspaceHelpScope({ help, ...props }) {
   const [entry, setEntry] = useState(null);
+  const [guides, setGuides] = useState(emptyGuides);
   return <HelpContext.Provider value={help}>
-    <AiEntryContext.Provider value={{entry, setEntry}}><div {...props} /></AiEntryContext.Provider>
+    <AiEntryContext.Provider value={{entry, setEntry, guides, setGuides}}><div {...props} /></AiEntryContext.Provider>
   </HelpContext.Provider>;
 }
 
-export default function WorkspacePopupHelp({ workspace, label, assistantProps }) {
+export default function WorkspacePopupHelp({ workspace, label, assistantProps, guideKey }) {
   const scope = useWorkspaceHelpScope();
+  const setGuides = useContext(AiEntryContext)?.setGuides;
+  const suggestion = assistantProps?.suggestion;
+  useLayoutEffect(() => {
+    if (!scope?.userId || !scope.Assistant || !guideKey || !suggestion?.guide || !setGuides) return;
+    const guide = { key: guideKey, suggestion, label };
+    setGuides(current => [...current.filter(item => item.key !== guideKey), guide]);
+    return () => setGuides(current => current.filter(item => item !== guide));
+  }, [scope?.userId, scope?.Assistant, guideKey, suggestion, label, setGuides]);
   if (!scope?.userId || !scope.Assistant) return null;
   return <PopupHelp key={scope.key} Assistant={scope.Assistant} userId={scope.userId}
     workspace={workspace ?? scope.workspace} label={label ?? scope.label} assistantProps={assistantProps} />;
