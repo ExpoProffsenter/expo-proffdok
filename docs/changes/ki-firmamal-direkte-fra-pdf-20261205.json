@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Lag firmamal direkte fra PDF i Spør AI",
+  "change": "Nytt generelt tilbud og Nytt våtromstilbud viser Legg ved PDF i Spør AI. Tekst leses lokalt. Brukeren ser over teksten, ber om et forslag og lagrer firmamalen med et navn. Ingen kundesak opprettes. Miljømål BEGGE.",
+  "verification": "Nettleserprøve med syntetisk PDF og simulert leverandør og lagring. Verifiserer PDF-valg fra begge tilbudstyper, lokal uttrekking, tydelig instruksjon, lagring med rett maltype og avslag ved tilbakekalt tilgang.",
+  "documentation": {
+    "help": { "required": true, "reason": "Direkte rute til Legg ved PDF og firmamalen." },
+    "architecture": { "required": true, "reason": "Beskriver malopprettelse, tilgang og dataflyt." },
+    "setup": { "required": false, "reason": "Gjenbruker gjeldende KI-innstillinger og maltilgang." },
+    "module": { "required": false, "reason": "Samme varige firmamaler brukes videre." }
+  }
+}

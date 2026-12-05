@@ -135,7 +135,7 @@ function visibleTemplateOptions(options = []) {
   return (Array.isArray(options) ? options : []).map(stripSensitiveAndHeavyFields);
 }
 
-function buildCompletePayload(offerForm = {}) {
+export function buildCompletePayload(offerForm = {}) {
   return {
     templateKind: STORE_COMPLETE_TEMPLATE_KIND,
     structureVersion: STORE_COMPLETE_TEMPLATE_VERSION,

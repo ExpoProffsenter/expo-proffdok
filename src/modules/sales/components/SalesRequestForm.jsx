@@ -12,7 +12,8 @@ import SalesCaseHandlerField from "./SalesCaseHandlerField.jsx";
 // Nye saker opprettes ikke i Systemadmin-supportmodus fordi målbedriftens
 // ansvarlige bruker ikke er valgt i denne flyten.
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { savePdfOfferTemplate } from "../services/savePdfOfferTemplate.js";
 import {
   ArrowLeft,
   ClipboardList,
@@ -92,6 +93,16 @@ export default function SalesRequestForm({
   const [isStoreOffer] = useState(
     () => Boolean(isDirectOffer && (freshStoreOfferLaunch || recoveredStoreOffer))
   );
+  const pdfTemplate = useMemo(() => {
+    if (!isDirectOffer || supportMode || !caseHandlerClient || !caseHandlerCompanyId) return null;
+    return {
+      companyId: caseHandlerCompanyId,
+      label: isStoreOffer ? "generelle tilbud" : "våtromstilbud",
+      save: (userId, name, proposal) => savePdfOfferTemplate(caseHandlerClient, {
+        companyId: caseHandlerCompanyId, userId, storeOffer: isStoreOffer,
+      }, name, proposal),
+    };
+  }, [isDirectOffer, supportMode, caseHandlerClient, caseHandlerCompanyId, isStoreOffer]);
 
   useEffect(() => {
     if (!isStoreOffer) return undefined;
@@ -239,7 +250,7 @@ export default function SalesRequestForm({
             </div>
   );
   return (
-    <SalesEntryPanel inline={isEditingRequest} title={isStoreOffer ? "Nytt generelt tilbud" : isDirectOffer ? "Nytt våtromstilbud" : "Ny forespørsel"} onBack={onBack} footer={formActions}>
+    <SalesEntryPanel inline={isEditingRequest} title={isStoreOffer ? "Nytt generelt tilbud" : isDirectOffer ? "Nytt våtromstilbud" : "Ny forespørsel"} onBack={onBack} footer={formActions} helpProps={pdfTemplate ? { pdfTemplate } : undefined}>
     <div className={`sales-app sales-request-app${isEditingRequest ? " sales-editor-app" : ""}`}>
       {!isEditingRequest && <p className="sales-entry-intro">{isDirectOffer ? "Registrer kunden og velg saksbehandler. Deretter bygger du tilbudet. Tilbudet sendes først når du velger det senere." : "Registrer kunden og velg saksbehandler. Lagre forespørsel oppretter saken. Du kan planlegge befaring etterpå."}</p>}
       <div className="sales-shell">
