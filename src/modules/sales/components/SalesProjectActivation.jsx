@@ -12,12 +12,20 @@ import {
   Plus,
   ShieldCheck,
 } from "lucide-react";
+import { WorkspaceAiSpot } from "../../help/WorkspacePopupHelp.jsx";
+import { projectActivationHelp } from "../../../../supabase/functions/_shared/product-help.mjs";
 import { getSalesSupportCompanyId } from "../services/salesSupabase.js";
 import {
   isSimpleOrderRequest,
   isStoreOfferRequest,
 } from "../services/salesStoreOffers.js";
 import { getSimpleOrderActivationMode } from "../services/salesSimpleOrder.js";
+
+const activationSuggestion = {
+  ...projectActivationHelp,
+  matches: /(?:prosjektoppsett|opprette? prosjekt|aktivere? prosjekt|aktiver som prosjekt|akseptert tilbud|følge(?:r)? videre)/i,
+  answer: <ol>{projectActivationHelp.steps.map(step => <li key={step}>{step}</li>)}</ol>,
+};
 
 function BlockedActivation({ selectedRequest, onBack, storeOffer = false }) {
   return (
@@ -157,6 +165,8 @@ export default function SalesProjectActivation({
           </section>
 
           <form className="sales-form-panel" onSubmit={onSubmit}>
+            {!createSimpleOrder && <WorkspaceAiSpot scopeKey={`project-activation:${selectedRequest.id}`}
+              suggestion={activationSuggestion} />}
             {simpleOrder ? (
               <div className="sales-form-preview" style={{ marginTop: 0 }}>
                 <h2>{createSimpleOrder ? "Enkel ordre" : "Ordinært prosjekt"}</h2>

@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
 import { companyAiHistoryTurns, recentCompanyAiHistory } from '../../../supabase/functions/_shared/company-ai-conversation.mjs';
 import { companyAiAction, getCompanyAiContext } from '../ai/companyAiClient.js';
@@ -29,7 +30,7 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry, suggestion }) {
   const [context, setContext] = useState(null);
   const [availability, setAvailability] = useState('loading');
   const [accessRetry, setAccessRetry] = useState(0);
@@ -46,6 +47,13 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   const currentRequest = useRef(null);
   const questionInput = useRef(null);
   const panelTrigger = useRef(null);
+  const [entryOrigin, setEntryOrigin] = useState("primary");
+  useEffect(() => {
+    if ((!helpEntry && entryOrigin === "help") || (!workspaceEntry && entryOrigin === "workspace")) {
+      setEntryOrigin("primary");
+      setOpen(false);
+    }
+  }, [helpEntry, workspaceEntry, entryOrigin]);
   const focusAfterReply = useRef(false);
   const lastCompany = useRef('');
   const target = useSyncExternalStore(subscribeAiWorkspaceTarget, getAiWorkspaceTarget, noTarget);
@@ -208,7 +216,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       ? directTemplate
         ? 'Velg «Legg ved PDF» i dette panelet. Se over teksten, velg «Lag forslag til firmamal», og lagre malen når du har kontrollert forslaget.'
         : 'Firmamaler fra PDF krever tilgang til tilbud i firmaet du representerer.'
-      : onWorkspaceQuestion?.(prompt)));
+      : (suggestion?.matches?.test(prompt) ? suggestion.answer : onWorkspaceQuestion?.(prompt))));
     if (workspaceAnswer) {
       setTurns(current => [...current, { question: prompt, answer: workspaceAnswer, local: true, target: attachedAnswer ? workspaceTarget : null }]);
       setQuestion('');
@@ -293,7 +301,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   }
 
   if (!context || context.user_id !== userId) {
-    if (!visible) return null;
+    if (!visible || (entryLabel && !helpEntry)) return null;
     const message = {
       loading: 'Kontrollerer KI-tilgang …',
       assignment: 'Tilgangen til Spør AI må tildeles av firmaadmin i firmaet du representerer.',
@@ -301,7 +309,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       scope: 'Kunne ikke bekrefte KI-tilgangen for firmaet du representerer.',
       error: 'Kunne ikke kontrollere KI-tilgangen akkurat nå.',
     }[availability];
-    return <section className="company-ai-help" aria-label="AI-hjelp">
+    const note = <section className="company-ai-help" aria-label="AI-hjelp">
       <p role="status">{message}</p>
       {(availability === 'scope' || availability === 'error') &&
         <button type="button" className="secondary" onClick={() => {
@@ -309,13 +317,31 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
           setAccessRetry(count => count + 1);
         }}>Sjekk KI-tilgang på nytt</button>}
     </section>;
+    return entryLabel ? createPortal(note, helpEntry) : note;
   }
   const badDocument = activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength);
   const QuestionFields = embedded ? 'div' : 'form';
-  return <section className="company-ai-help" aria-label="AI-hjelp">
-    <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open && visible}
-      onClick={() => setOpen(value => !value)}>{open && visible ? 'Skjul AI' : helpLabels.ask}</button>
-    <AiSidePanel open={open && visible} onClose={() => setOpen(false)} triggerRef={panelTrigger}>
+  function trigger(label, origin = "primary") {
+    const expanded = open && visible && origin === entryOrigin;
+    return <button type="button" className={entryLabel && origin !== 'help' ? 'secondary direct-ai-entry' : 'secondary'} aria-expanded={expanded}
+      onClick={event => {
+        panelTrigger.current = event.currentTarget;
+        setEntryOrigin(origin);
+        setOpen(!expanded);
+      }}>{expanded ? 'Skjul AI' : label}</button>;
+  }
+
+  const shownWorkspace = suggestion?.workspaceLabel || workspaceLabel;
+  const suggestedQuestion = suggestion?.question || (workspaceLabel && `Hvordan kommer jeg i gang i ${workspaceLabel}?`);
+  const entry = trigger(entryLabel || helpLabels.ask);
+  return <>
+    {entryLabel ? entry : <section className="company-ai-help" aria-label="AI-hjelp">{entry}</section>}
+    {helpEntry && createPortal(<section className="company-ai-help" aria-label="AI-hjelp">{trigger(helpLabels.ask, "help")}</section>, helpEntry)}
+    {workspaceEntry && createPortal(<>
+      {suggestion?.invite && <p>{suggestion.invite}</p>}
+      {trigger(entryLabel, "workspace")}
+    </>, workspaceEntry)}
+    <AiSidePanel key={entryOrigin} open={open && visible && (entryOrigin !== "help" || Boolean(helpEntry))} onClose={() => setOpen(false)} triggerRef={panelTrigger}>
       {directTemplate && <div className="company-ai-answer">
         <strong>Lag firmamal fra PDF</strong>
         <p>Malen blir tilgjengelig for {directTemplate.label}. Du kan lage den før du registrerer en kunde. PDF-en kan være opptil 8 MB.</p>
@@ -343,7 +369,19 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         <button type="button" onClick={apply} disabled={Boolean(busy) || !templateName.trim()}>Lagre som firmamal</button>
       </div>}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
-      {workspaceLabel && <p>Du jobber i <strong>{workspaceLabel}</strong>.</p>}
+      {shownWorkspace && <p>Du jobber i <strong>{shownWorkspace}</strong>.</p>}
+      {entryLabel && suggestedQuestion && !visibleTurns.length && !activeDocument && !question && !offerMode &&
+        <div className="company-ai-answer">
+          {!suggestion?.invite && <p>Vil du ha hjelp med neste steg her?</p>}
+          <button type="button" className="secondary" disabled={Boolean(busy)} onClick={() => {
+            if (suggestion?.answer) {
+              setTurns([{ question: suggestedQuestion, answer: suggestion.answer, local: true }]);
+            } else {
+              setQuestion(suggestedQuestion);
+              questionInput.current?.focus();
+            }
+          }}>{suggestion?.label || 'Hjelp meg i gang'}</button>
+        </div>}
       {activeTarget && !activeDocument && !offerMode && <button type="button" className="secondary" disabled={Boolean(busy)}
         onClick={() => { setOfferConversation(activeTarget); setProposal(null); questionInput.current?.focus(); }}>
         {helpLabels.draftOfferWithLines}
@@ -375,5 +413,5 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       {notice && <div className="company-ai-answer" role="status">{notice}</div>}
       </QuestionFields>
     </AiSidePanel>
-  </section>;
+  </>;
 }

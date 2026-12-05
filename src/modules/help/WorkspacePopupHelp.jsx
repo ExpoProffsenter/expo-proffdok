@@ -1,13 +1,34 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 
 const HelpContext = createContext(null);
+const AiEntryContext = createContext(null);
+
+export function useWorkspaceAiEntry() {
+  return useContext(AiEntryContext)?.entry;
+}
+
+export function WorkspaceAiSpot({ scopeKey, suggestion }) {
+  const scope = useWorkspaceHelpScope();
+  const setEntry = useContext(AiEntryContext)?.setEntry;
+  const host = useRef(null);
+  useLayoutEffect(() => {
+    if (!scope?.userId || !setEntry || !host.current) return;
+    const entry = { host: host.current, suggestion, scopeKey };
+    setEntry(entry);
+    return () => setEntry(current => current === entry ? null : current);
+  }, [scope?.userId, setEntry, scopeKey, suggestion]);
+  return scope?.userId && <div ref={host} className="workspace-ai-spot" />;
+}
 
 export function useWorkspaceHelpScope() {
   return useContext(HelpContext);
 }
 
 export function WorkspaceHelpScope({ help, ...props }) {
-  return <HelpContext.Provider value={help}><div {...props} /></HelpContext.Provider>;
+  const [entry, setEntry] = useState(null);
+  return <HelpContext.Provider value={help}>
+    <AiEntryContext.Provider value={{entry, setEntry}}><div {...props} /></AiEntryContext.Provider>
+  </HelpContext.Provider>;
 }
 
 export default function WorkspacePopupHelp({ workspace, label, assistantProps }) {

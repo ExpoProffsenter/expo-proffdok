@@ -74,3 +74,9 @@ Videre leveranser:
 - Kontrakter og referater kan gi utkast til ansvar, frister og oppgaver med sidehenvisninger. ProffDok må vise hvem som får se utdraget, logge hvem som godkjente det og la brukeren avklare usikre datoer. Dokumenttekst er en kilde til opplysninger, mens handlinger styres av brukerens bekreftelse og tilgang.
 - Produktbilder i varekatalogen bør ha lenke til kilden, opplysninger om bruksrett og treff på eksakt varenummer og variant. Gjennomgå særskilt farge og størrelse før kobling. Produktbilder kan gjenbrukes fra katalogen i butikkhjelp, tilbud og pakker.
 - Kopier av sjekklister og maler får ny kladd, egen historikk og redigerbare endringer. Signaturer, utførte kontroller, godkjenninger og varsler følger originalen.
+
+### Synlig inngang og veiledning i arbeidsflaten
+
+**Bruk KI** i hovedfeltet åpner den samme samtalen som **Hjelp → Spør AI**. Arbeidsflater kan tilby en egen knapp med et konkret neste steg. Første arbeidsflate med en slik knapp er **Aktiver som prosjekt** fra en akseptert salgssak. **Gå gjennom oppsettet** viser prosjektfeltene, hva som følger med fra tilbudet og hva brukeren gjør etter opprettelse. Sjekken bruker den delte produktveiledningen lokalt. Samtalen følger den aktive salgssaken i aktiveringen. Valg av KI-inngang eller veiledning sender ingen kunde- eller skjemadata og oppretter ingen prosjekter.
+
+Nye KI-innganger skal peke på brukerens faktiske arbeidsflate, steg, rolle og de handlingene som finnes der. Legg knappnavn, vilkår og veiledningssteg i felles produktveiledning når Hjelp og KI bruker dem. Vurder om funksjonen trenger veiledning, et forslag til kladd, eller en utførbar handling med eksplisitt bekreftelse. Verifiser ny flyt og det opprinnelige skjemaet på mobil, ved firmabytte og i eventuell supportvisning. Support beholder ordinære grenser for innsyn og handlinger.
