@@ -93,6 +93,10 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 
 **Deltakere og tilganger → Hjelp → Bruk KI → Klargjør tilgangskladd** bruker den åpne prosjektvisningens eksisterende portalroller og gyldighet. Velg kunde eller UE, velg en tilgjengelig registrert mottaker eller skriv inn e-post, og skriv meldingen. Før **OK, utfør** viser ProffDok prosjekt, mottaker, rolle, rettigheter og gyldighet. Ved bekreftelse kontrolleres KI-tilgang, firma, bruker og gjeldende kladdgrunnlag. Bare **Melding i e-post med tilgangslink** fylles ut. Valg og meldingskladd behandles lokalt. Tilgangskoder, deling og utsending bruker de ordinære handlingene i prosjektet. Support, låste prosjekter og visning uten redigeringsrett får ingen kladdinngang. Enkel ordre viser UE-valget.
 
+### Prosjektinvolverte
+
+**Deltakere og tilganger → Prosjektinvolverte → Hjelp → Bruk KI → Klargjør deltakerkladd** viser de faktiske kontaktfeltene og spør hvilken type deltaker som skal registreres. Før **OK, utfør** viser ProffDok prosjekt, navn, firma, rolle, kontaktopplysninger og om personen er valgt for senere prosjektmail. Ved bekreftelse kontrolleres KI-tilgang, firma, bruker, prosjekt, skriveadgang og at kontaktlisten fortsatt er den samme. Personen legges bare i den åpne kontaktkladden. Brukeren må kontrollere feltene og velge **Lagre prosjektinvolverte**. Handlingen oppretter ingen portaltilgang og sender ingen invitasjon eller e-post. Support, portalvisning, låst prosjekt og manglende KI-tilgang får ingen kladdinngang.
+
 ### Prosjektbeskrivelse
 
 **Prosjektbeskrivelse → Hjelp → Bruk KI → Bygg prosjektbeskrivelsen** gir de samme standardtekstene som prosjektets skjema. Svar på hva som skal leveres og hva kunde og UE trenger å vite. **Se over beskrivelsen** viser teksten og hvem som kan få lese den. **OK, utfør** kontrollerer firma, bruker, KI-tilgang og gjeldende tekst før forslaget legges nederst i den åpne kladden. Vanlig prosjektlagring brukes videre. Standardtekst og svar behandles lokalt.

@@ -58,6 +58,18 @@ export const portalAccessDraftHelp = Object.freeze({
   ]),
 });
 
+export const projectParticipantDraftHelp = Object.freeze({
+  workspaceLabel: 'Prosjektinvolverte',
+  question: 'Hvordan klargjør jeg en ny prosjektinvolvert?',
+  label: 'Gå gjennom deltakerfeltene',
+  guideLabel: 'Klargjør deltakerkladd',
+  steps: Object.freeze([
+    'I et redigerbart prosjekt, åpne Deltakere og tilganger og velg Hjelp → Bruk KI → Klargjør deltakerkladd.',
+    'Velg type deltaker og fyll inn navn, firma, rolle og kontaktopplysninger. Se over prosjekt, mottaker og om personen skal være med på prosjektmail før OK, utfør.',
+    'Forslaget legges bare i kontaktlisten. Kontroller feltene og bruk Lagre prosjektinvolverte. Portaltilgang, invitasjon og e-post håndteres separat i de ordinære flytene.',
+  ]),
+});
+
 export const projectDescriptionHelp = Object.freeze({
   workspaceLabel: 'Prosjektbeskrivelse',
   question: 'Hvordan skriver jeg prosjektbeskrivelsen?',
@@ -217,7 +229,7 @@ export const sharedHelpTopics = [
     steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', 'Bruk prosjektets Rapport til å kontrollere dokumentasjonen som skal leveres.'] },
   { key: 'tilgang', title: 'Prosjektdeltakere og tilganger', area: ['tilgang'], access: 'projects',
     terms: ['deltaker', 'kontrollør', 'kundeportal', 'underentreprenør', 'kontaktliste'],
-    steps: [...portalAccessDraftHelp.steps, 'Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert.'] },
+    steps: [...projectParticipantDraftHelp.steps, ...portalAccessDraftHelp.steps, 'Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert.'] },
   { key: 'firma', title: 'Firma og AI-tilgang', area: ['firmaadmin'], access: 'admin',
     terms: ['firmaadmin', 'brukertilgang', 'api-nøkkel', 'ai-integrasjon', 'ai-konto'],
     steps: [`Velg riktig firma. Åpne Firma → ${labels.integration}, velg leverandør og åpne lenken til leverandørens nøkkelside. Opprett en nøkkel på firmaets konto, lim den inn i ProffDok og velg ${labels.connect}. Ved nøkkelbytte velger du ${labels.rotateAiKey}.`, `Velg brukerne under ${labels.assign} og velg ${labels.saveAiAccess}. Bruken går på firmaets leverandørkonto.`] },
