@@ -183,9 +183,9 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
     <ProjectTaskAiDraft scope={scope} project={meta.title} people={people} plan={plan} excludeSundays={excludeSundays} onVerify={verifyTaskDraft}
      onApply={(fields,basis)=>{
       if(!editable||plan!==basis)throw Error('Tilgangen eller kladden er endret.');
-      if(plan.activities.length>=500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
-      const id=newPlanId(),row={id,...fields,resource:'',status:'Ikke startet'};
-      changed({...plan,activities:[...plan.activities,row]});setPicker(false);setEditing(id);
+      if(plan.activities.length+fields.length>500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
+      const rows=fields.map(task=>({id:newPlanId(),...task,resource:'',status:'Ikke startet'}));
+      changed({...plan,activities:[...plan.activities,...rows]});setPicker(false);setEditing(rows.length===1?rows[0].id:'');
      }}/>,
   },
  }:undefined;

@@ -60,7 +60,7 @@ export default function ProjectProgressPlanner({projectId,onDirtyChange}){
  if(checking)return <p role="status">Kontrollerer tilgang og henter fremdriftsplanen …</p>;
  if(!value||!plan||!meta)return <div role="alert">{error||'Planen er ikke tilgjengelig.'}<button type="button" onClick={refresh}>Prøv igjen</button></div>;
  if(conflict)return <section role="alert"><h3>Du har en annen ulagret kladd</h3><p>Planen er endret på serveren. Velg hvilken versjon du vil arbeide videre med.</p><button type="button" onClick={()=>{drafts.delete(draftKey(value));setConflict(null);setDirty(false);}}>Bruk lagret plan</button><button type="button" onClick={()=>{drafts.set(draftKey(value),{...conflict,revision:value.record.revision});setPlan(conflict.plan);setCustomerVisible(conflict.customerVisible);setDirty(true);setConflict(null);}}>Fortsett med min kladd</button></section>;
- const verifyTaskDraft=async person=>{
+ const verifyTaskDraft=async participants=>{
   const ticket=epoch.current;
   const [fresh,allowed]=await Promise.all([
    session.get(),
@@ -68,7 +68,7 @@ export default function ProjectProgressPlanner({projectId,onDirtyChange}){
   ]);
   if(!current(ticket)||busyRef.current||allowed!==true||fresh.record.locked||fresh.record.revision!==value.record.revision)
    throw Error('Planen eller redigeringstilgangen er endret. Åpne siste plan på nytt.');
-  if(person&&!fresh.people?.some(item=>item.id===person.id&&item.name===person.name))
+  if(participants.some(person=>!fresh.people?.some(item=>item.id===person.id&&item.name===person.name)))
    throw Error('Deltakerlisten er endret. Hent siste lagrede plan og velg deltaker på nytt.');
  };
  const tools=<details className="module-guide"><summary>Prosjektvalg, tilbud og deling</summary>

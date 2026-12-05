@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Gå gjennom flere oppgaver i samme KI-kladd",
+  "change": "Oppgaveveiviseren kan klargjøre flere oppgaver med egne perioder og deltakere. Brukeren gjennomgår alle før kladden fylles samlet.",
+  "verification": "Syntetiske nettleserprøver dekker enkeltoppgave, flere oppgaver, individuell redigering, avvist deltaker, ingen delvis endring og samlet angre.",
+  "documentation": {
+    "help": {"required": true, "reason": "Delt veiledning beskriver ny gjennomgang og bekreftelse."},
+    "architecture": {"required": true, "reason": "Dokumenterer felles kontroll og at oppgavene legges i én kladdendring."},
+    "setup": {"required": false, "reason": "Veiviseren bruker eksisterende prosjekt- og KI-tilgang."},
+    "module": {"required": false, "reason": "Planbyggerens lagrings- og angrekontrakter brukes som før."}
+  }
+}
