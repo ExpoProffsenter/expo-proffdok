@@ -4,6 +4,7 @@ import {EMPTY_COUNT,countQuantity,stocktakeStorageKey,readCountDraft,writeCountD
 import {downloadCordelFile} from '../cordel/cordelFiles.mjs';
 import StocktakeAreas,{StocktakeHistory} from './StocktakeAreas.jsx';
 import {StocktakeHelp} from '../help/StocktakeHelp.jsx';
+import {StocktakeAiReview} from '../storeCatalog/CommerceAiReview.jsx';
 import {useCordelAccess,readCordelAccess} from '../cordel/cordelAccess.js';
 const Scanner=lazy(()=>import('../storeCatalog/PriceSearchBarcodeScanner.jsx'));
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo'}).format(new Date());
@@ -73,6 +74,9 @@ export default function StocktakeWorkspace({context,visible=true}) {
    <label>Telledato<input required type="date" value={saved.create.date} onChange={e=>persist({create:{...saved.create,date:e.target.value}})}/></label></div><button disabled={busy||loading}>{busy?'Oppretter …':'Opprett telling'}</button></form>:null}
   {active&&page?<>
    <div className="stocktakeSession"><div><small>{page.session.count_date} · {page.session.warehouse}</small><h3>{page.session.title}</h3><p>{page.session_total??page.total} registrerte varelinjer · {page.session.closed?'Avsluttet – klar for eksport':'Åpen – deles med firmaets tellere'}</p></div><span className="stocktakeBadge">{page.session.closed?'Avsluttet':'Pågår'}</span></div>
+   {areaMode&&visible&&!loading&&<StocktakeAiReview key={active}
+     areas={page.areas} closed={page.session.closed} hasDraft={hasDraft||hasAreaDraft} hasPending={pending}
+     hasLines={Boolean(page.session_total??page.total)} cordelAllowed={cordelAllowed}/>}
    {areaMode?<StocktakeAreas areas={page.areas} selectedId={saved.areaId} userId={context.user_id} closed={page.session.closed} disabled={busy||pending||loading||hasDraft} name={saved.areaName||''} onName={areaName=>persist({areaName})} note={saved.areaNotes?.[saved.areaId]??area?.note??''} onNote={note=>persist({areaNotes:{...state.current.areaNotes,[saved.areaId]:note}})} onSelect={selectArea} onCommand={input=>command(input)}/>:null}
    {areaMode&&!page.session.closed&&!canCount?<p className="stocktakeNotice" role="status">{hasDraft?'Området kan ha blitt overtatt av en annen. Utkastet ditt er beholdt. Avbryt innleggingen for å velge hvor du skal fortsette.':!area?'Velg et eksisterende område, eller opprett en hylle eller et område før du teller.':area.status==='done'?'Området er ferdig telt. Velg et annet område, eller bruk «Gjenåpne område» hvis noe mangler.':area.status==='paused'?'Området er pauset. Se stoppmerknaden og de telte varene, og trykk «Fortsett telling her».':area.owner_id!==context.user_id?'En annen teller har området. Bruk «Overta område» hvis du skal fortsette her.':'Området er endret. Bruk oppdatert område for å fortsette.'}{area?.status==='counting'&&area.owner_id===context.user_id&&!hasDraft?<button type="button" className="secondary" disabled={busy||pending||loading} onClick={()=>selectArea(area.id)}>Bruk oppdatert område</button>:null}</p>:null}
    {!page.session.closed?<section className="stocktakeCount" aria-label="Registrer telleantall">{hasDraft?<p>Lagre eller avbryt innleggingen før du velger en annen vare eller telling.</p>:null}<h3>{saved.editing?'Endre lagret antall':'Finn varen du teller'}</h3><p>Søk på varenummer, navn eller strekkode. Velg riktig leverandør før du registrerer antallet. Flere registreringer av samme vare på samme område legges sammen.</p>

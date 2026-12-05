@@ -82,6 +82,7 @@ try {
     import DeliverySummary from '${root}/src/modules/report/DeliverySummary.jsx';
     import ProductDocumentationSummary from '${root}/src/modules/product/ProductDocumentationSummary.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
+    import {OrderAiReview,StocktakeAiReview} from '${root}/src/modules/storeCatalog/CommerceAiReview.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     window.calls = [];
     window.checklistContext = { company_id:'firm-a',user_id:'qa',manage:true,enabled:true };
@@ -177,6 +178,15 @@ try {
             getManual={()=>fdvSelected?[{name:'Manuelt prøveprodukt'}]:[]} onOpen={setFdvCategory} showAi={kind==='fdv'}/>
           <label><input type="checkbox" checked={fdvSelected} onChange={e=>setFdvSelected(e.target.checked)}/> Testutvalg</label>
           {fdvCategory==='Flis' && <label>Kontrollert FDV-lenke<input value={fdvLink} onChange={e=>setFdvLink(e.target.value)}/></label>}
+        </>}
+        <button type="button" onClick={() => setKind('commerce')}>Åpne syntetisk bestilling og lager</button>
+        {kind==='commerce' && <>
+          <section aria-label="Syntetisk lager"><StocktakeAiReview areas={[{id:'a',name:'Hylle A',status:'done'},{id:'b',name:'Hylle B',status:'paused'}]}
+            hasLines hasDraft={fdvSelected} cordelAllowed/></section>
+          <section aria-label="Syntetisk bestilling"><OrderAiReview items={[{id:'a',description:'Fiktiv rørdel',quantity:fdvSelected?'0':'1,250'}]}
+            name={fdvSelected?'':'QA Leverandør'} email={fdvSelected?'':'qa@example.invalid'} address={fdvSelected?'':'Testlager'}
+            needsDate deliveryDate={fdvSelected?'':'2026-12-15'} workspace="catalog_order" previewLabel="Se over bestillingen"/></section>
+          <label><input type="checkbox" checked={fdvSelected} onChange={event=>setFdvSelected(event.target.checked)}/> Syntetisk kladd med mangler</label>
         </>}
         <button type="button" onClick={() => setKind('description')}>Åpne prosjektbeskrivelse</button>
         {kind==='description' && renderProjectDescriptionPanel({
@@ -433,6 +443,42 @@ try {
   assert.equal(await accessView.getByLabel('Melding i e-post med tilgangslink').inputValue(),'Opprinnelig melding');
   await switched.close();
   console.log('Portal access draft: mobile/desktop, roles, recipients, stale and cross-firm apply, and no access commands passed.');
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    await page.getByRole('button',{name:'Åpne syntetisk bestilling og lager'}).click();
+    const stocktake=page.getByRole('region',{name:'Syntetisk lager'});
+    const order=page.getByRole('region',{name:'Syntetisk bestilling'});
+    const panel=page.locator('.pd-ai-side-panel');
+    await stocktake.locator('.workspace-popup-help summary').click();
+    await stocktake.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Se hva som gjenstår i tellingen'}).click();
+    await panel.getByText('Hylle B · Pauset',{exact:true}).waitFor();
+    assert.equal(await panel.getByText('Hylle A',{exact:true}).count(),0);
+    await panel.getByText(/Behandle varekladden/).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await order.locator('.workspace-popup-help summary').click();
+    await order.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Sjekk bestillingskladden'}).click();
+    await panel.getByText('Fyll inn mottakernavn.',{exact:true}).waitFor();
+    await panel.getByText('Velg ønsket leveringsdato.',{exact:true}).waitFor();
+    await panel.getByText('Fiktiv rørdel · Varenummer mangler',{exact:true}).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await page.getByLabel('Syntetisk kladd med mangler').uncheck();
+    await order.getByRole('button',{name:'Bruk KI'}).click();
+    const showOrder=panel.getByRole('button',{name:'Sjekk bestillingskladden'});
+    if (await showOrder.isVisible()) await showOrder.click();
+    await panel.getByText(/Kladden har mottaker, leveringsadresse og gyldige antall/).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await stocktake.getByRole('button',{name:'Bruk KI'}).click();
+    const showStock=panel.getByRole('button',{name:'Se hva som gjenstår i tellingen'});
+    if (await showStock.isVisible()) await showStock.click();
+    await panel.getByText(/Kontroller deretter lageret/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.calls),[]);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+    await page.close();
+  }
+  console.log('Commerce help: accurate quantity, recipient and warehouse status, draft and export guidance on mobile/desktop passed.');
   for (const width of [390, 1366]) {
     const page = await browser.newPage({viewport:{width,height:840}});
     await page.goto(url);

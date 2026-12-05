@@ -4,8 +4,15 @@ import WorkspacePanel from '../ui/WorkspacePanel.jsx';
 import { useWorkspaceHelpScope } from '../help/WorkspacePopupHelp.jsx';
 import { supplierOrderContext, deleteSupplierOrderContact, prepareSupplierOrder, sendSupplierOrder } from './supplierOrderClient.js';
 import './supplierOrder.css';
+import {OrderAiReview} from './CommerceAiReview.jsx';
 
 const money=value=>new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value));
+
+const decimalQuantity = value => String(value).trim().replace(',', '.');
+const validQuantity = value => {
+ const quantity = decimalQuantity(value);
+ return /^\d+(\.\d{1,3})?$/.test(quantity) && Number(quantity) >= 0.001 && Number(quantity) <= 99999;
+};
 
 function SupplierOrderWorkspace({busy,sent,onClose,actions,children}) {
  const dialog=useRef(null);
@@ -53,8 +60,8 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
   try{
    const chosen=items.filter(i=>selected.includes(i.id));
    if(!chosen.length)throw new Error('Velg minst én vare.');
-   const quantities=chosen.map(i=>String(i.pickQuantity??i.quantity??'1').trim().replace(',','.'));
-   if(quantities.some(q=>!/^\d+(\.\d{1,3})?$/.test(q)||Number(q)<0.001||Number(q)>99999))throw new Error('Kontroller antall i plukklisten før du bestiller.');
+   const quantities=chosen.map(i=>decimalQuantity(i.pickQuantity??i.quantity??'1'));
+   if(quantities.some(q=>!validQuantity(q)))throw new Error('Kontroller antall i plukklisten før du bestiller.');
    const order={to:email.trim().toLowerCase(),supplierName:name.trim(),reference:reference.trim(),deliveryAddress:address.trim(),message:message.trim(),remember,items:chosen.map((i,n)=>({id:i.id,quantity:quantities[n]}))};
    const requestId=crypto.randomUUID();
    const result=await prepareSupplierOrder(companyId,requestId,order);
@@ -96,6 +103,8 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
    </>:!context?<div>{loadError?<><p role="alert">{loadError}</p><button type="button" className="secondary" onClick={()=>{setLoadError('');setOpen(false);}}>Lukk og prøv igjen</button></>:<p role="status">Henter leverandører og avsender …</p>}</div>:<form id={formId} onSubmit={review}>
     <p>Velg varene som skal sendes til denne leverandøren. Varenummer og netto-pris eks. mva. følger bestillingen. Ved utkjøring tilkommer leveringsomkostninger.</p>
     <fieldset disabled={busy||!allowed}>
+     {!busy&&allowed&&<OrderAiReview items={items.filter(item=>selected.includes(item.id))} name={name} email={email}
+      address={address} workspace="prissok" previewLabel="Forhåndsvis bestilling" quantityAllowed={validQuantity}/>}
      {DraftAssistant&&<DraftAssistant key={JSON.stringify([companyId,aiScope.userId])} companyId={companyId}
       userId={aiScope.userId} workflow="supplier_order_note" draft={aiDraft} disabled={busy||!allowed}
       onApply={({message:nextMessage})=>setMessage(nextMessage)}/>}
