@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Felles KI for timer, utlegg og arbeidsoperasjoner",
+  "change": "Bruk KI åpner eksisterende KI-forslag i personlig timeregistrering og prosjektets arbeidsoperasjoner.",
+  "verification": "Syntetiske Chromium-prøver dekker forslag, eksplisitt bekreftelse, avvisning av endret kladd, ordinært skjema, angre og uendret lagring. Testene kontrollerer også argumentene til KI-kallene.",
+  "documentation": {
+    "help": {"required": true, "reason": "Oppdaterer knappene og stegene i timeregistrering og arbeidsoperasjoner."},
+    "architecture": {"required": true, "reason": "Dokumenterer den felles inngangen til eksisterende forslag og datagrensene."},
+    "module": {"required": false, "reason": "Beholder skjema, kladd og modulens lagringskontrakt."},
+    "setup": {"required": false, "reason": "Ingen oppsettsendringer."}
+  }
+}

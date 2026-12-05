@@ -9,10 +9,15 @@ const server=http.createServer((req,res)=>{if(req.url==='/logo.png'){res.setHead
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});page=await browser.newPage({viewport:{width:1280,height:950}});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.addInitScript(()=>{
-  window.company='firm';window.actor='owner';window.aiAllowed=true;window.writeAllowed=true;window.locked=false;window.denied=false;window.hold=false;window.waiters=[];window.calls=[];window.writes=0;window.simple=false;window.expired=false;
+  window.company='firm';window.actor='owner';window.aiAllowed=true;window.writeAllowed=true;window.locked=false;window.denied=false;window.hold=false;window.waiters=[];window.calls=[];window.writes=0;window.aiCalls=[];window.simple=false;window.expired=false;
   window.saved=JSON.parse(sessionStorage.getItem('project-plan')||'null')||{id:'project',company_id:'firm',revision:0,locked:false,customerVisible:false,plan:{version:1,excludeSundays:true,activities:[],source:null}};
   window.context=()=>({company_id:window.company,user_id:window.actor,enabled:true});
   window.client={auth:{getUser:async()=>({data:{user:{id:window.actor}}})},
+  functions:{invoke:async(name,{body})=>{
+   if(name!=='company-ai')throw Error('Unexpected function '+name);
+   window.aiCalls.push(structuredClone(body));
+   return {data:body.action==='draft_workflow'?{draft:{activities:[{title:'Planlegg rørmontasje',trade:'Rørlegger'}]}}:{allowed:window.writeAllowed}};
+  }},
   rpc(name,args){
    if(name==='company_ai_context')return {abortSignal:async()=>({data:{...window.context(),can_use:window.aiAllowed}})};
    return window.client.progressRpc(name,args);
@@ -63,8 +68,25 @@ try{
  eq(await draft(),null,'original work surface can discard the draft');
  await button('+ Arbeidsoperasjoner').first().click();
  const picker=page.getByRole('dialog',{name:'Legg til arbeidsoperasjon'});
+ const operationAi=picker.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true});
+ await operationAi.click();
+ await picker.getByRole('button',{name:'Foreslå arbeidsoperasjoner',exact:true}).click();
+ await picker.getByLabel('Hva vil du lage?').fill('Foreslå ett trinn for rørarbeidet');
+ await picker.getByRole('button',{name:'Lag forslag',exact:true}).click();
+ await picker.locator('.company-ai-answer p').filter({hasText:'Planlegg rørmontasje'}).waitFor();
+ eq(await draft(),null,'AI result awaits explicit approval');
+ await picker.getByRole('button',{name:'OK, utfør',exact:true}).click();
+ await picker.waitFor({state:'detached'});
+ eq((await draft()).plan.activities.map(({title,sessions})=>[title,sessions]),[['Planlegg rørmontasje',[]]],'AI adds an unscheduled operation to the ordinary draft');
+ eq(await page.evaluate(()=>window.aiCalls),[
+  {action:'draft_workflow',companyId:'firm',workflow:'progress_project',target:{id:'project',revision:0},question:'Foreslå ett trinn for rørarbeidet'},
+  {action:'check_workflow',companyId:'firm',workflow:'progress_project',target:{id:'project',revision:0}},
+ ],'request contains typed instructions and target metadata only');
+ eq(await page.evaluate(()=>window.writes),0,'AI confirmation does not save a plan');
+ await options();await button('Hent lagret plan').click();await builder().waitFor();
+ await button('+ Arbeidsoperasjoner').first().click();
  await picker.locator('.workspace-popup-help summary').click();
- await picker.getByRole('button',{name:'Bruk KI',exact:true}).click();
+ await picker.locator('.workspace-popup-help').getByRole('button',{name:'Bruk KI',exact:true}).click();
  await picker.getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
  await picker.getByLabel('Hva skal gjøres?').fill('Kontroller prøveleveransen');
  await picker.getByLabel('Hvilket fag gjelder oppgaven?').fill('Rørlegger');
@@ -93,7 +115,7 @@ try{
  eq((await draft()).plan.activities.length,0,'undo uses the ordinary plan history');
  await button('+ Arbeidsoperasjoner').first().click();
  await picker.locator('.workspace-popup-help summary').click();
- await picker.getByRole('button',{name:'Bruk KI',exact:true}).click();
+ await picker.locator('.workspace-popup-help').getByRole('button',{name:'Bruk KI',exact:true}).click();
  await picker.getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
  await picker.getByLabel('Hva skal gjøres?').fill('Planlagt kontrollrunde');
  await picker.getByRole('button',{name:'Legg til periode',exact:true}).click();
@@ -129,7 +151,7 @@ try{
  eq((await draft()).plan.activities.length,0,'ordinary undo removes the scheduled draft');
  await button('+ Arbeidsoperasjoner').first().click();
  await picker.locator('.workspace-popup-help summary').click();
- await picker.getByRole('button',{name:'Bruk KI',exact:true}).click();
+ await picker.locator('.workspace-popup-help').getByRole('button',{name:'Bruk KI',exact:true}).click();
  await picker.getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
  await picker.getByLabel('Hva skal gjøres?').fill('Første prøvemontering');
  await picker.getByLabel('Hvem skal delta?').selectOption('owner');
