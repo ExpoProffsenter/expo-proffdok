@@ -9,13 +9,14 @@ const addressKey = address => address.normalize('NFC').trim().replace(/\s+/g, ' 
 const emptyRow = () => ({ id: crypto.randomUUID(), block_id: '', address: '', counts: '' });
 const matchingEntrance = (record, address) => record.entrances.find(entrance => addressKey(entrance.address) === addressKey(address));
 
-export default function BoligEntranceDraftHelp({ context, record, blocks, busy, draft, initial, onFill }) {
+export default function BoligEntranceDraftHelp({ context, record, blocks, busy, draft, initial, onFill, showInWorkspace }) {
   const allowed = context.enabled && context.role === 'manager' && !record.root.archived && !busy;
   const key = boligDraftKey(context, record.root.id, 'entrance-plan');
   const latest = useRef(null);
   useLayoutEffect(() => { latest.current = { context, record, blocks, allowed, draft, initial, onFill }; });
   if (!allowed) return null;
-  return <WorkspacePopupHelp workspace="bolig_structure" label="Legg til oppgang" assistantProps={{
+  return <WorkspacePopupHelp workspace="bolig_structure" label="Legg til oppgang"
+    guideKey={showInWorkspace && key} assistantProps={{
     entryLabel: helpLabels.use,
     suggestion: {
       ...boligEntranceDraftHelp,

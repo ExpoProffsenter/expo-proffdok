@@ -16,17 +16,20 @@ fs.writeFileSync(
 import React from '${cwd}/node_modules/react/index.js';import {createRoot} from '${cwd}/node_modules/react-dom/client.js';import Entry from '${cwd}/src/modules/bolig/BoligEntry.jsx';
 import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
 import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
+import HeaderHelp from '${cwd}/src/modules/help/HeaderHelp.jsx';
+const guides=new URLSearchParams(location.search).get('guides');
 const ctx={user_id:'qa',company_id:'firm',role:'manager',enabled:true,licensed:true};const root={id:'root',company_id:'firm',title:'Eksempelprosjekt',reference:'QA',revision:1,archived:false};
 const line={key:'sink',name:'Servant',sku:'S1',quantity:1,unit:'stk',credit_cents:null};
 const sectionNames=['Expo','Bunnventil','Servant og innredning','Elektro'];
 const sharedOptions=sectionNames.map((name,index)=>({id:'section-'+index,name,quantity:1,unit:'stk',price_cents:10000,revision:1,sections:[{id:'s',name}],lines:[{key:'line-'+index,name,section_id:'s',section_name:name,quantity:1,unit:'stk'}]}));
 let orderRevision=0, order=[];
-window.__calls=[];window.__aiAllowed=true;window.__productAllowed=true;
+window.__calls=[];window.__aiAllowed=guides!=='denied';window.__productAllowed=true;
 window.__client={rpc(name,args){if(name==='company_ai_context')return {abortSignal:async()=>({data:{...ctx,can_use:window.__aiAllowed}})};return rpc(name,args);}};
 const rpc=async(name,args)=>{
+if(name==='work_profile_company_profile'&&guides)return {data:{companyId:'firm'}};
 if(name==='current_user_has_pro_store_catalog_access')return {data:true};
 if(name==='search_pro_store_catalog_smart')return {data:window.__productAllowed?[{id:'prod-1',description:'Oras testbatteri',supplier_product_number:'QA120',supplier_name:'Syntetisk leverandør'}]:[]};
-window.__calls.push({name,args});if(name==='bolig_workspace'){if(args.p_action==='context')return {data:ctx};if(args.p_action==='list')return {data:{context:ctx,roots:[root]}};if(args.p_action==='get')return {data:{context:ctx,root,blocks:[],entrances:[],units:[]}};}
+window.__calls.push({name,args});if(name==='bolig_workspace'){if(args.p_action==='context')return {data:ctx};if(args.p_action==='list')return {data:{context:ctx,roots:[root]}};if(args.p_action==='get')return {data:{context:ctx,root,blocks:guides?[{id:'building-a',name:'Bygg A'}]:[],entrances:[],units:[]}};}
 if(name==='bolig_catalog'&&window.__shared){
  if(args.p_action==='section_order'){
   if(window.__holdOrder){window.__holdOrder=false;await new Promise(resolve=>window.__releaseOrder=resolve);}
@@ -41,7 +44,7 @@ if(name==='bolig_catalog')return {data:{context:ctx,root_id:'root',revision:1,pa
 if(name==='bolig_overview')return {data:{context:ctx,root_id:'root',units:[]}};
 return {error:{code:'42501',message:'Katalogoppslag er ikke aktivert i denne isolerte prøven.'}};};
 for(const [key,value] of [['root','root'],['screen','workspace']])sessionStorage.setItem('expo-proffdok.bolig-ui.v1:qa:firm:'+key,JSON.stringify(value));
-createRoot(document.getElementById('app')).render(<WorkspaceHelpScope help={location.search ? {Assistant:CompanyAiHelp,userId:"qa",key:"qa"} : null}><Entry userId="qa" onExit={()=>{}} onOpenProject={()=>{}}/></WorkspaceHelpScope>);`,
+createRoot(document.getElementById('app')).render(<WorkspaceHelpScope help={location.search ? {Assistant:CompanyAiHelp,userId:"qa",key:"qa"} : null}>{guides&&<header aria-label="Felles KI"><HeaderHelp scopeKey="qa-bolig" aiUserId="qa" aiWorkspace="bolig" aiWorkspaceLabel="Boligprosjekter"/></header>}<Entry userId="qa" onExit={()=>{}} onOpenProject={()=>{}}/></WorkspaceHelpScope>);`,
 );
 let server,
   browser,
@@ -320,6 +323,52 @@ try {
     eq(await editor.getByLabel("Antall 1", { exact: true }).inputValue(), "2", "The confirmed quantity is kept");
     await editor.getByRole("button", { name: "Lukk " + entryButton.toLowerCase(), exact: true }).click();
   }
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("http://127.0.0.1:" + server.address().port + "/?guides=enabled");
+    await btn("Åpne Eksempelprosjekt").click();
+    await nav.getByRole("button", { name: "Oppsett", exact: true }).click();
+    const header = page.locator('header[aria-label="Felles KI"]');
+    await header.getByRole("button", { name: "Bruk KI", exact: true }).click();
+    const assistant = page.locator(".pd-ai-side-panel");
+    const build = assistant.getByRole("button", { name: "Klargjør flere bygg", exact: true });
+    const entrance = assistant.getByRole("button", { name: "Klargjør oppganger", exact: true });
+    await entrance.waitFor();
+    await build.click();
+    await assistant.getByLabel("Byggnavn, ett per linje").fill("QA Bygg B");
+    await assistant.getByRole("button", { name: "Se over byggene" }).click();
+    await assistant.getByRole("combobox", { name: "Bygg til kladden" }).selectOption("QA Bygg B");
+    await assistant.getByRole("button", { name: "OK, utfør" }).click();
+    await assistant.getByRole("status").filter({ hasText: "Byggnavnet er lagt i kladden" }).waitFor();
+    await assistant.getByRole("button", { name: "Tilbake til veiviservalg" }).click();
+    const question = assistant.getByRole("textbox", { name: "Hva vil du ha hjelp med?" });
+    await question.fill("Klargjør oppganger");
+    await question.press("Enter");
+    const row = assistant.getByRole("group", { name: "Oppgang 1" });
+    await row.getByRole("combobox", { name: "Bygg", exact: true }).selectOption("building-a");
+    await row.getByRole("textbox", { name: "Adresse", exact: true }).fill("QA vei 5");
+    await row.getByRole("textbox", { name: "Boliger per etasje" }).fill("3,2");
+    await assistant.getByRole("button", { name: "Se over oppgangene" }).click();
+    await assistant.getByRole("combobox", { name: "Oppgang til kladden" }).selectOption({ label: "Bygg A · QA vei 5" });
+    await assistant.getByRole("button", { name: "OK, utfør" }).click();
+    await assistant.getByRole("status").filter({ hasText: "Kladden er fylt ut" }).waitFor();
+    await assistant.getByRole("button", { name: "Tilbake til skjema", exact: true }).click();
+    eq(await page.getByRole("textbox", { name: "Byggnavn", exact: true }).inputValue(), "QA Bygg B");
+    eq(await page.getByRole("textbox", { name: "Adresse", exact: true }).inputValue(), "QA vei 5");
+    eq(await page.evaluate(() => window.__calls.filter(call => ["block", "entrance"].includes(call.args?.p_action) || call.name === "company-ai")), [], "The header choices only fill their ordinary drafts");
+    await nav.getByRole("button", { name: "Hovedside", exact: true }).click();
+    await header.getByRole("button", { name: "Bruk KI", exact: true }).click();
+    await assistant.getByRole("textbox").waitFor();
+    eq(await build.count() + await entrance.count(), 0, "Changing workspace removes building and entrance guides");
+  }
+  await page.goto("http://127.0.0.1:" + server.address().port + "/?guides=denied");
+  await btn("Åpne Eksempelprosjekt").click();
+  await nav.getByRole("button", { name: "Oppsett", exact: true }).click();
+  const deniedHeader = page.locator('header[aria-label="Felles KI"]');
+  await deniedHeader.getByRole("button", { name: "Hjelp", exact: true }).click();
+  await page.locator(".header-help-panel").getByText(/Tilgangen til Spør AI må tildeles|Aktiver KI/).waitFor();
+  eq(await page.locator(".pd-ai-side-panel").count(), 0, "A denied KI context cannot launch a guide");
   eq(errors, [], "No runtime errors");
   console.log(
     "PASS actual project catalog navigation Chromium: " +
