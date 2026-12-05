@@ -5,6 +5,16 @@ export const checklistDraftKey = (userId,companyId) => `expo:kshms:checklist-dra
 export function blankChecklist(makeId = () => crypto.randomUUID()) {
  return {id:makeId(),revision:0,requestId:makeId(),content:{title:'',trade:'Rørlegger',instructions:'',points:[{id:makeId(),title:'',guidance:'',image_required:false,comment_required:false,subform_version_id:null}]}};
 }
+export function copyChecklistDraft(source) {
+ const draft = blankChecklist();
+ const content = checklistContent(source.draft);
+ const suffix = ' (kopi)';
+ draft.content = checklistContent({...content,
+  title: content.title.slice(0, 160 - suffix.length).trimEnd() + suffix,
+  points: content.points.map(point => ({...point, id: crypto.randomUUID()})),
+ });
+ return draft;
+}
 export function checklistContent(content) {
  const clean={title:String(content?.title||'').trim(),trade:content?.trade,instructions:String(content?.instructions||'').trim(),points:(content?.points||[]).map(point=>({id:String(point.id||'').toLowerCase(),title:String(point.title||'').trim(),guidance:String(point.guidance||'').trim(),image_required:point.image_required===true,comment_required:point.comment_required===true,...(point.fields?.length?{fields:checklistFields(point.fields)}:{}),...(point.allow_na===false?{allow_na:false}:{}),...(point.subform_version_id?{subform_version_id:String(point.subform_version_id).toLowerCase()}:{})}))};
  if(!clean.title || clean.title.length>160)throw new Error('Skriv et navn på sjekklisten (inntil 160 tegn).');

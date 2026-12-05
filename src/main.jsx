@@ -6688,7 +6688,8 @@ ${appLink}`;
           project,
           setProject,
           projectDescriptionTemplates,
-          appendProjectDescriptionTemplate
+          appendProjectDescriptionTemplate,
+          descriptionDraftProjectId: !isReadOnly && !isProjectSupportReadOnly && !isProjectLocked ? projectId : null
         }),
         tab === "firma" && renderCompanyProfilePanel({
           company: companyProfileDraft,
@@ -6843,6 +6844,8 @@ ${appLink}`;
           roles,
           portalStatusState: portalStatus.status,
           onRetryPortalStatus: portalStatus.retry,
+          accessDraftAllowed: !!projectId && !isReadOnly && !isProjectSupportReadOnly && !isProjectLocked,
+          allowCustomerAccessDraft: !isSimpleOrderProject(project),
           portalAccessRecordIsValid,
           getPortalAccessRecord,
           portalAccessPolicyText,

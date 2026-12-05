@@ -373,7 +373,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       </div>}
       {suggestion?.guide && (showGuide
         ? suggestion.guide({ companyId: context.company_id, userId })
-        : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{helpLabels.fillProject}</button>)}
+        : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{suggestion.guideLabel || helpLabels.fillProject}</button>)}
       <QuestionFields className="company-ai-question" onSubmit={embedded ? undefined : ask}>
       {shownWorkspace && <p>Du jobber i <strong>{shownWorkspace}</strong>.</p>}
       {entryLabel && suggestedQuestion && !visibleTurns.length && !activeDocument && !question && !offerMode &&
