@@ -1,6 +1,6 @@
 ## Tilbudsmal fra Cordel-PDF
 
-Åpne **Hjelp → Spør AI** fra **Generelt tilbud** eller ordinær tilbudsbygger. Legg ved PDF og skriv hva du vil at AI-en skal hjelpe med. Se gjennom dokumentteksten før du sender spørsmålet. Bruk **Legg i tilbudskladden** for å bruke forslaget i tilbudet du har åpent. Bearbeid postene i tilbudsbyggeren, legg inn aktuelle priser og bruk **Lagre som mal**. Ved innsetting legges poster og tilvalg til i eksisterende kladd. Import av priser følger vanlig manuell prissetting.
+Åpne **Hjelp → Spør KI** fra **Generelt tilbud** eller ordinær tilbudsbygger. Legg ved PDF og skriv hva du vil at AI-en skal hjelpe med. Se gjennom dokumentteksten før du sender spørsmålet. Bruk **Legg i tilbudskladden** for å bruke forslaget i tilbudet du har åpent. Bearbeid postene i tilbudsbyggeren, legg inn aktuelle priser og bruk **Lagre som mal**. Ved innsetting legges poster og tilvalg til i eksisterende kladd. Import av priser følger vanlig manuell prissetting.
 
 ## Tilbudsinnledning fra befaring med firmaets AI
 

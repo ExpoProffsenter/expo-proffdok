@@ -193,9 +193,10 @@ try {
         </>}
         <button type="button" onClick={() => setKind('commerce')}>Åpne syntetisk bestilling og lager</button>
         {kind==='commerce' && <>
-          <section aria-label="Syntetisk lager"><StocktakeAiReview areas={[{id:'a',name:'Hylle A',status:'done'},{id:'b',name:'Hylle B',status:'paused'}]}
+          <header><HeaderHelp scopeKey="qa-commerce" aiUserId="qa" aiWorkspace="prissok"/></header>
+          <section aria-label="Syntetisk lager"><StocktakeAiReview guideScope={{key:"qa-stocktake",companyId:"firm-a"}} areas={[{id:'a',name:'Hylle A',status:'done'},{id:'b',name:'Hylle B',status:'paused'}]}
             hasLines hasDraft={fdvSelected} cordelAllowed/></section>
-          <section aria-label="Syntetisk bestilling"><OrderAiReview items={[{id:'a',description:'Fiktiv rørdel',quantity:fdvSelected?'0':'1,250'}]}
+          <section aria-label="Syntetisk bestilling"><OrderAiReview guideScope={{key:"qa-order",companyId:"firm-a"}} items={[{id:'a',description:'Fiktiv rørdel',quantity:fdvSelected?'0':'1,250'}]}
             name={fdvSelected?'':'QA Leverandør'} email={fdvSelected?'':'qa@example.invalid'} address={fdvSelected?'':'Testlager'}
             needsDate deliveryDate={fdvSelected?'':'2026-12-15'} workspace="catalog_order" previewLabel="Se over bestillingen"/></section>
           <label><input type="checkbox" checked={fdvSelected} onChange={event=>setFdvSelected(event.target.checked)}/> Syntetisk kladd med mangler</label>
@@ -413,7 +414,7 @@ try {
       await panel.getByRole('button',{name:'Bygg prosjektbeskrivelsen'}).click();
     } else {
       await page.locator('header').getByRole('button',{name:'Hjelp',exact:true}).click();
-      await page.locator('.header-help-panel').getByRole('button',{name:'Spør AI',exact:true}).click();
+      await page.locator('.header-help-panel').getByRole('button',{name:'Spør KI',exact:true}).click();
       await panel.getByRole('button',{name:'Bygg prosjektbeskrivelsen'}).click();
     }
     await panel.getByLabel('Vil du begynne med en standardtekst?').selectOption({label:'Flisarbeid'});
@@ -471,13 +472,25 @@ try {
     const stocktake=page.getByRole('region',{name:'Syntetisk lager'});
     const order=page.getByRole('region',{name:'Syntetisk bestilling'});
     const panel=page.locator('.pd-ai-side-panel');
-    await stocktake.locator('.workspace-popup-help summary').click();
-    await stocktake.getByRole('button',{name:'Bruk KI'}).click();
+    if (width === 390) {
+      await stocktake.locator('.workspace-popup-help summary').click();
+      await stocktake.getByRole('button',{name:'Bruk KI'}).click();
+    } else {
+      await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    }
     await panel.getByRole('button',{name:'Se hva som gjenstår i tellingen'}).click();
     await panel.getByText('Hylle B · Pauset',{exact:true}).waitFor();
     assert.equal(await panel.getByText('Hylle A',{exact:true}).count(),0);
     await panel.getByText(/Behandle varekladden/).waitFor();
     await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    if (width > 390) {
+      await page.locator('header').getByRole('button',{name:'Bruk KI',exact:true}).click();
+      await panel.getByRole('button',{name:'Tilbake til veiviservalg'}).click();
+      await panel.getByRole('button',{name:'Sjekk bestillingskladden'}).click();
+      await panel.getByText('Fyll inn mottakernavn.',{exact:true}).waitFor();
+      await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+      await stocktake.locator('.workspace-popup-help summary').click();
+    }
     await order.locator('.workspace-popup-help summary').click();
     await order.getByRole('button',{name:'Bruk KI'}).click();
     await panel.getByRole('button',{name:'Sjekk bestillingskladden'}).click();
@@ -742,7 +755,7 @@ try {
     await ai.getByRole('button', { name: 'Tilbake til skjema' }).click();
     await page.getByRole('button', { name: 'Hjelp', exact: true }).click();
     const helpDialog = page.locator('dialog.header-help-panel[open]');
-    await helpDialog.getByRole('button', { name: 'Spør AI' }).click();
+    await helpDialog.getByRole('button', { name: 'Spør KI' }).click();
     await helpDialog.locator('.pd-ai-side-panel').getByText(/Kontroller prosjektnavnet/).waitFor();
     await helpDialog.locator('.pd-ai-side-panel textarea').press('Escape');
     assert.equal(await helpDialog.isVisible(), true, 'Escape closes AI before the help dialog');
@@ -793,7 +806,7 @@ try {
     await draft.fill('Ulagret testinnhold');
     const help = dialog.locator('summary').filter({ hasText: 'Hjelp' });
     await help.click();
-    const ask = dialog.getByRole('button', { name: 'Spør AI' });
+    const ask = dialog.getByRole('button', { name: 'Spør KI' });
     await ask.click();
     const sidePanel = dialog.locator('.pd-ai-side-panel');
     await sidePanel.waitFor({ state: 'visible' });
@@ -831,7 +844,7 @@ try {
     await ask.click();
     await dialog.getByText('Oppfølging', { exact: true }).waitFor();
     await page.evaluate(() => window.changeAccess('firm-b', false));
-  await dialog.getByText(/Tilgangen til Spør AI må tildeles av firmaadmin/).waitFor();
+  await dialog.getByText(/Tilgangen til Spør KI må tildeles av firmaadmin/).waitFor();
     assert.equal(await ask.count(), 0);
     await page.evaluate(() => window.changeAccess('firm-c', true));
     await ask.click();
@@ -844,7 +857,7 @@ try {
   await page.getByRole('button', { name: 'Verktøy og maler' }).click();
   const tools = page.getByRole('dialog', { name: 'KS/HMS-verktøy' });
   await tools.getByText('Hjelp', { exact: true }).click();
-  await tools.getByRole('button', { name: 'Spør AI' }).click();
+  await tools.getByRole('button', { name: 'Spør KI' }).click();
   const ksQuestion = tools.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' });
   await ksQuestion.fill('Hvor åpner jeg en ny sikker jobb-analyse i KS/HMS?');
   await ksQuestion.press('Enter');
@@ -858,12 +871,12 @@ try {
   const shop = page.getByRole('dialog', { name: 'Butikkhjelp' });
   assert.equal(await shop.locator('summary').count(), 1);
   await shop.getByText('Hjelp', { exact: true }).click();
-  await shop.getByRole('button', { name: 'Spør AI' }).click();
+  await shop.getByRole('button', { name: 'Spør KI' }).click();
   const shopAi = shop.locator('.pd-ai-side-panel');
   await shopAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' }).fill('Uferdig butikkspørsmål');
-  await shopAi.getByRole('button', { name: 'Skjul AI' }).click();
+  await shopAi.getByRole('button', { name: 'Skjul KI' }).click();
   await shopAi.waitFor({ state: 'detached' });
-  await shop.getByRole('button', { name: 'Spør AI' }).click();
+  await shop.getByRole('button', { name: 'Spør KI' }).click();
   assert.equal(await shopAi.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' }).inputValue(), 'Uferdig butikkspørsmål');
   await page.goto(url);
   await page.getByRole('button', { name: 'Åpne HMS-rutine' }).click();
@@ -882,7 +895,7 @@ try {
   assert.equal(await page.evaluate(() => window.saves), 0);
   await page.goto(url);
   await page.getByRole('button', { name: 'Åpne tilbudskladd' }).click();
-  await page.getByRole('button', { name: 'Spør AI' }).click();
+  await page.getByRole('button', { name: 'Spør KI' }).click();
   const offerPanel = page.locator('.pd-ai-side-panel');
   const offerLines = page.getByRole('list', { name: 'Tilbudsposter' });
   await offerPanel.getByRole('textbox', { name: 'Hva vil du ha hjelp med?' }).fill('Lag et tilbud på pumpebytte.');
@@ -901,17 +914,17 @@ try {
   assert.equal(await offerLines.getByRole('listitem').count(), 2);
   await offerPanel.getByRole('button', { name: 'Tilbake til skjema' }).click();
   await page.getByRole('button', { name: 'Bytt tilbudskladd' }).click();
-  await page.getByRole('button', { name: 'Spør AI' }).click();
+  await page.getByRole('button', { name: 'Spør KI' }).click();
   assert.equal(await offerPanel.getByText('Skal leveransen omfatte elektriker?', { exact: true }).count(), 0);
   await page.evaluate(() => { window.aiContextFails = true; window.changeAccess('firm-a', true); });
   await page.getByText('Kunne ikke kontrollere KI-tilgangen akkurat nå.', {exact:true}).waitFor();
-  assert.equal(await page.getByRole('button', {name:'Spør AI',exact:true}).count(), 0);
+  assert.equal(await page.getByRole('button', {name:'Spør KI',exact:true}).count(), 0);
   await page.evaluate(() => { window.aiContextFails = false; });
   await page.getByRole('button', {name:'Sjekk KI-tilgang på nytt'}).click();
-  await page.getByRole('button', {name:'Spør AI',exact:true}).waitFor();
+  await page.getByRole('button', {name:'Spør KI',exact:true}).waitFor();
   await page.evaluate(() => window.changeAccess('firm-a', false));
-  await page.getByText('Tilgangen til Spør AI må tildeles av firmaadmin i firmaet du representerer.', {exact:true}).waitFor();
-  assert.equal(await page.getByRole('button', {name:'Spør AI',exact:true}).count(), 0);
+  await page.getByText('Tilgangen til Spør KI må tildeles av firmaadmin i firmaet du representerer.', {exact:true}).waitFor();
+  assert.equal(await page.getByRole('button', {name:'Spør KI',exact:true}).count(), 0);
   assert.equal(await offerLines.getByRole('listitem').count(), 2, 'Access refresh preserves the offer draft');
   const testPdf = new jsPDF();
   testPdf.text('Testgrunnlag: Legge gulvflis og tilby mosaikk i dusjsonen.', 15, 20);
@@ -925,7 +938,7 @@ try {
     await page.getByRole('button', {name:opener,exact:true}).click();
     const entry = page.getByRole('dialog', {name:title});
     await entry.locator('summary').filter({hasText:'Hjelp'}).click();
-    await entry.getByRole('button', {name:'Spør AI',exact:true}).click();
+    await entry.getByRole('button', {name:'Spør KI',exact:true}).click();
     const panel = entry.locator('.pd-ai-side-panel');
     await panel.getByRole('textbox', {name:'Hva vil du ha hjelp med?'}).fill('Kan jeg laste opp en PDF som ny tilbudsmal?');
     await panel.getByRole('button', {name:'Send spørsmål'}).click();
@@ -960,7 +973,7 @@ try {
   }
   await page.goto(url);
   await page.getByRole('button', {name:'Åpne lagret tilbud'}).click();
-  await page.getByRole('button', {name:'Spør AI',exact:true}).click();
+  await page.getByRole('button', {name:'Spør KI',exact:true}).click();
   const copyPanel = page.locator('.pd-ai-side-panel');
   await copyPanel.getByRole('textbox', {name:'Hva vil du ha hjelp med?'}).fill('Lag et nytt tilbud basert på dette med 18 % tillegg, unntatt varelinjer med varenummer.');
   await copyPanel.getByRole('button', {name:'Send spørsmål'}).click();
@@ -971,7 +984,7 @@ try {
   const quantity = copyPanel.getByRole('textbox', {name:/Ny mengde i m² for Flis gulv/});
   await quantity.fill('4,5');
   await copyPanel.getByRole('button', {name:'Tilbake til skjema'}).click();
-  await page.getByRole('button', {name:'Spør AI',exact:true}).click();
+  await page.getByRole('button', {name:'Spør KI',exact:true}).click();
   assert.equal(await quantity.inputValue(), '4,5', 'Panel can be closed while retaining the review');
   assert.equal(await page.evaluate(() => window.savedCopies.length), 0);
   await page.evaluate(() => { window.aiMayDraft = false; });

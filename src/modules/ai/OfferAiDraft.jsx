@@ -79,7 +79,7 @@ export default function OfferAiDraft({ companyId, userId, requestRef, onApply })
   if (!enabled) return null;
   return <div className="company-ai-help company-ai-offer">
     <button ref={panelTrigger} type="button" className="sales-secondary-button" aria-expanded={open}
-      onClick={() => setOpen(value => !value)}>{open ? 'Skjul AI' : 'Lag tilbudstekst med AI'}</button>
+      onClick={() => setOpen(value => !value)}>{open ? 'Skjul KI' : 'Lag tilbudstekst med AI'}</button>
     <AiSidePanel open={open} onClose={() => setOpen(false)} triggerRef={panelTrigger}
       returnLabel={applied ? 'Vis i skjema' : 'Tilbake til skjema'}>
       <p>Firmaets AI får de lagrede fagfeltene fra befaringen og det du skriver her. Hold personopplysninger utenfor.</p>

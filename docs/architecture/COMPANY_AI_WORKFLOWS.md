@@ -88,6 +88,8 @@ I et redigerbart prosjekts **Produkter** finner du **Se FDV-mangler** i felles *
 
 For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, varer og lager, FDV, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
 
+I dialogene **Importer beboere** og **Pakkevalg** åpner **Bruk KI** den felles samtalen i arbeidsvinduet. Valgene **Kontroller importkladden** og **Vis pakkevalg** bruker åpne, lokale kladder. **Varebestilling** og aktiv **Varetelling** viser også sine eksisterende kontroller fra felles **Bruk KI**. De ordinære kontrollene for tilgang, bekreftelse og lagring gjelder.
+
 ### Dokumentmottak og produktkilder
 
 I Boligprosjekter kan en navngitt kontraktsadministrator med firmaets KI-tilgang velge **Foreslå dokumentplassering** etter filvalg i **Kontrakter → Last opp dokument**. ProffDok bruker filnavnet og overskrifter fra de to første sidene til å foreslå hovedkontrakt, vedlegg eller tillegg i det åpne prosjektet. Lesing og OCR skjer lokalt. Forslaget viser kilde og mål. Usikre treff og typiske tegninger får ingen foreslått kontraktstype. ProffDok sammenligner filens innhold med gjeldende versjoner i prosjektet. Samme tittel vises som mulig ny versjon. **OK, utfør** kontrollerer ordinær kontraktstilgang og KI-tilgang på nytt og fyller ut kladden. Opplasting bruker vanlig **Last opp og lagre**. Filen behandles av det private kontraktsområdet.

@@ -9,10 +9,10 @@ const workflow={
  firma:[
   'AI-integrasjon: Firmaadmin velger OpenAI eller Anthropic (Claude) og åpner lenken til leverandørens API-nøkler. Bruk firmaets konto og sjekk API-faktureringen. ChatGPT- eller Claude-abonnementet og API-forbruket håndteres separat.',
   'Velg Create new secret key hos OpenAI eller Create key hos Claude. Kopier hele den hemmelige nøkkelen når den vises, lim den inn i ProffDok og trykk Koble til AI. OpenAI viser også en Tracking ID i listen. Den hemmelige nøkkelen fra opprettelsen starter med sk-. Velg Bytt API-nøkkel → Oppdater tilkobling for å erstatte en nøkkel.',
-  'Kryss av de ansatte under Hvem kan bruke AI?, inkludert deg selv hvis du skal bruke AI. Velg Lagre brukertilgang og prøv et kort spørsmål under Hjelp → Spør AI.'
+  'Kryss av de ansatte under Hvem kan bruke AI?, inkludert deg selv hvis du skal bruke AI. Velg Lagre brukertilgang og prøv et kort spørsmål under Hjelp → Spør KI.'
  ],
  hjelp:[
-  'For å bruke Spør AI, velg firmaet du jobber i og trykk Bruk KI ved siden av Hjelp. Du kan også åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.',
+  'For å bruke Spør KI, velg firmaet du jobber i og trykk Bruk KI ved siden av Hjelp. Du kan også åpne Hjelp → Spør KI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.',
   'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.',
   checklistCopyHelp.steps[1],
   projectParticipantDraftHelp.steps[0],

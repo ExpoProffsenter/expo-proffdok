@@ -6,7 +6,7 @@ const cwd=process.cwd(),temp=fs.mkdtempSync(path.join(os.tmpdir(),'shop-overview
 fs.writeFileSync(path.join(temp,'rpc.js'),`export const collaborationRpc=(...a)=>window.rpc(...a);`);
 fs.writeFileSync(path.join(temp,'ai.js'),`
 export async function getCompanyAiContext(){return {user_id:'qa',company_id:'firm',can_use:true};}
-export async function companyAiAction(){window.providerCalls=(window.providerCalls||0)+1;return {answer:'Vanlig AI-hjelp'};}
+export async function companyAiAction(){window.providerCalls=(window.providerCalls||0)+1;return {answer:'Vanlig KI-hjelp'};}
 `);
 fs.writeFileSync(path.join(temp,'lookup.jsx'),`
 import React from '${cwd}/node_modules/react/index.js';
@@ -200,7 +200,7 @@ await page.goto('http://127.0.0.1:'+server.address().port);
 await page.getByRole('button',{name:'Demoprosjekt · Demo'}).click();
 const buildingPopup=page.getByRole('dialog',{name:'Demoprosjekt'});
 await buildingPopup.locator('summary').filter({hasText:/^Hjelp$/}).click();
-await buildingPopup.getByRole('button',{name:'Spør AI'}).click();
+await buildingPopup.getByRole('button',{name:'Spør KI'}).click();
 await buildingPopup.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Kan du finne varenummer 004200311 som tilvalg i test leilighet');
 await buildingPopup.getByRole('button',{name:'Send spørsmål'}).click();
 await buildingPopup.getByText('Velg boligen varen skal gjelde for.',{exact:false}).waitFor();

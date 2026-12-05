@@ -329,12 +329,12 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     if (!visible || (entryLabel && !helpEntry)) return null;
     const message = {
       loading: 'Kontrollerer KI-tilgang …',
-      assignment: 'Tilgangen til Spør AI må tildeles av firmaadmin i firmaet du representerer.',
+      assignment: 'Tilgangen til Spør KI må tildeles av firmaadmin i firmaet du representerer.',
       setup: 'Aktiver KI og velg hvem som kan bruke den under Firma → AI-integrasjon.',
       scope: 'Kunne ikke bekrefte KI-tilgangen for firmaet du representerer.',
       error: 'Kunne ikke kontrollere KI-tilgangen akkurat nå.',
     }[availability];
-    const note = <section className="company-ai-help" aria-label="AI-hjelp">
+    const note = <section className="company-ai-help" aria-label="KI-hjelp">
       <p role="status">{message}</p>
       {(availability === 'scope' || availability === 'error') &&
         <button type="button" className="secondary" onClick={() => {
@@ -353,15 +353,15 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         panelTrigger.current = event.currentTarget;
         setEntryOrigin(origin);
         setOpen(!expanded);
-      }}>{expanded ? 'Skjul AI' : label}</button>;
+      }}>{expanded ? 'Skjul KI' : label}</button>;
   }
 
   const shownWorkspace = suggestion?.workspaceLabel || workspaceLabel;
   const suggestedQuestion = suggestion?.question || (workspaceLabel && `Hvordan kommer jeg i gang i ${workspaceLabel}?`);
   const entry = trigger(entryLabel || helpLabels.ask);
   return <>
-    {entryLabel ? entry : <section className="company-ai-help" aria-label="AI-hjelp">{entry}</section>}
-    {helpEntry && createPortal(<section className="company-ai-help" aria-label="AI-hjelp">{trigger(helpLabels.ask, "help")}</section>, helpEntry)}
+    {entryLabel ? entry : <section className="company-ai-help" aria-label="KI-hjelp">{entry}</section>}
+    {helpEntry && createPortal(<section className="company-ai-help" aria-label="KI-hjelp">{trigger(helpLabels.ask, "help")}</section>, helpEntry)}
     {workspaceEntry && createPortal(<>
       {suggestion?.invite && <p>{suggestion.invite}</p>}
       {trigger(entryLabel, "workspace")}
@@ -377,7 +377,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       {visibleTurns.length > 0 && <div className="company-ai-actions">
         <button type="button" className="secondary" disabled={Boolean(busy)} onClick={startNewConversation}>Ny samtale</button>
       </div>}
-      {visibleTurns.length > 0 && <ol className="company-ai-conversation" role="log" aria-label="Samtale med AI">
+      {visibleTurns.length > 0 && <ol className="company-ai-conversation" role="log" aria-label="Samtale med KI">
         {visibleTurns.map((turn, index) => <li key={index}>
           <div className="company-ai-answer"><strong>Du</strong><p>{turn.question}</p></div>
           {turn.template

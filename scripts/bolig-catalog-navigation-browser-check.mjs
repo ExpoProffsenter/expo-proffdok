@@ -302,7 +302,7 @@ try {
     await btn(entryButton).click();
     const editor = page.getByRole("dialog", { name: entryButton, exact: true });
     await editor.locator(".workspace-popup-help > summary").click();
-    await editor.getByRole("button", { name: "Spør AI", exact: true }).click();
+    await editor.getByRole("button", { name: "Spør KI", exact: true }).click();
     const assistant = editor.locator(".pd-ai-side-panel");
     const question = assistant.getByRole("textbox", { name: "Hva vil du ha hjelp med?" });
     await question.fill("Finn Oras servantbatteri");
@@ -367,7 +367,7 @@ try {
   await nav.getByRole("button", { name: "Oppsett", exact: true }).click();
   const deniedHeader = page.locator('header[aria-label="Felles KI"]');
   await deniedHeader.getByRole("button", { name: "Hjelp", exact: true }).click();
-  await page.locator(".header-help-panel").getByText(/Tilgangen til Spør AI må tildeles|Aktiver KI/).waitFor();
+  await page.locator(".header-help-panel").getByText(/Tilgangen til Spør KI må tildeles|Aktiver KI/).waitFor();
   eq(await page.locator(".pd-ai-side-panel").count(), 0, "A denied KI context cannot launch a guide");
   eq(errors, [], "No runtime errors");
   console.log(
