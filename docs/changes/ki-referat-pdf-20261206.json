@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "PDF-referat som kilde for prosjektoppgaver",
+  "change": "Veiviseren kan lese merkede oppgaver lokalt fra valgt PDF. Forslagene viser filnavn og sidetall.",
+  "verification": "Chromium leser en syntetisk PDF med to sider via PDFium, kontrollerer separate valg, kildeside, frist, lokal kladd og at tildelt montør har lesetilgang uten importkontroll.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer valget av PDF og kildesider i oppgaveveiviseren."},
+    "architecture": {"required": true, "reason": "Dokumenterer lokal lesing av PDF i samme arbeidsflyt."},
+    "module": {"required": false, "reason": "Eksisterende oppgave-, rolle- og lagringskontrakter gjelder."},
+    "setup": {"required": false, "reason": "Gjenbruker appens eksisterende PDF-leser og oppsett."}
+  }
+}

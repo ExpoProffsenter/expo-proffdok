@@ -1,3 +1,4 @@
+import {createRequire} from 'node:module';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {build} from 'vite';import react from '@vitejs/plugin-react';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');let checks=0;const eq=(a,b,l)=>{assert.deepEqual(a,b,l);checks++;};
 const cwd=process.cwd(),temp=fs.mkdtempSync(path.join(os.tmpdir(),'project-plan-')),entry=path.join(temp,'entry.jsx');
@@ -5,7 +6,15 @@ fs.writeFileSync(entry,`import React from '${cwd}/node_modules/react/index.js';i
 const result=await build({root:cwd,configFile:false,logLevel:'silent',define:{'import.meta.env.VITE_EXPO_BACKEND_TARGET':'"sandbox"'},plugins:[react(),{name:'synthetic',enforce:'pre',resolveId(id){if(id==='https://esm.sh/jspdf@2.5.1')return '\0pdf';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0client';if(id.endsWith('/salesSupabase.js'))return '\0sales';},load(id){if(id==='\0pdf')return `export {jsPDF} from '${process.env.KSHMS_JSPDF_PATH}';`;if(id==='\0client')return 'export const getAppSupabaseClient=()=>window.client';if(id==='\0sales')return 'export const createDefaultSalesSupabaseClient=()=>window.client;export const getSalesSupportCompanyId=()=>null';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:entry,output:{inlineDynamicImports:true}}}});
 const js=result.output.find(x=>x.type==='chunk').code,css=result.output.filter(x=>x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
 const logo=fs.readFileSync('public/brands/ringside-rorleggerbedrift.png');
-const server=http.createServer((req,res)=>{if(req.url==='/logo.png'){res.setHeader('Content-Type','image/png');res.end(logo);return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px Arial;margin:12px}button{padding:10px}${css}</style><div id="app"></div><script type="module">${js.replaceAll('</script','<\\/script')}</script>`);});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser,page;
+const require=createRequire(import.meta.url);
+const pdfium=fs.readFileSync(require.resolve('@hyzyla/pdfium/pdfium.wasm'));
+const {jsPDF}=await import(process.env.KSHMS_JSPDF_PATH||'jspdf');
+const referat=new jsPDF();
+referat.text(['Syntetisk referat med merkede oppgaver og frister','Oppgave: Kontroller gulv; frist: 19.12.2026'],10,15);
+referat.addPage();
+referat.text(['Syntetisk fortsettelse med oppgaver i samme format','Tiltak: Avklar membran; frist: 21.12.2026'],10,15);
+const referatPdf=Buffer.from(referat.output('arraybuffer'));
+const server=http.createServer((req,res)=>{if(req.url==='/bolig/pdf/pdfium.wasm'){res.setHeader('Content-Type','application/wasm');res.end(pdfium);return;}if(req.url==='/logo.png'){res.setHeader('Content-Type','image/png');res.end(logo);return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px Arial;margin:12px}button{padding:10px}${css}</style><div id="app"></div><script type="module">${js.replaceAll('</script','<\\/script')}</script>`);});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser,page;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});page=await browser.newPage({viewport:{width:1280,height:950}});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.addInitScript(()=>{
@@ -93,6 +102,31 @@ try{
  ],'only selected tasks are appended and deadlines do not schedule sessions automatically');
  eq(await page.evaluate(()=>window.aiCalls),[],'referat is processed locally');
  eq(await page.evaluate(()=>window.writes),0,'referat does not submit project changes');
+ await button('Angre').click();
+ await options();
+ await button('Hent lagret plan').click();
+ await builder().waitFor();
+ await sharedEntry().click();
+ await shared().getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
+ await shared().getByText('Hent oppgaver fra referat',{exact:true}).click();
+ const file=shared().getByLabel('Velg PDF med referat');
+ await file.setInputFiles({name:'referat.txt',mimeType:'text/plain',buffer:Buffer.from('Ingen PDF')});
+ await shared().getByRole('alert').getByText('Velg en PDF på opptil 8 MB.',{exact:true}).waitFor();
+ await file.setInputFiles({name:'Testreferat.pdf',mimeType:'application/pdf',buffer:referatPdf});
+ const secondPageTask=shared().getByRole('checkbox',{name:'Avklar membran',exact:true});
+ await secondPageTask.waitFor({timeout:15000});
+ await secondPageTask.check();
+ eq(await shared().getByRole('checkbox',{name:'Kontroller gulv',exact:true}).isChecked(),false,'same line on different pages has separate selection');
+ await shared().getByRole('button',{name:'Legg valgte i oppgavekladden',exact:true}).click();
+ await shared().getByRole('button',{name:'Se over oppgaven',exact:true}).click();
+ await shared().getByText('Testreferat.pdf, side 2',{exact:true}).waitFor();
+ await shared().getByText('21.12.2026',{exact:true}).waitFor();
+ eq(await draft(),null,'PDF review leaves the plan untouched');
+ await shared().getByRole('button',{name:'OK, utfør',exact:true}).click();
+ await drawer().waitFor();
+ eq((await draft()).plan.activities.map(({title,sessions})=>[title,sessions]),[['Avklar membran',[]]],'one selected PDF task without auto-scheduling');
+ eq(await page.evaluate(()=>[window.aiCalls.length,window.writes]),[0,0],'PDF reading and import stay local');
+ await drawer().getByRole('button',{name:'Tilbake til oversikten',exact:true}).click();
  await button('Angre').click();
  await options();
  await button('Hent lagret plan').click();
@@ -240,7 +274,7 @@ try{
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:950});eq(await builder().evaluate(e=>e.clientWidth<=innerWidth),true,'fits viewport '+width);if(process.env.PROJECT_PROGRESS_QA)await page.screenshot({path:path.join(process.env.PROJECT_PROGRESS_QA,'project-'+width+'.png'),fullPage:true});}
  await page.evaluate(()=>{window.locked=true;window.dispatchEvent(new Event('focus'));});await page.getByText('Kun visning',{exact:true}).waitFor();eq(await page.locator('.ks-plan-handle').count(),0);eq(await button('Hent arbeidsoperasjoner fra tilbud').count(),0);eq(await sharedEntry().count(),0,'locked plan has no shared wizard');
  await page.evaluate(()=>{window.locked=false;window.simple=true;window.dispatchEvent(new Event('focus'));});await builder().waitFor();await options();eq(await page.getByText('Vis lagret fremdriftsplan i kundeportalen',{exact:true}).count(),0,'simple order does not offer customer sharing');
- await page.evaluate(()=>{window.actor='worker';window.render('personal');});await page.getByRole('navigation',{name:'Min side visning'}).getByRole('button',{name:'Mine planer',exact:true}).click();await page.getByRole('heading',{name:'Fra ProffDok-prosjekter',exact:true}).waitFor();await page.locator('.personal-progress-card .ks-progress-list button').click();await builder().waitFor();eq(await page.locator('.ks-timeline-row').count(),1);eq(await page.locator('.ks-plan-handle').count(),0);await page.evaluate(()=>{window.expired=true;window.dispatchEvent(new Event('focus'));});await builder().waitFor({state:'detached'});checks++;
+ await page.evaluate(()=>{window.actor='worker';window.render('personal');});await page.getByRole('navigation',{name:'Min side visning'}).getByRole('button',{name:'Mine planer',exact:true}).click();await page.getByRole('heading',{name:'Fra ProffDok-prosjekter',exact:true}).waitFor();await page.locator('.personal-progress-card .ks-progress-list button').click();await builder().waitFor();eq(await page.locator('.ks-timeline-row').count(),1);eq(await page.locator('.ks-plan-handle').count(),0);eq(await page.getByLabel('Velg PDF med referat').count(),0,'assigned worker has no import control in Mine planer');await page.evaluate(()=>{window.expired=true;window.dispatchEvent(new Event('focus'));});await builder().waitFor({state:'detached'});checks++;
  await page.evaluate(()=>{window.actor='owner';window.render();});await builder().waitFor();await page.evaluate(()=>{window.hold=true;window.dispatchEvent(new Event('focus'));});await page.waitForFunction(()=>window.waiters.length>0);await page.evaluate(()=>{window.company='other';window.hold=false;window.render();window.waiters.splice(0).forEach(r=>r());});await page.getByRole('alert').filter({hasText:'Feil arbeidsprofil'}).waitFor();eq(await page.locator('.ks-timeline-row').count(),0,'late answer cannot cross firms');eq(errors,[]);
  console.log(`Project planner React/Chromium: ${checks} assertions PASS: offer import/dedup/options, standard tasks, day/week/month, staffing, active logo in PDF/preview, private drafts/reload/conflict, close/focus, mobile, lock/simple-order and own active project plans.`);
 }catch(e){if(page)console.error('UI STATE:',(await page.locator('body').innerText()).slice(-4000));throw e;}finally{await browser?.close();await new Promise(r=>server.close(r));fs.rmSync(temp,{recursive:true,force:true});}

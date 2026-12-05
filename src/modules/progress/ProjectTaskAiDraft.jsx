@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
 import {newPlanId, periodSessions, replaceBand} from '../kshms/kshmsProgressTimeline.mjs';
 import ProjectTaskSource from './ProjectTaskSource.jsx';
+import {projectTaskSourceLabel} from './projectTaskSource.mjs';
 
 const emptyTask = () => ({id:newPlanId(),title:'',trade:'',personId:'',periods:[]});
 
@@ -103,7 +104,7 @@ export default function ProjectTaskAiDraft({scope, project, people, plan, exclud
       {proposal.tasks.map((task,index)=><section key={task.id} aria-label={`Oppgave ${index+1}`}>
       <dl>
         <dt>Oppgave</dt><dd>{task.title}</dd>
-        {task.source&&<><dt>Referatutdrag, linje {task.source.line}</dt><dd>{task.source.text}</dd>
+        {task.source&&<><dt>{projectTaskSourceLabel(task.source)}</dt><dd>{task.source.text}</dd>
           {task.source.deadline&&<><dt>Frist i referatet</dt><dd>{task.source.deadline}</dd></>}</>}
         <dt>Fag</dt><dd>{task.trade||'Ikke valgt'}</dd>
         <dt>Deltaker</dt><dd>{task.person?.name||'Ikke valgt'}</dd>
@@ -125,7 +126,7 @@ export default function ProjectTaskAiDraft({scope, project, people, plan, exclud
         {tasks.map((task,index)=><option key={task.id} value={index}>{index+1}. {task.title.trim()||'Ny oppgave'}</option>)}
       </select></label>}
       <label>Hva skal gjøres?<input maxLength={200} value={title} onChange={e=>editTask({title:e.target.value})}/></label>
-      {source&&<p>Referatutdrag, linje {source.line}: {source.text}</p>}
+      {source&&<p>{projectTaskSourceLabel(source)}: {source.text}</p>}
       <label>Hvilket fag gjelder oppgaven?<input maxLength={160} value={trade} onChange={e=>editTask({trade:e.target.value})}/></label>
       <label>Hvem skal delta?<select value={personId} onChange={e=>editTask({personId:e.target.value})}>
         <option value="">Velg senere</option>
