@@ -22,6 +22,8 @@ import {createRoot} from '${cwd}/node_modules/react-dom/client.js';
 import * as runtime from '${cwd}/node_modules/react/jsx-runtime.js';
 import Fields from '${cwd}/src/modules/project/ProjectInformationFields.jsx';
 import {installProjectParticipantsUx} from '${cwd}/src/modules/project/projectParticipantsUxV3.jsx';
+import {WorkspaceHelpScope} from '${cwd}/src/modules/help/WorkspacePopupHelp.jsx';
+import CompanyAiHelp from '${cwd}/src/modules/help/CompanyAiHelp.jsx';
 import '${cwd}/src/style.css';
 import '${cwd}/src/modules/project/projectWorkspace.css';
 import '${cwd}/src/modules/ui/proffdokWorkspace.css';
@@ -30,7 +32,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+APP_RUNTIME_STYLES+'</sty
 const stop=e=>e.stopPropagation();
 const Input=new Function('import_jsx_runtime','stopInteractivePropagation',${JSON.stringify(source('Input','Textarea')+';return Input;')})(runtime,stop);
 const Textarea=new Function('import_jsx_runtime','stopInteractivePropagation',${JSON.stringify(source('Textarea','Select')+';return Textarea;')})(runtime,stop);
-window.writes=0;window.mails=0;window.allowLeave=false;
+window.writes=0;window.mails=0;window.allowLeave=false;window.company='synthetic-company';window.aiAllowed=true;
 window.confirm=()=>window.allowLeave;
 window.rpc=async()=>({company_id:'synthetic-company',customers:[]});
 function App(){
@@ -38,15 +40,15 @@ function App(){
  const hasActiveProjectWorkspace=true,projectId="qa",isProjectSupportReadOnly=false,isProjectLocked=locked,isReadOnly=false;
  const [project,setProject]=useState({projectName:'Syntetisk prosjekt',responsible:'QA ansvarlig',date:'2026-11-02',address:'Testveien',postnr:'0001',city:'Oslo',customer:'QA kunde',customerEmail:'customer@example.invalid',customerPhone:'90000000',notes:''});
  const [slot,setSlot]=useState(false);window.moveParticipants=()=>setSlot(true);
- return <div data-expo-app-shell="true" data-expo-project-shell="1" {...${participantProps}}><main>
+ return <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa-user',key:'participants-qa',workspace:'tilgang',label:'Deltakere og tilganger'}}><div data-expo-app-shell="true" data-expo-project-shell="1" data-project-participants-name="Syntetisk prosjekt" {...${participantProps}}><main>
   <section className="project-info-editor"><h2>Rediger kunde- og prosjektinfo</h2><Fields project={project} setProject={setProject} Input={Input} Textarea={Textarea}/></section>
   {slot&&<section><h2>Deltakere og tilganger</h2><div data-project-participants-slot="1"/></section>}
   <button data-project-navigation="true" onClick={()=>window.left=true}>Tilbake</button>
- </main></div>;
+ </main></div></WorkspaceHelpScope>;
 }
 createRoot(document.getElementById('app')).render(<App/>);installProjectParticipantsUx();
 `);
- const result=await build({root:cwd,configFile:false,logLevel:'silent',resolve:{alias:{'react/jsx-runtime':path.join(cwd,'node_modules/react/jsx-runtime.js')}},plugins:[react(),{name:'participants-typography-transport',enforce:'pre',resolveId(id){if(id.endsWith('/salesSupabase.js'))return '\0client';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0registry';if(id.endsWith('/progressPlanSupabase.js'))return '\0safe';if(id.endsWith('/moduleAccessClient.js'))return '\0rpc';},load(id){if(id==='\0client')return 'export const createDefaultSalesSupabaseClient=()=>({from(){window.writes++;throw Error("Unexpected database access");},functions:{invoke(){window.mails++;throw Error("Unexpected email");}}});';if(id==='\0registry')return 'export const whenAppSupabaseClientRegistered=()=>{};export const getAppSupabaseClient=()=>null;';if(id==='\0safe')return 'export const isProgressSafePreviewMode=()=>true;';if(id==='\0rpc')return 'export const rpcWithStoredSession=(...args)=>window.rpc(...args);';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(temp,'entry.jsx'),output:{inlineDynamicImports:true}}}});
+ const result=await build({root:cwd,configFile:false,logLevel:'silent',resolve:{alias:{'react/jsx-runtime':path.join(cwd,'node_modules/react/jsx-runtime.js')}},plugins:[react(),{name:'participants-typography-transport',enforce:'pre',resolveId(id){if(id.endsWith('/salesSupabase.js'))return '\0client';if(id.endsWith('/appSupabaseClientRegistry.js'))return '\0registry';if(id.endsWith('/progressPlanSupabase.js'))return '\0safe';if(id.endsWith('/moduleAccessClient.js'))return '\0rpc';if(id.endsWith('/companyAiClient.js'))return '\0ai';},load(id){if(id==='\0client')return 'export const createDefaultSalesSupabaseClient=()=>({from(){window.writes++;throw Error("Unexpected database access");},functions:{invoke(){window.mails++;throw Error("Unexpected email");}}});';if(id==='\0registry')return 'export const whenAppSupabaseClientRegistered=()=>{};export const getAppSupabaseClient=()=>null;';if(id==='\0safe')return 'export const isProgressSafePreviewMode=()=>true;';if(id==='\0rpc')return 'export const rpcWithStoredSession=(...args)=>window.rpc(...args);';if(id==='\0ai')return 'export const getCompanyAiContext=async()=>({company_id:window.company,user_id:"qa-user",can_use:window.aiAllowed});export const companyAiAction=async()=>({answer:"Syntetisk svar"});';}}],build:{write:false,minify:false,cssCodeSplit:false,rollupOptions:{input:path.join(temp,'entry.jsx'),output:{inlineDynamicImports:true}}}});
  const js=result.output.find(x=>x.type==='chunk').code,css=result.output.filter(x=>x.fileName.endsWith('.css')).map(x=>x.source).join('\n');
  server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html;charset=utf-8');res.end('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><div id="app"></div><script type="module">'+js.replaceAll('</script','<\\/script')+'</script>');});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -98,6 +100,37 @@ createRoot(document.getElementById('app')).render(<App/>);installProjectParticip
   await page.evaluate(()=>window.setParticipantLock(false));
   await page.waitForFunction(()=>!document.querySelector('#expo-project-participants-root [data-participant-field=name]').disabled);
   eq(await composer.locator('textarea').inputValue(),'Usendt testmelding','unlock retains original composer '+width);
+
+  if(width===390||width===1363){
+   const popup=panel.locator('.workspace-popup-help');
+   await popup.getByText('Hjelp',{exact:true}).click();
+   await popup.getByRole('button',{name:'Bruk KI',exact:true}).click();
+   const ai=page.locator('.pd-ai-side-panel');
+   await ai.getByRole('button',{name:'Klargjør deltakerkladd',exact:true}).click();
+   await ai.getByLabel('Hvilken type deltaker skal legges til?').selectOption('subcontractor');
+   await ai.getByLabel('Navn',{exact:true}).fill('Syntetisk UE');
+   await ai.getByLabel('Firma',{exact:true}).fill('UE Test AS');
+   await ai.getByLabel('E-post',{exact:true}).fill('ue@example.invalid');
+   await ai.getByLabel(/Ta personen med/).check();
+   await ai.getByRole('button',{name:'Se over deltakerkladden',exact:true}).click();
+   await ai.getByText('Syntetisk prosjekt',{exact:true}).waitFor();
+   await ai.getByText('Underentreprenør',{exact:true}).first().waitFor();
+   await ai.getByText(/ingen portaltilgang, sender ingen invitasjon eller e-post/).waitFor();
+   await panel.locator('[data-participant-field=phone]').fill('90000009');
+   await ai.getByRole('button',{name:'OK, utfør',exact:true}).click();
+   await ai.getByRole('alert').getByText(/kontaktlisten er endret/).waitFor();
+   await ai.getByRole('button',{name:'Rediger kladden',exact:true}).click();
+   await ai.getByRole('button',{name:'Se over deltakerkladden',exact:true}).click();
+   await page.evaluate(()=>{window.aiAllowed=false;});
+   await ai.getByRole('button',{name:'OK, utfør',exact:true}).click();
+   await ai.getByRole('alert').getByText(/KI-tilgangen eller arbeidsfirmaet er endret/).waitFor();
+   await page.evaluate(()=>{window.aiAllowed=true;});
+   await ai.getByRole('button',{name:'OK, utfør',exact:true}).click();
+   await ai.getByRole('status').getByText(/Deltakeren er lagt i kladden/).waitFor();
+   eq(await panel.locator('[data-participant-field=name]').allInputValues(),['Bevart usendt deltaker','Syntetisk UE'],'AI appends one unsaved participant '+width);
+   eq(JSON.parse(await page.evaluate(()=>localStorage.getItem('expoProffDokProjectParticipantsSafePreview:qa'))).length,1,'AI does not save contact list '+width);
+   eq(await page.evaluate(()=>({writes:window.writes,mails:window.mails})),{writes:0,mails:0},'AI draft has no server, portal or mail effect '+width);
+  }
 
   eq(await page.evaluate(()=>({writes:window.writes,mails:window.mails})),{writes:0,mails:0},'no server writes or email '+width);
   eq(errors,[],'no page errors '+width);await page.close();

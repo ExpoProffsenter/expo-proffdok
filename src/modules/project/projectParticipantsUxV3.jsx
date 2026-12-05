@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createDefaultSalesSupabaseClient } from '../sales/services/salesSupabase.js';
 import { whenAppSupabaseClientRegistered } from '../access/appSupabaseClientRegistry.js';
 import { isProgressSafePreviewMode } from '../progress/progressPlanSupabase.js';
+import ProjectParticipantsAiDraft from './ProjectParticipantsAiDraft.jsx';
 import './projectParticipants.css';
 
 const PANEL_ID = 'expo-project-participants-root';
@@ -17,6 +18,7 @@ let panelHost = null;
 let panelProjectId = '';
 let panelDirty = false;
 let panelReadOnly = true;
+let panelProjectName = '';
 let noticeRoot = null;
 
 const clean = (value = '') => String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -218,7 +220,7 @@ function isNavigationTarget(element) {
   return NAV_LABELS.some((label) => text === label || text.startsWith(`${label} (`));
 }
 
-function ProjectParticipantsPanel({ projectId, readOnly }) {
+function ProjectParticipantsPanel({ projectId, projectName, readOnly }) {
   const editsBlocked = () => readOnly || participantViewIsReadOnly(projectId);
   const client = useMemo(() => createDefaultSalesSupabaseClient(), []);
   const safePreview = isProgressSafePreviewMode();
@@ -236,10 +238,8 @@ function ProjectParticipantsPanel({ projectId, readOnly }) {
   const allowLeaveRef = useRef(false);
   const lastFocusRef = useRef(null);
 
-  const dirty = useMemo(
-    () => participantFingerprint(rows) !== baseline || removedIds.length > 0,
-    [rows, baseline, removedIds]
-  );
+  const currentFingerprint = useMemo(() => participantFingerprint(rows), [rows]);
+  const dirty = currentFingerprint !== baseline || removedIds.length > 0;
   const recipients = meaningfulParticipants(rows).filter((row) => row.receive_email && clean(row.email));
 
   useEffect(() => {
@@ -340,6 +340,21 @@ function ProjectParticipantsPanel({ projectId, readOnly }) {
     setStatus('');
   };
 
+  const applyParticipantDraft = (participant, basis) => {
+    if (editsBlocked() || participantFingerprint(rows) !== basis) {
+      throw new Error('Prosjektet eller kontaktlisten er endret. Rediger kladden og kontroller forslaget på nytt.');
+    }
+    const email = clean(participant.email).toLowerCase();
+    if (email && meaningfulParticipants(rows).some(row => clean(row.email).toLowerCase() === email)) {
+      throw new Error('Denne e-postadressen finnes allerede i kontaktlisten.');
+    }
+    const next = normalizeParticipant({...emptyParticipant(),...participant,email,local:true});
+    setRows(current => [...current,next]);
+    setStatus('Deltakeren er lagt i kontaktkladden. Kontroller feltene og bruk Lagre prosjektinvolverte.');
+    setError('');
+    focusParticipant(next.id);
+  };
+
   const save = async () => {
     if (editsBlocked() || saving) return;
     const toSave = meaningfulParticipants(rows);
@@ -422,6 +437,8 @@ function ProjectParticipantsPanel({ projectId, readOnly }) {
         <div>
           <h3>Prosjektinvolverte</h3>
           <p>{readOnly ? "Prosjektet er skrivebeskyttet. Du kan lese kontaktlisten, men ikke endre den eller sende e-post her." : "Felles kontakt- og distribusjonsliste for prosjektet. Trykk Enter for neste person."}</p>
+          <ProjectParticipantsAiDraft projectId={projectId} projectName={projectName}
+            fingerprint={currentFingerprint} readOnly={readOnly} onApply={applyParticipantDraft}/>
         </div>
         <div className="project-participants-actions">
           <button type="button" className="project-participants-secondary" onClick={addRow} disabled={readOnly}>+ Legg til</button>
@@ -492,6 +509,7 @@ function unmountParticipantsPanel() {
   panelProjectId = '';
   panelDirty = false;
   panelReadOnly = true;
+  panelProjectName = '';
   document.getElementById(PANEL_ID)?.remove();
 }
 
@@ -519,12 +537,14 @@ function ensureParticipantsPanel() {
       panelHost?.remove();
       if (!panelReadOnly) {
         panelReadOnly = true;
-        panelRoot.render(<ProjectParticipantsPanel projectId={projectId} readOnly={true} />);
+        panelRoot.render(<ProjectParticipantsPanel projectId={projectId} projectName={panelProjectName || projectId} readOnly={true} />);
       }
     } else if (panelRoot) unmountParticipantsPanel();
     return;
   }
   const readOnly = participantViewIsReadOnly(projectId);
+  const projectName = clean(shell?.getAttribute('data-project-participants-name')) ||
+    clean(shell?.querySelector('[data-expo-project-workspace="1"] .project-workspace-heading h2')?.textContent) || projectId;
   if (panelRoot && panelProjectId !== projectId) unmountParticipantsPanel();
 
   if (!panelRoot) {
@@ -534,14 +554,16 @@ function ensureParticipantsPanel() {
     panelRoot = createRoot(panelHost);
     panelProjectId = projectId;
     panelReadOnly = readOnly;
-    panelRoot.render(<ProjectParticipantsPanel projectId={projectId} readOnly={readOnly} />);
+    panelProjectName = projectName;
+    panelRoot.render(<ProjectParticipantsPanel projectId={projectId} projectName={projectName} readOnly={readOnly} />);
     return;
   }
 
-  if (panelReadOnly !== readOnly) {
+  if (panelReadOnly !== readOnly || panelProjectName !== projectName) {
     panelReadOnly = readOnly;
+    panelProjectName = projectName;
     // Rerender the same root: rows, unsent mail and input identity stay intact.
-    panelRoot.render(<ProjectParticipantsPanel projectId={projectId} readOnly={readOnly} />);
+    panelRoot.render(<ProjectParticipantsPanel projectId={projectId} projectName={projectName} readOnly={readOnly} />);
   }
 
   if (panelHost && panelHost.parentElement !== section) {
@@ -622,7 +644,7 @@ export function installProjectParticipantsUx() {
 
   schedulePanel();
   const observer = new MutationObserver(schedulePanel);
-  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-expo-project-shell", "data-project-participants-id", "data-project-participants-readonly"] });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-expo-project-shell", "data-project-participants-id", "data-project-participants-readonly", "data-project-participants-name"] });
 
   // progressPlanUx lastes av bootstrap før main.jsx har opprettet appklienten.
   // Vent derfor på den registrerte klienten før auth leses eller abonnement startes;
