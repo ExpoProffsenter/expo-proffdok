@@ -41,6 +41,9 @@ try {
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import AssistantDraft from '${root}/src/modules/ai/CompanyAiWorkflowDraft.jsx';
     import OfferAiTarget from '${root}/src/modules/ai/OfferAiTarget.jsx';
+    import OfferAiCopyProposal, {newOfferCopyValues} from '${root}/src/modules/sales/components/OfferAiCopyProposal.jsx';
+    import {offerCopyRequest,previewOfferCopy} from '${root}/src/modules/sales/utils/salesOfferCopy.js';
+    import {insertSalesOfferCopy} from '${root}/src/modules/sales/services/salesOfferCopyPersistence.js';
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import SalesRequestForm from '${root}/src/modules/sales/components/SalesRequestForm.jsx';
     import {markStoreOfferLaunch} from '${root}/src/modules/sales/services/salesStoreOffers.js';
@@ -51,12 +54,18 @@ try {
     window.aiAllowed = true;
     window.saves = 0;
     window.savedTemplates = [];
+    window.savedCopies = [];
+    window.previewOfferCopy = previewOfferCopy;
     const offerClient = {
       from: table => ({insert: values => ({ select: () => ({ single: async () => {
         window.savedTemplates.push({table,values});
         return {data:{id:'qa-template'},error:null};
       }})})}),
     };
+    const copyClient = { from: table => ({ insert: values => ({ select: () => ({ single: async () => {
+      window.savedCopies.push({table,values});
+      return {data:{payload:values.payload},error:null};
+    }})})}) };
     publishWorkProfileState({active_company_id: window.company});
     window.changeAccess = (company, allowed) => {
       window.company = company;
@@ -81,6 +90,25 @@ try {
         <button type="button" onClick={() => setKind('structured')}>Åpne HMS-rutine</button>
         <button type="button" onClick={() => setKind('shop')}>Åpne butikkhjelp</button>
         <button type="button" onClick={() => setKind('offer')}>Åpne tilbudskladd</button>
+        <button type="button" onClick={() => setKind('copy')}>Åpne lagret tilbud</button>
+        {kind==='copy' && <>
+          <OfferAiTarget companyId="firm-a" userId="qa" onQuestion={question=> {
+            if (!offerCopyRequest(question)) return null;
+            const request = {title:'Testbad',customer:'Testkunde',address:'Testgata',postnr:'0001',city:'Oslo',
+              publicOfferToken:'opprinnelig lenke',offerAccepted:true};
+            const form = {title:'Testbad',lines:[
+              {id:'gulv',description:'Flis gulv',amount:'1000',quantity:'3',unit:'m²'},
+              {id:'vvs',description:'Servant',internalProductNumber:'1234',amount:'500'},
+            ],options:[]};
+            return <OfferAiCopyProposal values={newOfferCopyValues(question)} source={{form,storeOffer:false}}
+              companyId="firm-a" userId="qa" createCopy={async (_, form, operation) => {
+                const copy = await insertSalesOfferCopy(copyClient, {request,form,companyId:'firm-a',storeOffer:false,
+                  handler:{userId:'qa',displayName:'Test'},requestId:'F-2026-0042',operationId:operation.token});
+                return copy.id;
+              }}/>;
+          }}/>
+          <CompanyAiHelp userId="qa" visible workspace="sales" workspaceLabel="Befaring/Tilbud"/>
+        </>}
         <button type="button" onClick={() => setKind('pdf-wet')}>PDF våtrom</button>
         <button type="button" onClick={() => { markStoreOfferLaunch(); setKind('pdf-store'); }}>PDF generelt</button>
         {kind.startsWith('pdf-') && <SalesRequestForm isDirectOffer form={{}}
@@ -109,6 +137,7 @@ try {
     define: { 'process.env.NODE_ENV': '"production"' },
     resolve: { alias: {
       'react/jsx-runtime': path.join(root, 'node_modules/react/jsx-runtime.js'),
+      '../../ai/companyAiClient.js': client,
       '../ai/companyAiClient.js': client,
       './companyAiClient.js': client,
     } },
@@ -315,6 +344,48 @@ try {
     assert.equal(values.payload.options[0].title, 'Mosaikk');
     assert.equal(await page.evaluate(() => window.saves), 0, 'PDF to template does not submit the offer form');
   }
+  await page.goto(url);
+  await page.getByRole('button', {name:'Åpne lagret tilbud'}).click();
+  await page.getByRole('button', {name:'Spør AI',exact:true}).click();
+  const copyPanel = page.locator('.pd-ai-side-panel');
+  await copyPanel.getByRole('textbox', {name:'Hva vil du ha hjelp med?'}).fill('Lag et nytt tilbud basert på dette med 18 % tillegg, unntatt varelinjer med varenummer.');
+  await copyPanel.getByRole('button', {name:'Send spørsmål'}).click();
+  const percent = copyPanel.getByRole('textbox', {name:/Prisendring i prosent/});
+  await percent.waitFor();
+  assert.equal(await percent.inputValue(), '18');
+  await copyPanel.getByText(/1 varelinjer med varenummer/).waitFor();
+  const quantity = copyPanel.getByRole('textbox', {name:/Ny mengde i m² for Flis gulv/});
+  await quantity.fill('4,5');
+  await copyPanel.getByRole('button', {name:'Tilbake til skjema'}).click();
+  await page.getByRole('button', {name:'Spør AI',exact:true}).click();
+  assert.equal(await quantity.inputValue(), '4,5', 'Panel can be closed while retaining the review');
+  assert.equal(await page.evaluate(() => window.savedCopies.length), 0);
+  await page.evaluate(() => { window.aiMayDraft = false; });
+  await copyPanel.getByRole('button', {name:/OK, utfør – opprett/}).click();
+  await copyPanel.getByRole('alert').filter({hasText:'Tilgangen er endret'}).waitFor();
+  assert.equal(await page.evaluate(() => window.savedCopies.length), 0);
+  await page.evaluate(() => { window.aiMayDraft = true; });
+  await copyPanel.getByRole('button', {name:/OK, utfør – opprett/}).click();
+  await copyPanel.getByText('Ny tilbudskladd F-2026-0042 er opprettet.').waitFor();
+  const [copy] = await page.evaluate(() => window.savedCopies);
+  assert.equal(copy.table, 'sales_requests');
+  assert.equal(copy.values.status, 'Tilbud');
+  assert.equal(copy.values.payload.offerTotal, 5810);
+  assert.deepEqual(copy.values.payload.offerLines.map(row=>[row.amount,row.quantity]), [['1180','4.5'],['500',undefined]]);
+  assert.equal(copy.values.payload.publicOfferToken, undefined);
+  assert.equal(copy.values.payload.offerAccepted, undefined);
+  assert.equal(await page.evaluate(() => window.calls.length), 0, 'Offer changes are calculated locally');
+  const storeAdjustment = await page.evaluate(() => window.previewOfferCopy({lines:[
+    {id:'work',description:'Montering',amount:'720',storeUnitPriceInclVat:'1000',storeDiscountPercent:'10'},
+    {id:'goods',description:'Servant',supplierProductNumber:'00042',amount:'500',storeUnitPriceInclVat:'625'},
+    {id:'unknown-price',description:'Frakt',amount:''},
+  ], options:[]}, {percentage:18,areaQuantities:{},storeOffer:true}));
+  assert.equal(storeAdjustment.lines[0].storeUnitPriceInclVat, '1180');
+  assert.equal(storeAdjustment.lines[0].amount, '849.6');
+  assert.equal(storeAdjustment.lines[1].storeUnitPriceInclVat, '625');
+  assert.deepEqual(storeAdjustment.missing, ['Frakt']);
+  assert.equal(storeAdjustment.before, 1525);
+  assert.equal(storeAdjustment.after, 1687);
   await page.goto(url + '?uten-tilgang');
   await page.getByRole('button', { name: 'Åpne prosjektpanel' }).click();
   const noScope = page.getByRole('dialog', { name: 'Prosjektverktøy' });
