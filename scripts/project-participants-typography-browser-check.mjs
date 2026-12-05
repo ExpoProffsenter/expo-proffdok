@@ -125,7 +125,7 @@ createRoot(document.getElementById('app')).render(<App/>);installProjectParticip
    await page.evaluate(()=>{window.aiAllowed=true;});
    await ai.getByRole('button',{name:'OK, utfør',exact:true}).click();
    await ai.getByRole('status').getByText(/Deltakeren er lagt i kladden/).waitFor();
-   eq(await panel.locator('[data-participant-field=name]').allInputValues(),['Bevart usendt deltaker','Syntetisk UE'],'AI appends one unsaved participant '+width);
+   eq(await panel.locator('[data-participant-field=name]').evaluateAll(elements=>elements.map(element=>element.value)),['Bevart usendt deltaker','Syntetisk UE'],'AI appends one unsaved participant '+width);
    eq(JSON.parse(await page.evaluate(()=>localStorage.getItem('expoProffDokProjectParticipantsSafePreview:qa'))).length,1,'AI does not save contact list '+width);
    eq(await page.evaluate(()=>({writes:window.writes,mails:window.mails})),{writes:0,mails:0},'AI draft has no server, portal or mail effect '+width);
   }
