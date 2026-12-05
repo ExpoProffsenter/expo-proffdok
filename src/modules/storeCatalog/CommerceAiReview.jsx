@@ -52,6 +52,6 @@ export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cor
         hasLines&&<p>Bruk Last ned kontrollfil (CSV) for å se over antallene.{cordelAllowed&&' Kontroller deretter lageret og om Cordel skal legge til eller erstatte beholdningen.'}</p>}
     </div>,
   };
-  return <WorkspacePopupHelp workspace="prissok" label="Varetelling"
+  return <WorkspacePopupHelp workspace="stocktake" label="Varetelling"
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }
