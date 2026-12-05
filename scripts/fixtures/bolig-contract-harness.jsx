@@ -7,8 +7,12 @@ const cfg=window.__qaConfig;
 const nativeInterval=window.setInterval.bind(window);
 window.setInterval=(callback,ms,...args)=>{if(ms===60000)window.__qaContractInterval=()=>callback(...args);return nativeInterval(callback,ms,...args);};
 window.__qaActor='owner';
-window.__client={supabaseUrl:location.origin,auth:{getSession:async()=>({data:{session:{user:{id:cfg[window.__qaActor]},access_token:'qa-'+window.__qaActor}}})},rpc:async(name,args)=>{
- const r=await fetch('/rpc',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer qa-'+window.__qaActor},body:JSON.stringify({...args,__name:name})});return r.json();
+window.__client={supabaseUrl:location.origin,auth:{getSession:async()=>({data:{session:{user:{id:cfg[window.__qaActor]},access_token:'qa-'+window.__qaActor}}})},rpc:(name,args)=>{
+ const request=async signal=>{
+  const r=await fetch('/rpc',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer qa-'+window.__qaActor},body:JSON.stringify({...args,__name:name}),signal});
+  return r.json();
+ };
+ return name==='company_ai_context'?{abortSignal:request}:request();
 }};
 const App=()=>{
  const [actor,setActor]=useState('owner'),[visible,setVisible]=useState(true);window.__qaSwitch=value=>{window.__qaActor=value;setActor(value);};window.__qaShow=setVisible;

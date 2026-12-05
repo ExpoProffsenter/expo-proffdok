@@ -12,8 +12,8 @@ import financeBrowser from './bolig-contract-finance-browser-scenarios.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const platform=await contractPlatform();let server,browser,checks=0;
 const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
-const minimalPdf=()=>{
- const content='BT /F1 12 Tf 50 750 Td (QA private original. Endringer skal varsles skriftlig for arbeidet starter.) Tj ET';
+const minimalPdf=(line='QA private original. Endringer skal varsles skriftlig for arbeidet starter.')=>{
+ const content='BT /F1 12 Tf 50 750 Td ('+line+') Tj ET';
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',`<< /Length ${content.length} >>\nstream\n${content}\nendstream`];
  let output='%PDF-1.4\n',offsets=[0];objects.forEach((o,i)=>{offsets.push(output.length);output+=`${i+1} 0 obj\n${o}\nendobj\n`;});const xref=output.length;output+=`xref\n0 6\n0000000000 65535 f \n`+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;return Buffer.from(output);
 };
@@ -37,7 +37,12 @@ try{
     const chunks=[];for await(const chunk of req)chunks.push(chunk);const body=Buffer.concat(chunks);
     if(req.url==='/qa/control'){Object.assign(control,JSON.parse(body));res.end('{}');return;}
     if(req.url==='/rpc'){
-     const a=JSON.parse(body);if(control.delay&&a.p_action==='get')await new Promise(resolve=>setTimeout(resolve,control.delay));
+     const a=JSON.parse(body);
+     if(a.__name==='company_ai_context'){
+      res.setHeader('content-type','application/json');
+      res.end(JSON.stringify({data:{can_use:!control.aiDisabled,user_id:actorFrom(req.headers.authorization),company_id:platform.company}}));return;
+     }
+     if(control.delay&&a.p_action==='get')await new Promise(resolve=>setTimeout(resolve,control.delay));
      try{const data=await platform[a.__name==='bolig_contract_review'?'review':a.__name==='bolig_contract_index'?'index':a.__name==='bolig_contract_finance'?'finance':'rpc'](actorFrom(req.headers.authorization),a.p_company_id,a.p_root_id,a.p_action,a.p_payload);if(control.lostIndex&&a.__name==='bolig_contract_index'&&a.p_action==='approve'){control.lostIndex=false;throw Error('QA tapt svar');}if(control.lostAgreement&&a.__name==='bolig_contract_finance'&&a.p_action==='agreement'){control.lostAgreement=false;throw Error('QA tapt avtalesvar');}if(control.lostFinance&&a.__name==='bolig_contract_finance'&&['register','save'].includes(a.p_action)){control.lostFinance=false;throw Error('QA tapt økonomisvar');}res.setHeader('content-type','application/json');res.end(JSON.stringify({data}));}catch(e){res.end(JSON.stringify({error:{code:e.code,message:e.message}}));}return;
     }
     if(req.url==='/functions/v1/bolig-contract-files'){
@@ -71,6 +76,35 @@ try{
  const button=name=>page.getByRole('button',{name,exact:true});
  const setControl=value=>page.evaluate(async value=>{await fetch('/qa/control',{method:'POST',body:JSON.stringify(value)});},value);
  await page.goto(base);await button('Last opp dokument').waitFor();eq(uploads,0,'no writes on mount');
+ if(reviewQA){
+  const outsideRequests=[];
+  const collectOutside=request=>{
+   if(![base,'blob:','data:'].some(prefix=>request.url().startsWith(prefix)))outsideRequests.push(request.url());
+  };
+  page.on('request',collectOutside);
+  await button('Last opp dokument').click();
+  const file=page.getByLabel(/Fil \(PDF/);
+  await file.setInputFiles({name:'qa-arbeidsgrunnlag.pdf',mimeType:'application/pdf',buffer:minimalPdf('Vedlegg - QA arbeidsgrunnlag for dokumentplassering i prosjekt.')});
+  await button('Foreslå dokumentplassering').click();
+  await page.getByText('Dokumenttype fra side 1',{exact:false}).waitFor();
+  eq(await page.getByLabel('Dokumenttype').inputValue(),'contract','suggestion does not change draft automatically');
+  await setControl({aiDisabled:true});
+  await button('OK, utfør').click();
+  await page.getByText('Forslaget krever KI-tilgang i firmaet du jobber i.',{exact:true}).waitFor();
+  eq(await page.getByLabel('Dokumenttype').inputValue(),'contract','lost AI access leaves draft intact');
+  await setControl({aiDisabled:false});
+  await button('OK, utfør').click();
+  await page.getByText('Forslaget er fylt inn.',{exact:false}).waitFor();
+  eq(await page.getByLabel('Dokumenttype').inputValue(),'attachment','confirmed proposal fills the contract draft');
+  eq(uploads,0,'confirmed proposal does not upload a private file');
+  await file.setInputFiles({name:'plantegning.pdf',mimeType:'application/pdf',buffer:minimalPdf('Plantegning - etasje 2 og leilighet B201. Tegningsnummer A-01.')});
+  await button('Foreslå dokumentplassering').click();
+  await page.getByText('Dette ser ut som en annen dokumenttype.',{exact:false}).waitFor();
+  eq(await button('OK, utfør').count(),0,'drawing does not get a contract destination');
+  await button('Forkast opplastingskladd').click();
+  page.off('request',collectOutside);
+  eq(outsideRequests,[],'intake sends nothing to an external AI/OCR service');
+ }
  await button('Last opp dokument').click();await page.getByLabel('Tittel',{exact:true}).fill('QA avtalegrunnlag');
  await page.evaluate(()=>{
   window.__qaUploadDialog=document.querySelector('dialog');window.__qaDialogTransitions=[];
@@ -109,6 +143,12 @@ try{
  await setControl({lostFinish:true});await button('Last opp og lagre').click();await button('Prøv samme opplasting igjen').waitFor();eq(uploads,1,'first bytes stored once');
  await button('Prøv samme opplasting igjen').click();await page.getByRole('heading',{name:'QA avtalegrunnlag',exact:true}).waitFor();eq(uploads,1,'lost receipt retry creates no second upload');
  if(reviewQA){
+  await button('Last opp dokument').click();
+  await page.getByLabel(/Fil \(PDF/).setInputFiles({name:'kontrakt-kopi.pdf',mimeType:'application/pdf',buffer:original});
+  await button('Foreslå dokumentplassering').click();
+  await page.getByText('Samme fil er allerede gjeldende versjon i prosjektet.',{exact:false}).waitFor();
+  eq(await button('OK, utfør').count(),0,'duplicate contents are detected even when renamed');
+  await button('Forkast opplastingskladd').click();
   const external=[];const watch=req=>{if(!req.url().startsWith(base)&&!req.url().startsWith('blob:')&&!req.url().startsWith('data:'))external.push(new URL(req.url()).origin);};page.on('request',watch);
   // Preloaded synthetic scan, independent of the upload/retry counters below.
   // Exercise actual OCR and abort/restart in CI even when the PDF has native text.

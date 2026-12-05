@@ -5,6 +5,7 @@ import {WORK_PROFILE_EVENT} from '../access/workProfileClient.js';
 import {BOLIG_ACCESS_EVENT} from './boligAccess.js';
 import Dialog from './BoligEditorDialog.jsx';
 import BoligContractReview from './BoligContractReview.jsx';
+import BoligContractIntake from './BoligContractIntake.jsx';
 import BoligContractFinance from './BoligContractFinance.jsx';
 import {clearFinanceDraft} from './boligContractFinance.js';
 import {contractDraft,rememberContractDraft,forgetContractDraft,contractRpc,contractHash,uploadContract,downloadContract,CONTRACT_EVENT} from './boligContractsClient.js';
@@ -149,6 +150,9 @@ export default function BoligContracts({context,root}){
     <label>Fil (PDF, JPG eller PNG – inntil 20 MB)<input type="file" accept="application/pdf,image/jpeg,image/png" onClick={beginPicking} onCancel={e=>{e.stopPropagation();finishPicking();}} onChange={e=>{finishPicking();const file=e.target.files?.[0];if(!file)return;if(!['application/pdf','image/jpeg','image/png'].includes(file.type)||!file.size||file.size>20*1024*1024){setError('Velg PDF, JPG eller PNG på inntil 20 MB.');return;}change({file,title:draftRef.current.title||file.name.replace(/\.[^.]+$/,'').slice(0,120)});}}/></label>{draft.file&&<p>{draft.file.name} · {size(draft.file.size)}</p>}
     <label>Merknad til versjonen (valgfritt)<textarea value={draft.comment} maxLength={500} onChange={e=>change({comment:e.target.value})}/></label>
    </fieldset>
+   {data?.manage && draft.file && !draft.document_id && !draft.attempt && !busy &&
+    <BoligContractIntake context={context} root={root} file={draft.file} documents={data.documents} kinds={kinds}
+      onApply={fields=>change(fields)}/>}
    <p>Originalen beholdes uendret. En ny versjon erstatter ikke historikken. Opplastingskladden beholdes i denne nettleserøkten, men lagres ikke på enheten.</p>
    {error&&<p role="alert">{error}</p>}
    {draft.conflict?<button type="button" disabled={busy} onClick={async()=>{const fresh=await load();if(fresh?.allowed&&fresh.manage){change({attempt:null,conflict:false});setNotice('Siste versjon er hentet. Se over dokumentet før du laster opp på nytt.');}}}>Hent siste grunnlag</button>:<button disabled={busy||!data?.manage||!draft.file||!draft.title.trim()}>{busy?'Laster opp …':draft.attempt?'Prøv samme opplasting igjen':draft.document_id?'Lagre ny versjon':'Last opp og lagre'}</button>}

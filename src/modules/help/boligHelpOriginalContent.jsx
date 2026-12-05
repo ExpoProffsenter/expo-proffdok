@@ -693,7 +693,10 @@ export const BOLIG_HELP_TOPICS = [
         «Kontrakter» samler private originaler for hovedprosjektet.
         Prosjektoppretteren med prosjektledertilgang starter området og velger
         navngitte personer under «Tilgang». «Last opp dokument» lagrer en ny
-        original. Bruk «Ny versjon» når samme dokument endres. «Versjoner»
+        original. Med KI-tilgang kan du etter filvalg trykke «Foreslå dokumentplassering».
+        Kontroller prosjekt, dokumenttype og kilde. «OK, utfør» fyller kladden.
+        Velg «Last opp og lagre» når kladden er klar. Filen leses på enheten.
+        Bruk «Ny versjon» når samme dokument endres. «Versjoner»
         beholder tidligere utgaver. PDF, JPG og PNG støttes. Kontraktene deles
         ikke gjennom eksterne lenker eller vanlig FDV/sluttpakke. Opplasting
         innebærer ingen kontraktsaksept. «Les og gjennomgå kontrakter» åpner
