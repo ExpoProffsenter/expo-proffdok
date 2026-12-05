@@ -16,7 +16,7 @@ const workflow={
   'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.',
   checklistCopyHelp.steps[1],
   projectParticipantDraftHelp.steps[0],
-  ...projectTaskDraftHelp.steps.slice(0, 2),
+  ...projectTaskDraftHelp.steps,
   portalAccessDraftHelp.steps[0],
   projectFdvHelp.steps[0],
   projectDeliveryHelp.steps[0],
