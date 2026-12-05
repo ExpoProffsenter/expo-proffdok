@@ -178,17 +178,26 @@ export default async function ({
     req({ id: external.id, revision: 2, visit_id: ueVisit.id }),
   );
   await actor(manager);
-  s = await sql("bolig_attendance", [firm, root, "get", {}]);
-  eq(s.visits.length, 2);
-  eq(s.events.length, 4);
-  eq(
-    s.events.some((x) => x.payload.source === "ue_link"),
-    true,
-  );
-  eq(
-    s.visits.every((x) => x.departed_at >= x.arrived_at),
-    true,
-  );
+  // The test runner can cross midnight in Oslo between check-in and readback.
+  const osloDay = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Oslo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const visitDays = new Set([visit, ueVisit].map(({ arrived_at }) => osloDay.format(new Date(arrived_at))));
+  const visits = new Map();
+  const events = new Map();
+  for (const day of visitDays) {
+    const result = await sql("bolig_attendance", [firm, root, "get", { day }]);
+    eq(result.day, day);
+    for (const row of result.visits) visits.set(row.id, row);
+    for (const row of result.events) events.set(row.id, row);
+  }
+  eq([...visits.keys()].sort(), [visit.id, ueVisit.id].sort());
+  eq(events.size, 4);
+  eq([...events.values()].some((x) => x.payload.source === "ue_link"), true);
+  eq([...visits.values()].every((x) => x.departed_at >= x.arrived_at), true);
   eq(await call("get", root), baseline, "existing project unchanged");
   s = await people(
     "toggle",

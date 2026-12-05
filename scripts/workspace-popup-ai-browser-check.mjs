@@ -31,7 +31,8 @@ try {
       if (body.action === 'draft_offer_conversation') return body.history?.length
         ? {template:{title:'Pumpebytte',intro:'',included:'',excluded:'Elektrikerarbeid',reservations:'',lines:['Levere sirkulasjonspumpe','Skifte sirkulasjonspumpe'],lineDetails:[{sku:'QA120',price:{amount:1500,includesVat:true}},{sku:'',price:null}],options:[]}}
         : {questions:['Skal leveransen omfatte elektriker?']};
-      if (body.action === 'draft_workflow') return { draft: { title: 'Ny overskrift' } };
+      if (body.action === 'draft_workflow') return { draft: body.workflow === 'checklist'
+        ? { points: [{ title: 'Kontroller syntetisk merking' }] } : { title: 'Ny overskrift' } };
       if (body.action === 'check_workflow') return { allowed: true };
       return { answer: 'Eksempelsvar' };
     }
@@ -365,6 +366,18 @@ try {
     assert.notEqual(draft.id, '11111111-1111-4111-8111-111111111111');
     assert.notEqual(draft.content.points[0].id, '55555555-5555-4555-8555-555555555555');
     assert.equal(await page.evaluate(() => window.calls.length),0,'The copy never invokes the provider');
+    await editor.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    await editor.getByRole('button',{name:'Foreslå sjekkpunkter',exact:true}).click();
+    await editor.getByLabel('Hva vil du lage?').fill('Fiktivt kontrollpunkt');
+    await editor.getByRole('button',{name:'Lag forslag',exact:true}).click();
+    await editor.getByRole('button',{name:'OK, utfør',exact:true}).waitFor();
+    assert.equal(await editor.getByLabel('Tekst for sjekkpunkt 2',{exact:true}).count(),0);
+    await editor.getByRole('button',{name:'OK, utfør',exact:true}).click();
+    await editor.getByRole('button',{name:'Tilbake til skjema',exact:true}).click();
+    assert.equal(await editor.getByLabel('Tekst for sjekkpunkt 2',{exact:true}).inputValue(),'Kontroller syntetisk merking');
+    assert.equal(await editor.getByLabel('Bilde påkrevd').first().isChecked(),true);
+    assert.deepEqual(await page.evaluate(()=>window.calls.map(({action,workflow})=>[action,workflow])),
+      [['draft_workflow','checklist'],['check_workflow','checklist']]);
     await page.close();
   }
   for (const width of [390, 1366]) {
