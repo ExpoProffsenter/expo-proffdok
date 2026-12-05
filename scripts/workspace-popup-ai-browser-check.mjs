@@ -165,7 +165,7 @@ try {
             }:{},prepareExport:mode=>{window.reportChoice=mode;setReportSelection('chosen');}}}/>
           <button type="button" onClick={()=>setReportSelection('empty')}>Bruk tomt prøvevalg</button>
           <button type="button" onClick={()=>setReportSelection('controls')}>Vis bare prosjektkontroller</button>
-          <DeliverySummary workspace="rapport" warrantyEnabled
+          <DeliverySummary workspace="rapport" warrantyEnabled guideScope={{key:"qa-report",companyId:"firm-a"}}
             onAgreement={()=>{window.deliveryTarget='contract';setKind('documents');}}/>
         </ProjectReportWorkspace>}
         {kind.startsWith('handover') && <section aria-label="Prøvemerknad">
@@ -182,7 +182,8 @@ try {
         <button type="button" onClick={() => setKind('fdv')}>Åpne produktoversikt</button>
         <button type="button" onClick={() => setKind('fdv-readonly')}>Les produktoversikt</button>
         {kind.startsWith('fdv') && <>
-          <ProductDocumentationSummary sections={[{title:'Flis',items:['Produkt med datablad','Valgt prøveprodukt','Ikke valgt']}]}
+          <header><HeaderHelp scopeKey="qa-fdv" aiUserId="qa" aiWorkspace="produkter"/></header>
+          <ProductDocumentationSummary guideScope={{key:"qa-fdv",companyId:"firm-a"}} sections={[{title:'Flis',items:['Produkt med datablad','Valgt prøveprodukt','Ikke valgt']}]}
             checked={fdvSelected?{'Produkt med datablad':true,'Valgt prøveprodukt':true}:{}}
             docs={{'Produkt med datablad':{databladUrl:'https://example.invalid/pdf'},'Valgt prøveprodukt':{fdvUrl:fdvLink}}}
             getManual={()=>fdvSelected?[{name:'Manuelt prøveprodukt'}]:[]} onOpen={setFdvCategory} showAi={kind==='fdv'}/>
@@ -505,6 +506,18 @@ try {
     await page.getByRole('button',{name:'Les produktoversikt'}).click();
     assert.equal(await summary.locator('.workspace-popup-help').count(),0);
     await page.getByRole('button',{name:'Åpne produktoversikt'}).click();
+    const shared = page.locator('.pd-ai-side-panel');
+    const headerAi = page.locator('header').getByRole('button',{name:'Bruk KI',exact:true});
+    await headerAi.click();
+    await shared.getByRole('button',{name:'Se FDV-mangler',exact:true}).click();
+    await shared.getByText('2 av 3 valgte produkter mangler en FDV- eller databladlenke.',{exact:true}).waitFor();
+    await page.evaluate(()=>window.changeAccess('firm-b',true));
+    await shared.waitFor({state:'detached'});
+    await headerAi.click();
+    await shared.getByRole('button',{name:'Tilbake til skjema'}).waitFor();
+    assert.equal(await shared.getByRole('button',{name:'Se FDV-mangler',exact:true}).count(),0);
+    await page.evaluate(()=>window.changeAccess('firm-a',true));
+    await shared.waitFor({state:'detached'});
     await summary.locator('.workspace-popup-help summary').click();
     const trigger=summary.getByRole('button',{name:'Bruk KI'});
     await trigger.click();
@@ -576,6 +589,12 @@ try {
       await shared.getByRole('button',{name:'Send spørsmål',exact:true}).click();
     }
     await shared.getByText('Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.',{exact:true}).waitFor();
+    await shared.getByRole('button',{name:'Tilbake til veiviservalg',exact:true}).click();
+    await shared.getByRole('button',{name:'Se punkter før overlevering',exact:true}).click();
+    await shared.getByText('Prosjektets oppfølgingspunkter',{exact:true}).waitFor();
+    assert.equal(await shared.getByText('Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.',{exact:true}).count(),0);
+    await shared.getByRole('button',{name:'Tilbake til veiviservalg',exact:true}).click();
+    await shared.getByRole('button',{name:'Se valgte dokumenter',exact:true}).click();
     await closeReportGuide();
     await openReportGuide();
     await panel.getByText('Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.',{exact:true}).waitFor();
