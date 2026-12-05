@@ -118,7 +118,7 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 
 ### Oppgavekladd i prosjektets fremdriftsplan
 
-**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag, én valgfri deltaker og valgfrie perioder per oppgave. **Legg til oppgave** lar brukeren klargjøre flere oppgaver i samme veiviser. Gjennomgangen viser hver oppgave med fag, deltaker og arbeidsøkter. **OK, utfør** kontrollerer KI-tilgang, skriveadgang, planrevisjon, alle deltakere og aktivt kladdgrunnlag før alle oppgavene legges i én lokal planendring. Én oppgave åpnes i **Rediger arbeidsoperasjon**. Flere vises i planoversikten og kan angres i ett steg. Planbyggerens kalender- og lagringsregler gjelder. Feltene behandles lokalt uten modellkall.
+**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag, én valgfri deltaker og valgfrie perioder per oppgave. **Legg til oppgave** lar brukeren klargjøre flere oppgaver i samme veiviser. Gjennomgangen viser hver oppgave med fag, deltaker og arbeidsøkter. **OK, utfør** kontrollerer KI-tilgang, skriveadgang, planrevisjon, alle deltakere og aktivt kladdgrunnlag før alle oppgavene legges i én lokal planendring. Én oppgave åpnes i **Rediger arbeidsoperasjon**. Flere vises i planoversikten og kan angres i ett steg. Ved fanebytte er planbyggeren skjult mens tilgang leses på nytt. Samme prosjekt og samme plan gjenåpner gjennomgangen. Endret firma eller mistet tilgang stenger den. Planbyggerens kalender- og lagringsregler gjelder. Feltene behandles lokalt uten modellkall.
 
 ### FDV-mangler i prosjektets produktliste
 

@@ -118,6 +118,12 @@ try{
  await picker.getByRole('button',{name:'Se over oppgavene'}).click();
  await picker.getByRole('region',{name:'Oppgave 1',exact:true}).getByText('Første prøvemontering',{exact:true}).waitFor();
  await picker.getByRole('region',{name:'Oppgave 2',exact:true}).getByText('Andre prøveoppgave',{exact:true}).waitFor();
+ await page.evaluate(()=>{window.hold=true;window.dispatchEvent(new Event('focus'));});
+ await page.getByRole('status').filter({hasText:'Kontrollerer tilgang og henter fremdriftsplanen'}).waitFor();
+ eq(await picker.isVisible(),false,'open wizard is hidden during pending access refresh');
+ await page.evaluate(()=>{window.hold=false;for(const release of window.waiters.splice(0))release();});
+ await picker.getByRole('region',{name:'Oppgave 1',exact:true}).getByText('Første prøvemontering',{exact:true}).waitFor();
+ await picker.getByRole('region',{name:'Oppgave 2',exact:true}).getByText('Andre prøveoppgave',{exact:true}).waitFor();
  await picker.getByRole('button',{name:'Rediger oppgave 2',exact:true}).click();
  await picker.getByLabel('Hva skal gjøres?').fill('Gjennomgått andre oppgave');
  await picker.getByRole('button',{name:'Se over oppgavene'}).click();
