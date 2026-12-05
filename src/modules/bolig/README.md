@@ -175,3 +175,7 @@ Klargjøring og fornyelse viser beregnet gyldighetsdato, bolig og mottaker. Ved 
 Uten overtakelsesdato varer en ny eller fornyet lenke minst 90 dager. Med overtakelsesdato varer den minst 30 dager og ut den sjuende kalenderdagen etter boligens planlagte eller registrerte overtakelse. Lenken er alltid gyldig gjennom bestillingsfristen. Endringer i plan, faktisk overtakelse eller bestillingsfrist kan forlenge en aktiv lenke. Utløpte og tilbakekalte lenker åpnes gjennom ordinær fornyelse. Bestillingsfristen styrer fortsatt når beboeren kan endre og bekrefte valg. Validert supportøkt kan åpne bestillingshjelpen skrivebeskyttet med samme firma- og boligkontroll som vanlig.
 
 Ved «Legg til vare for denne boligen» kan ansatte velge «Nytt underavsnitt» og plassere varen under et publisert hovedavsnitt. Underavsnittet blir synlig på boligens beboerlenke og valgark når den første varen publiseres. Expo-avsnittet viser butikkens varer. Leverandør og mottaker velges i varebestillingen. For Yacht-fliser ligger boligens justerbare pristillegg på selve tilvalget.
+
+## KI i import og pakkevalg
+
+Velg **Bruk KI → Kontroller importkladden** i **Importer beboere** for å kontrollere kolonner og åpne forhåndsvisning. Kontroller boligkoblinger og hovedkontakt før ordinær lagring. I et redigerbart pakkevalg velger du **Bruk KI → Vis pakkevalg**. **OK, utfør** fyller kladden. Gå tilbake til skjemaet og bruk **Forhåndsvis pakkevalg** og **Lagre pakkevalg**.
