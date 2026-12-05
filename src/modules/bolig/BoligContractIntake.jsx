@@ -122,7 +122,7 @@ export default function BoligContractIntake({ context, root, file, documents, ki
       {proposal.textUnavailable && <p>Teksten kunne ikke leses. Kontroller originalen før du bruker forslaget.</p>}
       <button type="button" className="secondary" disabled={busy} onClick={apply}>OK, utfør</button>
     </div>}
-    <p>Kontroller prosjektet før du laster opp. Filen leses på denne enheten.</p>
+    <p>Filen leses på denne enheten. Kontroller prosjektet og bruk OK, utfør for å fylle kladden. Velg Last opp og lagre når du er klar.</p>
     {status && <p role="status">{status}</p>}
   </section>;
 }
