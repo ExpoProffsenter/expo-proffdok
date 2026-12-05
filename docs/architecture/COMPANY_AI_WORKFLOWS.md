@@ -24,6 +24,7 @@ Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitte
 
 | Arbeidsflate | Hjelp og valg | Utfylling og tilgang |
 | --- | --- | --- |
+| Bygg nytt prosjekt | Spør AI viser et redigerbart oppsett for leilighetsbygg og ber om manglende tall | OK, utfør fyller en tom prosjektkladd etter ny kontroll av KI-tilgang, aktivt firma og kladd. Prosjektleder går videre med Opprett prosjektforside. |
 | Oppsett → Bygg og boliger | Finner Legg til bygg, Legg til oppgang og lagreknappene | Skjemaet viser prosjektets bygg. Lagreknappene krever ordinær redigeringstilgang. |
 | Importer beboere fra Excel | Forklarer kolonner, boligkoblinger og hovedkontakt | Fil, kontaktopplysninger og boligvalg behandles i importdialogen med ordinær importtilgang. |
 | Grunnpakker og tilvalgspakker | Forklarer forskjellen på Ny grunnpakke, Nytt tilvalg og Ny tilvalgspakke | I redigering kan KI åpne et søk i brukerens varekatalog. Brukeren velger treff, antall og avsnitt før varen legges i kladden. |
