@@ -31,6 +31,8 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
 
 export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion }) {
   const [context, setContext] = useState(null);
+  const [availability, setAvailability] = useState('loading');
+  const [accessRetry, setAccessRetry] = useState(0);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState([]);
@@ -66,8 +68,17 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
           if (lastCompany.current && lastCompany.current !== result.company_id) reset();
           lastCompany.current = result.company_id;
           setContext(result);
-        } else reset();
-      }).catch(() => { if (!signal.aborted) reset(); });
+          setAvailability('ready');
+        } else {
+          reset();
+          const sameScope = result?.user_id === userId && (!activeCompany || activeCompany === result.company_id);
+          setAvailability(!sameScope ? 'scope' : result.can_manage && !result.provider ? 'setup' : 'assignment');
+        }
+      }).catch(() => {
+        if (signal.aborted) return;
+        reset();
+        setAvailability('error');
+      });
     };
     const reset = () => {
       currentRequest.current?.controller.abort();
@@ -85,7 +96,10 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     };
     const onWorkProfile = () => {
       const company = readCachedWorkProfileState().active_company_id;
-      if (company && lastCompany.current !== company) reset();
+      if (company && lastCompany.current !== company) {
+        reset();
+        setAvailability('loading');
+      }
       refresh();
     };
     window.addEventListener(WORK_PROFILE_EVENT, onWorkProfile);
@@ -94,7 +108,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
       check?.abort();
       window.removeEventListener(WORK_PROFILE_EVENT, onWorkProfile);
     };
-  }, [userId, visible]);
+  }, [userId, visible, accessRetry]);
 
   useEffect(() => () => currentRequest.current?.controller.abort(), [userId]);
 
@@ -244,7 +258,22 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
   }
 
   if (!context || context.user_id !== userId) {
-    return embedded && visible ? <p>Spør AI vises når du har AI-tilgang i firmaet du representerer.</p> : null;
+    if (!visible) return null;
+    const message = {
+      loading: 'Kontrollerer KI-tilgang …',
+      assignment: 'Tilgangen til Spør AI må tildeles av firmaadmin i firmaet du representerer.',
+      setup: 'Aktiver KI og velg hvem som kan bruke den under Firma → AI-integrasjon.',
+      scope: 'Kunne ikke bekrefte KI-tilgangen for firmaet du representerer.',
+      error: 'Kunne ikke kontrollere KI-tilgangen akkurat nå.',
+    }[availability];
+    return <section className="company-ai-help" aria-label="AI-hjelp">
+      <p role="status">{message}</p>
+      {(availability === 'scope' || availability === 'error') &&
+        <button type="button" className="secondary" onClick={() => {
+          setAvailability('loading');
+          setAccessRetry(count => count + 1);
+        }}>Sjekk KI-tilgang på nytt</button>}
+    </section>;
   }
   const badDocument = activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength);
   const QuestionFields = embedded ? 'div' : 'form';
