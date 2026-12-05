@@ -1,4 +1,4 @@
-import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
+import WorkspacePopupHelp, {WorkspaceAiSpot} from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels, orderReviewHelp, stocktakeReviewHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 import {parseOrderQuantity} from './orderQuantity.mjs';
 import {CatalogAiDraft,StocktakeNoteAiDraft} from './CommerceAiDrafts.jsx';
@@ -6,7 +6,7 @@ import {CatalogAiDraft,StocktakeNoteAiDraft} from './CommerceAiDrafts.jsx';
 const validOrderQuantity = value => parseOrderQuantity(value) !== null;
 
 export function OrderAiReview({items,name,email,address,deliveryDate,needsDate,workspace,previewLabel,
-  quantityAllowed=validOrderQuantity,catalogDraft}) {
+  quantityAllowed=validOrderQuantity,catalogDraft,guideScope,inDialog=false}) {
   const suggestion = {
     ...orderReviewHelp,
     answer:orderReviewHelp.steps.join(' '),
@@ -31,11 +31,16 @@ export function OrderAiReview({items,name,email,address,deliveryDate,needsDate,w
       </div>;
     },
   };
-  return <WorkspacePopupHelp workspace={workspace} label="Varebestilling"
-    assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
+  return <>
+    {guideScope && inDialog && <WorkspaceAiSpot scopeKey={guideScope.key} companyId={guideScope.companyId}
+      userId={guideScope.userId} workspace={workspace} suggestion={suggestion}/>}
+    <WorkspacePopupHelp workspace={workspace} label="Varebestilling"
+      guideKey={!inDialog && guideScope?.key} guideCompanyId={guideScope?.companyId}
+      assistantProps={{entryLabel:helpLabels.use,suggestion}}/>
+  </>;
 }
 
-export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cordelAllowed,stopDraft}) {
+export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cordelAllowed,stopDraft,guideScope}) {
   const remaining = areas.filter(area => area.status !== 'done');
   const suggestion = {
     ...stocktakeReviewHelp,
@@ -56,5 +61,6 @@ export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cor
     </div>,
   };
   return <WorkspacePopupHelp workspace="stocktake" label="Varetelling"
+    guideKey={guideScope?.key} guideCompanyId={guideScope?.companyId}
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }

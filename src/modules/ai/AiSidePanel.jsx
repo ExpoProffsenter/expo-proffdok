@@ -6,7 +6,7 @@ const popup = 'dialog[open], [role="dialog"][aria-modal="true"]';
 const openedEvent = 'expo-proffdok-ai-panel-opened';
 const panelControls = 'textarea, input, select, button, a[href], summary, [tabindex="0"]';
 
-export default function AiSidePanel({ open, onClose, triggerRef, title = 'Spør AI', returnLabel = 'Tilbake til skjema', children }) {
+export default function AiSidePanel({ open, onClose, triggerRef, title = 'Spør KI', returnLabel = 'Tilbake til skjema', children }) {
   const [host, setHost] = useState(null);
   const panel = useRef(null);
   const closeButton = useRef(null);
@@ -74,7 +74,7 @@ export default function AiSidePanel({ open, onClose, triggerRef, title = 'Spør 
       onClick={event => event.stopPropagation()}>
       <header className="pd-ai-side-header">
         <h2 id={headingId}>{title}</h2>
-        <button ref={closeButton} type="button" className="secondary" aria-label="Skjul AI" onClick={hidePanel}>
+        <button ref={closeButton} type="button" className="secondary" aria-label="Skjul KI" onClick={hidePanel}>
           <X size={20} aria-hidden="true" />
         </button>
       </header>

@@ -104,7 +104,7 @@ export default function SupplierOrder({items,companyId,orderNumber='',disabled=f
     <p>Velg varene som skal sendes til denne leverandøren. Varenummer og netto-pris eks. mva. følger bestillingen. Ved utkjøring tilkommer leveringsomkostninger.</p>
     <fieldset disabled={busy||!allowed}>
      {!busy&&allowed&&<OrderAiReview items={items.filter(item=>selected.includes(item.id))} name={name} email={email}
-      address={address} workspace="prissok" previewLabel="Forhåndsvis bestilling" quantityAllowed={validQuantity}/>}
+      address={address} workspace="prissok" inDialog guideScope={{key:formId,companyId,userId:aiScope?.userId}} previewLabel="Forhåndsvis bestilling" quantityAllowed={validQuantity}/>}
      {DraftAssistant&&<DraftAssistant key={JSON.stringify([companyId,aiScope.userId])} companyId={companyId}
       userId={aiScope.userId} workflow="supplier_order_note" draft={aiDraft} disabled={busy||!allowed}
       onApply={({message:nextMessage})=>setMessage(nextMessage)}/>}
