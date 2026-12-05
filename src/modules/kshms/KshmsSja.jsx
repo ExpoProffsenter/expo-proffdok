@@ -175,6 +175,7 @@ export default function KshmsSja({ context, active = true, projectId = null, sco
         {!readOnly && <p className="ks-field-hint">* Må fylles ut før signering. Ekstern referanse, rutiner og deltakerens firma er valgfrie. Du kan lagre et ufullstendig utkast.</p>}
         {!readOnly && verified && !conflict && <CompanyAiWorkflowDraft
           key={editor.id} companyId={companyId} userId={userId} workflow="sja" draft={editor} disabled={busy || opening}
+          sharedEntry={{scopeKey:`sja:${editor.id}`,workspace:'kshms',guideLabel:'Lag forslag til SJA'}}
           onApply={proposal => cache({ ...editor, requests: newSjaRequests(),
             content: applyKshmsAiDraft(editor.content, proposal, 'sja', blankSjaStep) })} />}
         <fieldset className="sja-fields" disabled={busy || readOnly || !verified}>

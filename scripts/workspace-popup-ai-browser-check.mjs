@@ -141,11 +141,12 @@ try {
       const [portalMessage,setPortalMessage] = useState('Opprinnelig melding');
       const [describedProject,setDescribedProject] = useState({projectName:'QA prosjekt',projectDescription:'Opprinnelig beskrivelse'});
       const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
+      const [workflow,setWorkflow] = useState('routine');
       const panel = useRef(null);
       const [projectForm,setProjectForm] = useState({projectName:'Fiktivt bad',projectNumber:'',responsible:'',note:''});
       const [offerRows,setOfferRows] = useState([]);
       const [offerKey,setOfferKey] = useState(0);
-      useEffect(() => { if (kind === 'panel' || kind === 'bolig' || kind === 'structured') panel.current.showModal(); }, [kind]);
+      useEffect(() => { if (kind === 'panel' || kind === 'bolig' || kind === 'structured' || kind === 'shared-structured') panel.current.showModal(); }, [kind]);
       const draft = <form onSubmit={event => {event.preventDefault(); window.saves++;}}>
         <label>Arbeidskladd<input defaultValue="Opprinnelig" /></label>
         <button>Lagre kladd</button>
@@ -274,9 +275,15 @@ try {
         </>}
         {kind==='panel' && <Panel dialogRef={panel} title="Prosjektverktøy" onClose={() => setKind('')}>{draft}</Panel>}
         {kind==='bolig' && <Panel dialogRef={panel} title="Boligoppgaver" onClose={() => setKind('')}>{draft}</Panel>}
-        {kind==='structured' && <Panel dialogRef={panel} title="HMS-rutine" onClose={() => setKind('')}>
+        <button type="button" onClick={() => setKind('shared-structured')}>Åpne felles KS/HMS-kladd</button>
+        {kind==='shared-structured' && <HeaderHelp scopeKey="qa-structured" aiUserId="qa" aiWorkspace="kshms"/>}
+        {['structured','shared-structured'].includes(kind) && <Panel dialogRef={panel} title="HMS-rutine" onClose={() => setKind('')}>
           <label>Rutinetittel<input value={structured.title} onChange={event=>setStructured({title:event.target.value})} /></label>
-          <AssistantDraft companyId="firm-a" userId="qa" workflow="routine" draft={structured} onApply={setStructured} />
+          {kind==='shared-structured' && <label>Velg kladd<select value={workflow} onChange={event=>setWorkflow(event.target.value)}>
+            {['routine','sja','round','risk','deviation_intake','deviation_follow_up'].map(value=><option key={value}>{value}</option>)}
+          </select></label>}
+          <AssistantDraft key={workflow} companyId="firm-a" userId="qa" workflow={workflow} draft={structured} onApply={setStructured}
+            sharedEntry={kind==='shared-structured'?{scopeKey:workflow,workspace:'kshms',guideLabel:'Lag forslag til KS/HMS-kladd'}:undefined}/>
         </Panel>}
         {kind==='shop' && <BoligDialog title="Butikkhjelp" help={false} onClose={() => setKind('')}><ShopHelp userId="qa" choosingUnit /></BoligDialog>}
       </WorkspaceHelpScope>;
@@ -902,6 +909,30 @@ try {
   await proposal.waitFor({ state: 'detached' });
   assert.equal(await heading.inputValue(), 'Ny overskrift');
   assert.equal(await page.evaluate(() => window.saves), 0);
+  for (const [width, workflow] of [[390,'sja'],[1280,'routine'],[390,'round'],[1280,'risk'],[390,'deviation_intake'],[1280,'deviation_follow_up']]) {
+    await page.setViewportSize({width,height:850});
+    await page.goto(url);
+    await page.getByRole('button', {name:'Åpne felles KS/HMS-kladd'}).click();
+    await routine.getByLabel('Velg kladd').selectOption(workflow);
+    const trigger=routine.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true});
+    await trigger.click();
+    await proposal.getByRole('button',{name:'Lag forslag til KS/HMS-kladd',exact:true}).click();
+    const prompt='Syntetisk instruks til '+workflow;
+    await proposal.getByLabel('Hva vil du lage?').fill(prompt);
+    await proposal.getByRole('button',{name:'Lag forslag',exact:true}).click();
+    const confirm=proposal.getByRole('button',{name:'OK, utfør',exact:true});
+    await confirm.waitFor();
+    assert.equal(await heading.inputValue(),'Opprinnelig tittel');
+    await confirm.click();
+    await proposal.getByRole('button',{name:'Tilbake til skjema',exact:true}).click();
+    assert.equal(await heading.inputValue(),'Ny overskrift');
+    assert.deepEqual(await page.evaluate(()=>window.calls.slice(-2)),[
+      {action:'draft_workflow',companyId:'firm-a',workflow,question:prompt},
+      {action:'check_workflow',companyId:'firm-a',workflow},
+    ]);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+  }
+  await page.setViewportSize({width:1280,height:850});
   await page.goto(url);
   await page.getByRole('button', { name: 'Åpne tilbudskladd' }).click();
   await page.getByRole('button', { name: 'Spør KI' }).click();
