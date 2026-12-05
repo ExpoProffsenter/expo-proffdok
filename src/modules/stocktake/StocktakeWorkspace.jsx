@@ -59,6 +59,20 @@ export default function StocktakeWorkspace({context,visible=true}) {
   setNotice(`${cordel?aggregateStocktake(data.items).length:data.items.length} varelinjer er lastet ned. ${cordel?'Antall fra flere områder er summert per leverandør og varenummer.':''}`);
  });}
  const pending=Boolean(saved.pending),active=saved.activeId;
+ const existingStopNote=saved.areaNotes?.[saved.areaId]??area?.note??'';
+ const stopBasis=JSON.stringify([active,area?.id,area?.revision,existingStopNote]);
+ const stopDraft=area&&canCount&&visible&&!page.session.closed&&!busy&&!pending&&!loading&&!hasDraft ? {
+   companyId:context.company_id,userId:context.user_id,sessionId:active,
+   areaId:area.id,areaName:area.name||'Uten område',revision:area.revision,note:existingStopNote,basis:stopBasis,
+   onApply:(note,basis)=>{
+     const current=state.current;
+     if(!alive.current||busyRef.current||current.pending||
+       JSON.stringify([current.activeId,current.areaId,current.areaRevision,current.areaNotes?.[area.id]??area.note??''])!==basis)return false;
+     const next={...current,areaNotes:{...current.areaNotes,[area.id]:note}};
+     if(!writeCountDraft(key,next)){setStorageError(true);return false;}
+     state.current=next;setSaved(next);setStorageError(false);return true;
+   },
+ } : null;
  return <div className="stocktakeWorkspace">
   {storageError?<p role="alert">Kladden kunne ikke sikres i denne fanen. Hold siden åpen til registreringen er lagret i firmaet.</p>:null}
   {error?<p className="stocktakeError" role="alert">{error}</p>:null}{notice?<p className="stocktakeNotice" role="status">{notice}</p>:null}
@@ -76,7 +90,7 @@ export default function StocktakeWorkspace({context,visible=true}) {
    <div className="stocktakeSession"><div><small>{page.session.count_date} · {page.session.warehouse}</small><h3>{page.session.title}</h3><p>{page.session_total??page.total} registrerte varelinjer · {page.session.closed?'Avsluttet – klar for eksport':'Åpen – deles med firmaets tellere'}</p></div><span className="stocktakeBadge">{page.session.closed?'Avsluttet':'Pågår'}</span></div>
    {areaMode&&visible&&!loading&&<StocktakeAiReview key={active}
      areas={page.areas} closed={page.session.closed} hasDraft={hasDraft||hasAreaDraft} hasPending={pending}
-     hasLines={Boolean(page.session_total??page.total)} cordelAllowed={cordelAllowed}/>}
+     hasLines={Boolean(page.session_total??page.total)} cordelAllowed={cordelAllowed} stopDraft={stopDraft}/>}
    {areaMode?<StocktakeAreas areas={page.areas} selectedId={saved.areaId} userId={context.user_id} closed={page.session.closed} disabled={busy||pending||loading||hasDraft} name={saved.areaName||''} onName={areaName=>persist({areaName})} note={saved.areaNotes?.[saved.areaId]??area?.note??''} onNote={note=>persist({areaNotes:{...state.current.areaNotes,[saved.areaId]:note}})} onSelect={selectArea} onCommand={input=>command(input)}/>:null}
    {areaMode&&!page.session.closed&&!canCount?<p className="stocktakeNotice" role="status">{hasDraft?'Området kan ha blitt overtatt av en annen. Utkastet ditt er beholdt. Avbryt innleggingen for å velge hvor du skal fortsette.':!area?'Velg et eksisterende område, eller opprett en hylle eller et område før du teller.':area.status==='done'?'Området er ferdig telt. Velg et annet område, eller bruk «Gjenåpne område» hvis noe mangler.':area.status==='paused'?'Området er pauset. Se stoppmerknaden og de telte varene, og trykk «Fortsett telling her».':area.owner_id!==context.user_id?'En annen teller har området. Bruk «Overta område» hvis du skal fortsette her.':'Området er endret. Bruk oppdatert område for å fortsette.'}{area?.status==='counting'&&area.owner_id===context.user_id&&!hasDraft?<button type="button" className="secondary" disabled={busy||pending||loading} onClick={()=>selectArea(area.id)}>Bruk oppdatert område</button>:null}</p>:null}
    {!page.session.closed?<section className="stocktakeCount" aria-label="Registrer telleantall">{hasDraft?<p>Lagre eller avbryt innleggingen før du velger en annen vare eller telling.</p>:null}<h3>{saved.editing?'Endre lagret antall':'Finn varen du teller'}</h3><p>Søk på varenummer, navn eller strekkode. Velg riktig leverandør før du registrerer antallet. Flere registreringer av samme vare på samme område legges sammen.</p>

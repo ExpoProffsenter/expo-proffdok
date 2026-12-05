@@ -4,7 +4,7 @@ import OrderCatalogLookup from './OrderCatalogLookup.jsx';
 import {orderRpc,orderScope,readOrderDraft,writeOrderDraft,sendProCatalogOrder} from './proCatalogOrderClient.js';
 import './proCatalogOrders.css';
 import {OrderAiReview} from './CommerceAiReview.jsx';
-import {parseOrderQuantity,stepOrderQuantity,formatOrderQuantity} from './orderQuantity.mjs';
+import {parseOrderQuantity,stepOrderQuantity,formatOrderQuantity,sumOrderQuantities} from './orderQuantity.mjs';
 const empty=()=>({query:'',items:[],to:'',recipient_name:'',reference:'',address:'',requested_date:'',requested_time:'',note:'',deliveryChoice:'agreed',attempt:null,preview:null,uncertain:false,sent:false});
 export default function ProCatalogOrders({context,pending=false,mode='search',onSearch,onOrder}){
  const [draft,setDraft]=useState(()=>({...empty(),...readOrderDraft(context)})),[contacts,setContacts]=useState(context.contacts||[]),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -35,7 +35,7 @@ export default function ProCatalogOrders({context,pending=false,mode='search',on
   if(requested===null){setError('Skriv et gyldig antall over null, høyst 99999.');return false;}
   const existing=found?parseOrderQuantity(found.quantity):0;
   if(existing===null){setError('Rett antallet i varebestillingen før du legger til flere av samme vare.');return false;}
-  const total=existing+requested;
+  const total=sumOrderQuantities(existing,requested);
   const next=requestedQuantity===null?(found?stepOrderQuantity(found.quantity,1):'1'):(total>99999?null:formatOrderQuantity(total));
   if(next===null||found&&next===found.quantity){setError('Kontroller antallet på varen som allerede er valgt. Maksimalt antall er 99999.');return false;}
   const added=change({query:'',items:found?items.map(x=>x.id===item.id?{...x,quantity:next}:x):[...items,{id:item.id,description:item.description,supplier_name:item.supplier_name,supplier_product_number:item.supplier_product_number,quantity:next}]});
@@ -66,7 +66,11 @@ export default function ProCatalogOrders({context,pending=false,mode='search',on
   {mode==='order'&&(draft.sent?<div className="pro-order-receipt" role="status"><h3>Bestillingen er sendt</h3><p>E-posttjenesten har bekreftet sending til <strong>{preview?.to}</strong>. Ordren og leveringstidspunktet må bekreftes av mottakeren.</p><p>Ordrebekreftelse er bedt sendt til {preview?.replyTo}.</p><button type="button" onClick={reset}>Ny bestilling</button></div>:preview?<div className="pro-order-preview"><h3>Se over bestillingen</h3><p><strong>Til:</strong> {preview.recipient_name} · {preview.to}</p><p><strong>Fra:</strong> {preview.company.companyName} · {preview.replyTo}</p><p><strong>Referanse:</strong> {preview.reference||'Ikke oppgitt'}</p><p><strong>Levering:</strong> {preview.address} · {preview.requested_date||'Tidspunkt avtales'} {preview.requested_time}</p><p>{preview.note}</p><ul>{preview.goods.map(g=><li key={g.id}>{g.quantity} × {g.name} · {g.sku} · {g.supplier}</li>)}</ul><p>ASCII og Excel inneholder samme varer og antall. Mottakeren blir bedt om å sende ordrebekreftelse med leveringstidspunkt til {preview.replyTo}.</p>{draft.uncertain&&<p role="alert">Svar på sendingen mangler. Prøv samme sending igjen for å unngå dobbeltbestilling.</p>}<div className="pro-order-actions"><button type="button" disabled={busy||pending} onClick={send}>{busy?'Sender …':draft.uncertain?'Prøv samme sending igjen':'Send bestilling'}</button>{!draft.uncertain&&<button type="button" className="secondary" disabled={busy||pending} onClick={()=>change({preview:null})}>Rediger bestilling</button>}</div></div>:<form onSubmit={review}><h3>Mottaker og levering</h3><fieldset disabled={disabled}>
    {!disabled&&<OrderAiReview items={draft.items} name={draft.recipient_name} email={draft.to}
      address={draft.address} needsDate={draft.deliveryChoice==='requested'} deliveryDate={draft.requested_date}
-     workspace="catalog_order" previewLabel="Se over bestillingen"/>}
+     workspace="catalog_order" previewLabel="Se over bestillingen"
+     catalogDraft={{
+       companyId:context.company_id,userId:context.user_id,basis:draft,items:draft.items,internal,
+       onApply:(item,quantity)=>valid()&&latest.current===draft&&add(item,quantity),
+     }}/>}
    <label>Lagret mottaker<select aria-label="Lagret mottaker" value={contacts.find(c=>c.email===draft.to)?.id||''} onChange={e=>{const c=contacts.find(x=>x.id===e.target.value);change({to:c?.email||'',recipient_name:c?.name||''});}}><option value="">Skriv inn mottaker</option>{contacts.map(c=><option key={c.id} value={c.id}>{c.name} · {c.email}</option>)}</select></label>
    <div className="pro-order-fields"><label>Mottakernavn<input required maxLength={120} value={draft.recipient_name} onChange={e=>change({recipient_name:e.target.value})}/></label><label>E-post til mottaker<input required type="email" maxLength={254} value={draft.to} onChange={e=>change({to:e.target.value})}/></label></div><div className="pro-order-actions"><button type="button" className="secondary" disabled={!draft.to||!draft.recipient_name} onClick={()=>contact('save')}>Lagre mottaker</button>{contacts.some(c=>c.email===draft.to)&&<button type="button" className="secondary" onClick={()=>contact('delete')}>Fjern lagret mottaker</button>}</div>
    <label>Bestillingsreferanse (valgfritt)<input maxLength={120} value={draft.reference} placeholder="Prosjektnummer, navn eller adresse" onChange={e=>change({reference:e.target.value})}/></label>

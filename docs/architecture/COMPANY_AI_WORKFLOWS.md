@@ -24,7 +24,11 @@ Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitte
 
 I en lagret **Varetelling** med områder viser **Hjelp → Bruk KI → Se hva som gjenstår i tellingen** pågående og pausede områder. Ubekreftet registrering eller lokal kladd vises som neste steg før eksport. Cordel-veiledningen vises når arbeidsflaten har eksporttilgang og registrerte varelinjer. Fortsett, avslutt eller eksporter med de vanlige knappene.
 
-I **Varebestilling** og i bestilling fra **Prissøk → Plukkliste** viser **Hjelp → Bruk KI → Sjekk bestillingskladden** manglende mottaker, adresse, eventuelt ønsket dato og varelinjer med ugyldig antall. Brukeren retter i ordinært skjema eller plukkliste og går videre til eksisterende forhåndsvisning. Varelinjer, adresser og lageropplysninger behandles lokalt. Veiviseren endrer ingen antall, kladder, beholdninger eller sendestatus.
+I **Varebestilling** og i bestilling fra **Prissøk → Plukkliste** viser **Hjelp → Bruk KI → Sjekk bestillingskladden** manglende mottaker, adresse, eventuelt ønsket dato og varelinjer med ugyldig antall. Brukeren retter i ordinært skjema eller plukkliste og går videre til eksisterende forhåndsvisning. Varelinjer, adresser og lageropplysninger i kladdkontrollen behandles lokalt.
+
+I **Varebestilling → Sjekk bestillingskladden → Finn vare til bestillingskladden** søker brukeren i det ordinære vareregisteret, velger ett treff og oppgir antall. Gjennomgangen viser vare, leverandør, varenummer og samlet antall. Ved **OK, utfør** sjekker appen firmatilgang til varebestilling, KI-tilgang og at kladden er fersk. Varen legges i eksisterende lokal bestillingskladd. Forhåndsvisning og sending bruker de vanlige handlingene.
+
+I **Varetelling → Se hva som gjenstår i tellingen** kan områdets teller velge **Klargjør stoppmerknad**. Oppgi hva som er telt og hvor neste teller fortsetter. Ved **OK, utfør** sjekker appen KI-tilgang, telling, område, eier og revisjon mot serveren. Merknaden legges til i det lokale feltet. Bruk de ordinære knappene for pause eller ferdigstilling. Katalogsøk og status bruker appens ordinære tjenester. Vareforslaget og stoppmerknaden behandles lokalt uten modellkall.
 
 ## Boligoppsett og pakker
 
