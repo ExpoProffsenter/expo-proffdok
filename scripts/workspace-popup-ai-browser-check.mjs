@@ -76,6 +76,7 @@ try {
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import SalesRequestForm from '${root}/src/modules/sales/components/SalesRequestForm.jsx';
     import {markStoreOfferLaunch} from '${root}/src/modules/sales/services/salesStoreOffers.js';
+    import DeliverySummary from '${root}/src/modules/report/DeliverySummary.jsx';
     import ProductDocumentationSummary from '${root}/src/modules/product/ProductDocumentationSummary.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
@@ -143,6 +144,10 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <button type="button" onClick={() => setKind('delivery')}>Åpne prøveoverlevering</button>
+        {kind==='delivery' && <DeliverySummary items={[{id:'photo',label:'Legg til bildedokumentasjon'}]}
+          onOpen={item=>{window.deliveryTarget=item.id;}} warrantyEnabled warrantyMissing={['Mangler signert overtagelse']}
+          onWarranty={()=>{window.deliveryTarget='warranty';}}/>}
         <button type="button" onClick={() => setKind('fdv')}>Åpne produktoversikt</button>
         <button type="button" onClick={() => setKind('fdv-readonly')}>Les produktoversikt</button>
         {kind.startsWith('fdv') && <>
@@ -438,6 +443,26 @@ try {
     await page.close();
   }
   console.log('FDV guide: real summary and shared assistant, mobile/desktop, scope, live links, category action and no provider calls passed.');
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    await page.getByRole('button',{name:'Åpne prøveoverlevering'}).click();
+    const summary=page.locator('details.ux-preview');
+    await summary.locator(':scope > summary').click();
+    await summary.locator('.workspace-popup-help summary').click();
+    await summary.getByRole('button',{name:'Bruk KI'}).click();
+    const panel=page.locator('.pd-ai-side-panel');
+    await panel.getByRole('button',{name:'Se punkter før overlevering'}).click();
+    await panel.getByText('Mangler signert overtagelse',{exact:true}).waitFor();
+    await panel.getByRole('button',{name:'Legg til bildedokumentasjon'}).click();
+    assert.equal(await page.evaluate(()=>window.deliveryTarget),'photo');
+    await panel.getByRole('button',{name:'Åpne garantigrunnlaget'}).click();
+    assert.equal(await page.evaluate(()=>window.deliveryTarget),'warranty');
+    assert.deepEqual(await page.evaluate(()=>window.calls),[]);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+    await page.close();
+  }
+  console.log('Delivery help: product-derived points, warranty blockers and ordinary navigation passed.');
   const withoutAi = await browser.newPage();
   await withoutAi.goto(url);
   await withoutAi.evaluate(() => { window.aiAllowed = false; });

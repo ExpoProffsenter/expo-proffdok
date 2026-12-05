@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "title": "Se FDV-mangler fra prosjektets Bruk KI",
-  "change": "Produktsiden viser en lokal KI-veiledning med antall valgte produkter, manglende lenker og vanlige kategoriåpnere. Brukeren kontrollerer lenker manuelt og ser dokumentvalget i Rapport.",
-  "verification": "Chromium kontrollerer syntetiske standard- og manuelle produkter, oppdatert lenkestatus, tomt valg, arbeidsflate uten KI og ordinær kategoriåpning. Eksisterende FDV/PDF-regresjon i salg kjøres separat.",
+  "title": "Se FDV- og overleveringspunkter fra Bruk KI",
+  "change": "Produktsiden viser en lokal KI-veiledning med antall valgte produkter, manglende lenker og vanlige kategoriåpnere. Brukeren kontrollerer lenker manuelt og ser dokumentvalget i Rapport. Før overlevering viser prosjektets eksisterende oppfølgings- og garantipunkter med snarveier.",
+  "verification": "Chromium kontrollerer syntetiske standard- og manuelle produkter, oppdatert lenkestatus, tomt valg, arbeidsflate uten KI og ordinær kategoriåpning. Overleveringsprøven dekker eksisterende punktvalg og garantigrunnlag. Eksisterende FDV/PDF-regresjon i salg kjøres separat.",
   "documentation": {
     "help": {"required": true, "reason": "Vis brukeren den nye inngangen og hvor lenkene føres inn."},
     "architecture": {"required": true, "reason": "Beskriv hvilke prosjektopplysninger som behandles lokalt."},

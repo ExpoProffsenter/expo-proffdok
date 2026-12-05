@@ -107,6 +107,18 @@ export const projectFdvHelp = Object.freeze({
   ]),
 });
 
+export const projectDeliveryHelp = Object.freeze({
+  workspaceLabel: 'Før overlevering',
+  question: 'Hva står igjen før jeg kan overlevere prosjektet?',
+  label: 'Vis neste steg før overlevering',
+  guideLabel: 'Se punkter før overlevering',
+  steps: Object.freeze([
+    'Åpne Før overlevering i Rapport, Overtagelse eller Garanti. Velg Hjelp → Bruk KI → Se punkter før overlevering.',
+    'Åpne et punkt for å finne riktig skjema. På garantiprosjekter kan du også gå til garantigrunnlaget.',
+    'Se over rapport og dokumenter. Bruk de vanlige skjemaene for signering, ferdigstilling og garanti.',
+  ]),
+});
+
 export const kshmsToolsHelp = Object.freeze({
   workspace: 'kshms_tools',
   label: 'KS/HMS-verktøy',

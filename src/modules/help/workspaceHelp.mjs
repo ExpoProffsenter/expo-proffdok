@@ -1,4 +1,4 @@
-import { checklistCopyHelp, portalAccessDraftHelp, projectFdvHelp, projectParticipantDraftHelp, projectTaskDraftHelp, prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
+import { checklistCopyHelp, portalAccessDraftHelp, projectDeliveryHelp, projectFdvHelp, projectParticipantDraftHelp, projectTaskDraftHelp, prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 export const HELP_UPDATED_ON='2026-12-05';
 export const HELP_UPDATED_LABEL='Sist oppdatert: '+HELP_UPDATED_ON.split('-').reverse().join('.');
 
@@ -19,6 +19,7 @@ const workflow={
   projectTaskDraftHelp.steps[0],
   portalAccessDraftHelp.steps[0],
   projectFdvHelp.steps[0],
+  projectDeliveryHelp.steps[0],
   'I kladden for en HMS-rutine, KS-sjekkliste eller generell HR-samtalemal kan du velge Få forslag med AI. Beskriv hva du skal lage. Les forslaget og velg OK, utfør for å fylle ut kladden. Se over feltene og bruk den vanlige lagreknappen.',
   'I KS/HMS kan du også åpne Ny SJA, Ny risikovurdering eller Ny vernerunde / kontroll. Velg Få forslag med AI i kladden. Skriv kort hva som skal gjøres, velg Lag forslag, les gjennom og velg OK, utfør. Bruk Lagre utkast når teksten er klar. Risikoscore, kontrollsvar og bekreftelser fyller du ut selv.',
   'I Avvik/RUH kan AI formulere tittel og hendelse ut fra det du skriver i en ny melding. I en åpen sak du kan redigere, kan AI foreslå teksten til Videre oppfølging. Velg Få forslag med AI, Lag forslag og OK, utfør. Kontroller innholdet og lagre via de vanlige knappene.',
@@ -41,6 +42,9 @@ const workflow={
   'Verktøy og maler inne i saken følger samme kunde og tilbud. Rediger kunde, Planlegg befaring og Arbeid med tilbudet vises når handlingene er tilgjengelige i dette steget.'
  ],
  butikktilbud:['Behold riktig avsender: Ringside og Bademiljø kan velge mellom de tilgjengelige logoene. Andre firmaer bruker egen firmalogo. Valgt logo følger tilbudsversjonen til kundevisning og PDF. Bruk av firmamal skal beholde avsenderen du har valgt.', 'Når et akseptert tilbud tilbyr videreføring, velg Lag enkel ordre for et mindre oppdrag eller Aktiver som prosjekt for vanlig prosjektarbeid. Valget åpner et skjema. Gå gjennom opplysningene før du fullfører.','I Generelt tilbud er varenavn, antall, enhet og pris lett tilgjengelig. Åpne Varenummer, NOBB og produktlenke eller Bilde og vedlegg ved behov. Verktøy og maler gir tilgang til de eksisterende firmamalene. Å bruke en mal endrer kladden og sender ikke tilbudet.'],
+ rapport:projectDeliveryHelp.steps,
+ overtagelse:projectDeliveryHelp.steps,
+ garanti:projectDeliveryHelp.steps,
  'project-progress':['Min side → Mine planer samler Fra ProffDok-prosjekter og Andre fremdriftsplaner. Åpne en plan og en arbeidsoperasjon for å se dine registrerte tider. I Kun visning kan du velge mellom planlagte perioder og lese merknadene. Endring, flytting og lagring er forbeholdt dem som kan redigere planen.'],
  'hr-time-registration':['Timeføring er firmaets valg. Firmaadmin åpner HR → Alle HR-funksjoner → Åpne timer og utlegg → Timeoppsett. Velg Aktiver timeregistrering i firmaet og Lagre timeoppsett. Først når firmaet har aktivert funksjonen, vises Mine timer og timekortet på Min side. Vis snarvei til timeføring på mobilforsiden er et eget valg.'],
  prissok:['Bruk Søk varer for oppslag, Plukklister for arbeidslisten og Varetelling når du har tilgang. Åpne varebestilling går til samme bestillingsfunksjon som Varebestilling i menyen. På PC ligger varer og mottaker/levering ved siden av hverandre; på mobil ligger de under hverandre. En bestilling sendes først etter Se over bestillingen og Send bestilling.'],
