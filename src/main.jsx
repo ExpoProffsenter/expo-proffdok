@@ -1309,6 +1309,7 @@ ${skippedCount} eksisterende punkter ble hoppet over.` : ""}` : "Alle valgte sje
     const isSystemAdminUser = !!authUser && profile?.system_role === "systemadmin";
     const isProjectSupportReadOnly = supportModeExplicit && isSystemAdminUser && !!projectId;
     const kshmsProjectReport = useKshmsProjectReport({ context: kshmsContext, userId: authUser?.id, projectId, resolveFileUrl: publicProjectFileUrl, disabled: isReadOnly || isUnderleverandorView || isProjectSupportReadOnly });
+    const projectAiGuideScope = kshmsProjectReport.aiScope;
     const reportArchive = useReportArchiveConfirmation({
       scopeKey: `${authUser?.id}:${company.companyName}:${projectId || "new"}`,
       enabled: hasActiveProjectWorkspace && !isReadOnly && !isUnderleverandorView
@@ -6798,7 +6799,7 @@ ${appLink}`;
           projectId,
           onDirtyChange: (value) => { progressPlanDirtyRef.current = !!value; }
         }),
-          ["overtagelse","garanti","rapport"].includes(tab) && !reportWorkspace.isOpen && (0, import_jsx_runtime.jsx)(DeliverySummary,{items:projectGuideItems,onOpen:openProjectGuideItem,warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>goToTab("garanti"),onAgreement:()=>goToTab("tilbud")}),
+          ["overtagelse","garanti","rapport"].includes(tab) && !reportWorkspace.isOpen && (0, import_jsx_runtime.jsx)(DeliverySummary,{guideScope:projectAiGuideScope,items:projectGuideItems,onOpen:openProjectGuideItem,warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>goToTab("garanti"),onAgreement:()=>goToTab("tilbud")}),
         tab === "produkter" && renderProductSections({
           effectiveProductSections,
           getManualProductsForSection,
@@ -6815,6 +6816,7 @@ ${appLink}`;
           removeManualProduct,
           addCatalogProduct: projectId && authUser?.id && !isProjectLocked && !isProjectSupportReadOnly && !isReadOnly ? addManualProduct : undefined,
           catalogScope: `${projectId}:${authUser?.id || ""}`,
+          documentationGuideScope: projectAiGuideScope,
           showReportSelectorWhenLocked: false
         }),
         tab === "overflater" && renderOverflaterOgInnredning({ surf, setSurf, bathroomEquipment, setBathroomEquipment }),
@@ -7032,7 +7034,7 @@ ${appLink}`;
                 tab === "rapport" && !reportWorkspace.isOpen && (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: reportWorkspace.open, children: "Åpne rapport" }),
                 reportWorkspace.isOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ProjectReportWorkspace, { projectName: project.projectName || project.address, onClose: () => { kshmsProjectReport.chooser?.cancel(); reportWorkspace.close(); }, onPdf: downloadClickablePdfReport, statusMessage: reportWorkspace.pdfStatus, chooserOpen: !!kshmsProjectReport.chooser, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KshmsProjectReportDialog, { chooser: kshmsProjectReport.chooser }),
-                  !isProjectSupportReadOnly && (0, import_jsx_runtime.jsx)(DeliverySummary,{workspace:"rapport",items:projectGuideItems,onOpen:item=>{reportWorkspace.close();openProjectGuideItem(item);},warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>{reportWorkspace.close();goToTab("garanti");},onAgreement:()=>{reportWorkspace.close();goToTab("tilbud");}}),
+                  !isProjectSupportReadOnly && (0, import_jsx_runtime.jsx)(DeliverySummary,{workspace:"rapport",guideScope:!kshmsProjectReport.chooser && projectAiGuideScope,items:projectGuideItems,onOpen:item=>{reportWorkspace.close();openProjectGuideItem(item);},warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>{reportWorkspace.close();goToTab("garanti");},onAgreement:()=>{reportWorkspace.close();goToTab("tilbud");}}),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KshmsProjectReportChoice, { report: kshmsProjectReport }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Report, { company, name, project, selected, manualProducts: manualSelected, other, surf, bathroomEquipment, photos, access, inst, files, checklist, tilbud: projectScopedTilbud, overtagelse, projectLog, kshmsReport: kshmsProjectReport.reportData })
                 ] }),

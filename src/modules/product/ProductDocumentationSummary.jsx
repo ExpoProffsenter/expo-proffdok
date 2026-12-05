@@ -4,7 +4,7 @@ import {helpLabels,projectFdvHelp} from '../../../supabase/functions/_shared/pro
 
 const hasText=value=>Boolean(String(value||'').trim());
 
-export default function ProductDocumentationSummary({sections,checked,docs,getManual,onOpen,showAi=false}) {
+export default function ProductDocumentationSummary({sections,checked,docs,getManual,onOpen,showAi=false,guideScope}) {
   const groups=sections.map(section=>{
     const selected=(section.items||[]).filter(name=>checked[name]);
     const manual=getManual(section.title).filter(item=>hasText(item.name));
@@ -37,7 +37,8 @@ export default function ProductDocumentationSummary({sections,checked,docs,getMa
   };
   return <aside className="ux-preview" aria-label="Produktdokumentasjon"><strong>{missing.length?`${missing.length} valgte produkter uten FDV-/databladlenke`:'Ingen valgte produkter mangler FDV-/databladlenke'}</strong>
     <p>Oversikten kontrollerer lenkefeltene. Vurder selv hvilke dokumenter hvert produkt trenger.</p>
-    {showAi&&<WorkspacePopupHelp workspace="produkter" assistantProps={{entryLabel:helpLabels.use,suggestion}}/>}
+    {showAi&&<WorkspacePopupHelp workspace="produkter" label="Produkter og FDV"
+      guideKey={guideScope && `fdv:${guideScope.key}`} guideCompanyId={guideScope?.companyId} assistantProps={{entryLabel:helpLabels.use,suggestion}}/>}
     {missing.length>0&&<details><summary className="ux-readable-summary">Se produktene som mangler lenke</summary><ul>{missing.map((item,index)=><li key={item.section+':'+index}><button type="button" className="secondary" onClick={()=>onOpen(item.section)}>{item.name} · {item.section}</button></li>)}</ul></details>}
   </aside>;
 }

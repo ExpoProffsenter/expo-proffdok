@@ -84,6 +84,8 @@ I et redigerbart boligprosjekts **Oppsett → Bygg og boliger** viser felles **S
 
 I en åpen, redigerbar **Fremdriftsplan** og i **Rapport og PDF** åpner **Bruk KI** den felles samtalen inne i arbeidsvinduet. Velg **Klargjør oppgavekladd** eller **Se valgte dokumenter**, eller skriv valgets navn. Panelet følger den åpne planen eller det aktuelle rapportvalget og lukkes når arbeidsvinduet lukkes eller tilgangen bortfaller.
 
+I et redigerbart prosjekts **Produkter** finner du **Se FDV-mangler** i felles **Bruk KI**. **Rapport og PDF**, **Overtagelse** og **Garanti** viser også **Se punkter før overlevering**. Valgene følger aktiv arbeidsflate, bruker og firma. Innholdet vises lokalt fra de eksisterende prosjektoversiktene.
+
 For full dekning gjenstår å kunne starte flere av disse arbeidsflytene direkte fra samtalen, vise hvilke felt som oppdateres i hvert skjema og utvide handlingene til boligimport og pakker, varer og lager, FDV, overtakelse, garanti og generell HR-opplæring. Arbeidspopupene skal følge samme åpne- og lukkemønster.
 
 ### Dokumentmottak og produktkilder

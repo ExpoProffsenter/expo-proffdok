@@ -34,7 +34,7 @@ Den synlige Last ned PDF-knappen kaller eksisterende `downloadClickablePdfReport
 
 Appens eksisterende arkivbekreftelse vises med samme fulle tekst i `ReportArchiveConfirmation` før PDF-motoren startes. Generer PDF må velges eksplisitt; Avbryt, Escape, bruker-/firma-/prosjektbytte eller avmontering løser ventende eksport med false. Rapportmotoren revaliderer scope også rett etter bekreftelsen. Native window.confirm er bare fallback for andre eksisterende kallere; interne appkall bruker scopeavgrenset bekreftelse. Dette fjerner nettleserens blokkerende JS-prompt uten å hoppe over bekreftelsen.
 
-Ved dokumentvalget viser **Bruk KI → Se valgte dokumenter** antall per dokumentgruppe og status som må vurderes før kundedeling. Informasjonen leses lokalt fra gjeldende forhåndsvisning. Dokumentlisten og PDF-motoren bruker sine ordinære kontroller på nytt ved eksport.
+Ved dokumentvalget viser **Bruk KI → Se valgte dokumenter** antall per dokumentgruppe og status som må vurderes før kundedeling. Det samme KI-panelet viser **Se punkter før overlevering** med prosjektets oppfølgingspunkter og eventuelle mangler i garantigrunnlaget. Informasjonen leses lokalt fra gjeldende forhåndsvisning og prosjektoversikt. Dokumentlisten og PDF-motoren bruker sine ordinære kontroller på nytt ved eksport.
 
 ## Avviksliste i PDF
 
