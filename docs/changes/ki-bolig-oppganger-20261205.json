@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør oppganger og etasjer på tvers av bygg",
+  "change": "En lokal liste viser bygg, oppganger, etasjer og boliger. Etter bekreftelse fyller én valgt oppgang den ordinære kladden.",
+  "verification": "Syntetisk nettleserprøve av flere bygg, boligantall, adressekonflikt, fersk KI-tilgang og den ordinære oppgangskladden.",
+  "documentation": {
+    "help": {"required": true, "reason": "Hjelp og KI beskriver hvor brukeren planlegger og hvordan oppgangene lagres."},
+    "architecture": {"required": true, "reason": "Beskriver lokal kladd, tilgang og ordinær bekreftelse."},
+    "setup": {"required": false, "reason": "Bruker eksisterende KI-tilgang og boligsamarbeid."},
+    "module": {"required": false, "reason": "Vanlig oppgangslagring og serverkontrakt beholdes."}
+  }
+}
