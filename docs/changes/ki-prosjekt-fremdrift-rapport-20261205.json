@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Åpne oppgavekladd og dokumentvalg fra felles Spør AI",
+  "change": "Felles Bruk KI åpner de eksisterende veiviserne i fremdriftsplanen og Rapport og PDF.",
+  "verification": "Utvidede syntetiske nettleserscenarioer dekker ordinær kladd, lokal rapportoppsummering, mobil og PC, lukking, låst plan og firmabytte.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser de nye inngangene og hvordan kladden lagres."},
+    "architecture": {"required": true, "reason": "Beskriver hvor felles samtale åpnes og når kontekst trekkes tilbake."},
+    "module": {"required": true, "reason": "Oppdaterer rapportmodulens dokumenterte inngang."},
+    "setup": {"required": false, "reason": "Gjenbruker eksisterende appoppsett og tilganger."}
+  }
+}

@@ -30,8 +30,11 @@ function TemplateProposal({ proposal, onApply, busy, offerDraft }) {
   </div>;
 }
 
-export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry, suggestion, workspaceGuides = [] }) {
+export default function CompanyAiHelp({ userId, visible, workspace, workspaceLabel, embedded = false, onWorkspaceQuestion, pdfTemplate, entryLabel, helpEntry, workspaceEntry: entryHost, workspaceEntryCompanyId, suggestion: entrySuggestion, workspaceGuides = [] }) {
   const [context, setContext] = useState(null);
+  const isEntryAvailable = !workspaceEntryCompanyId || context?.company_id === workspaceEntryCompanyId;
+  const workspaceEntry = isEntryAvailable ? entryHost : null;
+  const suggestion = isEntryAvailable ? entrySuggestion : null;
   const [availability, setAvailability] = useState('loading');
   const [accessRetry, setAccessRetry] = useState(0);
   const [open, setOpen] = useState(false);
@@ -223,8 +226,10 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
     if (currentRequest.current || !prompt || !context || (activeDocument && (activeDocument.text.trim().length < 40 || activeDocument.text.length > maxDocumentLength))) return;
     const guideChoice = !activeDocument && workspaceGuides.find(({suggestion: guide}) =>
       guide.guideLabel?.toLocaleLowerCase('nb-NO') === prompt.toLocaleLowerCase('nb-NO'));
-    if (guideChoice) {
-      setWorkspaceGuideKey(guideChoice.key);
+    const opensEntryGuide = !activeDocument && suggestion?.guide && suggestion.guideLabel?.toLocaleLowerCase('nb-NO') === prompt.toLocaleLowerCase('nb-NO');
+    if (guideChoice || opensEntryGuide) {
+      if (guideChoice) setWorkspaceGuideKey(guideChoice.key);
+      else setShowGuide(true);
       setQuestion('');
       setNotice('');
       setError('');
@@ -388,7 +393,7 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         <button type="button" onClick={apply} disabled={Boolean(busy) || !templateName.trim()}>Lagre som firmamal</button>
       </div>}
       {suggestion?.guide && (showGuide
-        ? suggestion.guide({ companyId: context.company_id, userId })
+        ? suggestion.guide({ companyId: context.company_id, userId, close: () => { setShowGuide(false); setOpen(false); } })
         : <button type="button" className="secondary" onClick={() => setShowGuide(true)}>{suggestion.guideLabel || helpLabels.fillProject}</button>)}
       {workspaceGuide ? <section key={workspaceGuide.key} aria-label={workspaceGuide.suggestion.guideLabel}>
         <p><strong>{workspaceGuide.label}</strong></p>
