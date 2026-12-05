@@ -18,6 +18,10 @@ try {
   const entry = path.join(temp, 'entry.jsx');
   await fs.writeFile(client, `
     export async function getCompanyAiContext() {
+      if (window.pauseNextAiContext) {
+        window.pauseNextAiContext = false;
+        await new Promise(resolve => { window.resumeAiContext = resolve; });
+      }
       if (window.aiContextFails) throw Error('Midlertidig nettfeil');
       return { company_id: window.company, user_id: 'qa', can_use: window.aiAllowed, can_draft_offer: window.aiMayDraft !== false };
     }
@@ -369,6 +373,26 @@ try {
     await page.close();
   }
   console.log('Project description: Chromium mobile/desktop, actual standard text, audience, protected current draft, append and no provider calls passed.');
+  const switched = await browser.newPage();
+  await switched.goto(url);
+  await switched.getByRole('button',{name:'Åpne prosjekttilgang'}).click();
+  const accessView = switched.getByRole('region',{name:'Deltakere og tilganger'});
+  await accessView.locator('.workspace-popup-help').getByText('Hjelp',{exact:true}).click();
+  await accessView.getByRole('button',{name:'Bruk KI'}).click();
+  const pendingPanel = switched.locator('.pd-ai-side-panel');
+  await pendingPanel.getByRole('button',{name:'Klargjør tilgangskladd'}).click();
+  await pendingPanel.getByRole('combobox',{name:'Hvilken portal gjelder kladden?'}).selectOption('Underleverandør');
+  await pendingPanel.getByLabel('Velg en registrert mottaker').selectOption('ue@example.invalid');
+  await pendingPanel.getByLabel('Hva skal stå i meldingen?').fill('Svar fra gammel prosjektflate');
+  await pendingPanel.getByRole('button',{name:'Se over tilgangskladden'}).click();
+  await switched.evaluate(() => {window.pauseNextAiContext = true;});
+  await pendingPanel.getByRole('button',{name:'OK, utfør'}).click();
+  await switched.waitForFunction(() => typeof window.resumeAiContext === 'function');
+  await switched.getByRole('button',{name:'Åpne som support'}).evaluate(button => button.click());
+  await pendingPanel.waitFor({state:'detached'});
+  await switched.evaluate(() => window.resumeAiContext());
+  assert.equal(await accessView.getByLabel('Melding i e-post med tilgangslink').inputValue(),'Opprinnelig melding');
+  await switched.close();
   console.log('Portal access draft: mobile/desktop, roles, recipients, stale and cross-firm apply, and no access commands passed.');
   const withoutAi = await browser.newPage();
   await withoutAi.goto(url);

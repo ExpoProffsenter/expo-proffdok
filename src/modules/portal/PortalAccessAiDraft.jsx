@@ -1,4 +1,4 @@
-import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
+import {useId, useLayoutEffect, useRef, useState} from 'react';
 import {portalAccessDraftHelp, helpLabels} from '../../../supabase/functions/_shared/product-help.mjs';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
 import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
@@ -39,7 +39,7 @@ function AccessProposal({companyId, userId, latest, snapshot, onApply}) {
   const [busy, setBusy] = useState(false);
   const [applied, setApplied] = useState(false);
   const pending = useRef(null);
-  useEffect(() => () => pending.current?.abort(), []);
+  useLayoutEffect(() => () => pending.current?.abort(), []);
 
   const option = snapshot.options.find(item => item.role === role);
   const recipient = option?.recipients.find(item => item.email === email);

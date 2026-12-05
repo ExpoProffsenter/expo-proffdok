@@ -1,4 +1,4 @@
-import {useEffect, useId, useRef, useState} from 'react';
+import {useId, useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
 
 export default function ChecklistCopyAiGuide({templates, companyId, userId, onCopy}) {
@@ -9,7 +9,7 @@ export default function ChecklistCopyAiGuide({templates, companyId, userId, onCo
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(null);
-  useEffect(() => () => pending.current?.abort(), []);
+  useLayoutEffect(() => () => pending.current?.abort(), []);
   const selected = templates.find(row => row.id === selection);
 
   async function apply() {
