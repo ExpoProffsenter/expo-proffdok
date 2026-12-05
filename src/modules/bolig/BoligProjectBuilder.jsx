@@ -1,4 +1,6 @@
-import WorkspacePopupHelp from "../help/WorkspacePopupHelp.jsx";
+import BoligWorkspaceAiHelp from "./BoligWorkspaceAiHelp.jsx";
+import BoligBuilderAiProposal, { isBuilderAiRequest, newBuilderAiValues } from "./BoligBuilderAiProposal.jsx";
+import { getCompanyAiContext } from "../ai/companyAiClient.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -68,6 +70,38 @@ export default function BoligProjectBuilder({ context, onCreate, busy }) {
     heading = useRef(null),
     choiceHeading = useRef(null),
     sending = useRef(false);
+  const aiTarget = useRef(null);
+  const building = draft.buildings[0];
+  const entrance = building?.entrances[0];
+  const untouched = !draft.title.trim() && !draft.reference.trim() && draft.type === "apartment"
+    && draft.buildings.length === 1 && building.building_type === "apartment"
+    && building.name === "Bygg 1" && !building.address && building.house_floors === 2
+    && building.entrances.length === 1 && !entrance.address
+    && String(entrance.counts) === String(typeInfo("apartment").floors);
+  aiTarget.current = open && !startChoice && !busy && !draft.submitted && context.role === "manager"
+    && draft.step === 0 && untouched ? { draft, key } : null;
+
+  async function applyAiSetup(snapshot, proposed, signal) {
+    const fresh = await getCompanyAiContext(signal);
+    if (signal.aborted) return;
+    if (fresh?.can_use !== true || fresh.company_id !== context.company_id || fresh.user_id !== context.user_id) {
+      throw Error("KI-tilgangen eller firmaet er endret.");
+    }
+    if (sending.current || aiTarget.current?.draft !== snapshot || aiTarget.current?.key !== key) {
+      throw Error("Prosjektkladden er endret. Kontroller veiviseren før du ber om et nytt forslag.");
+    }
+    if (!writeBoligDraft(key, proposed)) throw Error("Prosjektkladden kunne ikke sikres lokalt. Prøv igjen.");
+    aiTarget.current = null;
+    setDraft(proposed);
+    setError("");
+  }
+
+  function answerSetupQuestion(question) {
+    if (!isBuilderAiRequest(question)) return null;
+    if (!aiTarget.current) return "Oppsettet kan fylles i den tomme kladden for et nytt leilighetsprosjekt. Bruk feltene i veiviseren hvis du allerede har lagt inn prosjektopplysninger.";
+    return <BoligBuilderAiProposal values={newBuilderAiValues(question)} snapshot={draft} apply={applyAiSetup} />;
+  }
+
   const update = (next) => {
     if (sending.current) return;
     const value = { ...draft, ...next };
@@ -272,7 +306,8 @@ export default function BoligProjectBuilder({ context, onCreate, busy }) {
               <X size={20} />
             </button>
           </header>
-          <WorkspacePopupHelp workspace="bolig" label="Boligprosjekter" />
+          <BoligWorkspaceAiHelp workspace="bolig_structure" label="Bygg nytt prosjekt"
+            onQuestion={answerSetupQuestion} />
           {startChoice && (
             <section className="bolig-builder-start-choice">
               <h3 ref={choiceHeading} tabIndex={-1}>

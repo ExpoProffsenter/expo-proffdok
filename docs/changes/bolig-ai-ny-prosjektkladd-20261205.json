@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør nytt boligprosjekt med Spør AI",
+  "change": "Den felles assistenten i veiviseren kan klargjøre et nytt leilighetsoppsett med prosjektnavn, bygg, oppganger, etasjer og boliger. Brukeren avklarer manglende tall. Etter OK, utfør fylles en tom kladd med ny kontroll av tilgang, firma og kladd. Miljømål BEGGE.",
+  "verification": "Automatisert nettleserkontroll av utfylling, manglende tall og blokkert utfylling ved endret kladd eller KI-tilgang. Eksisterende veiviserkontroller dekker manuell redigering, kladdbevaring og opprettelse.",
+  "documentation": {
+    "help": { "required": true, "reason": "Viser eksempelspørsmål og gangen fra forslag til opprettelse." },
+    "architecture": { "required": true, "reason": "Dokumenterer lokal utfylling og vilkår." },
+    "setup": { "required": false, "reason": "Bruker eksisterende firmatilgang og prosjektlederrolle." },
+    "module": { "required": false, "reason": "Ingen endring i prosjektmodulens lagringskontrakt." }
+  }
+}
