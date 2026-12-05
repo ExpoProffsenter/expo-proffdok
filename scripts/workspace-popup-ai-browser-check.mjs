@@ -52,8 +52,9 @@ try {
     function order() { return {range: async () => ({data: [], error: null})}; }
   `);
   await fs.writeFile(entry, `
+    import {createProjectOverviewTools} from '${root}/src/modules/project/projectOverviewTools.js';
     import {createAccessViewTools} from '${root}/src/modules/portal/accessViewTools.js';
-    import {accessRoleInfo} from '${root}/src/modules/config/projectConfig.js';
+    import {accessRoleInfo,projectDescriptionTemplates} from '${root}/src/modules/config/projectConfig.js';
     import ChecklistCentral from '${root}/src/modules/kshms/KshmsChecklistCentral.jsx';
     import React,{useEffect,useRef,useState} from '${root}/node_modules/react/index.js';
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
@@ -112,10 +113,17 @@ try {
       Input: ({label,value,onChange}) => <label>{label}<input value={value} onChange={event=>onChange(event.target.value)} /></label>,
       Select: ({label,value}) => <label>{label}<select value={value} readOnly><option>{value}</option></select></label>,
     });
+    const {renderProjectDescriptionPanel} = createProjectOverviewTools({
+      Section: ({title,children}) => <section aria-label={title}>{children}</section>,
+      CollapsibleBlock: ({title,children}) => <div aria-label={title}>{children}</div>,
+      Textarea: ({label,value,onChange}) => <label>{label}<textarea value={value} onChange={event=>onChange(event.target.value)} /></label>,
+      hasValue: value => Boolean(value),
+    });
     window.portalActions = [];
     function App() {
       const [kind,setKind] = useState('');
       const [portalMessage,setPortalMessage] = useState('Opprinnelig melding');
+      const [describedProject,setDescribedProject] = useState({projectName:'QA prosjekt',projectDescription:'Opprinnelig beskrivelse'});
       const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
       const panel = useRef(null);
       const [projectForm,setProjectForm] = useState({projectName:'Fiktivt bad',projectNumber:'',responsible:'',note:''});
@@ -127,6 +135,12 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <button type="button" onClick={() => setKind('description')}>Åpne prosjektbeskrivelse</button>
+        {kind==='description' && renderProjectDescriptionPanel({
+          project:describedProject,setProject:setDescribedProject,projectDescriptionTemplates,
+          descriptionDraftProjectId:'qa-desc',
+          appendProjectDescriptionTemplate:text => setDescribedProject(current => ({...current,projectDescription:current.projectDescription+' '+text})),
+        })}
         <button type="button" onClick={() => setKind('access')}>Åpne prosjekttilgang</button>
         <button type="button" onClick={() => setKind('access-support')}>Åpne som support</button>
         {kind.startsWith('access') && renderAccessPanel({
@@ -319,6 +333,42 @@ try {
     assert.deepEqual(await page.evaluate(() => window.calls),[]);
     await page.close();
   }
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    await page.getByRole('button',{name:'Åpne prosjektbeskrivelse'}).click();
+    const view = page.getByRole('region',{name:'Prosjektbeskrivelse'});
+    await view.locator('.workspace-popup-help').getByText('Hjelp',{exact:true}).click();
+    await view.getByRole('button',{name:'Bruk KI'}).click();
+    const panel = page.locator('.pd-ai-side-panel');
+    await panel.getByRole('button',{name:'Bygg prosjektbeskrivelsen'}).click();
+    await panel.getByLabel('Vil du begynne med en standardtekst?').selectOption({label:'Flisarbeid'});
+    await panel.getByLabel('Hva skal leveres?').fill('Legg flis i et fiktivt prøverom.');
+    await panel.getByLabel('Hva må kunde og UE vite før oppstart?').fill('Avklar adkomst før oppstart.');
+    await panel.getByRole('button',{name:'Se over beskrivelsen'}).click();
+    await panel.getByText(/Kunde og UE kan lese prosjektbeskrivelsen/).waitFor();
+    const text = view.getByLabel('Beskrivelse / nødvendig prosjektinformasjon');
+    assert.equal(await text.inputValue(),'Opprinnelig beskrivelse');
+    await text.evaluate(node => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(node,'Nyere beskrivelse');
+      node.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('alert').getByText(/Beskrivelsen er endret/).waitFor();
+    assert.equal(await text.inputValue(),'Nyere beskrivelse');
+    await panel.getByRole('button',{name:'Rediger forslaget'}).click();
+    await panel.getByRole('button',{name:'Se over beskrivelsen'}).click();
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('status').getByText(/Teksten er lagt i beskrivelseskladden/).waitFor();
+    const description = await text.inputValue();
+    assert.match(description,/^Nyere beskrivelse/);
+    assert.match(description,/Prosjektet omfatter flisarbeid/);
+    assert.match(description,/Legg flis i et fiktivt prøverom/);
+    assert.match(description,/Avklar adkomst før oppstart/);
+    assert.equal(await page.evaluate(() => window.calls.length),0);
+    await page.close();
+  }
+  console.log('Project description: Chromium mobile/desktop, actual standard text, audience, protected current draft, append and no provider calls passed.');
   console.log('Portal access draft: mobile/desktop, roles, recipients, stale and cross-firm apply, and no access commands passed.');
   const withoutAi = await browser.newPage();
   await withoutAi.goto(url);

@@ -58,6 +58,18 @@ export const portalAccessDraftHelp = Object.freeze({
   ]),
 });
 
+export const projectDescriptionHelp = Object.freeze({
+  workspaceLabel: 'Prosjektbeskrivelse',
+  question: 'Hvordan skriver jeg prosjektbeskrivelsen?',
+  label: 'Gå gjennom beskrivelsesvalgene',
+  guideLabel: 'Bygg prosjektbeskrivelsen',
+  steps: Object.freeze([
+    'I et lagret, redigerbart prosjekt, åpne Prosjektbeskrivelse → Hjelp → Bruk KI → Bygg prosjektbeskrivelsen.',
+    'Velg eventuelt en standardtekst. Beskriv leveransen og det kunde og UE trenger å vite før oppstart.',
+    'Velg Se over beskrivelsen og OK, utfør for å legge teksten nederst i den vanlige beskrivelseskladden. Kunde og UE kan lese prosjektbeskrivelsen gjennom sine prosjektlenker. Bruk vanlig prosjektlagring videre.',
+  ]),
+});
+
 export const kshmsToolsHelp = Object.freeze({
   workspace: 'kshms_tools',
   label: 'KS/HMS-verktøy',
@@ -158,6 +170,9 @@ export const sharedHelpTopics = [
   { key: 'sales', title: 'Befaring og tilbud', area: ['sales', 'tilbud'], access: 'sales',
     terms: ['befaring', 'tilbud', 'cordel', 'varmepumpe', 'tilbudsmal', 'opsjon', 'pris'],
     steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `I en redigerbar tilbudskladd velger du Hjelp → ${labels.ask} → ${labels.draftOfferWithLines}. Beskriv arbeidet, svar på spørsmål og gjennomgå poster og opsjoner før ${labels.applyOfferWithLines}. Fyll inn og kontroller prisene i tilbudsbyggeren.`, `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.', `Når en akseptert salgssak tilbyr Aktiver som prosjekt, kan du åpne ${labels.use} → ${projectActivationHelp.label} i oppsettet.`, `Velg ${labels.fillProject} for å svare på ett spørsmål om gangen. Se over prosjektkladden, velg OK, utfør, og aktiver prosjektet med den vanlige knappen.`, ...projectActivationHelp.steps] },
+  { key: 'info', title: 'Prosjektbeskrivelse', area: ['prosjektinfo'], access: 'projects',
+    terms: ['prosjektbeskrivelse', 'prosjektinformasjon', 'standardtekst', 'avgrensning', 'leveransebeskrivelse'],
+    steps: projectDescriptionHelp.steps },
   { key: 'sjekklister', title: 'Sjekklister i prosjekt', area: ['sjekklister', 'avvik'], access: 'projects',
     terms: ['sjekkliste', 'trykkprøv', 'sluttkontroll', 'kontrollpunkt', 'utfylling'],
     steps: [checklistCopyHelp.steps[3], 'Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },

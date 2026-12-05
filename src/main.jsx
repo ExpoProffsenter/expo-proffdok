@@ -6688,7 +6688,8 @@ ${appLink}`;
           project,
           setProject,
           projectDescriptionTemplates,
-          appendProjectDescriptionTemplate
+          appendProjectDescriptionTemplate,
+          descriptionDraftProjectId: !isReadOnly && !isProjectSupportReadOnly && !isProjectLocked ? projectId : null
         }),
         tab === "firma" && renderCompanyProfilePanel({
           company: companyProfileDraft,

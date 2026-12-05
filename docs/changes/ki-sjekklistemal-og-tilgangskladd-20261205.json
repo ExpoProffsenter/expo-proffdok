@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "title": "Sjekklistemal og portaltilgang som KI-kladd",
-  "change": "Sjekklistesentralen viser firmaets tilgjengelige maler og kan åpne en separat kladd etter gjennomgang og OK, utfør. Deltakere og tilganger kan klargjøre meldingsfeltet for kunde eller UE uten tilgangsendring.",
-  "verification": "Chromium med syntetisk KI og KS/HMS på mobil og PC. Kontroll av bekreftelse, firmaskille, manglende KI-tilgang, endret malrevisjon og ordinær sjekklistekladd. Kundens og UEs rettigheter, mottaker og gyldighet vises før lokal utfylling.",
+  "title": "KI-kladd for sjekklistemal, prosjektbeskrivelse og portaltilgang",
+  "change": "Sjekklistesentralen viser firmaets tilgjengelige maler og kan åpne en separat kladd etter gjennomgang og OK, utfør. Deltakere og tilganger kan klargjøre meldingsfeltet for kunde eller UE uten tilgangsendring. Prosjektbeskrivelse bruker de ordinære standardtekstene og legger den gjennomgåtte teksten nederst i kladden.",
+  "verification": "Chromium med syntetisk KI og KS/HMS på mobil og PC. Kontroll av bekreftelse, firmaskille, manglende KI-tilgang, endret malrevisjon og ordinær sjekklistekladd. Kundens og UEs rettigheter, mottaker og gyldighet vises før lokal utfylling. Prosjektbeskrivelsen kontrollerer standardteksten, synlig mottakergruppe, gammel kladd og bekreftelse.",
   "documentation": {
     "help": { "required": true, "reason": "Hjelp forklarer inngang, valg og lagring med de samme produktstegene som KI." },
     "architecture": { "required": true, "reason": "Arbeidsflyten beskriver lokal kladd, fersk tilgang, kilderevisjon og skillet mot portaldeling." },
