@@ -34,7 +34,7 @@ export const BOLIG_HELP_TOPICS = [
         <p>Se etter gruppen «Treff på adresse og bolignummer» under «Koble til bolig». Valget viser bygg, adresse og bolignummer.</p>
       </>}
       {key === "bolig-catalog" && <p>I grunnpakke eller tilvalgspakke åpner du Hjelp → Spør KI og skriver for eksempel «Finn Oras servantbatteri». Gå tilbake til skjemaet, velg katalogtreff, kontroller antall og avsnitt og trykk «OK, utfør».</p>}
-      {key === "bolig-package-choice" && <p>Åpne Hjelp → Spør KI og skriv «Vis pakkevalg». Velg grunnpakke og tilvalg, og trykk «OK, utfør». Gå tilbake til skjemaet for å forhåndsvise og lagre kladden.</p>}
+      {key === "bolig-package-choice" && <p>Åpne Bruk KI i pakkevalget og velg Vis pakkevalg. Velg grunnpakke og tilvalg, og trykk «OK, utfør». Gå tilbake til skjemaet for å forhåndsvise og lagre kladden.</p>}
     </>,
   })),
   {id:"bolig-notice-draft",group:"people",title:"Klargjør beboervarsel med KI",body:<>
