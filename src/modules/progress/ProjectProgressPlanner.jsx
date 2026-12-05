@@ -17,11 +17,13 @@ export default function ProjectProgressPlanner({projectId,onDirtyChange}){
  const [value,setValue]=useState(null),[plan,setPlan]=useState(null),[meta,setMeta]=useState(null),[customerVisible,setCustomerVisible]=useState(false),[dirty,setDirty]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[checking,setChecking]=useState(true),[conflict,setConflict]=useState(null);
  const [taskDraftAllowed,setTaskDraftAllowed]=useState(false);
  const live=useRef(false),epoch=useRef(0),state=useRef({}),exportRef=useRef(null),busyRef=useRef(false);state.current={value,plan,meta,customerVisible,dirty};
+ const taskDraftOpen=useRef(false);
+ const setTaskDraftOpen=useMemo(()=>open=>{taskDraftOpen.current=open;},[]);
  const current=t=>live.current&&epoch.current===t;
  const draftKey=v=>v.context.company_id+':'+v.context.user_id+':'+projectId;
  const refresh=async event=>{
   const previous=state.current;
-  const keepWorkspace=['focus','visibilitychange'].includes(event?.type)&&previous.value&&previous.plan;
+  const keepWorkspace=taskDraftOpen.current&&['focus','visibilitychange'].includes(event?.type)&&previous.value&&previous.plan;
   const ticket=++epoch.current;setChecking(true);setError('');setConflict(null);setBusy(false);busyRef.current=false;
   if(!keepWorkspace){setTaskDraftAllowed(false);setValue(null);setPlan(null);setMeta(null);}
   if(document.visibilityState==='hidden')return;
@@ -93,6 +95,6 @@ export default function ProjectProgressPlanner({projectId,onDirtyChange}){
   </div>
  </details>;
  return <>{checking&&loadingStatus}<div hidden={checking} style={checking?undefined:{display:'contents'}}>
-  <KshmsProgressBoard key={draftKey(value)} plan={plan} meta={{...meta,title:meta.title}} readOnly={value.record.locked} dirty={dirty} saving={busy} loading={false} error={error} notice={notice} onPlanChange={change} onSave={save} operations={KSHMS_PROGRESS_OPERATIONS} standardOperations={STANDARD_PROGRESS_OPERATIONS} people={value.people||[]} stateKey={'project:'+draftKey(value)} launchToken={0} aiPlan={{workflow:'progress_project',id:projectId,revision:value.record.revision,companyId:value.context.company_id,userId:value.context.user_id}} verifyTaskDraft={taskDraftAllowed?verifyTaskDraft:null} tools={tools} onExport={exportPlan} participantHint="Deltakerne hentes fra prosjektets firma. Valget gir tilgang til egne aktive oppgaver på Min side, og gir ikke redigeringstilgang til prosjektet."/>
+  <KshmsProgressBoard key={draftKey(value)} plan={plan} meta={{...meta,title:meta.title}} readOnly={value.record.locked} dirty={dirty} saving={busy} loading={false} error={error} notice={notice} onPlanChange={change} onSave={save} operations={KSHMS_PROGRESS_OPERATIONS} standardOperations={STANDARD_PROGRESS_OPERATIONS} people={value.people||[]} stateKey={'project:'+draftKey(value)} launchToken={0} aiPlan={{workflow:'progress_project',id:projectId,revision:value.record.revision,companyId:value.context.company_id,userId:value.context.user_id}} verifyTaskDraft={taskDraftAllowed?verifyTaskDraft:null} onTaskDraftPresenceChange={setTaskDraftOpen} tools={tools} onExport={exportPlan} participantHint="Deltakerne hentes fra prosjektets firma. Valget gir tilgang til egne aktive oppgaver på Min side, og gir ikke redigeringstilgang til prosjektet."/>
  </div></>;
 }

@@ -4,7 +4,7 @@ import {newPlanId, periodSessions, replaceBand} from '../kshms/kshmsProgressTime
 
 const emptyTask = () => ({id:newPlanId(),title:'',trade:'',personId:'',periods:[]});
 
-export default function ProjectTaskAiDraft({scope, project, people, plan, excludeSundays, onVerify, onApply}) {
+export default function ProjectTaskAiDraft({scope, project, people, plan, excludeSundays, onVerify, onApply, onPresenceChange}) {
   const [tasks,setTasks]=useState(()=>[emptyTask()]);
   const [active,setActive]=useState(0);
   const [proposal,setProposal]=useState(null);
@@ -14,6 +14,10 @@ export default function ProjectTaskAiDraft({scope, project, people, plan, exclud
   const latest=useRef({plan,excludeSundays});
   useLayoutEffect(()=>{latest.current={plan,excludeSundays};},[plan,excludeSundays]);
   useLayoutEffect(()=>()=>pending.current?.abort(),[]);
+  useLayoutEffect(()=>{
+    onPresenceChange?.(true);
+    return ()=>onPresenceChange?.(false);
+  },[onPresenceChange]);
   const {title,trade,personId,periods}=tasks[active];
 
   function editTask(update) {
