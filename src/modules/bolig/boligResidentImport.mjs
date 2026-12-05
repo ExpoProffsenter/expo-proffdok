@@ -40,9 +40,28 @@ export function validateResidentGrid(rows) {
 export function residentBefore(unit) {
   return {name: unit.contact_name || '', email: unit.contact_email || '', phone: unit.contact_phone || '', additional_contacts: unit.additional_contacts || []};
 }
+export function residentUnitMatcher(record) {
+  const blocks = new Map(record.blocks.filter(block => !block.archived).map(block => [block.id, block]));
+  const entrances = new Map(record.entrances.filter(entrance => !entrance.archived && blocks.has(entrance.block_id))
+    .map(entrance => [entrance.id, entrance]));
+  const identity = (address, number) => JSON.stringify([address, number].map(normalizeImportText));
+  const byLocation = new Map();
+  for (const unit of record.units) {
+    const entrance = entrances.get(unit.entrance_id);
+    if (unit.archived || !entrance) continue;
+    const key = identity(entrance.address, unit.number);
+    if (!byLocation.has(key)) byLocation.set(key, []);
+    byLocation.get(key).push({unit, building: normalizeImportText(blocks.get(entrance.block_id).name)});
+  }
+  return ({address, number, building}) => {
+    const candidates = byLocation.get(identity(address, number)) || [];
+    return candidates.filter(candidate => !building || candidate.building === normalizeImportText(building))
+      .map(candidate => candidate.unit);
+  };
+}
 export function residentGroups(grid, mapping, record) {
   for (const key of ['address', 'number', 'name']) if (!(Number(mapping[key]) >= 0)) throw Error('Velg kolonner for adresse, bolignummer og navn.');
-  const groups = new Map();
+  const groups = new Map(), matchUnits = residentUnitMatcher(record);
   grid.slice(1).forEach((row, i) => {
     const get = key => Number(mapping[key]) >= 0 ? String(row[Number(mapping[key])] ?? '').trim() : '';
     const data = Object.fromEntries(IMPORT_FIELDS.map(([key]) => [key, get(key)]));
@@ -50,8 +69,7 @@ export function residentGroups(grid, mapping, record) {
     if (data.name.length > 120 || data.email.length > 254 || data.phone.length > 40 || (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))) throw Error(`Rad ${i + 2}: kontroller navn, e-post og mobil.`);
     const key = JSON.stringify([data.building, data.address, data.number].map(normalizeImportText));
     if (!groups.has(key)) {
-      const entrances = record.entrances.filter(e => !e.archived && normalizeImportText(e.address) === normalizeImportText(data.address) && record.blocks.some(b => b.id === e.block_id && !b.archived && (!data.building || normalizeImportText(b.name) === normalizeImportText(data.building))));
-      const matches = record.units.filter(u => !u.archived && normalizeImportText(u.number) === normalizeImportText(data.number) && entrances.some(e => e.id === u.entrance_id));
+      const matches = matchUnits(data);
       groups.set(key, {key, building: data.building, address: data.address, number: data.number, unitId: matches.length === 1 ? matches[0].id : '', contacts: [], sourceRows: [], primary: '', replace: false});
     }
     const g = groups.get(key);
