@@ -1,4 +1,4 @@
-import { checklistCopyHelp, portalAccessDraftHelp, projectParticipantDraftHelp, projectTaskDraftHelp, prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
+import { checklistCopyHelp, portalAccessDraftHelp, projectFdvHelp, projectParticipantDraftHelp, projectTaskDraftHelp, prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
 export const HELP_UPDATED_ON='2026-12-05';
 export const HELP_UPDATED_LABEL='Sist oppdatert: '+HELP_UPDATED_ON.split('-').reverse().join('.');
 
@@ -18,6 +18,7 @@ const workflow={
   projectParticipantDraftHelp.steps[0],
   projectTaskDraftHelp.steps[0],
   portalAccessDraftHelp.steps[0],
+  projectFdvHelp.steps[0],
   'I kladden for en HMS-rutine, KS-sjekkliste eller generell HR-samtalemal kan du velge Få forslag med AI. Beskriv hva du skal lage. Les forslaget og velg OK, utfør for å fylle ut kladden. Se over feltene og bruk den vanlige lagreknappen.',
   'I KS/HMS kan du også åpne Ny SJA, Ny risikovurdering eller Ny vernerunde / kontroll. Velg Få forslag med AI i kladden. Skriv kort hva som skal gjøres, velg Lag forslag, les gjennom og velg OK, utfør. Bruk Lagre utkast når teksten er klar. Risikoscore, kontrollsvar og bekreftelser fyller du ut selv.',
   'I Avvik/RUH kan AI formulere tittel og hendelse ut fra det du skriver i en ny melding. I en åpen sak du kan redigere, kan AI foreslå teksten til Videre oppfølging. Velg Få forslag med AI, Lag forslag og OK, utfør. Kontroller innholdet og lagre via de vanlige knappene.',

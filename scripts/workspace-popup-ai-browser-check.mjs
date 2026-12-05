@@ -76,6 +76,7 @@ try {
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import SalesRequestForm from '${root}/src/modules/sales/components/SalesRequestForm.jsx';
     import {markStoreOfferLaunch} from '${root}/src/modules/sales/services/salesStoreOffers.js';
+    import ProductDocumentationSummary from '${root}/src/modules/product/ProductDocumentationSummary.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     window.calls = [];
@@ -126,6 +127,9 @@ try {
     window.portalActions = [];
     function App() {
       const [kind,setKind] = useState('');
+      const [fdvCategory,setFdvCategory] = useState('');
+      const [fdvLink,setFdvLink] = useState('');
+      const [fdvSelected,setFdvSelected] = useState(true);
       const [portalMessage,setPortalMessage] = useState('Opprinnelig melding');
       const [describedProject,setDescribedProject] = useState({projectName:'QA prosjekt',projectDescription:'Opprinnelig beskrivelse'});
       const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
@@ -139,6 +143,16 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <button type="button" onClick={() => setKind('fdv')}>Åpne produktoversikt</button>
+        <button type="button" onClick={() => setKind('fdv-readonly')}>Les produktoversikt</button>
+        {kind.startsWith('fdv') && <>
+          <ProductDocumentationSummary sections={[{title:'Flis',items:['Produkt med datablad','Valgt prøveprodukt','Ikke valgt']}]}
+            checked={fdvSelected?{'Produkt med datablad':true,'Valgt prøveprodukt':true}:{}}
+            docs={{'Produkt med datablad':{databladUrl:'https://example.invalid/pdf'},'Valgt prøveprodukt':{fdvUrl:fdvLink}}}
+            getManual={()=>fdvSelected?[{name:'Manuelt prøveprodukt'}]:[]} onOpen={setFdvCategory} showAi={kind==='fdv'}/>
+          <label><input type="checkbox" checked={fdvSelected} onChange={e=>setFdvSelected(e.target.checked)}/> Testutvalg</label>
+          {fdvCategory==='Flis' && <label>Kontrollert FDV-lenke<input value={fdvLink} onChange={e=>setFdvLink(e.target.value)}/></label>}
+        </>}
         <button type="button" onClick={() => setKind('description')}>Åpne prosjektbeskrivelse</button>
         {kind==='description' && renderProjectDescriptionPanel({
           project:describedProject,setProject:setDescribedProject,projectDescriptionTemplates,
@@ -394,6 +408,36 @@ try {
   assert.equal(await accessView.getByLabel('Melding i e-post med tilgangslink').inputValue(),'Opprinnelig melding');
   await switched.close();
   console.log('Portal access draft: mobile/desktop, roles, recipients, stale and cross-firm apply, and no access commands passed.');
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    const summary = page.getByRole('complementary',{name:'Produktdokumentasjon'});
+    await page.getByRole('button',{name:'Les produktoversikt'}).click();
+    assert.equal(await summary.locator('.workspace-popup-help').count(),0);
+    await page.getByRole('button',{name:'Åpne produktoversikt'}).click();
+    await summary.locator('.workspace-popup-help summary').click();
+    const trigger=summary.getByRole('button',{name:'Bruk KI'});
+    await trigger.click();
+    const panel=page.locator('.pd-ai-side-panel');
+    await panel.getByRole('button',{name:'Se FDV-mangler'}).click();
+    await panel.getByText('2 av 3 valgte produkter mangler en FDV- eller databladlenke.',{exact:true}).waitFor();
+    await panel.getByText('Manuelt prøveprodukt',{exact:true}).waitFor();
+    assert.equal(await panel.getByText('Produkt med datablad',{exact:true}).count(),0);
+    assert.equal(await panel.getByText('Ikke valgt',{exact:true}).count(),0);
+    await panel.getByRole('button',{name:'Åpne Flis'}).click();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await page.getByLabel('Kontrollert FDV-lenke').fill('https://example.invalid/datablad');
+    await trigger.click();
+    await panel.getByText('1 av 3 valgte produkter mangler en FDV- eller databladlenke.',{exact:true}).waitFor();
+    assert.equal(await panel.getByText('Valgt prøveprodukt',{exact:true}).count(),0);
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await page.getByLabel('Testutvalg').uncheck();
+    await trigger.click();
+    await panel.getByText('Velg produktene som er brukt før du sjekker FDV.',{exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.calls.length),0);
+    await page.close();
+  }
+  console.log('FDV guide: real summary and shared assistant, mobile/desktop, scope, live links, category action and no provider calls passed.');
   const withoutAi = await browser.newPage();
   await withoutAi.goto(url);
   await withoutAi.evaluate(() => { window.aiAllowed = false; });
