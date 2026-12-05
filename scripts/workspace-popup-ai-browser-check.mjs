@@ -77,6 +77,7 @@ try {
     import SalesRequestForm from '${root}/src/modules/sales/components/SalesRequestForm.jsx';
     import {markStoreOfferLaunch} from '${root}/src/modules/sales/services/salesStoreOffers.js';
     import ProjectReportWorkspace from '${root}/src/modules/report/ProjectReportWorkspace.jsx';
+    import {KshmsProjectReportChoice} from '${root}/src/modules/kshms/KshmsProjectReport.jsx';
     import HandoverAiDraft from '${root}/src/modules/overtagelse/HandoverAiDraft.jsx';
     import ProjectDocumentAiCheck from '${root}/src/modules/contract/ProjectDocumentAiCheck.jsx';
     import DeliverySummary from '${root}/src/modules/report/DeliverySummary.jsx';
@@ -132,6 +133,7 @@ try {
     window.portalActions = [];
     function App() {
       const [kind,setKind] = useState('');
+      const [reportSelection,setReportSelection] = useState(null);
       const [handover,setHandover] = useState({kommentar:'Eldre merknad',dato:'2026-12-01',enabled:false});
       const [fdvCategory,setFdvCategory] = useState('');
       const [fdvLink,setFdvLink] = useState('');
@@ -153,8 +155,15 @@ try {
         <button type="button" onClick={() => setKind('report')}>Åpne prøverapport</button>
         <button type="button" onClick={() => setKind('handover')}>Åpne prøvemerknad</button>
         <button type="button" onClick={() => setKind('handover-readonly')}>Les prøvemerknad</button>
-        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}]}/></section>}
+        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}, {name:'Avtale – Øst_rev1.PDF'}, {name:'Avtale – Øst versjon B.pdf'}, {name:'Avtale – Øst_v2.docx'}, {name:'Kontroll 1.pdf'}, {name:'Kontroll 20.pdf'}]}/></section>}
         {kind==='report' && <ProjectReportWorkspace projectName="Syntetisk rapport" onClose={()=>setKind('')} onPdf={()=>{window.saves++;}}>
+          <KshmsProjectReportChoice report={{enabled:true,kshmsEnabled:reportSelection!=='controls',
+            reportData:reportSelection==='empty'?{checkSelection:true}:reportSelection?{
+              runs:[{id:'control'}],sjas:[{status:'draft',title:'Syntetisk intern SJA'},{status:'signed'}],
+              ruhs:[{status:'in_progress'},{status:'closed'}], risks:[{status:'draft'}],
+            }:{},prepareExport:mode=>{window.reportChoice=mode;setReportSelection('chosen');}}}/>
+          <button type="button" onClick={()=>setReportSelection('empty')}>Bruk tomt prøvevalg</button>
+          <button type="button" onClick={()=>setReportSelection('controls')}>Vis bare prosjektkontroller</button>
           <DeliverySummary workspace="rapport" warrantyEnabled
             onAgreement={()=>{window.deliveryTarget='contract';setKind('documents');}}/>
         </ProjectReportWorkspace>}
@@ -535,6 +544,42 @@ try {
     const panel=page.locator('.pd-ai-side-panel');
     await page.getByRole('button',{name:'Åpne prøverapport'}).click();
     const report=page.getByRole('dialog',{name:'Rapport og PDF'});
+    const choice=report.locator('.ks-report-choice');
+    async function openReportGuide() {
+      const closedHelp=choice.locator('.workspace-popup-help:not([open]) summary');
+      if (await closedHelp.count()) await closedHelp.click({timeout:8000});
+      await choice.getByRole('button',{name:'Bruk KI'}).click({timeout:8000});
+      await panel.getByRole('button',{name:'Tilbake til skjema'}).waitFor({timeout:8000});
+      const guide=panel.getByRole('button',{name:'Se valgte dokumenter'});
+      if (await guide.isVisible()) await guide.click({timeout:8000});
+    }
+    async function closeReportGuide() {
+      await panel.getByRole('button',{name:'Tilbake til skjema'}).click({timeout:8000});
+    }
+    await openReportGuide();
+    await panel.getByText('Dokumenter er ennå ikke valgt for rapportforhåndsvisningen.',{exact:true}).waitFor();
+    await closeReportGuide();
+    await choice.getByRole('button',{name:'Velg KS/HMS til rapport',exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.reportChoice),'preview');
+    await openReportGuide();
+    await panel.getByRole('list',{name:'Valgte dokumentgrupper'}).getByText('SJA – sikker jobbanalyse · 2',{exact:true}).waitFor();
+    assert.deepEqual(await panel.getByRole('list',{name:'Dokumenter som må vurderes'}).getByRole('listitem').allTextContents(),
+      ['SJA uten signatur · 1','RUH som ikke er lukket · 1','Vernerunder eller risikovurderinger under arbeid · 1']);
+    assert.equal(await panel.getByText('Syntetisk intern SJA',{exact:true}).count(),0);
+    await closeReportGuide();
+    await report.getByRole('button',{name:'Vis bare prosjektkontroller'}).click();
+    await openReportGuide();
+    await panel.getByText('Fullførte prosjektkontroller · 1',{exact:true}).waitFor({timeout:8000});
+    assert.deepEqual(await panel.getByRole('list',{name:'Valgte dokumentgrupper'}).getByRole('listitem').allTextContents(),
+      ['Fullførte prosjektkontroller · 1']);
+    assert.equal(await panel.getByRole('list',{name:'Dokumenter som må vurderes'}).count(),0);
+    await closeReportGuide();
+    await report.getByRole('button',{name:'Bruk tomt prøvevalg'}).click();
+    await openReportGuide();
+    await panel.getByText('Ingen dokumenter er tatt med fra dokumentvelgeren.',{exact:true}).waitFor();
+    await closeReportGuide();
+    assert.deepEqual(await page.evaluate(()=>window.calls),[]);
+    assert.equal(await page.evaluate(()=>window.saves),0);
     const reportSummary=report.locator('details.ux-preview');
     await reportSummary.locator(':scope > summary').click();
     await reportSummary.locator('.workspace-popup-help summary').click();
@@ -550,6 +595,15 @@ try {
     const filename=panel.getByLabel('Hva heter filen du vil legge ved?');
     await filename.fill('  AVTALE – ØST.PDF ');
     await panel.getByRole('status').filter({hasText:'Samme filnavn finnes på 1 vedlegg'}).waitFor();
+    const versions=panel.getByRole('list',{name:'Mulige andre versjoner'});
+    await versions.getByText('Avtale – Øst_rev1.PDF',{exact:true}).waitFor();
+    await filename.fill('Avtale – Øst_v2.pdf');
+    await panel.getByRole('status').filter({hasText:'kan være andre versjoner'}).waitFor();
+    assert.deepEqual(await versions.getByRole('listitem').allTextContents(),[
+      'Avtale – Øst.pdf','Avtale – Øst_rev1.PDF','Avtale – Øst versjon B.pdf',
+    ]);
+    await filename.fill('Kontroll 2.pdf');
+    await versions.waitFor({state:'detached'});
     await filename.fill('Revisjon B.pdf');
     await panel.getByRole('status').filter({hasText:'Ingen av de viste vedleggene'}).waitFor();
     await panel.getByRole('button',{name:'Tilbake til skjema'}).click();

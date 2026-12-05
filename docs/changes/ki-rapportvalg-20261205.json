@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Se valgte kontroller og KS/HMS-dokumenter før rapporteksport",
+  "change": "Kontekstuell KI-veiledning viser gjeldende forhåndsvisningsvalg per dokumenttype og status som må vurderes før deling.",
+  "verification": "Syntetisk nettleserprøve på mobil og PC, ordinært dokumentvalg og rapporteksport med syntetiske dokumenter.",
+  "documentation": {
+    "help": {"required": true, "reason": "Viser hvor brukeren finner dokumentoversikten."},
+    "architecture": {"required": true, "reason": "Dokumenterer at KI-veiviseren bruker rapportens lokale utvalg og statuser."},
+    "setup": {"required": false, "reason": "Rapport og KI bruker eksisterende tilgang."},
+    "module": {"required": true, "reason": "Forklarer forholdet mellom KI-oversikten, utvalget og eksporten."}
+  }
+}

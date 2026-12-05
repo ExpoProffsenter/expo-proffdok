@@ -119,13 +119,24 @@ export const projectDeliveryHelp = Object.freeze({
   ]),
 });
 
+export const reportSelectionHelp = Object.freeze({
+  question: 'Hvilke kontroller og KS/HMS-dokumenter er valgt i rapporten?',
+  label: 'Gjennomgå dokumentvalget',
+  guideLabel: 'Se valgte dokumenter',
+  steps: Object.freeze([
+    'Åpne Rapport og PDF. Velg Hjelp → Bruk KI → Se valgte dokumenter ved dokumentvalget.',
+    'Se hvilke grupper som er valgt. Gå gjennom åpne hendelser, dokumenter under arbeid og SJA som mangler signatur før rapporten deles.',
+    'Bruk Tilbake til skjema. Åpne Velg KS/HMS til rapport eller Velg prosjektkontroller til rapport hvis valget skal endres.',
+  ]),
+});
+
 export const projectDocumentCheckHelp = Object.freeze({
   question: 'Hvordan sjekker jeg om avtalevedlegget allerede finnes?',
   label: 'Kontroller avtalevedlegg',
   guideLabel: 'Sjekk filnavnet før opplasting',
   steps: Object.freeze([
     'Åpne Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting.',
-    'Skriv filnavnet med filendelse. Ved likt navn sjekker du versjon, dato og innhold selv.',
+    'Skriv filnavnet med filendelse. Kontrollen viser om navnet finnes og om et vedlegg kan være en annen versjon, for eksempel rev1 eller v2. Sjekk dato og innhold selv.',
     'Vedlegg vises i kundelinken. Kontroller hvem som kan se dokumentet og bruk Last opp tilbud / kontrakt fra skjemaet.',
   ]),
 });
@@ -325,6 +336,8 @@ export const sharedHelpTopics = [
   { key: 'produkter', title: 'Prosjektprodukter og FDV', area: ['produkter', 'fdv', 'rapport'], access: 'projects',
     terms: ['fdv', 'produkt', 'dokumentasjon', 'datablad', 'rapport'],
     steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', ...projectFdvHelp.steps] },
+  { key: 'report-selection', title: 'Dokumentvalg i rapporten', area: ['rapport'], access: 'projects',
+    terms: ['valgte dokumenter', 'dokumentvalg', 'prosjektrapport', 'rapport', 'sja', 'ruh', 'prosjektkontroller'], steps: reportSelectionHelp.steps },
   { key: 'project-delivery', title: 'Avtalevedlegg og overlevering', area: ['tilbud', 'rapport', 'overtagelse', 'garanti'], access: 'projects',
     terms: ['avtalevedlegg', 'filnavn', 'sluttbefaring', 'overtagelse', 'garanti', 'overlevering'],
     steps: [...projectDocumentCheckHelp.steps, ...projectHandoverDraftHelp.steps, ...projectDeliveryHelp.steps] },
