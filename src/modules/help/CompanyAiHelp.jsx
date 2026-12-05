@@ -444,7 +444,8 @@ export default function CompanyAiHelp({ userId, visible, workspace, workspaceLab
         {activeDocument.text.length > maxDocumentLength && <p role="alert">Forkort teksten til 18 000 tegn før du fortsetter.</p>}
       </>}
       <small>Enter sender. Shift+Enter gir linjeskift.</small>
-      <small>Spørsmålet, opptil {companyAiHistoryTurns} tidligere spørsmål med svar og eventuell vedleggstekst sendes til firmaets AI-leverandør.</small>
+      <small>Når du sender et spørsmål til KI, får firmaets KI-leverandør spørsmålet og opptil {companyAiHistoryTurns} tidligere spørsmål med svar fra denne samtalen.</small>
+      {activeDocument && <small>Teksten fra PDF-en som vises ovenfor følger også med.</small>}
       <button type={embedded ? 'button' : 'submit'} onClick={embedded ? ask : undefined}
         disabled={Boolean(busy) || (!question.trim() && !(directTemplate && activeDocument)) || Boolean(badDocument)}>{directTemplate && activeDocument ? 'Lag forslag til firmamal' : 'Send spørsmål'}</button>
       {busy && <p role="status">{busy}</p>}

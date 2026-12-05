@@ -494,6 +494,8 @@ try {
     await order.locator('.workspace-popup-help summary').click();
     await order.getByRole('button',{name:'Bruk KI'}).click();
     await panel.getByRole('button',{name:'Sjekk bestillingskladden'}).click();
+    await panel.getByText(/opptil 4 tidligere spørsmål med svar fra denne samtalen/).waitFor();
+    assert.equal(await panel.getByText(/Teksten fra PDF-en som vises ovenfor/).count(),0);
     await panel.getByText('Fyll inn mottakernavn.',{exact:true}).waitFor();
     await panel.getByText('Velg ønsket leveringsdato.',{exact:true}).waitFor();
     await panel.getByText('Fiktiv rørdel · Varenummer mangler',{exact:true}).waitFor();
@@ -506,7 +508,7 @@ try {
     await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
     await stocktake.getByRole('button',{name:'Bruk KI'}).click();
     const showStock=panel.getByRole('button',{name:'Se hva som gjenstår i tellingen'});
-    if (await showStock.isVisible()) await showStock.click();
+    if (width > 390 || await showStock.isVisible()) await showStock.click();
     await panel.getByText(/Kontroller deretter lageret/).waitFor();
     assert.deepEqual(await page.evaluate(()=>window.calls),[]);
     assert.equal(await page.evaluate(()=>window.saves),0);
