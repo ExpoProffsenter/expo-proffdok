@@ -7,6 +7,7 @@ export const boligImportReviewHelp = Object.freeze({
     'Åpne Importer beboere fra Excel → Hjelp → Bruk KI → Kontroller importkladden etter at du har valgt regnearket.',
     'Kontroller adresse, bolignummer og navn. Rett eventuelle doble eller manglende kolonnevalg i skjemaet.',
     'Velg Se over valg for forhåndsvisning og OK, utfør for å åpne forhåndsvisningen lokalt. Kontroller boligkobling og hovedkontakt før ordinær lagring.',
+    'Når flere boliger har samme adresse og bolignummer, vises de først under Koble til bolig. Kontroller bygget og velg selv. Ved manglende treff kan du sammenligne med øvrige boliger i prosjektet.',
   ]),
 });
 

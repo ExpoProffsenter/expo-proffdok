@@ -41,8 +41,11 @@ try {
       {id:'unit-a',entrance_id:'entry-a',block_id:'block-a',block_name:'Bygg A',address:'Testveien 1',number:'101',additional_contacts:[]},
       {id:'unit-b',entrance_id:'entry-b',block_id:'block-b',block_name:'Bygg B',address:'Testveien 2',number:'101',additional_contacts:[]},
     ];
-    const record={root:boligRoot,blocks:[{id:'block-a',name:'Bygg A'},{id:'block-b',name:'Bygg B'}],
-      entrances:[{id:'entry-a',block_id:'block-a',address:'Testveien 1'},{id:'entry-b',block_id:'block-b',address:'Testveien 2'}],units};
+    const record={root:boligRoot,blocks:[{id:'block-a',name:'Bygg A'},{id:'block-b',name:'Bygg B'},{id:'block-c',name:'Bygg C'}],
+      entrances:[{id:'entry-a',block_id:'block-a',address:'Testveien 1'},{id:'entry-b',block_id:'block-b',address:'Testveien 2'},
+        {id:'entry-c',block_id:'block-c',address:'Testveien 2'}],
+      units:[...units,{id:'unit-c',entrance_id:'entry-c',number:'101',additional_contacts:[]},
+        {id:'old-unit',entrance_id:'entry-c',number:'101',archived:true,additional_contacts:[]}]};
     const data={tasks:[],notices:[],units};
     const context={company_id:'firm-a',user_id:'qa',enabled:true,role:'manager'};
     function App(){
@@ -94,7 +97,7 @@ try {
     await importer.getByText('Lim inn celler fra Excel',{exact:true}).click();
     await importer.getByLabel('Beboerliste med overskrifter').fill([
       'Adresse;Bolignummer;Navn;E-post','Testveien 1;101;Fiktiv Eier;qa-a@example.invalid',
-      'Testveien 1;101;En Annen Eier;qa-b@example.invalid','Ukjent vei;401;Fiktiv Tredje;qa-c@example.invalid',
+      'Testveien 1;101;En Annen Eier;qa-b@example.invalid','Testveien 2;101;Fiktiv Tredje;qa-c@example.invalid',
     ].join('\n'));
     await importer.getByRole('button',{name:'Les innlimt liste'}).click();
     await importer.locator('.workspace-popup-help summary').click();
@@ -133,6 +136,16 @@ try {
     await panel.getByText('2 grupper. 1 må få unik boligkobling. 1 må få hovedkontakt.',{exact:true}).waitFor();
     await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
     await importer.getByRole('heading',{name:'2. Kontroller 2 boliger'}).waitFor();
+    const ambiguous=importer.getByRole('group',{name:/Testveien 2/});
+    await ambiguous.getByRole('status').filter({hasText:'2 boliger har samme adresse og bolignummer'}).waitFor();
+    const assignment=ambiguous.getByLabel('Koble til bolig');
+    assert.equal(await assignment.inputValue(),'');
+    assert.deepEqual(await assignment.locator('optgroup[label="Treff på adresse og bolignummer"] option').allTextContents(),
+      ['Bygg B · Testveien 2 · 101','Bygg C · Testveien 2 · 101']);
+    assert.equal(await assignment.locator('option[value="old-unit"]').count(),0);
+    await assignment.selectOption('unit-c');
+    assert.equal(await assignment.inputValue(),'unit-c');
+    await ambiguous.getByRole('status').waitFor({state:'detached'});
     await importer.getByRole('button',{name:'Lukk og behold utkast'}).click();
     await page.getByRole('button',{name:'Åpne prøvevarsel'}).click();
     const notice=page.getByRole('dialog',{name:'Nytt beboervarsel'});

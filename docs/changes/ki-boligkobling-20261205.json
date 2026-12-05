@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Vis mulige boligkoblinger før beboerimport",
+  "change": "Forhåndsvisningen viser eksakte treff på adresse og bolignummer fra prosjektet og ber brukeren velge når flere boliger passer.",
+  "verification": "Syntetisk nettleserprøve på mobil og PC med like bolignumre, flere bygg, utelatt arkiv og eksplisitt valg.",
+  "documentation": {
+    "help": {"required": true, "reason": "Forklarer mulig treff og hvordan brukeren velger riktig bolig."},
+    "architecture": {"required": true, "reason": "Dokumenterer treffene i den lokale forhåndsvisningen og brukerens valg."},
+    "setup": {"required": false, "reason": "Funksjonen bruker eksisterende importtilgang og oppsett."},
+    "module": {"required": false, "reason": "Import og ordinær bekreftelse bruker samme kontrakter."}
+  }
+}
