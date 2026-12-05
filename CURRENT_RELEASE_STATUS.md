@@ -1,8 +1,8 @@
 # Gjeldende KI-leveranse – 5. desember 2026
 
-[PR #470](https://github.com/ExpoProffsenter/expo-proffdok/pull/470) er i produksjon på `e75c0b7`. **Bruk KI** åpner forslag til timer, utlegg og arbeidsoperasjoner. Fast Demo Sandbox kjører `37c27ea` og bestod preflight med produksjonsbaseline `e75c0b7`. PR-en inneholder verifisering og tilbakeføring.
+[PR #471](https://github.com/ExpoProffsenter/expo-proffdok/pull/471) er i produksjon på `749d028e`. **Bruk KI** samler de eksisterende forslagene i SJA, avvik/RUH, vernerunder, risikovurdering og rutiner. Fast Demo Sandbox kjører `06f6b46e` og bestod preflight med samme produksjonsbaseline.
 
-Neste pakke ligger på `fase45b-ki-kshms-kladd-20261205` med miljømål BEGGE. Den samler forslag til SJA, avvik/RUH, vernerunder, risikovurdering og rutiner under **Bruk KI**. Claude-formatet testes med simulerte svar. Demo Sandbox har ingen Anthropic-tilkobling. Appkode følger Preview, CI og egen TEST OK.
+Neste pakke ligger på `fase45b-ki-maler-bestilling-plan-20261205` med miljømål BEGGE. Den samler forslag til sjekklistemaler, HR-samtalemaler, leverandørmeldinger og firmaets fremdriftsplan i **Bruk KI**. Live Claude krever en aktiv Anthropic-tilkobling i et testfirma.
 
 ---
 

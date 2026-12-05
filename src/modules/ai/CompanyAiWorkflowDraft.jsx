@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { aiDraftWorkflows } from '../../../supabase/functions/_shared/company-ai-workflows.mjs';
 import { WORK_PROFILE_EVENT } from '../access/workProfileClient.js';
-import { useWorkspaceHelpScope, WorkspaceAiSpot } from '../help/WorkspacePopupHelp.jsx';
+import WorkspacePopupHelp, { useWorkspaceHelpScope, WorkspaceAiSpot } from '../help/WorkspacePopupHelp.jsx';
 import { companyAiAction, getCompanyAiContext } from './companyAiClient.js';
 import './companyAi.css';
 import AiSidePanel from './AiSidePanel.jsx';
@@ -15,14 +15,18 @@ export default function CompanyAiWorkflowDraft({ sharedEntry, ...props }) {
   const helpScope = useWorkspaceHelpScope();
   if (!sharedEntry || !helpScope?.Assistant) return <WorkflowDraftEditor {...props} />;
   const { companyId, userId, workflow } = props;
-  const { scopeKey, workspace, guideLabel } = sharedEntry;
+  const { scopeKey, workspace, guideLabel, inExistingPanel } = sharedEntry;
+  const workspaceLabel = aiDraftWorkflows[workflow].label;
+  const suggestion = {
+    workspaceLabel,
+    guideLabel,
+    guide: scope => scope.companyId === companyId && scope.userId === userId &&
+      <WorkflowDraftEditor {...props} inline />,
+  };
+  if (inExistingPanel) return <WorkspacePopupHelp registerOnly guideKey={scopeKey}
+    guideCompanyId={companyId} label={workspaceLabel} assistantProps={{ suggestion }} />;
   return <WorkspaceAiSpot scopeKey={scopeKey} companyId={companyId} userId={userId} workspace={workspace}
-    suggestion={{
-      workspaceLabel: aiDraftWorkflows[workflow].label,
-      guideLabel,
-      guide: scope => scope.companyId === companyId && scope.userId === userId &&
-        <WorkflowDraftEditor {...props} inline />,
-    }} />;
+    suggestion={suggestion} />;
 }
 
 function WorkflowDraftEditor({ companyId, userId, workflow, draft, target, onApply, disabled, inline = false }) {
