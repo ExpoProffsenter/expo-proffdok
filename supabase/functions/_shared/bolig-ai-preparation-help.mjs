@@ -33,3 +33,15 @@ export const boligBuildingDraftHelp = Object.freeze({
     'Velg OK, utfør for å fylle Byggnavn. Velg Tilbake til skjema og Lagre bygg. Åpne bygglisten igjen for å velge neste navn.',
   ]),
 });
+
+export const boligEntranceDraftHelp = Object.freeze({
+  label:'Planlegg oppganger på tvers av bygg',
+  question:'Hvordan klargjør jeg oppganger, etasjer og boliger for flere bygg?',
+  guideLabel:'Klargjør oppganger',
+  steps:Object.freeze([
+    'Lagre byggene først. Åpne Oppsett → Bygg og boliger → Legg til oppgang. Velg Hjelp → Bruk KI → Klargjør oppganger.',
+    'Velg bygg og skriv adresse og boliger per etasje for hver oppgang. For eksempel betyr 3,3,2 tre etasjer og åtte boliger.',
+    'Velg Se over oppgangene. Kontroller bygg, adresser og antall, og velg én oppgang. OK, utfør fyller skjemaet.',
+    'Velg Tilbake til skjema og Lagre oppgang. Åpne oppgangslisten igjen for å klargjøre neste adresse. Adresser som finnes eller er arkivert markeres i listen.',
+  ]),
+});
