@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { aiDraftWorkflows } from '../../../supabase/functions/_shared/company-ai-workflows.mjs';
 import { WORK_PROFILE_EVENT } from '../access/workProfileClient.js';
+import { WorkspaceAiSpot } from '../help/WorkspacePopupHelp.jsx';
 import { companyAiAction, getCompanyAiContext } from './companyAiClient.js';
 import './companyAi.css';
 import AiSidePanel from './AiSidePanel.jsx';
@@ -10,7 +11,20 @@ function DraftFields({ values, fields }) {
     ? <p key={key}><strong>{label}</strong><br />{values[key]}</p> : null);
 }
 
-export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, draft, target, onApply, disabled }) {
+export default function CompanyAiWorkflowDraft({ sharedEntry, ...props }) {
+  if (!sharedEntry) return <WorkflowDraftEditor {...props} />;
+  const { companyId, userId, workflow } = props;
+  const { scopeKey, workspace, guideLabel } = sharedEntry;
+  return <WorkspaceAiSpot scopeKey={scopeKey} companyId={companyId} userId={userId} workspace={workspace}
+    suggestion={{
+      workspaceLabel: aiDraftWorkflows[workflow].label,
+      guideLabel,
+      guide: scope => scope.companyId === companyId && scope.userId === userId &&
+        <WorkflowDraftEditor {...props} inline />,
+    }} />;
+}
+
+function WorkflowDraftEditor({ companyId, userId, workflow, draft, target, onApply, disabled, inline = false }) {
   const spec = aiDraftWorkflows[workflow];
   const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -102,11 +116,7 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
 
   if (!enabled) return null;
   const rows = spec.rows && result?.draft?.[spec.rows[0]];
-  return <section className="company-ai-help" aria-label={`KI-hjelp for ${spec.label}`}>
-    <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open} disabled={disabled || busy}
-      onClick={() => setOpen(!open)}>{open ? 'Skjul KI' : 'Få forslag med AI'}</button>
-    <AiSidePanel open={open} onClose={() => setOpen(false)} triggerRef={panelTrigger}
-      returnLabel={notice ? 'Vis i skjema' : 'Tilbake til skjema'}>
+  const content = <>
       <label>Hva vil du lage?
         <textarea value={question} rows={3} maxLength={1000} disabled={disabled || busy}
           onChange={event => { setQuestion(event.target.value); setResult(null); setNotice(''); }}
@@ -116,7 +126,7 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
             if (!event.repeat) run('draft_workflow');
           }} />
       </label>
-      <small>Beskriv oppgaven uten navn og personopplysninger. Det du skriver her, sendes til firmaets AI-leverandør.</small>
+      <small>Beskriv oppgaven uten navn og personopplysninger. Det du skriver her, sendes til firmaets KI-leverandør.</small>
       <button type="button" disabled={disabled || busy || !question.trim()} onClick={() => run('draft_workflow')}>Lag forslag</button>
       {busy && <p role="status">Behandler AI-forespørselen …</p>}
       {error && <p role="alert">{error}</p>}
@@ -130,6 +140,13 @@ export default function CompanyAiWorkflowDraft({ companyId, userId, workflow, dr
         <button type="button" disabled={disabled || busy || result.base !== draft} onClick={() => run('check_workflow')}>OK, utfør</button>
         {result.base !== draft && <p role="status">Kladden er endret. Lag forslaget på nytt.</p>}
       </div>}
-    </AiSidePanel>
+  </>;
+  return <section className="company-ai-help" aria-label={`KI-hjelp for ${spec.label}`}>
+    {inline ? content : <>
+      <button ref={panelTrigger} type="button" className="secondary" aria-expanded={open} disabled={disabled || busy}
+        onClick={() => setOpen(!open)}>{open ? 'Skjul KI' : 'Få forslag med AI'}</button>
+      <AiSidePanel open={open} onClose={() => setOpen(false)} triggerRef={panelTrigger}
+        returnLabel={notice ? 'Vis i skjema' : 'Tilbake til skjema'}>{content}</AiSidePanel>
+    </>}
   </section>;
 }
