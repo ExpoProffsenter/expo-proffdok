@@ -33,6 +33,7 @@ try {
     import BuildingDraftHelp from '${root}/src/modules/bolig/BoligBuildingDraftHelp.jsx';
     import EntranceDraftHelp from '${root}/src/modules/bolig/BoligEntranceDraftHelp.jsx';
     import ResidentNotice from '${root}/src/modules/bolig/BoligResidentNoticeComposer.jsx';
+    import HeaderHelp from '${root}/src/modules/help/HeaderHelp.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
@@ -59,6 +60,7 @@ try {
       window.changeBuildingRevision=()=>setBuildingRecord(previous=>({...previous,root:{...previous.root,revision:previous.root.revision+1}}));
       window.setEntranceDraft=setEntranceDraft;
       return <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa',key:kind,workspace:'bolig'}}>
+        <HeaderHelp scopeKey={kind} aiUserId="qa" aiWorkspace="bolig"/>
         <button type="button" onClick={()=>setKind('resident-import')}>Åpne prøveimport</button>
         <button type="button" onClick={()=>setKind('resident-import-shop')}>Prøveimport uten prosjektlederrolle</button>
         <button type="button" onClick={()=>setKind('resident-notice')}>Åpne prøvevarsel</button>
@@ -122,8 +124,12 @@ try {
       'Testveien 1;101;En Annen Eier;qa-b@example.invalid','Testveien 2;101;Fiktiv Tredje;qa-c@example.invalid',
     ].join('\n'));
     await importer.getByRole('button',{name:'Les innlimt liste'}).click();
-    await importer.locator('.workspace-popup-help summary').click();
-    await importer.getByRole('button',{name:'Bruk KI'}).click();
+    if (width === 390) {
+      await importer.locator('.workspace-popup-help summary').click();
+      await importer.locator('.workspace-popup-help').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    } else {
+      await importer.locator('.workspace-ai-spot').getByRole('button',{name:'Bruk KI',exact:true}).click();
+    }
     await panel.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Hvordan kontrollerer jeg kolonnene i importkladden?');
     await panel.getByRole('button',{name:'Send spørsmål'}).click();
     await panel.getByRole('log').getByText(/Velg Se over valg for forhåndsvisning/).waitFor();

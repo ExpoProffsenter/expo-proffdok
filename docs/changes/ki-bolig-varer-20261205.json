@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "title": "Norsk KI-tekst og felles veivisere for varebestilling og varetelling",
-  "change": "Bruk KI åpner de eksisterende vareveiviserne. Samtalen og hjelpeinngangen heter Spør KI. Teksten forklarer hva som sendes til KI-leverandøren.",
+  "title": "Felles KI for boligimport, pakker, varebestilling og varetelling",
+  "change": "Bruk KI åpner fire eksisterende veivisere i den aktive arbeidsflaten. Samtalen og hjelpeinngangen heter Spør KI.",
   "verification": "Syntetiske nettleserprøver dekker felles og lokal inngang, native dialoger, kladder, firma, tilgang og eksisterende bekreftelser.",
   "documentation": {
     "help": {"required": true, "reason": "Viser nye innganger og konsekvent norsk KI-betegnelse."},

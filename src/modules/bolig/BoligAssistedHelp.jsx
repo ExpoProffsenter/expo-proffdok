@@ -11,7 +11,7 @@ export default function BoligAssistedHelp({userId, choosingUnit = false, readOnl
     {readOnly ? <p>Denne visningen er skrivebeskyttet. Logg inn med prosjekttilgang for å hjelpe beboeren med valg og bestilling.</p> : <>
       {choosingUnit ? <>
         <p>Søk etter boligen eller velg den fra listen. Åpne «Hjelp beboeren med bestilling» for å gå gjennom grunnpakke og tilvalg sammen.</p>
-        <p>For å bruke «Spør AI» må du ha fått AI-tilgang i firmaet du representerer.</p>
+        <p>For å bruke «Spør KI» må du ha fått AI-tilgang i firmaet du representerer.</p>
       </> : <ol>{assistedOrderHelp.steps.map(step => <li key={step}>{step}</li>)}</ol>}
       <CompanyAiHelp userId={userId} visible={open}
         workspace={assistedOrderHelp.workspace} workspaceLabel={assistedOrderHelp.label}
