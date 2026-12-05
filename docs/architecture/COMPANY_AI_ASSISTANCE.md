@@ -18,7 +18,9 @@ I et arbeidspanel, for eksempel **Prosjektmeny**, **Sjekklister**, **Rapport og 
 
 ## Malutkast fra Cordel
 
-Åpne tilbudet, velg **Hjelp → Spør AI**, legg ved PDF og skriv hva du vil ha hjelp med, for eksempel «Bruk dette tilbudet som grunnlag for en gjenbrukbar varmepumpemal». ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger før du velger **Send spørsmål**. Gå gjennom postene og tilvalgene, velg **Legg i tilbudskladden**, fyll inn aktuelle priser og velg **Lagre som mal** i tilbudsbyggeren. Den vanlige malfunksjonen lagrer for aktivt firma. PDF-en blir på enheten. Bare teksten brukeren har valgt å sende går til firmaets AI-leverandør. Assistenten kan legge forslaget inn i det samme tilbudet som var åpent da vedlegget ble valgt.
+Fra **Nytt generelt tilbud** eller **Nytt våtromstilbud** velger du **Hjelp → Spør AI → Legg ved PDF** før du registrerer kunden. ProffDok leser PDF-en på enheten og viser teksten til gjennomgang. Fjern kundens personopplysninger, skriv eventuelt hvilke deler som skal med, og velg **Lag forslag til firmamal**. Gå gjennom postene og tilvalgene, gi malen et navn og velg **Lagre som firmamal**. Tilgangen kontrolleres på nytt før malen lagres for aktivt firma og valgt tilbudstype. Når malen brukes, fyller brukeren inn aktuelle priser.
+
+I en åpen, redigerbar tilbudskladd kan du også legge ved en PDF og bruke **Legg i tilbudskladden**, kontrollere poster og priser og velge **Lagre som mal**. PDF-filen blir på enheten. Firmaets AI-leverandør mottar teksten brukeren godkjenner med **Lag forslag til firmamal** eller **Send spørsmål**.
 
 ## Hva AI-en vet om appen
 
