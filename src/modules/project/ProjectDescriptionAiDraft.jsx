@@ -1,9 +1,9 @@
-import {useId, useLayoutEffect, useRef, useState} from 'react';
+import React, {useId, useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
 import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels, projectDescriptionHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 
-export default function ProjectDescriptionAiDraft({project, templates, setProject}) {
+export default function ProjectDescriptionAiDraft({project, projectId, templates, setProject}) {
   const description = project.projectDescription || '';
   const latest = useRef(description);
   useLayoutEffect(() => {latest.current = description;}, [description]);
@@ -14,6 +14,7 @@ export default function ProjectDescriptionAiDraft({project, templates, setProjec
       templates={templates} setProject={setProject}/>,
   };
   return <WorkspacePopupHelp workspace="prosjektinfo" label="Prosjektbeskrivelse"
+    guideKey={projectId && `project-description:${projectId}`}
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }
 
