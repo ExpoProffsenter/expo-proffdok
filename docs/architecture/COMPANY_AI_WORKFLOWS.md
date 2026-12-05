@@ -20,6 +20,12 @@ I **Prissøk → plukkliste → Send bestilling til leverandør** kan **Få fors
 
 Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitteringer, leverandørkontakter og varelinjer sendes ikke til AI-leverandøren fra skjemaet.
 
+### Varetelling og varebestilling
+
+I en lagret **Varetelling** med områder viser **Hjelp → Bruk KI → Se hva som gjenstår i tellingen** pågående og pausede områder. Ubekreftet registrering eller lokal kladd vises som neste steg før eksport. Cordel-veiledningen vises når arbeidsflaten har eksporttilgang og registrerte varelinjer. Fortsett, avslutt eller eksporter med de vanlige knappene.
+
+I **Varebestilling** og i bestilling fra **Prissøk → Plukkliste** viser **Hjelp → Bruk KI → Sjekk bestillingskladden** manglende mottaker, adresse, eventuelt ønsket dato og varelinjer med ugyldig antall. Brukeren retter i ordinært skjema eller plukkliste og går videre til eksisterende forhåndsvisning. Varelinjer, adresser og lageropplysninger behandles lokalt. Veiviseren endrer ingen antall, kladder, beholdninger eller sendestatus.
+
 ## Boligoppsett og pakker
 
 | Arbeidsflate | Hjelp og valg | Utfylling og tilgang |
@@ -112,3 +118,11 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 ### Oppfølgingspunkter før overlevering
 
 I **Rapport**, **Overtagelse** og **Garanti** har **Før overlevering** inngangen **Hjelp → Bruk KI → Se punkter før overlevering**. Veiviseren viser prosjektoversiktens eksisterende oppfølgingspunkter og viser garantigrunnlagets mangler der garanti gjelder. Opplysninger behandles lokalt. Snarveiene åpner ordinær arbeidsflate. Kontroll av rapportvalget, dokumenter, kontrakt, signaturer og utstedelse følger de vanlige skjemaene og tilgangene.
+
+### Avtalevedlegg, merknadskladd og rapportdialog
+
+**Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting** sammenligner oppgitt filnavn med vedlegg i prosjektet. Det er en navnesjekk. Brukeren vurderer dokumentinnhold, dato, versjon og om filen kan vises i kundelinken. Skrivebeskyttede visninger får ordinært innsyn. Opplasting og merking av signert kontrakt har egne knapper.
+
+**Overtagelse → Hjelp ved merknadsfeltet → Bruk KI → Klargjør merknadskladd** spør hva som ble observert, og hva som gjenstår med ansvar for oppfølging. Før **OK, utfør** vises prosjekt, tilleggstekst og at merknaden kan følge kunderapporten. Ved bekreftelse sjekker appen firma, bruker, KI-tilgang og aktuell overtagelseskladd. Endring av prosjekt, kladd eller tilgang krever ny gjennomgang. Bare **Kommentar / merknader fra sluttbefaring** fylles ut. Teksten legges til eksisterende merknader. Inngangen vises før signering i redigerbart prosjekt. Lagring, signatur, avslutning og utsending følger ordinær flyt.
+
+**Rapport og PDF** viser **Før overlevering** inne i rapportdialogen. Snarveiene lukker rapporten og åpner den ordinære prosjektfanen. Garantiprosjekter har en snarvei til **Avtalegrunnlag** for å kontrollere kontrakten. Filnavn, svar og prosjektstatus i disse stegene behandles lokalt i appen.

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Sjekk varetelling og varebestilling med Bruk KI",
+  "change": "Varetelling viser åpne og pausede områder. Varebestilling og bestilling fra plukkliste viser felt og antall som bør kontrolleres før ordinær forhåndsvisning.",
+  "verification": "Syntetiske prøver av områdestatus, lagerkladd, manglende mottaker og adresse, ugyldige antall, Cordel-tilgang, mobil og standard bestillingsflyt.",
+  "documentation": {
+    "help": {"required": true, "reason": "Hjelp og KI viser samme innganger og handlinger."},
+    "architecture": {"required": true, "reason": "Status og validering behandles lokalt."},
+    "setup": {"required": false, "reason": "Eksisterende modul- og KI-tilgang brukes."},
+    "module": {"required": false, "reason": "Telling, eksport, forhåndsvisning og sending følger eksisterende moduler."}
+  }
+}

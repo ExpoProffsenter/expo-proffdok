@@ -113,9 +113,31 @@ export const projectDeliveryHelp = Object.freeze({
   label: 'Vis neste steg før overlevering',
   guideLabel: 'Se punkter før overlevering',
   steps: Object.freeze([
-    'Åpne Før overlevering i Rapport, Overtagelse eller Garanti. Velg Hjelp → Bruk KI → Se punkter før overlevering.',
-    'Åpne et punkt for å finne riktig skjema. På garantiprosjekter kan du også gå til garantigrunnlaget.',
+    'Åpne Før overlevering i Rapport og PDF, Overtagelse eller Garanti. Velg Hjelp → Bruk KI → Se punkter før overlevering.',
+    'Åpne et punkt for å finne riktig skjema. På garantiprosjekter kan du gå direkte til garantigrunnlaget eller Avtalegrunnlag.',
     'Se over rapport og dokumenter. Bruk de vanlige skjemaene for signering, ferdigstilling og garanti.',
+  ]),
+});
+
+export const projectDocumentCheckHelp = Object.freeze({
+  question: 'Hvordan sjekker jeg om avtalevedlegget allerede finnes?',
+  label: 'Kontroller avtalevedlegg',
+  guideLabel: 'Sjekk filnavnet før opplasting',
+  steps: Object.freeze([
+    'Åpne Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting.',
+    'Skriv filnavnet med filendelse. Ved likt navn sjekker du versjon, dato og innhold selv.',
+    'Vedlegg vises i kundelinken. Kontroller hvem som kan se dokumentet og bruk Last opp tilbud / kontrakt fra skjemaet.',
+  ]),
+});
+
+export const projectHandoverDraftHelp = Object.freeze({
+  question: 'Hvordan klargjør jeg merknader fra sluttbefaringen?',
+  label: 'Klargjør merknader fra sluttbefaringen',
+  guideLabel: 'Klargjør merknadskladd',
+  steps: Object.freeze([
+    'Åpne Overtagelse og velg Hjelp ved merknadsfeltet → Bruk KI → Klargjør merknadskladd før signering.',
+    'Beskriv hva dere så på sluttbefaringen og hvem som følger opp eventuelle restpunkter. Velg Se over merknadskladden.',
+    'OK, utfør legger teksten nederst i Kommentar / merknader fra sluttbefaring. Se over teksten og velg Lagre utkast i skjemaet.',
   ]),
 });
 
@@ -152,6 +174,28 @@ const projectKs = projectKshmsLabels;
 export const offerHelpStates = Object.freeze({
   import: Object.freeze(['Forespørsel', 'Befaring', 'Tilbud']),
   inspection: Object.freeze(['Befaring', 'Tilbud']),
+});
+
+export const orderReviewHelp = Object.freeze({
+  question:'Hva må jeg kontrollere før jeg forhåndsviser varebestillingen?',
+  label:'Kontroller varebestillingen',
+  guideLabel:'Sjekk bestillingskladden',
+  steps:Object.freeze([
+    'I den åpne bestillingskladden velger du Hjelp → Bruk KI → Sjekk bestillingskladden.',
+    'Se hvilke felt eller vareantall du bør rette. Rett antall i Varebestilling eller i plukklisten der varene ble valgt.',
+    'Bruk den ordinære forhåndsvisningen for å kontrollere varer og mottaker. Sending krever eget valg.',
+  ]),
+});
+
+export const stocktakeReviewHelp = Object.freeze({
+  question:'Hvilke områder gjenstår i varetellingen?',
+  label:'Se status i varetellingen',
+  guideLabel:'Se hva som gjenstår i tellingen',
+  steps:Object.freeze([
+    'Åpne en lagret varetelling med områder. Velg Hjelp → Bruk KI → Se hva som gjenstår i tellingen.',
+    'Se hvilke områder som pågår eller er pauset. Fortsett i Hyller og områder etter å ha kontrollert stoppmerknaden.',
+    'Bruk kontrollfilen og sjekk lageret og importvalget i Cordel før du eventuelt importerer.',
+  ]),
 });
 
 export const stocktakeIntro = [
@@ -257,13 +301,18 @@ export const sharedHelpTopics = [
     steps: ['Velg hovedprosjektet før du åpner bygg og bolig. Bruk Oppsett til prosjektstrukturen. Åpne Grunnpakke og tilvalg for å kontrollere det boligen skal få velge fra.', 'Et skjult tilvalg vises ikke for beboeren. Velg Gjenopprett for å gjøre det tilgjengelig i katalogen igjen. Kontroller deretter boligens publiserte valggrunnlag. Bruk Se som beboer for å kontrollere visningen.'] },
   { key: 'prissok', title: 'Prissøk og varer', area: ['pris', 'prissok', 'price_search'], access: 'price',
     terms: ['prissøk', 'varenummer', 'plukkliste', 'varebestilling'],
-    steps: ['I Prissøk kan du bruke Søk varer til oppslag og Plukklister til arbeidslisten. Åpne varebestilling går til den samme bestillingsfunksjonen som Varebestilling i menyen.', 'Kontroller varene og mottakeren. En bestilling sendes først etter Se over bestillingen og Send bestilling.'] },
+    steps: ['I Prissøk kan du bruke Søk varer til oppslag og Plukklister til arbeidslisten. Åpne varebestilling går til den samme bestillingsfunksjonen som Varebestilling i menyen.', 'Kontroller varene og mottakeren. En bestilling sendes først etter Se over bestillingen og Send bestilling.', ...orderReviewHelp.steps] },
   { key: 'stocktake', title: 'Varetelling', area: ['stocktake'], access: 'stocktake',
     terms: ['varetell', 'skanne', 'strekkode', 'telle lager', 'hylle'],
-    steps: stocktakeIntro },
+    steps: [...stocktakeIntro, ...stocktakeReviewHelp.steps] },
+  { key:'order-review', title:'Kontroll av varebestilling', area:['catalog_order','prissok'], access:'all',
+    terms:['varebestilling','bestillingskladd','leverandør','vareantall'], steps:orderReviewHelp.steps },
   { key: 'produkter', title: 'Prosjektprodukter og FDV', area: ['produkter', 'fdv', 'rapport'], access: 'projects',
     terms: ['fdv', 'produkt', 'dokumentasjon', 'datablad', 'rapport'],
     steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', ...projectFdvHelp.steps] },
+  { key: 'project-delivery', title: 'Avtalevedlegg og overlevering', area: ['tilbud', 'rapport', 'overtagelse', 'garanti'], access: 'projects',
+    terms: ['avtalevedlegg', 'filnavn', 'sluttbefaring', 'overtagelse', 'garanti', 'overlevering'],
+    steps: [...projectDocumentCheckHelp.steps, ...projectHandoverDraftHelp.steps, ...projectDeliveryHelp.steps] },
   { key: 'tilgang', title: 'Prosjektdeltakere og tilganger', area: ['tilgang'], access: 'projects',
     terms: ['deltaker', 'kontrollør', 'kundeportal', 'underentreprenør', 'kontaktliste'],
     steps: [...projectParticipantDraftHelp.steps, ...portalAccessDraftHelp.steps, 'Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert.'] },

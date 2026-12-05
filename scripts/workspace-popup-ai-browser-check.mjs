@@ -76,9 +76,13 @@ try {
     import ShopHelp from '${root}/src/modules/bolig/BoligAssistedHelp.jsx';
     import SalesRequestForm from '${root}/src/modules/sales/components/SalesRequestForm.jsx';
     import {markStoreOfferLaunch} from '${root}/src/modules/sales/services/salesStoreOffers.js';
+    import ProjectReportWorkspace from '${root}/src/modules/report/ProjectReportWorkspace.jsx';
+    import HandoverAiDraft from '${root}/src/modules/overtagelse/HandoverAiDraft.jsx';
+    import ProjectDocumentAiCheck from '${root}/src/modules/contract/ProjectDocumentAiCheck.jsx';
     import DeliverySummary from '${root}/src/modules/report/DeliverySummary.jsx';
     import ProductDocumentationSummary from '${root}/src/modules/product/ProductDocumentationSummary.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
+    import {OrderAiReview,StocktakeAiReview} from '${root}/src/modules/storeCatalog/CommerceAiReview.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     window.calls = [];
     window.checklistContext = { company_id:'firm-a',user_id:'qa',manage:true,enabled:true };
@@ -128,6 +132,7 @@ try {
     window.portalActions = [];
     function App() {
       const [kind,setKind] = useState('');
+      const [handover,setHandover] = useState({kommentar:'Eldre merknad',dato:'2026-12-01',enabled:false});
       const [fdvCategory,setFdvCategory] = useState('');
       const [fdvLink,setFdvLink] = useState('');
       const [fdvSelected,setFdvSelected] = useState(true);
@@ -144,6 +149,22 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <button type="button" onClick={() => setKind('documents')}>Åpne prøvevedlegg</button>
+        <button type="button" onClick={() => setKind('report')}>Åpne prøverapport</button>
+        <button type="button" onClick={() => setKind('handover')}>Åpne prøvemerknad</button>
+        <button type="button" onClick={() => setKind('handover-readonly')}>Les prøvemerknad</button>
+        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}]}/></section>}
+        {kind==='report' && <ProjectReportWorkspace projectName="Syntetisk rapport" onClose={()=>setKind('')} onPdf={()=>{window.saves++;}}>
+          <DeliverySummary workspace="rapport" warrantyEnabled
+            onAgreement={()=>{window.deliveryTarget='contract';setKind('documents');}}/>
+        </ProjectReportWorkspace>}
+        {kind.startsWith('handover') && <section aria-label="Prøvemerknad">
+          <HandoverAiDraft projectId="qa-handover" projectName="Syntetisk sluttbefaring" handover={handover}
+            setHandover={setHandover} readOnly={kind==='handover-readonly'}/>
+          <label>Prosjektets merknadsfelt<textarea value={handover.kommentar}
+            onChange={event=>setHandover({...handover,kommentar:event.target.value})}/></label>
+          <output aria-label="Overtagelsesdato">{handover.dato}</output>
+        </section>}
         <button type="button" onClick={() => setKind('delivery')}>Åpne prøveoverlevering</button>
         {kind==='delivery' && <DeliverySummary items={[{id:'photo',label:'Legg til bildedokumentasjon'}]}
           onOpen={item=>{window.deliveryTarget=item.id;}} warrantyEnabled warrantyMissing={['Mangler signert overtagelse']}
@@ -157,6 +178,15 @@ try {
             getManual={()=>fdvSelected?[{name:'Manuelt prøveprodukt'}]:[]} onOpen={setFdvCategory} showAi={kind==='fdv'}/>
           <label><input type="checkbox" checked={fdvSelected} onChange={e=>setFdvSelected(e.target.checked)}/> Testutvalg</label>
           {fdvCategory==='Flis' && <label>Kontrollert FDV-lenke<input value={fdvLink} onChange={e=>setFdvLink(e.target.value)}/></label>}
+        </>}
+        <button type="button" onClick={() => setKind('commerce')}>Åpne syntetisk bestilling og lager</button>
+        {kind==='commerce' && <>
+          <section aria-label="Syntetisk lager"><StocktakeAiReview areas={[{id:'a',name:'Hylle A',status:'done'},{id:'b',name:'Hylle B',status:'paused'}]}
+            hasLines hasDraft={fdvSelected} cordelAllowed/></section>
+          <section aria-label="Syntetisk bestilling"><OrderAiReview items={[{id:'a',description:'Fiktiv rørdel',quantity:fdvSelected?'0':'1,250'}]}
+            name={fdvSelected?'':'QA Leverandør'} email={fdvSelected?'':'qa@example.invalid'} address={fdvSelected?'':'Testlager'}
+            needsDate deliveryDate={fdvSelected?'':'2026-12-15'} workspace="catalog_order" previewLabel="Se over bestillingen"/></section>
+          <label><input type="checkbox" checked={fdvSelected} onChange={event=>setFdvSelected(event.target.checked)}/> Syntetisk kladd med mangler</label>
         </>}
         <button type="button" onClick={() => setKind('description')}>Åpne prosjektbeskrivelse</button>
         {kind==='description' && renderProjectDescriptionPanel({
@@ -416,6 +446,42 @@ try {
   for (const width of [390, 1366]) {
     const page = await browser.newPage({viewport:{width,height:840}});
     await page.goto(url);
+    await page.getByRole('button',{name:'Åpne syntetisk bestilling og lager'}).click();
+    const stocktake=page.getByRole('region',{name:'Syntetisk lager'});
+    const order=page.getByRole('region',{name:'Syntetisk bestilling'});
+    const panel=page.locator('.pd-ai-side-panel');
+    await stocktake.locator('.workspace-popup-help summary').click();
+    await stocktake.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Se hva som gjenstår i tellingen'}).click();
+    await panel.getByText('Hylle B · Pauset',{exact:true}).waitFor();
+    assert.equal(await panel.getByText('Hylle A',{exact:true}).count(),0);
+    await panel.getByText(/Behandle varekladden/).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await order.locator('.workspace-popup-help summary').click();
+    await order.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Sjekk bestillingskladden'}).click();
+    await panel.getByText('Fyll inn mottakernavn.',{exact:true}).waitFor();
+    await panel.getByText('Velg ønsket leveringsdato.',{exact:true}).waitFor();
+    await panel.getByText('Fiktiv rørdel · Varenummer mangler',{exact:true}).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await page.getByLabel('Syntetisk kladd med mangler').uncheck();
+    await order.getByRole('button',{name:'Bruk KI'}).click();
+    const showOrder=panel.getByRole('button',{name:'Sjekk bestillingskladden'});
+    if (await showOrder.isVisible()) await showOrder.click();
+    await panel.getByText(/Kladden har mottaker, leveringsadresse og gyldige antall/).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await stocktake.getByRole('button',{name:'Bruk KI'}).click();
+    const showStock=panel.getByRole('button',{name:'Se hva som gjenstår i tellingen'});
+    if (await showStock.isVisible()) await showStock.click();
+    await panel.getByText(/Kontroller deretter lageret/).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.calls),[]);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+    await page.close();
+  }
+  console.log('Commerce help: accurate quantity, recipient and warehouse status, draft and export guidance on mobile/desktop passed.');
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
     const summary = page.getByRole('complementary',{name:'Produktdokumentasjon'});
     await page.getByRole('button',{name:'Les produktoversikt'}).click();
     assert.equal(await summary.locator('.workspace-popup-help').count(),0);
@@ -463,6 +529,71 @@ try {
     await page.close();
   }
   console.log('Delivery help: product-derived points, warranty blockers and ordinary navigation passed.');
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    const panel=page.locator('.pd-ai-side-panel');
+    await page.getByRole('button',{name:'Åpne prøverapport'}).click();
+    const report=page.getByRole('dialog',{name:'Rapport og PDF'});
+    const reportSummary=report.locator('details.ux-preview');
+    await reportSummary.locator(':scope > summary').click();
+    await reportSummary.locator('.workspace-popup-help summary').click();
+    await reportSummary.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Se punkter før overlevering'}).click();
+    await panel.getByRole('button',{name:'Åpne Avtalegrunnlag'}).click();
+    await report.waitFor({state:'detached'});
+    assert.equal(await page.evaluate(()=>window.deliveryTarget),'contract');
+    const documents=page.getByRole('region',{name:'Prøvevedlegg'});
+    await documents.locator('.workspace-popup-help summary').click();
+    await documents.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Sjekk filnavnet før opplasting'}).click();
+    const filename=panel.getByLabel('Hva heter filen du vil legge ved?');
+    await filename.fill('  AVTALE – ØST.PDF ');
+    await panel.getByRole('status').filter({hasText:'Samme filnavn finnes på 1 vedlegg'}).waitFor();
+    await filename.fill('Revisjon B.pdf');
+    await panel.getByRole('status').filter({hasText:'Ingen av de viste vedleggene'}).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await page.getByRole('button',{name:'Les prøvemerknad'}).click();
+    const handover=page.getByRole('region',{name:'Prøvemerknad'});
+    const trigger=handover.locator('.workspace-popup-help');
+    assert.equal(await trigger.count(),0);
+    await page.getByRole('button',{name:'Åpne prøvemerknad'}).click();
+    const text=page.getByLabel('Prosjektets merknadsfelt');
+    await trigger.locator('summary').click();
+    await trigger.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Klargjør merknadskladd'}).click();
+    await panel.getByLabel('Hva ble observert på sluttbefaringen?').fill('Fiktiv fuktprøve kontrollert.');
+    await panel.getByLabel('Hva gjenstår, og hvem følger opp?').fill('Testleder kontrollerer fuger.');
+    const review=panel.getByRole('button',{name:'Se over merknadskladden'});
+    const confirm=panel.getByRole('button',{name:'OK, utfør'});
+    await review.click();
+    assert.equal(await text.inputValue(),'Eldre merknad');
+    await text.evaluate(node => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(node,'Ny merknad i skjemaet');
+      node.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    await confirm.click();
+    await panel.getByRole('alert').filter({hasText:'Overtagelsen er endret'}).waitFor();
+    await panel.getByRole('button',{name:'Rediger forslaget'}).click();
+    await review.click();
+    await page.evaluate(()=>{window.company='firm-b';});
+    await confirm.click();
+    await panel.getByRole('alert').filter({hasText:'KI-tilgangen eller arbeidsfirmaet er endret'}).waitFor();
+    assert.equal(await text.inputValue(),'Ny merknad i skjemaet');
+    await page.evaluate(()=>{window.company='firm-a';window.aiAllowed=false;});
+    await confirm.click();
+    await panel.getByRole('alert').filter({hasText:'KI-tilgangen eller arbeidsfirmaet er endret'}).waitFor();
+    assert.equal(await text.inputValue(),'Ny merknad i skjemaet');
+    await page.evaluate(()=>{window.aiAllowed=true;});
+    await confirm.click();
+    await panel.getByRole('status').filter({hasText:'Merknaden ligger i skjemaet'}).waitFor();
+    assert.equal(await text.inputValue(),'Ny merknad i skjemaet\n\nSluttbefaring: Fiktiv fuktprøve kontrollert.\nVidere oppfølging: Testleder kontrollerer fuger.');
+    assert.equal(await page.getByLabel('Overtagelsesdato').textContent(),'2026-12-01');
+    assert.deepEqual(await page.evaluate(()=>window.calls),[]);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+    await page.close();
+  }
+  console.log('Agreement and handover: modal navigation, filename checks, stale draft, cross-company, revoked KI and confirmation on mobile/desktop passed.');
   const withoutAi = await browser.newPage();
   await withoutAi.goto(url);
   await withoutAi.evaluate(() => { window.aiAllowed = false; });
