@@ -342,7 +342,7 @@ export default function BoligResidentNoticeComposer({
       busy={busy}
       onClose={onClose}
       className="bolig-notice-composer"
-      helpWorkspace="bolig_notice"
+      helpWorkspace="bolig"
       helpLabel="Beboervarsel"
       helpAssistantProps={assistantProps}
     >

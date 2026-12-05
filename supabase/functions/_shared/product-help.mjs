@@ -235,28 +235,6 @@ export const boligHelpLabels = Object.freeze({
   saveChoice: 'Lagre pakkevalg',
 });
 
-export const boligImportReviewHelp = Object.freeze({
-  label:'Gå gjennom beboerlisten',
-  question:'Hvordan kontrollerer jeg kolonner og boligkoblinger før import?',
-  guideLabel:'Kontroller importkladden',
-  steps:Object.freeze([
-    'Åpne Importer beboere fra Excel → Hjelp → Bruk KI → Kontroller importkladden etter at du har valgt regnearket.',
-    'Kontroller adresse, bolignummer og navn. Rett eventuelle doble eller manglende kolonnevalg i skjemaet.',
-    'Velg Se over valg for forhåndsvisning og OK, utfør for å åpne forhåndsvisningen lokalt. Kontroller boligkobling og hovedkontakt før ordinær lagring.',
-  ]),
-});
-
-export const boligNoticeDraftHelp = Object.freeze({
-  label:'Klargjør tekst til beboerne',
-  question:'Hvordan klargjør jeg teksten i et beboervarsel?',
-  guideLabel:'Klargjør beboermelding',
-  steps:Object.freeze([
-    'Velg mottakere i Nytt beboervarsel. Åpne Hjelp → Bruk KI → Klargjør beboermelding.',
-    'Skriv hva som skjer, tidspunkt og hva beboerne må gjøre. Velg Se over beboermeldingen og kontroller både tekst og boligutvalg.',
-    'OK, utfør fyller overskrift og melding i kladden. Gå tilbake og bruk ordinær lagring når teksten er klar.',
-  ]),
-});
-
 const bh = boligHelpLabels;
 export const boligHelpTopics = [
   { key: 'bolig-structure', title: bh.structure, area: ['bolig_structure'], access: 'bolig',
@@ -266,10 +244,7 @@ export const boligHelpTopics = [
   { key: 'bolig-residents', title: 'Importer beboere', area: ['bolig_residents'], access: 'bolig',
     terms: ['importer beboere', 'beboerliste', 'hovedkontakt', 'boligkobling', 'flere eiere'],
     steps: [`I ${bh.setup} → ${bh.structure}, velg ${bh.importResidents} når byggene og boligene finnes. Velg beboerlisten og kontroller kolonnene i skjemaet.`,
-      `Velg ${bh.previewResidents}. Kontroller riktig bolig og velg hovedkontakt ved flere eiere. Les hva som erstattes før du bekrefter og lagrer. Importen fyller kontaktopplysninger for eksisterende boliger. Den sender ingen invitasjoner.`, ...boligImportReviewHelp.steps] },
-  { key: 'bolig-notice', title: 'Beboervarsel', area: ['bolig_notice'], access: 'bolig',
-    terms: ['beboervarsel', 'beboermelding', 'varsle beboer', 'varsle boliger'],
-    steps: boligNoticeDraftHelp.steps },
+      `Velg ${bh.previewResidents}. Kontroller riktig bolig og velg hovedkontakt ved flere eiere. Les hva som erstattes før du bekrefter og lagrer. Importen fyller kontaktopplysninger for eksisterende boliger. Den sender ingen invitasjoner.`] },
   { key: 'bolig-catalog', title: bh.catalog, area: ['bolig_catalog'], access: 'bolig',
     terms: ['ny grunnpakke', 'ny tilvalgspakke', 'nytt tilvalg', 'lage grunnpakke', 'lage tilvalgspakke', 'pakkeinnhold'],
     steps: [`I ${bh.catalog} velger du ${bh.newBasePackage} hvis du kan redigere. Gi pakken et navn, legg inn varer fra katalogen eller manuelt, og velg ${bh.saveBasePackage}.`,

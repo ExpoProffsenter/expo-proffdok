@@ -1,6 +1,7 @@
 import {useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
-import {boligImportReviewHelp, helpLabels} from '../../../supabase/functions/_shared/product-help.mjs';
+import {helpLabels} from '../../../supabase/functions/_shared/product-help.mjs';
+import {boligImportReviewHelp} from '../../../supabase/functions/_shared/bolig-ai-preparation-help.mjs';
 import {IMPORT_FIELDS} from './boligResidentImport.mjs';
 
 const requiredFields = ['address','number','name'];

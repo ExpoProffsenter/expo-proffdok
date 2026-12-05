@@ -1,12 +1,10 @@
 import { checklistCopyHelp, portalAccessDraftHelp, projectDeliveryHelp, projectDocumentCheckHelp, projectFdvHelp, projectHandoverDraftHelp, projectParticipantDraftHelp, projectTaskDraftHelp, prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
-import {boligImportReviewHelp, boligNoticeDraftHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 export const HELP_UPDATED_ON='2026-12-05';
 export const HELP_UPDATED_LABEL='Sist oppdatert: '+HELP_UPDATED_ON.split('-').reverse().join('.');
 
 // Add context to the existing topics before grouping and access filtering.
 // Search can never introduce a topic that the current role cannot already see.
 const workflow={
- bolig:[...boligImportReviewHelp.steps,...boligNoticeDraftHelp.steps],
 
  firma:[
   'AI-integrasjon: Firmaadmin velger OpenAI eller Anthropic (Claude) og åpner lenken til leverandørens API-nøkler. Bruk firmaets konto og sjekk API-faktureringen. ChatGPT- eller Claude-abonnementet og API-forbruket håndteres separat.',

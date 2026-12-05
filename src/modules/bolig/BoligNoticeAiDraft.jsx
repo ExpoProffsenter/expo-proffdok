@@ -1,6 +1,7 @@
 import {useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
-import {boligNoticeDraftHelp, helpLabels} from '../../../supabase/functions/_shared/product-help.mjs';
+import {helpLabels} from '../../../supabase/functions/_shared/product-help.mjs';
+import {boligNoticeDraftHelp} from '../../../supabase/functions/_shared/bolig-ai-preparation-help.mjs';
 
 export function useBoligNoticeAiDraft({basis, onApply}) {
   const latest = useRef({basis, onApply});
