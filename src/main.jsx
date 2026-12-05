@@ -6843,6 +6843,8 @@ ${appLink}`;
           roles,
           portalStatusState: portalStatus.status,
           onRetryPortalStatus: portalStatus.retry,
+          accessDraftAllowed: !!projectId && !isReadOnly && !isProjectSupportReadOnly && !isProjectLocked,
+          allowCustomerAccessDraft: !isSimpleOrderProject(project),
           portalAccessRecordIsValid,
           getPortalAccessRecord,
           portalAccessPolicyText,

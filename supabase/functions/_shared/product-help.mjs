@@ -33,6 +33,31 @@ export const projectActivationHelp = Object.freeze({
 });
 
 
+export const checklistCopyHelp = Object.freeze({
+  workspaceLabel: 'Sjekklistesentral',
+  question: 'Hvordan lager jeg en sjekklistemal fra en liste firmaet har?',
+  label: 'Se valgene for sjekklistemaler',
+  guideLabel: 'Kopier en firmamal',
+  steps: Object.freeze([
+    'Velg Ny sjekkliste for å begynne med en tom mal. I kladden kan du velge Få forslag med AI for å foreslå kontrollpunkter.',
+    'For å kopiere en firmamal, velg Hjelp → Bruk KI → Kopier en firmamal. Velg malen, trykk Se over kopien og deretter OK, utfør. Gå gjennom kopien og velg Lagre utkast.',
+    'I Eksisterende sjekklister fra Prosjekt kan du velge Rediger som firmaversjon på vanlige lister. Garantipunkter kan leses i biblioteket.',
+    'Når en ansvarlig har publisert malen, åpner du prosjektets Sjekklister → Legg til sjekkliste. Velg eventuelt fag, og bruk Hent sjekkliste og deretter Åpne sjekkliste.',
+  ]),
+});
+
+export const portalAccessDraftHelp = Object.freeze({
+  workspaceLabel: 'Deltakere og tilganger',
+  question: 'Hvordan klargjør jeg tilgang for kunde eller underentreprenør?',
+  label: 'Gå gjennom tilgangsvalgene',
+  guideLabel: 'Klargjør tilgangskladd',
+  steps: Object.freeze([
+    'I et redigerbart prosjekt, åpne Deltakere og tilganger og velg Hjelp → Bruk KI → Klargjør tilgangskladd.',
+    'Velg portal og mottaker, og skriv meldingen. Se over prosjekt, rettigheter og gyldighet før OK, utfør. Bare meldingsfeltet fylles ut.',
+    'Bruk den vanlige tilgangsvisningen for å kontrollere mottaker og eventuelt dele. Prosjektinvolverte er en egen kontaktliste.',
+  ]),
+});
+
 export const kshmsToolsHelp = Object.freeze({
   workspace: 'kshms_tools',
   label: 'KS/HMS-verktøy',
@@ -135,7 +160,7 @@ export const sharedHelpTopics = [
     steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `I en redigerbar tilbudskladd velger du Hjelp → ${labels.ask} → ${labels.draftOfferWithLines}. Beskriv arbeidet, svar på spørsmål og gjennomgå poster og opsjoner før ${labels.applyOfferWithLines}. Fyll inn og kontroller prisene i tilbudsbyggeren.`, `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.', `Når en akseptert salgssak tilbyr Aktiver som prosjekt, kan du åpne ${labels.use} → ${projectActivationHelp.label} i oppsettet.`, `Velg ${labels.fillProject} for å svare på ett spørsmål om gangen. Se over prosjektkladden, velg OK, utfør, og aktiver prosjektet med den vanlige knappen.`, ...projectActivationHelp.steps] },
   { key: 'sjekklister', title: 'Sjekklister i prosjekt', area: ['sjekklister', 'avvik'], access: 'projects',
     terms: ['sjekkliste', 'trykkprøv', 'sluttkontroll', 'kontrollpunkt', 'utfylling'],
-    steps: ['Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },
+    steps: [checklistCopyHelp.steps[3], 'Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },
   { key: 'project-progress', title: 'Prosjektets fremdrift', area: ['fremdrift', 'prosjektering'], access: 'projects',
     terms: ['fremdrift', 'arbeidsoperasjon', 'planlegg', 'bemanning', 'frist'],
     steps: ['Åpne prosjektets Fremdrift. Legg inn arbeidsoperasjoner og kontroller dato og ansvarlig. Velg Lagre fremdriftsplan når planen er klar.', 'På Min side → Mine planer kan brukeren åpne planen og se egne oppgaver.'] },
@@ -159,7 +184,7 @@ export const sharedHelpTopics = [
     steps: [`Når du vil starte direkte fra et lagret prosjekt, åpne Prosjektmeny → Avvik/SJA/RUH. Velg ${projectKs.openSja} og deretter ${projectKs.createSja}. For eksisterende analyser åpner du samme gruppe. I de øvrige gruppene finner du ${projectKs.createRuh}, ${projectKs.createRound} og ${projectKs.createRisk}. Oppretting krever at prosjektet kan redigeres.`] },
   { key: 'kshms-checklist-subforms', title: 'Firmaets Sjekklistemaler', area: ['kshms', 'standalone_checklists'], access: 'kshmsManager',
     terms: ['sjekklistemal', 'sjekklistesentral', 'lage sjekkliste', 'ny sjekkliste', 'sjekkliste for', 'trykkprøv'],
-    steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`] },
+    steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`, ...checklistCopyHelp.steps.slice(0, 3)] },
   { key: 'hr-time-registration' , title: 'HR, Min side og timeføring', area: ['hr', 'innlogging'], access: 'hr',
     terms: ['hr', 'time', 'utlegg', 'lønnsfil', 'timeføring', 'medarbeider'],
     steps: ['For å føre tid, åpne Min side → Mine timer. Velg Ny registrering, dato, kategori og eventuelt prosjekt. Firmaet må ha aktivert timeføring.', 'Firmaadmin åpner HR → Timer og utlegg → Timeoppsett for å styre oppsettet. Velg Lagre timeoppsett etter en endring.'] },
@@ -177,7 +202,7 @@ export const sharedHelpTopics = [
     steps: ['Åpne prosjektets Produkter. Registrer produktet og kontroller dokumentasjonen før du lager rapport.', 'Bruk prosjektets Rapport til å kontrollere dokumentasjonen som skal leveres.'] },
   { key: 'tilgang', title: 'Prosjektdeltakere og tilganger', area: ['tilgang'], access: 'projects',
     terms: ['deltaker', 'kontrollør', 'kundeportal', 'underentreprenør', 'kontaktliste'],
-    steps: ['Åpne Deltakere og tilganger i prosjektet. Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert. Del riktig portallenke og kode med den som skal ha tilgang.'] },
+    steps: [...portalAccessDraftHelp.steps, 'Bruk Lagre prosjektinvolverte når kontaktlisten er oppdatert.'] },
   { key: 'firma', title: 'Firma og AI-tilgang', area: ['firmaadmin'], access: 'admin',
     terms: ['firmaadmin', 'brukertilgang', 'api-nøkkel', 'ai-integrasjon', 'ai-konto'],
     steps: [`Velg riktig firma. Åpne Firma → ${labels.integration}, velg leverandør og åpne lenken til leverandørens nøkkelside. Opprett en nøkkel på firmaets konto, lim den inn i ProffDok og velg ${labels.connect}. Ved nøkkelbytte velger du ${labels.rotateAiKey}.`, `Velg brukerne under ${labels.assign} og velg ${labels.saveAiAccess}. Bruken går på firmaets leverandørkonto.`] },

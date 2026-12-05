@@ -32,7 +32,29 @@ try {
       return { answer: 'Eksempelsvar' };
     }
   `);
+  const checklists = path.join(temp, 'checklists.js');
+  await fs.writeFile(checklists, `
+    export async function kshmsRpc(name) {
+      if (name === 'get_kshms_context') return window.checklistContext;
+      if (name === 'kshms_checklist_state') return {
+        context: window.checklistContext, versions: [],
+        templates: window.checklistTemplates.map(row => ({...row,revision: window.checklistRevision})),
+      };
+      throw Error('Unexpected checklist command: ' + name);
+    }
+  `);
+  const registry = path.join(temp, 'registry.js');
+  await fs.writeFile(registry, `
+    export const getAppSupabaseClient = () => ({
+      from: () => ({select: () => ({eq: () => ({order}),order})}),
+    });
+    export const setAppSupabaseClient = () => {};
+    function order() { return {range: async () => ({data: [], error: null})}; }
+  `);
   await fs.writeFile(entry, `
+    import {createAccessViewTools} from '${root}/src/modules/portal/accessViewTools.js';
+    import {accessRoleInfo} from '${root}/src/modules/config/projectConfig.js';
+    import ChecklistCentral from '${root}/src/modules/kshms/KshmsChecklistCentral.jsx';
     import React,{useEffect,useRef,useState} from '${root}/node_modules/react/index.js';
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
     import KshmsNavigation from '${root}/src/modules/kshms/KshmsNavigation.jsx';
@@ -52,6 +74,15 @@ try {
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
     import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
     window.calls = [];
+    window.checklistContext = { company_id:'firm-a',user_id:'qa',manage:true,enabled:true };
+    window.checklistRevision = 1;
+    const demoDefinition = {title:'QA Rørkontroll',trade:'Rørlegger',instructions:'Fiktiv sjekkliste',
+      points:[{id:'55555555-5555-4555-8555-555555555555',title:'Kontroller rør',guidance:'Se over koblinger',image_required:true}]};
+    window.checklistTemplates = [
+      {id:'11111111-1111-4111-8111-111111111111',company_id:'firm-a',draft:demoDefinition},
+      {id:'22222222-2222-4222-8222-222222222222',company_id:'firm-b',draft:{...demoDefinition,title:'Annet firma'}},
+      {id:'33333333-3333-4333-8333-333333333333',company_id:'firm-a',archived:true,draft:{...demoDefinition,title:'Arkivert testmal'}},
+    ];
     window.company = 'firm-a';
     window.aiAllowed = true;
     window.saves = 0;
@@ -74,8 +105,17 @@ try {
       window.aiAllowed = allowed;
       publishWorkProfileState({active_company_id: company});
     };
+    const {renderAccessPanel} = createAccessViewTools({
+      Section: ({title,children}) => <section aria-label={title}>{children}</section>,
+      Grid: ({children}) => <div>{children}</div>,
+      Textarea: ({label,value,onChange}) => <label>{label}<textarea value={value} onChange={event=>onChange(event.target.value)} /></label>,
+      Input: ({label,value,onChange}) => <label>{label}<input value={value} onChange={event=>onChange(event.target.value)} /></label>,
+      Select: ({label,value}) => <label>{label}<select value={value} readOnly><option>{value}</option></select></label>,
+    });
+    window.portalActions = [];
     function App() {
       const [kind,setKind] = useState('');
+      const [portalMessage,setPortalMessage] = useState('Opprinnelig melding');
       const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
       const panel = useRef(null);
       const [projectForm,setProjectForm] = useState({projectName:'Fiktivt bad',projectNumber:'',responsible:'',note:''});
@@ -87,6 +127,20 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <button type="button" onClick={() => setKind('access')}>Åpne prosjekttilgang</button>
+        <button type="button" onClick={() => setKind('access-support')}>Åpne som support</button>
+        {kind.startsWith('access') && renderAccessPanel({
+          project:{projectName:'Prosjekt QA',customer:'Fiktiv kunde',customerEmail:'kunde@example.invalid'},projectId:'project-qa',
+          access:[{id:'ue1',name:'UE QA',email:'ue@example.invalid',role:'Underleverandør'}],
+          accessRoleInfo, accessDraftAllowed:kind==='access', allowCustomerAccessDraft:true,
+          portalAccessRecordIsValid:()=>false, getPortalAccessRecord:()=>null,
+          portalAccessPolicyText:()=> 'Gyldig til 30 dager etter låsing.',
+          ensurePortalAccessForProject:()=>window.portalActions.push('code'),
+          copyAccessLink:()=>window.portalActions.push('copy'), sendAccessEmail:()=>window.portalActions.push('send'),
+          accessEmailMessage:portalMessage,setAccessEmailMessage:setPortalMessage,
+        })}
+        <button type="button" onClick={() => setKind('checklist')}>Åpne sjekklistesentral</button>
+        {kind==='checklist' && <ChecklistCentral context={window.checklistContext}/>}
         <button type="button" onClick={() => setKind('activation')}>Åpne prosjektaktivering</button>
         {kind==='activation' && <>
           <header><HeaderHelp scopeKey="qa" aiUserId={location.search ? null : "qa"} aiWorkspace="sales" aiWorkspaceLabel="Befaring/Tilbud" aiContextKey="qa-sales">
@@ -152,6 +206,9 @@ try {
       '../../ai/companyAiClient.js': client,
       '../ai/companyAiClient.js': client,
       './companyAiClient.js': client,
+      './kshmsAccess.js': checklists,
+      '../kshms/kshmsAccess.js': checklists,
+      '../access/appSupabaseClientRegistry.js': registry,
     } },
     build: { write: false, lib: { entry, formats: ['es'], name: 'PopupAI', cssFileName: 'popup-ai' } },
   });
@@ -177,6 +234,101 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({ viewport: {width, height: 840} });
+    await page.goto(url);
+    await page.getByRole('button', {name:'Åpne sjekklistesentral'}).click();
+    const popup = page.locator('.ks-checklists .workspace-popup-help');
+    await popup.getByText('Hjelp', {exact:true}).click();
+    await popup.getByRole('button',{name:'Bruk KI'}).click();
+    const panel = page.locator('.pd-ai-side-panel');
+    await panel.getByRole('button',{name:'Kopier en firmamal'}).click();
+    const choices = panel.getByRole('combobox',{name:'Hvilken firmamal vil du kopiere?'});
+    assert.deepEqual(await choices.locator('option').allTextContents(), ['Velg firmamal','QA Rørkontroll · Rørlegger']);
+    await choices.selectOption({label:'QA Rørkontroll · Rørlegger'});
+    await panel.getByRole('button',{name:'Se over kopien'}).click();
+    assert.equal(await page.getByRole('dialog',{name:'Bygg sjekkliste'}).count(), 0);
+    await page.evaluate(() => { window.checklistRevision = 2; });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('alert').getByText('Malen eller tilgangen er endret. Velg malen på nytt.').waitFor();
+    await panel.getByRole('button',{name:'Velg en annen mal'}).click();
+    await choices.selectOption({label:'QA Rørkontroll · Rørlegger'});
+    await panel.getByRole('button',{name:'Se over kopien'}).click();
+    await page.evaluate(() => { window.aiAllowed = false; });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('alert').getByText('KI-tilgangen eller arbeidsfirmaet er endret.').waitFor();
+    await page.evaluate(() => { window.aiAllowed = true; });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    const editor = page.getByRole('dialog',{name:'Bygg sjekkliste'});
+    await editor.waitFor();
+    assert.equal(await editor.getByLabel('Navn på sjekklisten').inputValue(), 'QA Rørkontroll (kopi)');
+    assert.equal(await editor.getByLabel('Tekst for sjekkpunkt 1',{exact:true}).inputValue(), 'Kontroller rør');
+    assert.equal(await editor.getByLabel('Bilde påkrevd').isChecked(), true);
+    const draft = await page.evaluate(() => JSON.parse(localStorage.getItem('expo:kshms:checklist-draft:v1:qa:firm-a')).editor);
+    assert.notEqual(draft.id, '11111111-1111-4111-8111-111111111111');
+    assert.notEqual(draft.content.points[0].id, '55555555-5555-4555-8555-555555555555');
+    assert.equal(await page.evaluate(() => window.calls.length),0,'The copy never invokes the provider');
+    await page.close();
+  }
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    await page.getByRole('button',{name:'Åpne som support'}).click();
+    assert.equal(await page.getByRole('region',{name:'Deltakere og tilganger'}).locator('.workspace-popup-help').count(),0);
+    await page.getByRole('button',{name:'Åpne prosjekttilgang'}).click();
+    const view = page.getByRole('region',{name:'Deltakere og tilganger'});
+    const popup = view.locator('.workspace-popup-help');
+    await popup.getByText('Hjelp',{exact:true}).click();
+    await popup.getByRole('button',{name:'Bruk KI'}).click();
+    const panel = page.locator('.pd-ai-side-panel');
+    await panel.getByRole('button',{name:'Klargjør tilgangskladd'}).click();
+    const role = panel.getByRole('combobox',{name:'Hvilken portal gjelder kladden?'});
+    await role.selectOption('Kun lesetilgang');
+    await panel.getByLabel('Velg en registrert mottaker').selectOption('kunde@example.invalid');
+    await panel.getByRole('button',{name:'Se over tilgangskladden'}).click();
+    await panel.getByText('Fiktiv kunde (kunde@example.invalid)',{exact:true}).waitFor();
+    await panel.getByText('Kundeportal · Kun lesetilgang',{exact:true}).waitFor();
+    await panel.getByRole('button',{name:'Rediger kladden'}).click();
+    await role.selectOption('Underleverandør');
+    await panel.getByLabel('Velg en registrert mottaker').selectOption('ue@example.invalid');
+    await panel.getByLabel('Hva skal stå i meldingen?').fill('Syntetisk UE-melding');
+    await panel.getByRole('button',{name:'Se over tilgangskladden'}).click();
+    await panel.getByText('UE QA (ue@example.invalid)',{exact:true}).waitFor();
+    await panel.getByText('Prosjekt QA',{exact:true}).waitFor();
+    await panel.getByText('Gyldig til 30 dager etter låsing.',{exact:true}).waitFor();
+    await panel.getByText(/bidra med dokumentasjon/).waitFor();
+    const message = view.getByLabel('Melding i e-post med tilgangslink');
+    assert.equal(await message.inputValue(),'Opprinnelig melding');
+    await message.evaluate(node => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(node,'Nyere manuell kladd');
+      node.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('alert').getByText(/meldingen er endret/).waitFor();
+    assert.equal(await message.inputValue(),'Nyere manuell kladd');
+    await panel.getByRole('button',{name:'Rediger kladden'}).click();
+    await panel.getByRole('button',{name:'Se over tilgangskladden'}).click();
+    await page.evaluate(() => { window.company = 'firm-b'; });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('alert').getByText(/arbeidsfirmaet er endret/).waitFor();
+    await page.evaluate(() => { window.company = 'firm-a'; });
+    await panel.getByRole('button',{name:'OK, utfør'}).click();
+    await panel.getByRole('status').getByText(/Meldingen er lagt i kladden/).waitFor();
+    assert.equal(await message.inputValue(),'Syntetisk UE-melding');
+    assert.deepEqual(await page.evaluate(() => window.portalActions),[]);
+    assert.deepEqual(await page.evaluate(() => window.calls),[]);
+    await page.close();
+  }
+  console.log('Portal access draft: mobile/desktop, roles, recipients, stale and cross-firm apply, and no access commands passed.');
+  const withoutAi = await browser.newPage();
+  await withoutAi.goto(url);
+  await withoutAi.evaluate(() => { window.aiAllowed = false; });
+  await withoutAi.getByRole('button', {name:'Åpne sjekklistesentral'}).click();
+  await withoutAi.locator('.ks-checklists .workspace-popup-help').getByText('Hjelp', {exact:true}).click();
+  await withoutAi.getByRole('button',{name:'Ny sjekkliste'}).waitFor();
+  assert.equal(await withoutAi.getByRole('button',{name:'Bruk KI'}).count(),0);
+  await withoutAi.close();
+  console.log('Checklist copy: Chromium mobile/desktop, tenant and archived options, stale revision, revoked and absent KI, confirmation, new IDs and local draft passed.');
   for (const width of [390, 1366]) {
     const page = await browser.newPage({ viewport: { width, height: 840 } });
     page.setDefaultTimeout(8000);
