@@ -8,6 +8,10 @@ SJA, risikovurdering 5×5 og vernerunde med egne sjekkpunkter støtter samme kla
 
 Ved generering kommer faggrunnlaget fra det brukeren skriver. Firmaets KS/HMS-tilgang kreves for AI-forslag i de tre nye kladdtypene. Produktet sender spørsmålet og den valgte kladdtypen til AI-funksjonen. Kladdens eksisterende innhold, bilder, person- og prosjektopplysninger fra skjemaet følger ikke med. ProffDok henter ikke medarbeidere, referater, sykefravær eller annen fortrolig HR-informasjon til forespørselen. Bruk av slikt materiale er en egen produktavklaring.
 
+### Generell oppstarts- og opplæringsmal i HR
+
+**HR → Samtalemaler → Hjelp → Bruk KI → Klargjør oppstartsmal** tar utgangspunkt i første arbeidsuke, oppfølging etter første måned eller opplæring i en ny oppgave. Velg generelle temaer og se over forslagene. **OK, utfør** sjekker gjeldende firma, bruker, KI-tilgang og tillatelse til å administrere samtalemaler. Forslaget åpnes som en ny **Oppfølgingssamtale** i den ordinære malredigeringen. Eksisterende ulagret arbeid må håndteres i malredigeringen før en ny oppstartsmal kan klargjøres. Bruk **Lagre mal** for å lagre når den er gjennomgått. Valg og spørsmål behandles lokalt. Ingen medarbeideropplysninger, svar eller samtalereferater inngår.
+
 I nye avviksmeldinger og RUH kan AI formulere tittel og hendelse fra det brukeren skriver. I en redigerbar, åpen sak kan den foreslå teksten i Videre oppfølging. Ansvar, frist, faktisk utførte tiltak, kontroll og lukking håndteres i den vanlige flyten. Skjemaet sender bare det brukeren skriver i AI-feltet.
 
 Redigerbare prosjektplaner og egne fremdriftsplaner i KS/HMS kan foreslå arbeidsoperasjoner og fag. **OK, utfør** legger til operasjoner som mangler i kladden. De starter uten datoer, tider eller bemanning. Serveren kontrollerer at aktiv bruker kan redigere riktig plan og at lagret revisjon er den samme ved forslag og godkjenning. Plan-ID og revisjon brukes til intern kontroll. AI-leverandøren får spørsmålet fra AI-feltet og formatet for forslaget. Planinnhold, deltakere og eksisterende perioder hentes ikke inn i leverandørforespørselen.
@@ -24,7 +28,11 @@ Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitte
 
 I en lagret **Varetelling** med områder viser **Hjelp → Bruk KI → Se hva som gjenstår i tellingen** pågående og pausede områder. Ubekreftet registrering eller lokal kladd vises som neste steg før eksport. Cordel-veiledningen vises når arbeidsflaten har eksporttilgang og registrerte varelinjer. Fortsett, avslutt eller eksporter med de vanlige knappene.
 
-I **Varebestilling** og i bestilling fra **Prissøk → Plukkliste** viser **Hjelp → Bruk KI → Sjekk bestillingskladden** manglende mottaker, adresse, eventuelt ønsket dato og varelinjer med ugyldig antall. Brukeren retter i ordinært skjema eller plukkliste og går videre til eksisterende forhåndsvisning. Varelinjer, adresser og lageropplysninger behandles lokalt. Veiviseren endrer ingen antall, kladder, beholdninger eller sendestatus.
+I **Varebestilling** og i bestilling fra **Prissøk → Plukkliste** viser **Hjelp → Bruk KI → Sjekk bestillingskladden** manglende mottaker, adresse, eventuelt ønsket dato og varelinjer med ugyldig antall. Brukeren retter i ordinært skjema eller plukkliste og går videre til eksisterende forhåndsvisning. Varelinjer, adresser og lageropplysninger i kladdkontrollen behandles lokalt.
+
+I **Varebestilling → Sjekk bestillingskladden → Finn vare til bestillingskladden** søker brukeren i det ordinære vareregisteret, velger ett treff og oppgir antall. Gjennomgangen viser vare, leverandør, varenummer og samlet antall. Ved **OK, utfør** sjekker appen firmatilgang til varebestilling, KI-tilgang og at kladden er fersk. Varen legges i eksisterende lokal bestillingskladd. Forhåndsvisning og sending bruker de vanlige handlingene.
+
+I **Varetelling → Se hva som gjenstår i tellingen** kan områdets teller velge **Klargjør stoppmerknad**. Oppgi hva som er telt og hvor neste teller fortsetter. Ved **OK, utfør** sjekker appen KI-tilgang, telling, område, eier og revisjon mot serveren. Merknaden legges til i det lokale feltet. Bruk de ordinære knappene for pause eller ferdigstilling. Katalogsøk og status bruker appens ordinære tjenester. Vareforslaget og stoppmerknaden behandles lokalt uten modellkall.
 
 ## Boligoppsett og pakker
 
@@ -110,7 +118,7 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 
 ### Én oppgave i prosjektets fremdriftsplan
 
-**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag og én valgfri deltaker fra prosjektfirmaets aktive brukere. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon** uten fastsatt periode. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
+**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag, én valgfri deltaker fra prosjektfirmaets aktive brukere og eventuelt én planlagt periode. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon**. For en valgt periode bruker veiviseren samme validering som planbyggeren og viser antall arbeidsøkter. En oppgave kan fortsatt klargjøres uten planlagte tider. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
 
 ### FDV-mangler i prosjektets produktliste
 
