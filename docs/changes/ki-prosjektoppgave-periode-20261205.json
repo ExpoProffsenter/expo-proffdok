@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør prosjektoppgave med valgfri planperiode",
+  "change": "Samme prosjektoppgaveveiviser kan inkludere én planlagt periode. Perioden vises og valideres før eksisterende kladd fylles.",
+  "verification": "Prosjektplan med syntetiske data: uten og med periode, ugyldig klokkeslett, søndagsregel, tilgang, bekreftelse, redigering og angre.",
+  "documentation": {
+    "help": {"required": true, "reason": "Oppdaterer veien til oppgavekladden og periodefeltene."},
+    "architecture": {"required": true, "reason": "Dokumenterer samme planetvalidering og behandling i kladd."},
+    "setup": {"required": false, "reason": "Eksisterende fremdrifts- og KI-tilganger gjelder."},
+    "module": {"required": false, "reason": "Eksisterende plan og lagring bruker ordinære arbeidsøkter."}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør generell oppstarts- og opplæringsmal i HR",
+  "change": "Veiviseren foreslår generelle spørsmål ut fra oppstartstrinn og tema og åpner en ny oppfølgingsmal i den vanlige kladden.",
+  "verification": "Syntetisk prøve av den ordinære malredigeringen, roller, endret HR- og KI-tilgang, vern av eksisterende kladd og bekreftelse.",
+  "documentation": {
+    "help": {"required": true, "reason": "Beskriver veiviseren i ordinær Hjelp og delt KI-veiledning."},
+    "architecture": {"required": true, "reason": "Dokumenterer bruk av maltilgang og lokal databehandling."},
+    "setup": {"required": false, "reason": "Eksisterende HR- og KI-tilgang gjelder."},
+    "module": {"required": false, "reason": "Eksisterende oppfølgingsmal og lagring er uendret."}
+  }
+}

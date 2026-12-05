@@ -1,5 +1,6 @@
 import React from "react";
 import { boligHelpTopics } from "../../../supabase/functions/_shared/product-help.mjs";
+import { boligImportReviewHelp, boligNoticeDraftHelp } from "../../../supabase/functions/_shared/bolig-ai-preparation-help.mjs";
 import { BOLIG_HELP_TOPICS as ORIGINAL_TOPICS } from "./boligHelpOriginalContent.jsx";
 export { BOLIG_HELP_GROUPS } from "./boligHelpOriginalContent.jsx";
 
@@ -26,10 +27,14 @@ export const BOLIG_HELP_TOPICS = [
       <p>Åpne «Bygg nytt prosjekt» og velg Hjelp → Spør AI i den tomme veiviseren. Skriv for eksempel «Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg, 3 etasjer per oppgang og 2 boliger per etasje».</p>
     <p>Fyll inn det som mangler og kontroller antall boliger før «OK, utfør». Gå tilbake til skjemaet. Juster navn, adresser og oppganger der, og velg «Opprett prosjektforside» når du har kontrollert oppsettet.</p>
       </>}
+      {key === "bolig-residents" && boligImportReviewHelp.steps.map(step => <p key={step}>{step}</p>)}
       {key === "bolig-catalog" && <p>I grunnpakke eller tilvalgspakke åpner du Hjelp → Spør AI og skriver for eksempel «Finn Oras servantbatteri». Gå tilbake til skjemaet, velg katalogtreff, kontroller antall og avsnitt og trykk «OK, utfør».</p>}
       {key === "bolig-package-choice" && <p>Åpne Hjelp → Spør AI og skriv «Vis pakkevalg». Velg grunnpakke og tilvalg, og trykk «OK, utfør». Gå tilbake til skjemaet for å forhåndsvise og lagre kladden.</p>}
     </>,
   })),
+  {id:"bolig-notice-draft",group:"people",title:"Klargjør beboervarsel med KI",body:<>
+    {boligNoticeDraftHelp.steps.map(step => <p key={step}>{step}</p>)}
+  </>},
   {id:"structure-release-toolbar",group:"structure",title:"Byggvalg og verktøylinje",body:(
     <p>Velg et bygg for å sette byggnavn og adresser i fokus over fasaden. Boligknappene beholder lesbar størrelse. Byggvalg, søk, boligfilter og Fasade/Boligliste er samlet i verktøylinjen. På bred skjerm bruker verktøyene midten og boligstatistikken høyre side. På smal skjerm deles de i lesbare grupper. Før du velger en bolig, bruker fasaden hele bredden. De tre stegene i boligleveransen kan åpnes under oversikten. Små prosjekter har også direkte byggknapper.</p>
   )},

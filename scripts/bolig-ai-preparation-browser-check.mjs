@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import {build} from 'vite';
+import react from '@vitejs/plugin-react';
+
+const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || './qa/node_modules/playwright/index.mjs');
+const root=process.cwd();
+const temp=await fs.mkdtemp(path.join(os.tmpdir(),'bolig-ai-preparation-'));
+let browser;
+let server;
+try {
+  const fixture=path.join(temp,'case.jsx');
+  const ai=path.join(temp,'ai.js');
+  const registry=path.join(temp,'client.js');
+  await fs.writeFile(ai,`
+    export async function getCompanyAiContext(){ return {company_id:window.company,user_id:'qa',can_use:window.aiAllowed}; }
+    export async function companyAiAction(body){ window.providerCalls.push(body); throw Error('Unexpected model call'); }
+  `);
+  await fs.writeFile(registry,`
+    export function getAppSupabaseClient(){return {rpc:async (name,args)=>{
+      window.boligCommands.push(name);
+      if(name==='work_profile_company_profile')return {data:{companyId:args.p_company_id}};
+      throw Error('Unexpected test command: '+name);
+    }};}
+  `);
+  await fs.writeFile(fixture,`
+    import React,{useState} from '${root}/node_modules/react/index.js';
+    import {createRoot} from '${root}/node_modules/react-dom/client.js';
+    import ResidentImport from '${root}/src/modules/bolig/BoligResidentImport.jsx';
+    import ResidentNotice from '${root}/src/modules/bolig/BoligResidentNoticeComposer.jsx';
+    import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
+    import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
+    import {publishWorkProfileState} from '${root}/src/modules/access/workProfileClient.js';
+    window.company='firm-a';window.aiAllowed=true;window.providerCalls=[];window.boligCommands=[];window.saves=0;
+    publishWorkProfileState({active_company_id:window.company});
+    const boligRoot={id:'qa-bolig',title:'Syntetisk boligsameie',revision:1};
+    const units=[
+      {id:'unit-a',entrance_id:'entry-a',block_id:'block-a',block_name:'Bygg A',address:'Testveien 1',number:'101',additional_contacts:[]},
+      {id:'unit-b',entrance_id:'entry-b',block_id:'block-b',block_name:'Bygg B',address:'Testveien 2',number:'101',additional_contacts:[]},
+    ];
+    const record={root:boligRoot,blocks:[{id:'block-a',name:'Bygg A'},{id:'block-b',name:'Bygg B'}],
+      entrances:[{id:'entry-a',block_id:'block-a',address:'Testveien 1'},{id:'entry-b',block_id:'block-b',address:'Testveien 2'}],units};
+    const data={tasks:[],notices:[],units};
+    const context={company_id:'firm-a',user_id:'qa',enabled:true,role:'manager'};
+    function App(){
+      const [kind,setKind]=useState('');
+      return <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa',key:kind,workspace:'bolig'}}>
+        <button type="button" onClick={()=>setKind('resident-import')}>Åpne prøveimport</button>
+        <button type="button" onClick={()=>setKind('resident-import-shop')}>Prøveimport uten prosjektlederrolle</button>
+        <button type="button" onClick={()=>setKind('resident-notice')}>Åpne prøvevarsel</button>
+        {kind.startsWith('resident-import')&&<ResidentImport context={kind==='resident-import'?context:{...context,role:'shop'}}
+          record={record} onChanged={()=>{window.saves++;}}/>}
+        {kind==='resident-notice'&&<ResidentNotice context={context} root={boligRoot} data={data}
+          onClose={()=>setKind('')} onSaved={()=>{window.saves++;}}/>}
+      </WorkspaceHelpScope>;
+    }
+    createRoot(document.getElementById('app')).render(<App/>);
+  `);
+  const built=await build({
+    root,configFile:false,logLevel:'silent',plugins:[react()],define:{'process.env.NODE_ENV':'"production"'},
+    resolve:{alias:{
+      'react/jsx-runtime':path.join(root,'node_modules/react/jsx-runtime.js'),
+      '../ai/companyAiClient.js':ai,'./companyAiClient.js':ai,'../access/appSupabaseClientRegistry.js':registry,
+    }},
+    build:{write:false,lib:{entry:fixture,formats:['es'],name:'BoligAI',cssFileName:'bolig-ai'}},
+  });
+  const files=(Array.isArray(built)?built[0]:built).output;
+  const assets=new Map(files.map(file=>['/'+file.fileName,file.type==='chunk'?file.code:file.source]));
+  const js=files.find(file=>file.type==='chunk'&&file.isEntry).fileName;
+  const css=files.find(file=>file.fileName.endsWith('.css'))?.fileName;
+  server=http.createServer((req,res)=>{
+    if(assets.has(req.url)){
+      res.setHeader('content-type',req.url.endsWith('.css')?'text/css':'text/javascript');
+      res.end(assets.get(req.url));return;
+    }
+    res.setHeader('content-type','text/html; charset=utf-8');
+    res.end(`<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">${css?'<link rel=stylesheet href="/'+css+'">':''}<div id=app></div><script type=module src="/${js}"></script>`);
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+  const url='http://127.0.0.1:'+server.address().port;
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({viewport:{width,height:840}});
+    await page.goto(url);
+    const panel=page.locator('.pd-ai-side-panel');
+    await page.getByRole('button',{name:'Prøveimport uten prosjektlederrolle'}).click();
+    assert.equal(await page.getByRole('button',{name:'Importer beboere fra Excel'}).count(),0);
+    await page.getByRole('button',{name:'Åpne prøveimport'}).click();
+    await page.getByRole('button',{name:'Importer beboere fra Excel'}).click();
+    const importer=page.getByRole('dialog',{name:'Importer beboere'});
+    await importer.getByText('Lim inn celler fra Excel',{exact:true}).click();
+    await importer.getByLabel('Beboerliste med overskrifter').fill([
+      'Adresse;Bolignummer;Navn;E-post','Testveien 1;101;Fiktiv Eier;qa-a@example.invalid',
+      'Testveien 1;101;En Annen Eier;qa-b@example.invalid','Ukjent vei;401;Fiktiv Tredje;qa-c@example.invalid',
+    ].join('\n'));
+    await importer.getByRole('button',{name:'Les innlimt liste'}).click();
+    await importer.locator('.workspace-popup-help summary').click();
+    await importer.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Hvordan kontrollerer jeg kolonnene i importkladden?');
+    await panel.getByRole('button',{name:'Send spørsmål'}).click();
+    await panel.getByRole('log').getByText(/Velg Se over valg for forhåndsvisning/).waitFor();
+    await panel.getByRole('button',{name:'Kontroller importkladden'}).click();
+    await panel.getByText('3 eierrader i regnearket.',{exact:true}).waitFor();
+    await panel.getByRole('button',{name:'Se over valg for forhåndsvisning'}).click();
+    assert.equal(await importer.getByRole('heading',{name:'2. Kontroller 2 boliger'}).count(),0);
+    const importConfirm=panel.getByRole('button',{name:'OK, utfør'});
+    const addressColumn=importer.getByLabel('Adresse',{exact:true});
+    await addressColumn.evaluate(node => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(node,'1');
+      node.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    await importConfirm.click();
+    await panel.getByRole('alert').filter({hasText:'Importgrunnlaget er endret'}).waitFor();
+    await panel.getByRole('button',{name:'Se over kolonnene igjen'}).click();
+    await panel.getByText('Samme kolonne er valgt flere ganger.',{exact:false}).waitFor();
+    assert.equal(await panel.getByRole('button',{name:'Se over valg for forhåndsvisning'}).isDisabled(),true);
+    await addressColumn.evaluate(node => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(node,'0');
+      node.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    await panel.getByRole('button',{name:'Se over valg for forhåndsvisning'}).click();
+    await page.evaluate(()=>{window.company='firm-b';});
+    await importConfirm.click();
+    await panel.getByRole('alert').filter({hasText:'arbeidsfirmaet er endret'}).waitFor();
+    await page.evaluate(()=>{window.company='firm-a';window.aiAllowed=false;});
+    await importConfirm.click();
+    await panel.getByRole('alert').filter({hasText:'KI-tilgangen'}).waitFor();
+    await page.evaluate(()=>{window.aiAllowed=true;});
+    await importConfirm.click();
+    await panel.getByText('2 grupper. 1 må få unik boligkobling. 1 må få hovedkontakt.',{exact:true}).waitFor();
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await importer.getByRole('heading',{name:'2. Kontroller 2 boliger'}).waitFor();
+    await importer.getByRole('button',{name:'Lukk og behold utkast'}).click();
+    await page.getByRole('button',{name:'Åpne prøvevarsel'}).click();
+    const notice=page.getByRole('dialog',{name:'Nytt beboervarsel'});
+    const editBody=notice.getByLabel('Melding til beboerne');
+    await editBody.fill('Eksisterende tekst.');
+    await notice.getByLabel('Hvem gjelder varslet?').selectOption('block');
+    await notice.getByLabel('Bygg',{exact:true}).selectOption('block-a');
+    await notice.locator('.workspace-popup-help summary').click();
+    await notice.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('textbox',{name:'Hva vil du ha hjelp med?'}).fill('Hvor klargjør jeg tekst til beboervarsel?');
+    await panel.getByRole('button',{name:'Send spørsmål'}).click();
+    await panel.getByRole('log').getByText(/Klargjør beboermelding/).waitFor();
+    await panel.getByRole('button',{name:'Klargjør beboermelding'}).click();
+    await panel.getByLabel('Hva skal stå i overskriften?').fill('Fiktiv varseloverskrift');
+    await panel.getByLabel('Hva skal skje?').fill('Fiktiv kontroll av fellesanlegg.');
+    await panel.getByLabel('Er det et bestemt klokkeslett?').fill('12:00');
+    await panel.getByLabel('Hva må beboerne gjøre?').fill('Hold adkomsten fri.');
+    const review=panel.getByRole('button',{name:'Se over beboermeldingen'});
+    await review.click();
+    await panel.getByText('Bygg A · 1 bolig',{exact:true}).waitFor();
+    assert.equal(await editBody.inputValue(),'Eksisterende tekst.');
+    await editBody.evaluate(node => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(node,'Ny tekst i varselkladden.');
+      node.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    const confirm=panel.getByRole('button',{name:'OK, utfør'});
+    await confirm.click();
+    await panel.getByRole('alert').filter({hasText:'Varselkladden eller mottakerne er endret'}).waitFor();
+    await panel.getByRole('button',{name:'Rediger forslaget'}).click();
+    await review.click();
+    await confirm.click();
+    await panel.getByRole('status').filter({hasText:'Overskrift og melding ligger i varselkladden'}).waitFor();
+    assert.match(await editBody.inputValue(), /^Ny tekst i varselkladden\..*Fiktiv kontroll.*12:00.*Hold adkomsten fri/s);
+    assert.equal(await notice.getByLabel('Overskrift',{exact:true}).inputValue(),'Fiktiv varseloverskrift');
+    assert.equal(await notice.getByLabel('Bygg',{exact:true}).inputValue(),'block-a');
+    assert.deepEqual(await page.evaluate(()=>window.providerCalls),[]);
+    assert.deepEqual(await page.evaluate(()=>window.boligCommands),['work_profile_company_profile']);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+    await page.close();
+  }
+  console.log('Housing AI: synthetic import, matching, role, tenant, revoke, notice audience, stale draft and no commands/mobile/desktop passed.');
+} finally {
+  await browser?.close();
+  if(server) await new Promise(resolve=>server.close(resolve));
+  await fs.rm(temp,{recursive:true,force:true});
+}

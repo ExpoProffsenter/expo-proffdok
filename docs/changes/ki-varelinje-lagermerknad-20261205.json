@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør katalogvare og stoppmerknad med Bruk KI",
+  "change": "Varebestilling kan fylle en bekreftet katalogvare i den ordinære kladden. Varetelling kan legge til en bekreftet stoppmerknad på eget område.",
+  "verification": "Syntetiske prøver av faktisk katalogvalg, tusendeler, bekreftelse, arbeidsfirma, tilgang, fersk kladd og overtakelse av lagerområde.",
+  "documentation": {
+    "help": {"required": true, "reason": "Delt veiledning viser knappene og hva som fylles."},
+    "architecture": {"required": true, "reason": "Dokumenterer sjekk av kilde, ordinær tilgang og lokal kladd."},
+    "setup": {"required": false, "reason": "Eksisterende lager-, varebestillings- og KI-tilganger brukes."},
+    "module": {"required": false, "reason": "Ordinær katalog, kladd, områdepause og bestillingsflyt brukes."}
+  }
+}

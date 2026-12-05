@@ -8,6 +8,7 @@ import {HR_TEMPLATE_KINDS,HR_TEMPLATE_PHASES,suggestedHrTemplate,blankHrTemplate
 import {createHrTemplateSession} from './hrTemplateSession.mjs';
 import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
 import './hrTemplates.css';
+import HrOnboardingAiDraft from './HrOnboardingAiDraft.jsx';
 
 // Bounded, temporary generic-question drafts. No answers, storage or authority here.
 const workspace=new Map();
@@ -76,7 +77,7 @@ export default function HrConversationTemplates({context,targetRef,startRequest,
  const start=intent=>{
   setPending(null);setArchiveConfirmed(false);setHistory(null);setConflict(false);
   if(intent.type==='saved')return run(async(session,current)=>{const result=await session.get(intent.id);if(current())install(result);});
-  const content=intent.type==='blank'?blankHrTemplate():suggestedHrTemplate(intent.kind);
+  const content=intent.content??(intent.type==='blank'?blankHrTemplate():suggestedHrTemplate(intent.kind));
   keep({id:crypto.randomUUID(),revision:0,archived:false,content,base:null});setView(null);setMode('edit');setQuestionId(content.questions[0].id);region.current?.focus();
  };
  const choose=intent=>{if(dirty)setPending(intent);else start(intent);};
@@ -125,6 +126,14 @@ export default function HrConversationTemplates({context,targetRef,startRequest,
    </ol><p className="hr-hint">Lagre mal lagrer spørsmålene for firmaet. Det starter ingen samtale og sender ingenting til ansatte. Velg en lagret mal i listen for å se eller endre den senere.</p></section>
    {error&&<p className="hr-error" role="alert">{error}</p>}{notice&&<p className="hr-notice" role="status">{notice}</p>}{busy&&<p role="status">Kontrollerer maltilgang …</p>}
    <div className="hr-template-toolbar"><button type="button" className="secondary" disabled={busy} onClick={refresh}><RotateCcw size={16} aria-hidden="true"/>Oppdater maler</button>{data&&<button type="button" disabled={busy} onClick={()=>choose({type:'blank'})}><Plus size={16} aria-hidden="true"/>Lag egen mal</button>}</div>
+   {data&&!busy&&!dirty&&!pending&&<HrOnboardingAiDraft companyId={companyId} userId={userId} basis={draft}
+    readAccess={()=>hrRpc('hr_template_list',{p_company_id:companyId,p_after:null})}
+    onApply={content=>{
+      if(locked.current||!sessionRef.current||context.administer!==true)return false;
+      start({type:'suggestion',content});
+      setNotice('Oppstartsmalen ligger i en ny kladd.');
+      return true;
+    }}/>}
    {data&&<><div className="hr-template-starters" aria-label="Generelle malforslag">{['annual','probation','followup','sickleave'].map(kind=><button className="secondary" type="button" key={kind} disabled={busy} onClick={()=>choose({type:'suggestion',kind})}><BookOpen size={18} aria-hidden="true"/><strong>{HR_TEMPLATE_KINDS[kind]}</strong><small>Bruk forslag og tilpass</small></button>)}</div>
     {pending&&<div className="hr-template-choice" role="alert"><strong>Du har ulagrede endringer.</strong><p>Forkast kladden for å bytte mal, eller behold arbeidet.</p><button type="button" onClick={()=>start(pending)}>Forkast og fortsett</button><button type="button" className="secondary" onClick={()=>setPending(null)}>Behold kladden</button></div>}
     <label className="hr-check"><input type="checkbox" checked={showArchived} onChange={e=>setShowArchived(e.target.checked)}/>Vis arkiverte maler</label>

@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
 import Dialog from './BoligEditorDialog.jsx';
+import {useBoligImportAiReview} from './BoligImportAiReview.jsx';
 import {boligRpc, boligDraftKey, readBoligDraft, writeBoligDraft, clearBoligDraft} from './boligClient.js';
 import {IMPORT_FIELDS, suggestResidentColumns, parseResidentText, residentGroups, residentImportRows} from './boligResidentImport.mjs';
 import {readResidentFile} from './boligResidentWorkbook.mjs';
@@ -71,7 +72,24 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
   };
   const units = record.units.filter(u => !u.archived && record.entrances.some(e => e.id === u.entrance_id && !e.archived && record.blocks.some(b => b.id === e.block_id && !b.archived)));
   const label = u => {const e = record.entrances.find(e => e.id === u.entrance_id); const b = record.blocks.find(b => b.id === e?.block_id); return `${b?.name || ''} · ${e?.address || ''} · ${u.number}`;};
-  return <Dialog title="Importer beboere" helpWorkspace="bolig_residents" helpLabel="Importer beboere" busy={busy} onClose={onClose} className="bolig-preparation-dialog bolig-resident-import-dialog">
+  const preview = () => {
+    try {
+      setError('');
+      const groups = residentGroups(grid, draft.mapping, record);
+      if (!patch({groups, revision:record.root.revision})) throw Error('Forhåndsvisningen kunne ikke sikres lokalt.');
+    } catch (cause) {
+      setError(cause.message);
+      throw cause;
+    }
+  };
+  const helpAssistantProps = useBoligImportAiReview({
+    allowed:valid()&&!busy&&!draft.pending, context, record, draft, units,
+    onPreview:() => {
+      if (!valid() || operating.current) throw Error('Tilgangen eller importen er endret.');
+      preview();
+    },
+  });
+  return <Dialog title="Importer beboere" helpWorkspace="bolig_residents" helpLabel="Importer beboere" helpAssistantProps={helpAssistantProps} busy={busy} onClose={onClose} className="bolig-preparation-dialog bolig-resident-import-dialog">
     <div className="bolig-preparation-body bolig-resident-import">
       <p>Opprett bygg og boliger og kontroller bolignumrene først. Importen fyller bare kontaktopplysninger i eksisterende boliger. Flere eierrader samles på én bolig med én felles beboerportal.</p>
       {saved && <p role="status">Kontaktene er lagret. Ingen invitasjoner eller varsler er sendt. Kontroller boligene og opprett deretter felles portalinvitasjoner.</p>}
@@ -83,8 +101,8 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
         {sheets.length > 1 && <label>Ark<select value={sheetIndex} onChange={e => {setSheetIndex(Number(e.target.value)); chooseSheet(sheets[Number(e.target.value)]);}}>{sheets.map((s, i) => <option key={i} value={i}>{s.name}</option>)}</select></label>}
         {grid && <>
           <h4>1. Kontroller kolonnene</h4>
-          <div className="bolig-import-columns">{IMPORT_FIELDS.map(([field, title]) => <label key={field}>{title}<select value={draft.mapping[field] ?? -1} onChange={e => patch({mapping: {...draft.mapping, [field]: Number(e.target.value)}, groups: null})}><option value={-1}>Ikke valgt</option>{grid[0].map((h, i) => <option key={i} value={i}>{h || `Kolonne ${i + 1}`}</option>)}</select><small>Eksempel: {grid[1]?.[draft.mapping[field]] || '—'}</small></label>)}</div>
-          <button type="button" onClick={() => {try {setError(''); patch({groups: residentGroups(grid, draft.mapping, record), revision: record.root.revision});} catch(e) {setError(e.message);}}}>{boligHelpLabels.previewResidents}</button>
+          <div className="bolig-import-columns">{IMPORT_FIELDS.map(([field, title]) => <label key={field}>{title}<select aria-label={title} value={draft.mapping[field] ?? -1} onChange={e => patch({mapping: {...draft.mapping, [field]: Number(e.target.value)}, groups: null})}><option value={-1}>Ikke valgt</option>{grid[0].map((h, i) => <option key={i} value={i}>{h || `Kolonne ${i + 1}`}</option>)}</select><small>Eksempel: {grid[1]?.[draft.mapping[field]] || '—'}</small></label>)}</div>
+          <button type="button" onClick={() => {try {preview();} catch { /* Importskjemaet viser feilen. */ }}}>{boligHelpLabels.previewResidents}</button>
         </>}
         {draft.groups && <>
           <h4>2. Kontroller {draft.groups.length} boliger</h4>

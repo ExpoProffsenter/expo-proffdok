@@ -1,15 +1,16 @@
 import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels, orderReviewHelp, stocktakeReviewHelp} from '../../../supabase/functions/_shared/product-help.mjs';
 import {parseOrderQuantity} from './orderQuantity.mjs';
+import {CatalogAiDraft,StocktakeNoteAiDraft} from './CommerceAiDrafts.jsx';
 
 const validOrderQuantity = value => parseOrderQuantity(value) !== null;
 
 export function OrderAiReview({items,name,email,address,deliveryDate,needsDate,workspace,previewLabel,
-  quantityAllowed=validOrderQuantity}) {
+  quantityAllowed=validOrderQuantity,catalogDraft}) {
   const suggestion = {
     ...orderReviewHelp,
     answer:orderReviewHelp.steps.join(' '),
-    guide:() => {
+    guide: scope => {
       const missing = [
         !items.length && 'Velg minst én vare.',
         !name.trim() && 'Fyll inn mottakernavn.',
@@ -26,6 +27,7 @@ export function OrderAiReview({items,name,email,address,deliveryDate,needsDate,w
         </>}
         {!missing.length&&!invalid.length&&<p>Kladden har mottaker, leveringsadresse og gyldige antall. Kontroller varer, priser og mottaker i forhåndsvisningen.</p>}
         <p>Velg Tilbake til skjema. Bruk {previewLabel} for å kontrollere bestillingen før eventuell utsending.</p>
+        {catalogDraft&&<CatalogAiDraft scope={scope} draft={catalogDraft}/>}
       </div>;
     },
   };
@@ -33,12 +35,12 @@ export function OrderAiReview({items,name,email,address,deliveryDate,needsDate,w
     assistantProps={{entryLabel:helpLabels.use,suggestion}}/>;
 }
 
-export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cordelAllowed}) {
+export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cordelAllowed,stopDraft}) {
   const remaining = areas.filter(area => area.status !== 'done');
   const suggestion = {
     ...stocktakeReviewHelp,
     answer:stocktakeReviewHelp.steps.join(' '),
-    guide:() => <div className="company-ai-answer">
+    guide: scope => <div className="company-ai-answer">
       {closed ? <p>Tellingen er avsluttet.</p> : <>
         <p>{areas.length - remaining.length} av {areas.length} områder er ferdig telt.</p>
         {remaining.length>0 ? <>
@@ -50,6 +52,7 @@ export function StocktakeAiReview({areas,closed,hasDraft,hasPending,hasLines,cor
       {hasPending ? <p>Kontroller forrige registrering før du avslutter eller eksporterer.</p> :
         hasDraft ? <p>Behandle varekladden og eventuelle merknader før du eksporterer.</p> :
         hasLines&&<p>Bruk Last ned kontrollfil (CSV) for å se over antallene.{cordelAllowed&&' Kontroller deretter lageret og om Cordel skal legge til eller erstatte beholdningen.'}</p>}
+      {stopDraft&&<StocktakeNoteAiDraft key={stopDraft.areaId} scope={scope} draft={stopDraft}/>}
     </div>,
   };
   return <WorkspacePopupHelp workspace="stocktake" label="Varetelling"
