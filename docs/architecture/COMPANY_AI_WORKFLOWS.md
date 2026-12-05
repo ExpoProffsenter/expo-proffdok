@@ -116,9 +116,9 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 
 **Prosjektbeskrivelse → Hjelp → Bruk KI → Bygg prosjektbeskrivelsen** gir de samme standardtekstene som prosjektets skjema. Svar på hva som skal leveres og hva kunde og UE trenger å vite. **Se over beskrivelsen** viser teksten og hvem som kan få lese den. **OK, utfør** kontrollerer firma, bruker, KI-tilgang og gjeldende tekst før forslaget legges nederst i den åpne kladden. Vanlig prosjektlagring brukes videre. Standardtekst og svar behandles lokalt.
 
-### Én oppgave i prosjektets fremdriftsplan
+### Oppgavekladd i prosjektets fremdriftsplan
 
-**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag, én valgfri deltaker fra prosjektfirmaets aktive brukere og valgfrie planlagte perioder. **Se over oppgaven** viser prosjekt og felt før **OK, utfør**. Appen kontrollerer KI-tilgang, skriveadgang, planrevisjon, deltaker og at kladden fortsatt er aktuell. Oppgaven åpnes i **Rediger arbeidsoperasjon**. Veiviseren bruker planbyggerens eksisterende regler for søndager, overlapp og maksimal lengde. Gjennomgangen viser antall arbeidsøkter per periode. En oppgave kan fortsatt klargjøres uten planlagte tider. Angre, **Legg til periode** og **Lagre fremdriftsplan** følger den ordinære planflyten. Feltene behandles lokalt uten modellkall.
+**Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner → Hjelp → Bruk KI → Klargjør oppgavekladd** tar navn, fag, én valgfri deltaker og valgfrie perioder per oppgave. **Legg til oppgave** lar brukeren klargjøre flere oppgaver i samme veiviser. Gjennomgangen viser hver oppgave med fag, deltaker og arbeidsøkter. **OK, utfør** kontrollerer KI-tilgang, skriveadgang, planrevisjon, alle deltakere og aktivt kladdgrunnlag før alle oppgavene legges i én lokal planendring. Én oppgave åpnes i **Rediger arbeidsoperasjon**. Flere vises i planoversikten og kan angres i ett steg. Ved fanebytte med åpen KI-veiviser er planbyggeren skjult mens tilgang leses på nytt. Samme prosjekt og samme plan gjenåpner gjennomgangen. Endret firma eller mistet tilgang stenger den. Planbyggerens kalender- og lagringsregler gjelder. Feltene behandles lokalt uten modellkall.
 
 ### FDV-mangler i prosjektets produktliste
 

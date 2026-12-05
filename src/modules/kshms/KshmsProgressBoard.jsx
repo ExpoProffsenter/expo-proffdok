@@ -101,7 +101,7 @@ function ActivityDrawer({participantHint,people=[],excludeSundays,activity,readO
  </PlanDialog>;
 }
 
-export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,loading,error,notice,onPlanChange,onSave,operations,stateKey,launchToken,onExport,people=[],onDismiss,tools=null,standardOperations=[],participantHint=null,dateOnly=false,onOpenActivity=null,returnFocusTarget,aiPlan,verifyTaskDraft}){
+export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,loading,error,notice,onPlanChange,onSave,operations,stateKey,launchToken,onExport,people=[],onDismiss,tools=null,standardOperations=[],participantHint=null,dateOnly=false,onOpenActivity=null,returnFocusTarget,aiPlan,verifyTaskDraft,onTaskDraftPresenceChange}){
  const openActivity=id=>onOpenActivity?onOpenActivity(id):setEditing(id);
  const firstDate=()=>plan.activities.flatMap(a=>a.sessions).map(s=>s.date).sort()[0]||todayOslo();
  const initial=views.get(stateKey)||{},excludeSundays=plan.excludeSundays===true;
@@ -180,12 +180,12 @@ export default function KshmsProgressBoard({plan,meta,readOnly,dirty,saving,load
    ...projectTaskDraftHelp,
    answer:projectTaskDraftHelp.steps.join(' '),
    guide:scope=>scope.companyId===aiPlan.companyId&&scope.userId===aiPlan.userId&&
-    <ProjectTaskAiDraft scope={scope} project={meta.title} people={people} plan={plan} excludeSundays={excludeSundays} onVerify={verifyTaskDraft}
+    <ProjectTaskAiDraft scope={scope} project={meta.title} people={people} plan={plan} excludeSundays={excludeSundays} onVerify={verifyTaskDraft} onPresenceChange={onTaskDraftPresenceChange}
      onApply={(fields,basis)=>{
       if(!editable||plan!==basis)throw Error('Tilgangen eller kladden er endret.');
-      if(plan.activities.length>=500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
-      const id=newPlanId(),row={id,...fields,resource:'',status:'Ikke startet'};
-      changed({...plan,activities:[...plan.activities,row]});setPicker(false);setEditing(id);
+      if(plan.activities.length+fields.length>500)throw Error('Planen kan ha høyst 500 arbeidsoperasjoner.');
+      const rows=fields.map(task=>({id:newPlanId(),...task,resource:'',status:'Ikke startet'}));
+      changed({...plan,activities:[...plan.activities,...rows]});setPicker(false);setEditing(rows.length===1?rows[0].id:'');
      }}/>,
   },
  }:undefined;

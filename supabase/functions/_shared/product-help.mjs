@@ -84,13 +84,13 @@ export const projectDescriptionHelp = Object.freeze({
 
 export const projectTaskDraftHelp = Object.freeze({
   workspaceLabel: 'Arbeidsoperasjoner',
-  question: 'Hvordan klargjør jeg én prosjektoppgave?',
+  question: 'Hvordan klargjør jeg oppgaver til fremdriftsplanen?',
   label: 'Gå gjennom oppgavevalgene',
   guideLabel: 'Klargjør oppgavekladd',
   steps: Object.freeze([
     'Åpne Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner. Velg Hjelp → Bruk KI → Klargjør oppgavekladd.',
-    'Skriv hva som skal gjøres og velg eventuelt fag og deltaker. Velg Legg til periode for hver periode oppgaven skal utføres. Velg Se over oppgaven og kontroller prosjektet, feltene og arbeidsøktene før OK, utfør.',
-    'Oppgaven åpnes i Rediger arbeidsoperasjon. Kontroller eventuelle arbeidsøkter. Bruk Lagre fremdriftsplan når planen er klar.',
+    'Skriv hva som skal gjøres. Velg eventuelt fag, deltaker og Legg til periode. Velg Legg til oppgave hvis du har flere. Velg Se over oppgaven eller Se over oppgavene, og kontroller hver oppgave før OK, utfør.',
+    'Én oppgave åpnes i Rediger arbeidsoperasjon. Flere oppgaver legges samlet i planoversikten, der Angre fjerner dem i ett steg. Bruk Lagre fremdriftsplan når planen er klar.',
   ]),
 });
 

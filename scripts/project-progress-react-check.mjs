@@ -22,7 +22,7 @@ try{
    if(name==='project_progress_editor'){
     if(window.company!=='firm')return {error:{message:'Feil arbeidsprofil'}};
     if(args.p_plan){if(window.locked)return {error:{message:'Låst'}};if(args.p_revision!==window.saved.revision)return {error:{code:'PT409',message:'Planen er endret i en annen økt'}};window.writes++;window.saved={...window.saved,revision:window.saved.revision+1,plan:structuredClone(args.p_plan),customerVisible:args.p_customer_visible};sessionStorage.setItem('project-plan',JSON.stringify(window.saved));}
-    const data={context,record:{...structuredClone(window.saved),locked:window.locked},people:[{id:'owner',name:'Kursleder'},{id:'worker',name:'Kursmontør'}]};if(window.hold)return new Promise(resolve=>window.waiters.push(()=>resolve({data})));return {data};
+    const data={context,record:{...structuredClone(window.saved),locked:window.locked},people:[{id:'owner',name:'Kursleder'},...(!window.hideWorker?[{id:'worker',name:'Kursmontør'}]:[])]};if(window.hold)return new Promise(resolve=>window.waiters.push(()=>resolve({data})));return {data};
    }
    if(name==='project_progress_mine'){
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo'}).format(new Date());const own=window.saved.plan.activities.filter(a=>a.assigneeIds?.includes(window.actor));const record=own.length&&!window.expired?{...structuredClone(window.saved),title:'Mitt VVS-prosjekt',reference:'KURS',plan:{...window.saved.plan,activities:own}}:null;
@@ -102,6 +102,47 @@ try{
  await drawer().getByRole('button',{name:'Tilbake til oversikten',exact:true}).click();
  await button('Angre').click();
  eq((await draft()).plan.activities.length,0,'ordinary undo removes the scheduled draft');
+ await button('+ Arbeidsoperasjoner').first().click();
+ await picker.locator('.workspace-popup-help summary').click();
+ await picker.getByRole('button',{name:'Bruk KI',exact:true}).click();
+ await picker.getByRole('button',{name:'Klargjør oppgavekladd',exact:true}).click();
+ await picker.getByLabel('Hva skal gjøres?').fill('Første prøvemontering');
+ await picker.getByLabel('Hvem skal delta?').selectOption('owner');
+ await picker.getByRole('button',{name:'Legg til oppgave',exact:true}).click();
+ await picker.getByRole('button',{name:'Se over oppgavene'}).click();
+ await picker.getByRole('alert').filter({hasText:'Oppgave 2. Skriv hva som skal gjøres.'}).waitFor();
+ await picker.getByLabel('Hva skal gjøres?').fill('Andre prøveoppgave');
+ await picker.getByLabel('Hvem skal delta?').selectOption('worker');
+ await picker.getByRole('button',{name:'Legg til periode',exact:true}).click();
+ await picker.getByLabel('Startdato',{exact:true}).fill('2026-12-08');
+ await picker.getByRole('button',{name:'Se over oppgavene'}).click();
+ await picker.getByRole('region',{name:'Oppgave 1',exact:true}).getByText('Første prøvemontering',{exact:true}).waitFor();
+ await picker.getByRole('region',{name:'Oppgave 2',exact:true}).getByText('Andre prøveoppgave',{exact:true}).waitFor();
+ await page.evaluate(()=>{window.hold=true;window.dispatchEvent(new Event('focus'));});
+ await page.getByRole('status').filter({hasText:'Kontrollerer tilgang og henter fremdriftsplanen'}).waitFor();
+ eq(await picker.isVisible(),false,'open wizard is hidden during pending access refresh');
+ await page.evaluate(()=>{window.hold=false;for(const release of window.waiters.splice(0))release();});
+ await picker.getByRole('region',{name:'Oppgave 1',exact:true}).getByText('Første prøvemontering',{exact:true}).waitFor();
+ await picker.getByRole('region',{name:'Oppgave 2',exact:true}).getByText('Andre prøveoppgave',{exact:true}).waitFor();
+ await picker.getByRole('button',{name:'Rediger oppgave 2',exact:true}).click();
+ await picker.getByLabel('Hva skal gjøres?').fill('Gjennomgått andre oppgave');
+ await picker.getByRole('button',{name:'Se over oppgavene'}).click();
+ await page.evaluate(()=>{window.hideWorker=true;});
+ await picker.getByRole('button',{name:'OK, utfør'}).click();
+ await picker.getByRole('alert').filter({hasText:'Deltakerlisten er endret'}).waitFor();
+ eq((await draft()).plan.activities.length,0,'changed second participant blocks the entire batch');
+ await page.evaluate(()=>{window.hideWorker=false;});
+ await picker.getByRole('button',{name:'OK, utfør'}).click();
+ await picker.waitFor({state:'hidden'});
+ const prepared=(await draft()).plan.activities;
+ eq(prepared.map(row=>[row.title,row.assigneeIds,row.sessions.map(s=>s.date)]),[
+  ['Første prøvemontering',['owner'],[]],
+  ['Gjennomgått andre oppgave',['worker'],['2026-12-08']],
+ ],'both reviewed tasks enter the plan in order with independent participants and periods');
+ eq(new Set(prepared.map(row=>row.id)).size,2,'batch creates unique activity IDs');
+ eq(await page.evaluate(()=>window.writes),0,'batch stays local until ordinary save');
+ await button('Angre').click();
+ eq((await draft()).plan.activities.length,0,'one undo removes the entire batch');
  await page.setViewportSize({width:1280,height:950});
  await builder().waitFor();eq(await page.locator('.ks-timeline-row').count(),0);await options();await button('Hent arbeidsoperasjoner fra tilbud').click();await page.getByRole('status').filter({hasText:'arbeidsoperasjoner er hentet'}).waitFor();eq((await draft()).plan.activities.length,1);eq((await draft()).plan.source.type,'accepted-offer');eq(await page.evaluate(()=>window.writes),0,'offer import is draft only');
  await button('Hent arbeidsoperasjoner fra tilbud').click();await page.getByText('Ingen nye arbeidsoperasjoner fra tilbudet.',{exact:true}).waitFor();eq((await draft()).plan.activities.length,1,'no duplicate import');
