@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {getCompanyAiContext} from '../ai/companyAiClient.js';
 import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
 import {helpLabels} from '../../../supabase/functions/_shared/product-help.mjs';
