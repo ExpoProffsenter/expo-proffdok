@@ -1,3 +1,4 @@
+import PortalAccessAiDraft from './PortalAccessAiDraft.jsx';
 import ControllerAccessPanel from '../controller/ControllerAccessPanel.jsx';
 // FASE 27F TILGANG: Mekanisk uttrekk av intern Tilgang og deling-visning fra main.jsx.
 // Portal-/tilgangslogikk, prosjektlagring, Supabase, RLS, Storage og e-postfunksjoner forblir eid av main/eksisterende portalverktøy.
@@ -37,12 +38,18 @@ export function createAccessViewTools({
     controllerEmailBrand,
     controllerFromName,
     portalStatusState = "ready",
-    onRetryPortalStatus
+    onRetryPortalStatus,
+    accessDraftAllowed,
+    allowCustomerAccessDraft
   }) {
     const portalStatusReady = portalStatusState === "ready";
     return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, { title: "Deltakere og tilganger", children: [
       /* Existing participant root is mounted here by its own adapter, not duplicated. */
       projectId && !controllerReadOnly && (0, import_jsx_runtime.jsx)("div", { "data-project-participants-slot": "true" }),
+      accessDraftAllowed && portalStatusReady && (0, import_jsx_runtime.jsx)(PortalAccessAiDraft, {
+        project, access, accessRoleInfo, allowCustomer: allowCustomerAccessDraft,
+        validity: portalAccessPolicyText(project), message: accessEmailMessage, onApply: setAccessEmailMessage
+      }, projectId),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "note", children: "Velg kunde-, UE- eller kontrollørtilgang. Hver portal har separat kode. Kunde og UE har tilgang mens prosjektet er aktivt og i 30 dager etter låsing. For kontrollør velger du utløpsdato og klokkeslett." }),
       !portalStatusReady && (0, import_jsx_runtime.jsxs)("div", { role: portalStatusState === "error" ? "alert" : "status", children: [
         (0, import_jsx_runtime.jsx)("p", { className: "note", children: portalStatusState === "error" ? "Kunne ikke hente portalstatus. Prøv igjen før du endrer tilgangskoder." : portalStatusState === "idle" ? "Lagre prosjektet for å kontrollere portalstatus." : "Henter portalstatus …" }),

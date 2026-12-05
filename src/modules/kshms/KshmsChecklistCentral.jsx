@@ -1,16 +1,18 @@
-import { helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
+import { checklistCopyHelp, helpLabels } from '../../../supabase/functions/_shared/product-help.mjs';
 import {isRpcConflict} from '../app/rpcErrors.mjs';
 import {ChecklistFieldBuilder} from '../checklist/ChecklistFields.jsx';
 import {hotWorkChecklist} from './hotWorkChecklist.mjs';
 import KshmsExistingChecklists from './KshmsExistingChecklists.jsx';
 import {existingChecklistDraft} from './kshmsExistingChecklists.mjs';
-import { useEffect,useId,useRef,useState } from 'react';
+import { useEffect,useId,useLayoutEffect,useRef,useState } from 'react';
 import { kshmsRpc } from './kshmsAccess.js';
 import DeviationDialog from '../deviations/DeviationDialog.jsx';
-import { CHECKLIST_TRADES,blankChecklist,checklistDraftKey,persistChecklistDraft,readChecklistDraft,sameChecklistContent,saveChecklistTemplate } from './kshmsChecklists.mjs';
+import { CHECKLIST_TRADES,blankChecklist,checklistDraftKey,copyChecklistDraft,persistChecklistDraft,readChecklistDraft,sameChecklistContent,saveChecklistTemplate } from './kshmsChecklists.mjs';
 import './kshmsChecklists.css';
 import KshmsDocumentPdfButton from './KshmsDocumentPdfButton.jsx';
 import CompanyAiWorkflowDraft from '../ai/CompanyAiWorkflowDraft.jsx';
+import WorkspacePopupHelp from '../help/WorkspacePopupHelp.jsx';
+import ChecklistCopyAiGuide from './ChecklistCopyAiGuide.jsx';
 
 function Field({label,value,onChange,multiline=false,maxLength=600}) {
  const id=useId();
@@ -20,7 +22,8 @@ export default function KshmsChecklistCentral({context,active=true}) {
  const companyId=context.company_id,userId=context.user_id;
  const [data,setData]=useState(null),[editor,setEditor]=useState(null),[cached,setCached]=useState(null),[dirty,setDirty]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[query,setQuery]=useState(''),[trade,setTrade]=useState('');
- const scopeRef=useRef(null),locked=useRef(false);
+ const scopeRef=useRef(null),locked=useRef(false),copyState=useRef(null);
+ useLayoutEffect(()=>{copyState.current={companyId,userId,active,editor,cached,manageable:context.manage&&context.enabled};});
  const current=scope=>scope?.active&&scopeRef.current===scope;
  const load=async()=>{
   const scope=scopeRef.current;const state=await kshmsRpc('kshms_checklist_state',{p_company_id:companyId});
@@ -55,6 +58,26 @@ export default function KshmsChecklistCentral({context,active=true}) {
   const recovered=row&&cached?.id===row.id?cached:null;
   setEditor(recovered||(row?{id:row.id,revision:row.revision,requestId:crypto.randomUUID(),content:row.draft}:blankChecklist()));
   setDirty(Boolean(recovered));setError('');setNotice('');
+ };
+ const copyFromAssistant = async (source, signal) => {
+  const basis = copyState.current;
+  const scope = scopeRef.current;
+  const isCurrent = () => !signal.aborted && current(scope) && !locked.current
+   && basis.active && basis.manageable && basis.companyId === companyId && basis.userId === userId
+   && copyState.current.active && copyState.current.manageable
+   && copyState.current.companyId === companyId && copyState.current.userId === userId
+   && copyState.current.editor === basis.editor && copyState.current.cached === basis.cached;
+  if (!isCurrent()) throw new Error('Arbeidsflaten eller kladden er endret. Åpne kopiforslaget på nytt.');
+  const fresh = await load();
+  if (!isCurrent()) throw new Error('Arbeidsflaten eller kladden er endret. Åpne kopiforslaget på nytt.');
+  const row = fresh?.templates.find(item => item.id === source.id && item.company_id === companyId);
+  if (!fresh?.context.enabled || !row || row.archived || row.revision !== source.revision || !sameChecklistContent(row.draft, source.draft)) {
+   throw new Error('Malen eller tilgangen er endret. Velg malen på nytt.');
+  }
+  if (basis.cached && !window.confirm('Bytte til kopi? Den nye kladden erstatter utkastet som er lagret på denne enheten.')) return false;
+  setError('');
+  cache(copyChecklistDraft(row));
+  return true;
  };
  const useHotWork=()=>{
   if(busy||cached&&!window.confirm('Åpne Varme arbeider? Din lokale kladd erstattes først når du redigerer eller lagrer.'))return;
@@ -92,9 +115,18 @@ export default function KshmsChecklistCentral({context,active=true}) {
  const conflict=latest&&latest.revision!==editor.revision;
  const subforms=(data?.versions||[]).filter(version=>version.template_id!==editor?.id&&!data?.templates.find(template=>template.id===version.template_id)?.archived);
  const subformLabel=version=>`${version.content.title} · v${version.number} · ${version.content.trade}`;
+ const copyTemplates = (data?.templates || []).filter(row => row.company_id === companyId && !row.archived);
+ const copySuggestion = {
+  ...checklistCopyHelp,
+  answer: checklistCopyHelp.steps.join(' '),
+  guide: access => access.companyId === companyId && access.userId === userId &&
+   <ChecklistCopyAiGuide templates={copyTemplates} companyId={companyId} userId={userId} onCopy={copyFromAssistant}/>,
+ };
  const visible=(data?.templates||[]).filter(row=>!row.archived&&(!trade||row.draft.trade===trade||row.draft.trade==='Felles – alle fag')&&`${row.draft.title} ${row.draft.trade}`.toLocaleLowerCase('nb-NO').includes(query.toLocaleLowerCase('nb-NO')));
  return <div className="ks-checklists">
   <div className="ks-card"><h3>Sjekklistesentral</h3><p>Bygg firmaets sjekklister og velg fag. Trykk «Lagre og publiser» når listen er klar. Prosjektbrukere kan hente den under Sjekklister i alle prosjekttyper. Våtrom har også inngangen under Fag/utstyr.</p><p className="ks-field-hint">En publisert utgave er fast. Endringer publiseres som en ny versjon. Prosjekter beholder utgaven de har hentet inn.</p>
+   {active && data && !editor && context.manage && context.enabled &&
+    <WorkspacePopupHelp workspace="kshms" label="Sjekklistesentral" assistantProps={{entryLabel:helpLabels.use,suggestion:copySuggestion}}/>}
    <div className="ks-checklist-actions"><button type="button" disabled={busy||!data} onClick={()=>choose(null)}>{helpLabels.newChecklist}</button>{cached&&<button type="button" className="secondary" disabled={busy} onClick={()=>{setEditor(cached);setDirty(true);setError('');}}>Fortsett lokalt utkast</button>}<button type="button" className="secondary" disabled={busy} onClick={()=>load().catch(cause=>setError(cause.message))}>Oppdater sjekklister</button></div>
   </div>
   {error&&!editor&&<p role="alert" className="ks-error">{error}</p>}{notice&&<p role="status" className="ks-notice">{notice}</p>}
