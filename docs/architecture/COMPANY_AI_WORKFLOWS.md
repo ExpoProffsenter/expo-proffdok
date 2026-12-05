@@ -20,6 +20,12 @@ I **Prissøk → plukkliste → Send bestilling til leverandør** kan **Få fors
 
 Disse forespørslene bruker det brukeren skriver i AI-feltet. Timelister, kvitteringer, leverandørkontakter og varelinjer sendes ikke til AI-leverandøren fra skjemaet.
 
+### Varetelling og varebestilling
+
+I en lagret **Varetelling** med områder viser **Hjelp → Bruk KI → Se hva som gjenstår i tellingen** pågående og pausede områder. Ubekreftet registrering eller lokal kladd vises som neste steg før eksport. Cordel-veiledningen vises når arbeidsflaten har eksporttilgang og registrerte varelinjer. Fortsett, avslutt eller eksporter med de vanlige knappene.
+
+I **Varebestilling** og i bestilling fra **Prissøk → Plukkliste** viser **Hjelp → Bruk KI → Sjekk bestillingskladden** manglende mottaker, adresse, eventuelt ønsket dato og varelinjer med ugyldig antall. Brukeren retter i ordinært skjema eller plukkliste og går videre til eksisterende forhåndsvisning. Varelinjer, adresser og lageropplysninger behandles lokalt. Veiviseren endrer ingen antall, kladder, beholdninger eller sendestatus.
+
 ## Boligoppsett og pakker
 
 | Arbeidsflate | Hjelp og valg | Utfylling og tilgang |
