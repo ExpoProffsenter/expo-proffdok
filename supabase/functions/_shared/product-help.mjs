@@ -89,7 +89,7 @@ export const projectTaskDraftHelp = Object.freeze({
   guideLabel: 'Klargjør oppgavekladd',
   steps: Object.freeze([
     'Åpne Fremdrift → Åpne fremdriftsplan → Arbeidsoperasjoner. Velg Hjelp → Bruk KI → Klargjør oppgavekladd.',
-    'Skriv hva som skal gjøres og velg eventuelt fag, deltaker og én planlagt periode. Velg Se over oppgaven og kontroller prosjektet, feltene og arbeidsøktene før OK, utfør.',
+    'Skriv hva som skal gjøres og velg eventuelt fag og deltaker. Velg Legg til periode for hver periode oppgaven skal utføres. Velg Se over oppgaven og kontroller prosjektet, feltene og arbeidsøktene før OK, utfør.',
     'Oppgaven åpnes i Rediger arbeidsoperasjon. Kontroller eventuelle arbeidsøkter. Bruk Lagre fremdriftsplan når planen er klar.',
   ]),
 });
@@ -316,7 +316,7 @@ export const sharedHelpTopics = [
     steps: [`Når du vil starte direkte fra et lagret prosjekt, åpne Prosjektmeny → Avvik/SJA/RUH. Velg ${projectKs.openSja} og deretter ${projectKs.createSja}. For eksisterende analyser åpner du samme gruppe. I de øvrige gruppene finner du ${projectKs.createRuh}, ${projectKs.createRound} og ${projectKs.createRisk}. Oppretting krever at prosjektet kan redigeres.`] },
   { key: 'kshms-checklist-subforms', title: 'Firmaets Sjekklistemaler', area: ['kshms', 'standalone_checklists'], access: 'kshmsManager',
     terms: ['sjekklistemal', 'sjekklistesentral', 'lage sjekkliste', 'ny sjekkliste', 'sjekkliste for', 'trykkprøv'],
-    steps: [`Med tilgang til Sjekklistemaler, åpne Sjekklistemaler i KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`, ...checklistCopyHelp.steps.slice(0, 3)] },
+    steps: [`Fra Startsiden, åpne KS/HMS → Verktøy og maler → Sjekklistesentral under Forvaltning. Dette valget krever tilgang til å forvalte KS/HMS. Velg ${labels.newChecklist}, gi listen navn, velg fag og legg til sjekkpunkter. Hjelp ligger i Sjekklistesentral. Velg Lagre utkast for å jobbe videre senere.`, `Velg ${labels.publishChecklist} når listen er klar. Prosjektbrukere kan deretter hente den under Sjekklister. Prosjekter beholder utgaven de allerede har hentet.`, ...checklistCopyHelp.steps.slice(0, 3)] },
   { key: 'hr-onboarding', title: 'Oppstart og generell opplæring', area: ['hr_templates'], access: 'hrTemplateAdmin',
     terms: ['oppstartsmal','opplæringsmal','første arbeidsuke','onboarding'], steps: hrOnboardingHelp.steps },
   { key: 'hr-time-registration' , title: 'HR, Min side og timeføring', area: ['hr', 'innlogging'], access: 'hr',

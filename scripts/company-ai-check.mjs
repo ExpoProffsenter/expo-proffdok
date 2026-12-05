@@ -9,6 +9,7 @@ import { appendWorkspaceHelp } from '../src/modules/help/workspaceHelp.mjs';
 import { assistedOrderHelp, boligHelpLabels, helpLabels, kshmsToolsHelp, sharedHelpTopics } from '../supabase/functions/_shared/product-help.mjs';
 import { getProductGuide, workspaceLabels } from '../supabase/functions/_shared/company-ai-guide.mjs';
 import { createGlobalAppTabs, createProjectWorkspaceTabs } from '../src/modules/project/projectNavigationTabs.mjs';
+import { kshmsNavigationGroups } from '../src/modules/kshms/kshmsNavigation.mjs';
 
 const company = '10000000-0000-0000-0000-000000000000';
 const otherCompany = '20000000-0000-0000-0000-000000000000';
@@ -579,6 +580,25 @@ const assignedChecklist = await call({
 const checklistHelp = JSON.parse(assignedChecklist.providerCalls[0].body.input).produkt;
 assert(checklistHelp.veiledning.flatMap(item => item.steps).some(step => step.includes(helpLabels.publishChecklist)));
 assert.deepEqual(checklistHelp.handlinger, []);
+
+const checklistQuestion = 'Hvor i Expo ProffDok finner jeg Hjelp for å lage en sjekklistemal? Svar kort.';
+const checklistMenu = kshmsNavigationGroups({ canManage: true })
+  .find(group => group.label === 'Forvaltning').items.find(([key]) => key === 'checklists')[1];
+for (const provider of ['openai', 'anthropic']) {
+  for (const manage of [true, false]) {
+    const result = await call({ provider,
+      body: { workspace: 'prosjekt', question: checklistQuestion },
+      helpContexts: { get_kshms_context: { ...office, enabled: true, manage } },
+    });
+    assert.equal(result.status, 200);
+    const request = result.providerCalls[0].body;
+    const guide = JSON.parse(provider === 'openai' ? request.input : request.messages[0].content).produkt;
+    const route = `KS/HMS → Verktøy og maler → ${checklistMenu} under Forvaltning`;
+    if (manage) assert(guide.veiledning[0].steps[0].includes(route));
+    else assert(!guide.veiledning.flatMap(item => item.steps).some(step => step.includes(route)));
+    assert.deepEqual(guide.handlinger, []);
+  }
+}
 
 const options = {
   isCompanyAdminUser: true, canUseAdminProjectSync: true, canUseKshms: true, canUseHr: true,
