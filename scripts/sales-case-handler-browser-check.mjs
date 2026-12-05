@@ -32,7 +32,16 @@ const bundle = await build({ configFile: false, root, define: { "process.env.NOD
     if (id.endsWith("/CompanyCustomerPicker.jsx")) return "\0customers";
   },
   load(id) {
-    if (id === "\0transport") return 'export const getSalesSupportCompanyId=()=>window.support?"qa-company":"";';
+    if (id === "\0transport") return `
+      export const getSalesSupportCompanyId = () => window.support ? "qa-company" : "";
+      export const createDefaultSalesSupabaseClient = () => null;
+      const unexpectedOfferTemplateCall = () => { throw Error("The case handler test must not use offer templates."); };
+      export const deleteSalesOfferTemplate = unexpectedOfferTemplateCall;
+      export const fetchSalesOfferTemplates = unexpectedOfferTemplateCall;
+      export const insertSalesOfferTemplate = unexpectedOfferTemplateCall;
+      export const getSalesSession = unexpectedOfferTemplateCall;
+      export const resolveSalesCompanyScope = unexpectedOfferTemplateCall;
+    `;
     if (id === "\0storage") return 'export const loadSalesEntryDraft=()=>null;export const saveSalesEntryDraft=()=>{};';
     if (id === "\0customers") return 'export const CompanyCustomerProvider=({children})=>children;export const CompanyCustomerSearch=()=>null;export const CompanyCustomerSave=()=>null;';
   },
