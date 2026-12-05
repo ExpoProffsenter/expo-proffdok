@@ -267,6 +267,7 @@ const BASE_SECTIONS = [
       "Hvis Expo-kontrakt mangler, kan du opprette den direkte her fra det låste aksepterte tilbudet. Du trenger ikke gå tilbake til Tilbud.",
       "Du kan også laste opp bedriftens egen kontrakt eller fortsette uten kontrakt når prosjektet ikke krever kontrakt.",
       "Prosjekt uten tilbud kan stå uten avtaledokumenter eller få eksterne dokumenter lastet opp.",
+      "Under Vedlegg / avtaledokumenter velger du Hjelp → Bruk KI → Sjekk filnavnet før opplasting for å se om filnavnet finnes eller et vedlegg kan være en annen versjon. Sjekk dato og innhold før du laster opp.",
       "Registrer senere endringer som egne tillegg eller fradrag."
     ],
     ["Opprinnelig akseptert tilbud skal ikke overskrives av senere endringer."],

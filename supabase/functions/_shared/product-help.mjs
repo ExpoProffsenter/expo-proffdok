@@ -125,7 +125,7 @@ export const projectDocumentCheckHelp = Object.freeze({
   guideLabel: 'Sjekk filnavnet før opplasting',
   steps: Object.freeze([
     'Åpne Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting.',
-    'Skriv filnavnet med filendelse. Ved likt navn sjekker du versjon, dato og innhold selv.',
+    'Skriv filnavnet med filendelse. Kontrollen viser om navnet finnes og om et vedlegg kan være en annen versjon, for eksempel rev1 eller v2. Sjekk dato og innhold selv.',
     'Vedlegg vises i kundelinken. Kontroller hvem som kan se dokumentet og bruk Last opp tilbud / kontrakt fra skjemaet.',
   ]),
 });

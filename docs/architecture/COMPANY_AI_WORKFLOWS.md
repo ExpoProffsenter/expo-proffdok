@@ -130,7 +130,7 @@ I **Rapport**, **Overtagelse** og **Garanti** har **Før overlevering** inngange
 
 ### Avtalevedlegg, merknadskladd og rapportdialog
 
-**Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting** sammenligner oppgitt filnavn med vedlegg i prosjektet. Det er en navnesjekk. Brukeren vurderer dokumentinnhold, dato, versjon og om filen kan vises i kundelinken. Skrivebeskyttede visninger får ordinært innsyn. Opplasting og merking av signert kontrakt har egne knapper.
+**Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting** sammenligner oppgitt filnavn med vedlegg i prosjektet. Normaliserte filnavn og eksplisitte revisjonsmerker i samme filtype gir en liste over mulige andre versjoner. Brukeren vurderer dokumentinnhold, dato, versjon og om filen kan vises i kundelinken. Skrivebeskyttede visninger får ordinært innsyn. Opplasting og merking av signert kontrakt har egne knapper.
 
 **Overtagelse → Hjelp ved merknadsfeltet → Bruk KI → Klargjør merknadskladd** spør hva som ble observert, og hva som gjenstår med ansvar for oppfølging. Før **OK, utfør** vises prosjekt, tilleggstekst og at merknaden kan følge kunderapporten. Ved bekreftelse sjekker appen firma, bruker, KI-tilgang og aktuell overtagelseskladd. Endring av prosjekt, kladd eller tilgang krever ny gjennomgang. Bare **Kommentar / merknader fra sluttbefaring** fylles ut. Teksten legges til eksisterende merknader. Inngangen vises før signering i redigerbart prosjekt. Lagring, signatur, avslutning og utsending følger ordinær flyt.
 

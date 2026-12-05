@@ -153,7 +153,7 @@ try {
         <button type="button" onClick={() => setKind('report')}>Åpne prøverapport</button>
         <button type="button" onClick={() => setKind('handover')}>Åpne prøvemerknad</button>
         <button type="button" onClick={() => setKind('handover-readonly')}>Les prøvemerknad</button>
-        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}]}/></section>}
+        {kind==='documents' && <section aria-label="Prøvevedlegg"><ProjectDocumentAiCheck files={[{name:'Avtale – Øst.pdf',url:'https://example.invalid/private'}, {name:'Avtale – Øst_rev1.PDF'}, {name:'Avtale – Øst versjon B.pdf'}, {name:'Avtale – Øst_v2.docx'}, {name:'Kontroll 1.pdf'}, {name:'Kontroll 20.pdf'}]}/></section>}
         {kind==='report' && <ProjectReportWorkspace projectName="Syntetisk rapport" onClose={()=>setKind('')} onPdf={()=>{window.saves++;}}>
           <DeliverySummary workspace="rapport" warrantyEnabled
             onAgreement={()=>{window.deliveryTarget='contract';setKind('documents');}}/>
@@ -550,6 +550,15 @@ try {
     const filename=panel.getByLabel('Hva heter filen du vil legge ved?');
     await filename.fill('  AVTALE – ØST.PDF ');
     await panel.getByRole('status').filter({hasText:'Samme filnavn finnes på 1 vedlegg'}).waitFor();
+    const versions=panel.getByRole('list',{name:'Mulige andre versjoner'});
+    await versions.getByText('Avtale – Øst_rev1.PDF',{exact:true}).waitFor();
+    await filename.fill('Avtale – Øst_v2.pdf');
+    await panel.getByRole('status').filter({hasText:'kan være andre versjoner'}).waitFor();
+    assert.deepEqual(await versions.getByRole('listitem').allTextContents(),[
+      'Avtale – Øst.pdf','Avtale – Øst_rev1.PDF','Avtale – Øst versjon B.pdf',
+    ]);
+    await filename.fill('Kontroll 2.pdf');
+    await versions.waitFor({state:'detached'});
     await filename.fill('Revisjon B.pdf');
     await panel.getByRole('status').filter({hasText:'Ingen av de viste vedleggene'}).waitFor();
     await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
