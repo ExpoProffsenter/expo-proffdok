@@ -30,6 +30,7 @@ try {
     import React,{useState} from '${root}/node_modules/react/index.js';
     import {createRoot} from '${root}/node_modules/react-dom/client.js';
     import ResidentImport from '${root}/src/modules/bolig/BoligResidentImport.jsx';
+    import BuildingDraftHelp from '${root}/src/modules/bolig/BoligBuildingDraftHelp.jsx';
     import ResidentNotice from '${root}/src/modules/bolig/BoligResidentNoticeComposer.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import {WorkspaceHelpScope} from '${root}/src/modules/help/WorkspacePopupHelp.jsx';
@@ -50,10 +51,20 @@ try {
     const context={company_id:'firm-a',user_id:'qa',enabled:true,role:'manager'};
     function App(){
       const [kind,setKind]=useState('');
+      const [draftName,setDraftName]=useState('');
+      const [buildingRecord,setBuildingRecord]=useState(record);
+      window.changeBuildingRevision=()=>setBuildingRecord(previous=>({...previous,root:{...previous.root,revision:previous.root.revision+1}}));
       return <WorkspaceHelpScope help={{Assistant:CompanyAiHelp,userId:'qa',key:kind,workspace:'bolig'}}>
         <button type="button" onClick={()=>setKind('resident-import')}>Åpne prøveimport</button>
         <button type="button" onClick={()=>setKind('resident-import-shop')}>Prøveimport uten prosjektlederrolle</button>
         <button type="button" onClick={()=>setKind('resident-notice')}>Åpne prøvevarsel</button>
+        <button type="button" onClick={()=>setKind('buildings')}>Åpne prøvebygg</button>
+        <button type="button" onClick={()=>setKind('buildings-shop')}>Prøvebygg uten prosjektlederrolle</button>
+        {kind.startsWith('buildings')&&<section aria-label="Byggkladd">
+          <label>Byggnavn<input value={draftName} onChange={event=>setDraftName(event.target.value)}/></label>
+          <BuildingDraftHelp context={kind==='buildings'?context:{...context,role:'shop'}}
+            record={buildingRecord} draftName={draftName} onFill={setDraftName}/>
+        </section>}
         {kind.startsWith('resident-import')&&<ResidentImport context={kind==='resident-import'?context:{...context,role:'shop'}}
           record={record} onChanged={()=>{window.saves++;}}/>}
         {kind==='resident-notice'&&<ResidentNotice context={context} root={boligRoot} data={data}
@@ -181,6 +192,55 @@ try {
     assert.match(await editBody.inputValue(), /^Ny tekst i varselkladden\..*Fiktiv kontroll.*12:00.*Hold adkomsten fri/s);
     assert.equal(await notice.getByLabel('Overskrift',{exact:true}).inputValue(),'Fiktiv varseloverskrift');
     assert.equal(await notice.getByLabel('Bygg',{exact:true}).inputValue(),'block-a');
+    assert.deepEqual(await page.evaluate(()=>window.providerCalls),[]);
+    assert.deepEqual(await page.evaluate(()=>window.boligCommands),['work_profile_company_profile']);
+    assert.equal(await page.evaluate(()=>window.saves),0);
+    await panel.getByRole('button',{name:'Tilbake til skjema'}).click();
+    await notice.getByRole('button',{name:'Lukk og behold utkast',exact:true}).click();
+    await page.getByRole('button',{name:'Prøvebygg uten prosjektlederrolle'}).click();
+    const building=page.getByRole('region',{name:'Byggkladd'});
+    assert.equal(await building.locator('.workspace-popup-help').count(),0);
+    await page.getByRole('button',{name:'Åpne prøvebygg'}).click();
+    const buildName=building.getByLabel('Byggnavn',{exact:true});
+    await buildName.fill('Ulagret byggnavn');
+    await building.locator('.workspace-popup-help summary').click();
+    await building.getByRole('button',{name:'Bruk KI'}).click();
+    await panel.getByRole('button',{name:'Klargjør flere bygg'}).click();
+    const list=panel.getByLabel('Byggnavn, ett per linje');
+    const reviewBuildings=panel.getByRole('button',{name:'Se over byggene'});
+    const editBuildings=panel.getByRole('button',{name:'Endre bygglisten'});
+    const buildingPick=panel.getByLabel('Bygg til kladden');
+    const fillBuilding=panel.getByRole('button',{name:'OK, utfør'});
+    await list.fill(['Bygg D','bygg d'].join('\n'));
+    await reviewBuildings.click();
+    await panel.getByRole('alert').filter({hasText:'Samme byggnavn'}).waitFor();
+    await list.fill(['Bygg A','Bygg D','Bygg E'].join('\n'));
+    await reviewBuildings.click();
+    await panel.getByText('Bygg A · Finnes i prosjektet',{exact:true}).waitFor();
+    assert.equal(await buildingPick.locator('option[value="Bygg A"]').count(),0);
+    await buildingPick.selectOption('Bygg D');
+    await fillBuilding.click();
+    await panel.getByRole('alert').filter({hasText:'Byggnavn er allerede fylt ut'}).waitFor();
+    assert.equal(await buildName.inputValue(),'Ulagret byggnavn');
+    await buildName.evaluate(node=>{
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(node,'');
+      node.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    await page.evaluate(()=>window.changeBuildingRevision());
+    await fillBuilding.click();
+    await panel.getByRole('alert').filter({hasText:'Bygglisten er endret'}).waitFor();
+    await editBuildings.click();
+    await reviewBuildings.click();
+    await buildingPick.selectOption('Bygg D');
+    await page.evaluate(()=>{window.company='firm-b';});
+    await fillBuilding.click();
+    await panel.getByRole('alert').filter({hasText:'arbeidsfirmaet er endret'}).waitFor();
+    assert.equal(await buildName.inputValue(),'');
+    await page.evaluate(()=>{window.company='firm-a';});
+    await fillBuilding.click();
+    await panel.getByRole('status').filter({hasText:'Byggnavnet er lagt i kladden'}).waitFor();
+    assert.equal(await buildName.inputValue(),'Bygg D');
+    assert.equal(await list.inputValue(),['Bygg A','Bygg D','Bygg E'].join('\n'));
     assert.deepEqual(await page.evaluate(()=>window.providerCalls),[]);
     assert.deepEqual(await page.evaluate(()=>window.boligCommands),['work_profile_company_profile']);
     assert.equal(await page.evaluate(()=>window.saves),0);

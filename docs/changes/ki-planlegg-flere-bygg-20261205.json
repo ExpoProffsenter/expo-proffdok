@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Klargjør navn på flere bygg til samme prosjekt",
+  "change": "KI-veiviseren viser planlagte byggnavn og hvilke som finnes. Ett valgt navn fyller det eksisterende skjemaet etter bekreftelse.",
+  "verification": "Syntetisk mobil- og PC-prøve dekker rolle, doble og eksisterende navn, endret grunnlag, annet firma og ordinær kladd.",
+  "documentation": {
+    "help": {"required": true, "reason": "Dokumenterer navn, gjennomgang og ordinær lagring."},
+    "architecture": {"required": true, "reason": "Dokumenterer den lokale planlisten og revisjons- og tilgangskontrollene."},
+    "setup": {"required": false, "reason": "Eksisterende KI-tilgang og Boligprosjekter brukes."},
+    "module": {"required": false, "reason": "Ordinær opprettelse og lagring av bygg bruker samme kontrakt."}
+  }
+}

@@ -1,6 +1,6 @@
 import React from "react";
 import { boligHelpTopics } from "../../../supabase/functions/_shared/product-help.mjs";
-import { boligImportReviewHelp, boligNoticeDraftHelp } from "../../../supabase/functions/_shared/bolig-ai-preparation-help.mjs";
+import { boligBuildingDraftHelp, boligImportReviewHelp, boligNoticeDraftHelp } from "../../../supabase/functions/_shared/bolig-ai-preparation-help.mjs";
 import { BOLIG_HELP_TOPICS as ORIGINAL_TOPICS } from "./boligHelpOriginalContent.jsx";
 export { BOLIG_HELP_GROUPS } from "./boligHelpOriginalContent.jsx";
 
@@ -24,6 +24,7 @@ export const BOLIG_HELP_TOPICS = [
     title: workflowHelpTitles[key],
     body: <>{steps.map(step => <p key={step}>{step}</p>)}
       {key === "bolig-structure" && <>
+      {boligBuildingDraftHelp.steps.map(step => <p key={step}>{step}</p>)}
       <p>Åpne «Bygg nytt prosjekt» og velg Hjelp → Spør AI i den tomme veiviseren. Skriv for eksempel «Lag boligprosjekt. Prosjektnavn: Solgløtt; 2 bygg, 2 oppganger per bygg, 3 etasjer per oppgang og 2 boliger per etasje».</p>
     <p>Fyll inn det som mangler og kontroller antall boliger før «OK, utfør». Gå tilbake til skjemaet. Juster navn, adresser og oppganger der, og velg «Opprett prosjektforside» når du har kontrollert oppsettet.</p>
       </>}
