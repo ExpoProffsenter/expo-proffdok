@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { aiDraftWorkflows } from '../../../supabase/functions/_shared/company-ai-workflows.mjs';
 import { WORK_PROFILE_EVENT } from '../access/workProfileClient.js';
-import { WorkspaceAiSpot } from '../help/WorkspacePopupHelp.jsx';
+import { useWorkspaceHelpScope, WorkspaceAiSpot } from '../help/WorkspacePopupHelp.jsx';
 import { companyAiAction, getCompanyAiContext } from './companyAiClient.js';
 import './companyAi.css';
 import AiSidePanel from './AiSidePanel.jsx';
@@ -12,7 +12,8 @@ function DraftFields({ values, fields }) {
 }
 
 export default function CompanyAiWorkflowDraft({ sharedEntry, ...props }) {
-  if (!sharedEntry) return <WorkflowDraftEditor {...props} />;
+  const helpScope = useWorkspaceHelpScope();
+  if (!sharedEntry || !helpScope?.Assistant) return <WorkflowDraftEditor {...props} />;
   const { companyId, userId, workflow } = props;
   const { scopeKey, workspace, guideLabel } = sharedEntry;
   return <WorkspaceAiSpot scopeKey={scopeKey} companyId={companyId} userId={userId} workspace={workspace}
