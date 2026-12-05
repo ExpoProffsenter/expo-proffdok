@@ -6798,7 +6798,7 @@ ${appLink}`;
           projectId,
           onDirtyChange: (value) => { progressPlanDirtyRef.current = !!value; }
         }),
-          ["overtagelse","garanti","rapport"].includes(tab) && (0, import_jsx_runtime.jsx)(DeliverySummary,{items:projectGuideItems,onOpen:openProjectGuideItem,warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>goToTab("garanti")}),
+          ["overtagelse","garanti","rapport"].includes(tab) && !reportWorkspace.isOpen && (0, import_jsx_runtime.jsx)(DeliverySummary,{items:projectGuideItems,onOpen:openProjectGuideItem,warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>goToTab("garanti"),onAgreement:()=>goToTab("tilbud")}),
         tab === "produkter" && renderProductSections({
           effectiveProductSections,
           getManualProductsForSection,
@@ -6968,7 +6968,8 @@ ${appLink}`;
           project, setProject, projectId, overtagelse, setOvertagelse, warranty, isProjectLocked, projectDirty, persistedProjectHasOvertagelse,
           projectGuideStats, projectHasOvertagelse, overtagelseHasDraftContent, overtagelseIsSignedByBoth,
           emptyOvertagelse, getWarrantyYears, warrantyTermsPdfFileName, saveProject,
-          completeOvertagelseAndLock, sendProjectCompletionEmailToCustomer
+          completeOvertagelseAndLock, sendProjectCompletionEmailToCustomer,
+          handoverDraftReadOnly: isReadOnly || isUnderleverandorView || isProjectSupportReadOnly
         }),
         tab === "chat" && renderProjectChatPanel({
           unreadForAdmin,
@@ -7031,6 +7032,7 @@ ${appLink}`;
                 tab === "rapport" && !reportWorkspace.isOpen && (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: reportWorkspace.open, children: "Åpne rapport" }),
                 reportWorkspace.isOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ProjectReportWorkspace, { projectName: project.projectName || project.address, onClose: () => { kshmsProjectReport.chooser?.cancel(); reportWorkspace.close(); }, onPdf: downloadClickablePdfReport, statusMessage: reportWorkspace.pdfStatus, chooserOpen: !!kshmsProjectReport.chooser, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KshmsProjectReportDialog, { chooser: kshmsProjectReport.chooser }),
+                  !isProjectSupportReadOnly && (0, import_jsx_runtime.jsx)(DeliverySummary,{workspace:"rapport",items:projectGuideItems,onOpen:item=>{reportWorkspace.close();openProjectGuideItem(item);},warrantyEnabled:warranty?.enabled,warrantyMissing:warrantyReadiness.missing,onWarranty:()=>{reportWorkspace.close();goToTab("garanti");},onAgreement:()=>{reportWorkspace.close();goToTab("tilbud");}}),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KshmsProjectReportChoice, { report: kshmsProjectReport }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Report, { company, name, project, selected, manualProducts: manualSelected, other, surf, bathroomEquipment, photos, access, inst, files, checklist, tilbud: projectScopedTilbud, overtagelse, projectLog, kshmsReport: kshmsProjectReport.reportData })
                 ] }),
