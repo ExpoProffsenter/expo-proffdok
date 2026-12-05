@@ -128,6 +128,10 @@ I **Eksisterende sjekklister fra Prosjekt** er **Rediger som firmaversjon** den 
 
 I **Rapport**, **Overtagelse** og **Garanti** har **Før overlevering** inngangen **Hjelp → Bruk KI → Se punkter før overlevering**. Veiviseren viser prosjektoversiktens eksisterende oppfølgingspunkter og viser garantigrunnlagets mangler der garanti gjelder. Opplysninger behandles lokalt. Snarveiene åpner ordinær arbeidsflate. Kontroll av rapportvalget, dokumenter, kontrakt, signaturer og utstedelse følger de vanlige skjemaene og tilgangene.
 
+### Dokumentvalg i rapporten
+
+**Rapport og PDF → Hjelp ved dokumentvalget → Bruk KI → Se valgte dokumenter** viser kategorier og antall fra gjeldende forhåndsvisning. Den viser også om valgt SJA mangler signatur, eller om rapporten inneholder åpen RUH, vernerunde eller risikovurdering under arbeid. Veiviseren bruker de ordinære rapportvalgene lokalt og åpner ingen nye kilder. Utvalg og eksport bruker eksisterende bekreftelser.
+
 ### Avtalevedlegg, merknadskladd og rapportdialog
 
 **Avtalegrunnlag → Vedlegg / avtaledokumenter → Hjelp → Bruk KI → Sjekk filnavnet før opplasting** sammenligner oppgitt filnavn med vedlegg i prosjektet. Normaliserte filnavn og eksplisitte revisjonsmerker i samme filtype gir en liste over mulige andre versjoner. Brukeren vurderer dokumentinnhold, dato, versjon og om filen kan vises i kundelinken. Skrivebeskyttede visninger får ordinært innsyn. Opplasting og merking av signert kontrakt har egne knapper.
