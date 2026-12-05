@@ -1,9 +1,9 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import { boligHelpLabels } from "../../../supabase/functions/_shared/product-help.mjs";
 import Dialog from './BoligEditorDialog.jsx';
 import {useBoligImportAiReview} from './BoligImportAiReview.jsx';
 import {boligRpc, boligDraftKey, readBoligDraft, writeBoligDraft, clearBoligDraft} from './boligClient.js';
-import {IMPORT_FIELDS, suggestResidentColumns, parseResidentText, residentGroups, residentImportRows} from './boligResidentImport.mjs';
+import {IMPORT_FIELDS, suggestResidentColumns, parseResidentText, residentGroups, residentImportRows, residentUnitMatcher} from './boligResidentImport.mjs';
 import {readResidentFile} from './boligResidentWorkbook.mjs';
 import './boligResidentImport.css';
 export default function BoligResidentImport({context, record, onChanged}) {
@@ -71,6 +71,7 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
     } finally {operating.current = false; if (valid()) setBusy(false);}
   };
   const units = record.units.filter(u => !u.archived && record.entrances.some(e => e.id === u.entrance_id && !e.archived && record.blocks.some(b => b.id === e.block_id && !b.archived)));
+  const matchUnits = useMemo(() => residentUnitMatcher(record), [record]);
   const label = u => {const e = record.entrances.find(e => e.id === u.entrance_id); const b = record.blocks.find(b => b.id === e?.block_id); return `${b?.name || ''} · ${e?.address || ''} · ${u.number}`;};
   const preview = () => {
     try {
@@ -107,9 +108,26 @@ function ResidentImportDialog({context, record, onChanged, onClose}) {
         {draft.groups && <>
           <h4>2. Kontroller {draft.groups.length} boliger</h4>
           <p>Velg hovedkontakt når flere eiere er oppført. Alle deler boligens portal. E-postfunksjonene bruker fortsatt hovedkontakten. Ingen utsending aktiveres av importen.</p>
-          {draft.groups.map((g, i) => {const u = units.find(u => u.id === g.unitId); return <fieldset key={g.key} className="bolig-import-group"><legend>{g.building} · {g.address} · {g.number}</legend>
+          {draft.groups.map((g, i) => {
+            const u = units.find(unit => unit.id === g.unitId);
+            const matches = matchUnits(g);
+            const matchIds = new Set(matches.map(unit => unit.id));
+            const otherUnits = matches.length ? units.filter(unit => !matchIds.has(unit.id)) : units;
+            return <fieldset key={g.key} className="bolig-import-group"><legend>{g.building} · {g.address} · {g.number}</legend>
             <small>Kilderader: {g.sourceRows.join(', ')}</small>
-            <label>Koble til bolig<select value={g.unitId} onChange={e => updateGroup(i, {unitId: e.target.value, replace: false})}><option value="">Velg bolig – ingen sikker kobling</option>{units.map(u => <option key={u.id} value={u.id}>{label(u)}</option>)}</select></label>
+            {!u && <p role="status">{matches.length > 1
+              ? `${matches.length} boliger har samme adresse og bolignummer. Kontroller bygget før du velger.`
+              : matches.length === 1 ? 'Kontroller mulig treff før du velger bolig.'
+                : 'Ingen eksakte treff. Sammenlign adressen og bolignummeret med prosjektet.'}</p>}
+            <label>Koble til bolig<select value={g.unitId} onChange={e => updateGroup(i, {unitId: e.target.value, replace: false})}>
+              <option value="">Velg bolig – ingen sikker kobling</option>
+              {matches.length>0&&<optgroup label="Treff på adresse og bolignummer">
+                {matches.map(unit => <option key={unit.id} value={unit.id}>{label(unit)}</option>)}
+              </optgroup>}
+              {otherUnits.length>0&&<optgroup label={matches.length?'Andre boliger':'Boliger i prosjektet'}>
+                {otherUnits.map(unit => <option key={unit.id} value={unit.id}>{label(unit)}</option>)}
+              </optgroup>}
+            </select></label>
             <ul>{g.contacts.map((c, n) => <li key={n}>{c.name} · {c.email || 'E-post mangler'} · {c.phone || 'Mobil mangler'}</li>)}</ul>
             <label>Hovedkontakt<select value={g.primary} onChange={e => updateGroup(i, {primary: e.target.value})}><option value="">Velg hovedkontakt</option>{g.contacts.map((c, n) => <option key={n} value={n}>{c.name}</option>)}</select></label>
             {u && (u.contact_name || u.contact_email || u.contact_phone || u.additional_contacts?.length) ? <><p>Nå registrert: {[{name: u.contact_name, email: u.contact_email, phone: u.contact_phone}, ...(u.additional_contacts || [])].map(c => `${c.name} · ${c.email} · ${c.phone}`).join('; ')}</p><label><input type="checkbox" checked={g.replace} onChange={e => updateGroup(i, {replace: e.target.checked})} />Erstatt kontaktlisten for denne boligen med listen ovenfor</label></> : null}
