@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Bruk KI fra hovedfeltet og prosjektaktivering",
+  "change": "Hovedfeltet, Hjelp og prosjektaktiveringen bruker den samme KI-samtalen. Prosjektaktiveringen har et lokalt forslag til gjennomgang av oppsettet. Miljømål BEGGE.",
+  "verification": "Nettlesertest på mobil og PC dekker felles samtale, prosjektveiledning, uendret kladd, vanlig aktivering, utlogging av tilgang og eksisterende popupflyter.",
+  "documentation": {
+    "help": { "required": true, "reason": "Oppdaterer den delte veiledningen med ny knapp og prosjektsteg." },
+    "architecture": { "required": true, "reason": "Beskriver delt samtale, avgrenset arbeidsflate og lokal veiledning." },
+    "setup": { "required": false, "reason": "Bruker eksisterende firmaoppsett og tillatelser for KI." },
+    "module": { "required": false, "reason": "Prosjektaktiveringen bruker samme skjema, felt og oppretting som før." }
+  }
+}

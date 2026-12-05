@@ -38,6 +38,8 @@ try {
     import KshmsNavigation from '${root}/src/modules/kshms/KshmsNavigation.jsx';
     import Panel from '${root}/src/modules/ui/WorkspacePanel.jsx';
     import BoligDialog from '${root}/src/modules/bolig/BoligEditorDialog.jsx';
+    import HeaderHelp from '${root}/src/modules/help/HeaderHelp.jsx';
+    import SalesProjectActivation from '${root}/src/modules/sales/components/SalesProjectActivation.jsx';
     import CompanyAiHelp from '${root}/src/modules/help/CompanyAiHelp.jsx';
     import AssistantDraft from '${root}/src/modules/ai/CompanyAiWorkflowDraft.jsx';
     import OfferAiTarget from '${root}/src/modules/ai/OfferAiTarget.jsx';
@@ -76,6 +78,7 @@ try {
       const [kind,setKind] = useState('');
       const [structured,setStructured] = useState({title:'Opprinnelig tittel'});
       const panel = useRef(null);
+      const [projectForm,setProjectForm] = useState({projectName:'Fiktivt bad',projectNumber:'',responsible:'',note:''});
       const [offerRows,setOfferRows] = useState([]);
       const [offerKey,setOfferKey] = useState(0);
       useEffect(() => { if (kind === 'panel' || kind === 'bolig' || kind === 'structured') panel.current.showModal(); }, [kind]);
@@ -84,6 +87,15 @@ try {
         <button>Lagre kladd</button>
       </form>;
       return <WorkspaceHelpScope help={location.search ? null : {Assistant:CompanyAiHelp,userId:'qa',key:'qa-sales',workspace:'sales',label:'Befaring/Tilbud'}}>
+        <button type="button" onClick={() => setKind('activation')}>Åpne prosjektaktivering</button>
+        {kind==='activation' && <>
+          <header><HeaderHelp scopeKey="qa" aiUserId={location.search ? null : "qa"} aiWorkspace="sales" aiWorkspaceLabel="Befaring/Tilbud" aiContextKey="qa-sales">
+            <p>Hjelpeinnhold</p>
+          </HeaderHelp></header>
+          <SalesProjectActivation selectedRequest={{id:'fiktiv-sak',title:'Fiktivt bad',offerAccepted:true}} projectForm={projectForm}
+            onUpdateProjectForm={(key,value)=>setProjectForm(current=>({...current,[key]:value}))}
+            onSubmit={event=>{event.preventDefault();window.saves++;}} onBack={()=>setKind('')} />
+        </>}
         <KshmsNavigation screen="sja" onNavigate={key => { window.selectedTool = key; }} />
         <button type="button" onClick={() => setKind('panel')}>Åpne prosjektpanel</button>
         <button type="button" onClick={() => setKind('bolig')}>Åpne boligpanel</button>
@@ -165,6 +177,43 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
+  for (const width of [390, 1366]) {
+    const page = await browser.newPage({ viewport: { width, height: 840 } });
+    page.setDefaultTimeout(8000);
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Åpne prosjektaktivering' }).click();
+    const inForm = page.locator('form .workspace-ai-spot').getByRole('button', { name: 'Bruk KI' });
+    const name = page.getByRole('textbox', { name: 'Prosjektnavn' });
+    await name.fill('Usendt prosjektnavn');
+    await inForm.click();
+    const ai = page.locator('.pd-ai-side-panel');
+    await page.locator('.workspace-ai-spot').getByText('Vil du at jeg skal gå gjennom prosjektoppsettet med deg?', { exact: true }).waitFor();
+    await ai.getByRole('button', { name: 'Gå gjennom oppsettet' }).click();
+    await ai.getByText(/Kontroller prosjektnavnet/).waitFor();
+    assert.equal(await page.evaluate(() => window.calls.length), 0, 'local guidance does not invoke the model');
+    await ai.getByRole('button', { name: 'Tilbake til skjema' }).click();
+    await ai.waitFor({ state: 'detached' });
+    await inForm.evaluate(node => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await inForm.evaluate(node => document.activeElement === node), true, 'return focuses the work surface entry');
+    assert.equal(await name.inputValue(), 'Usendt prosjektnavn');
+    await page.locator('header').getByRole('button', { name: 'Bruk KI' }).click();
+    await ai.getByText(/Kontroller prosjektnavnet/).waitFor();
+    await ai.getByRole('button', { name: 'Tilbake til skjema' }).click();
+    await page.getByRole('button', { name: 'Hjelp', exact: true }).click();
+    const helpDialog = page.locator('dialog.header-help-panel[open]');
+    await helpDialog.getByRole('button', { name: 'Spør AI' }).click();
+    await helpDialog.locator('.pd-ai-side-panel').getByText(/Kontroller prosjektnavnet/).waitFor();
+    await helpDialog.locator('.pd-ai-side-panel textarea').press('Escape');
+    assert.equal(await helpDialog.isVisible(), true, 'Escape closes AI before the help dialog');
+    await helpDialog.getByRole('button', { name: 'Lukk hjelp' }).click();
+    assert.equal(await name.inputValue(), 'Usendt prosjektnavn');
+    await page.evaluate(() => window.changeAccess('firm-b', false));
+    await inForm.waitFor({ state: 'detached' });
+    assert.equal(await page.locator('header').getByRole('button', { name: 'Bruk KI' }).count(), 0);
+    await page.getByRole('button', { name: 'Aktiver som prosjekt', exact: true }).click();
+    assert.equal(await page.evaluate(() => window.saves), 1, 'usual activation still works');
+    await page.close();
+  }
   for (const [width, opener, title, area] of [
     [1366, 'Åpne prosjektpanel', 'Prosjektverktøy', 'sales'],
     [390, 'Åpne boligpanel', 'Boligoppgaver', 'sales'],

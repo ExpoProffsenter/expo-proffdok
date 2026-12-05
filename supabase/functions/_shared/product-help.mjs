@@ -2,6 +2,7 @@
 // Keep customer information and internal implementation details out of this module.
 export const helpLabels = Object.freeze({
   ask: 'Spør AI',
+  use: 'Bruk KI',
   attach: 'Legg ved PDF',
   applyOffer: 'Legg i tilbudskladden',
   draftOfferWithLines: 'Lag tilbud med poster',
@@ -17,6 +18,19 @@ export const helpLabels = Object.freeze({
 });
 
 const labels = helpLabels;
+
+export const projectActivationHelp = Object.freeze({
+  workspaceLabel: 'Aktiver som prosjekt',
+  invite: 'Vil du at jeg skal gå gjennom prosjektoppsettet med deg?',
+  label: 'Gå gjennom oppsettet',
+  question: 'Hva bør jeg sjekke før jeg aktiverer prosjektet?',
+  steps: Object.freeze([
+    'Kontroller prosjektnavnet. Skriv inn prosjektnummer dersom dere bruker det, og fyll inn hvem som skal være ansvarlig.',
+    'Se over intern merknad og Data som skal følge videre. Kundeopplysninger, akseptert tilbud med valgte opsjoner, og befaringsgrunnlaget følger prosjektet. Kontrakt kan legges til i prosjektet senere.',
+    'Velg Aktiver som prosjekt når oppsettet er klart. Fortsett deretter med prosjektets deltakere, fremdrift og sjekklister etter behov.',
+  ]),
+});
+
 
 export const kshmsToolsHelp = Object.freeze({
   workspace: 'kshms_tools',
@@ -117,7 +131,7 @@ export const sharedHelpTopics = [
     steps: ['Åpne et prosjekt fra prosjektlisten. I et åpent prosjekt samler Prosjektmeny fanene under Oppstart, Gjennomføring og Overlevering og garanti.', 'På Min side → Mine planer finner du både Fra ProffDok-prosjekter og Andre fremdriftsplaner. Åpne en plan for å se dine oppgaver.'] },
   { key: 'sales', title: 'Befaring og tilbud', area: ['sales', 'tilbud'], access: 'sales',
     terms: ['befaring', 'tilbud', 'cordel', 'varmepumpe', 'tilbudsmal', 'opsjon', 'pris'],
-    steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `I en redigerbar tilbudskladd velger du Hjelp → ${labels.ask} → ${labels.draftOfferWithLines}. Beskriv arbeidet, svar på spørsmål og gjennomgå poster og opsjoner før ${labels.applyOfferWithLines}. Fyll inn og kontroller prisene i tilbudsbyggeren.`, `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.'] },
+    steps: ['Velg Ny forespørsel eller Nytt tilbud i Befaring/Tilbud. Nytt tilbud lar deg velge blant tilbudstypene du har tilgang til.', 'En befaring knytter notater, bilder og badskisse til salgssaken. Lagre befaringsnotat før du bruker det som grunnlag for et tilbud.', `I en redigerbar tilbudskladd velger du Hjelp → ${labels.ask} → ${labels.draftOfferWithLines}. Beskriv arbeidet, svar på spørsmål og gjennomgå poster og opsjoner før ${labels.applyOfferWithLines}. Fyll inn og kontroller prisene i tilbudsbyggeren.`, `For å lage en mal fra en PDF åpner du en redigerbar tilbudskladd og velger Hjelp → ${labels.ask}. Velg ${labels.attach}, se gjennom teksten og skriv hva AI-en skal hjelpe med. Velg ${labels.applyOffer} når forslaget er klart. Kontroller poster og priser og velg ${labels.saveTemplate}.`, 'Forhåndsvis tilbudet som kunde og sjekk priser, tilvalg og vedlegg før du sender.', `Når en akseptert salgssak tilbyr Aktiver som prosjekt, kan du åpne ${labels.use} → ${projectActivationHelp.label} i oppsettet.`, ...projectActivationHelp.steps] },
   { key: 'sjekklister', title: 'Sjekklister i prosjekt', area: ['sjekklister', 'avvik'], access: 'projects',
     terms: ['sjekkliste', 'trykkprøv', 'sluttkontroll', 'kontrollpunkt', 'utfylling'],
     steps: ['Åpne prosjektets Sjekklister. Velg Fortsett utfylling for en liste du har begynt på.', 'Velg Åpne for sluttkontroll når svar og dokumentasjon er fylt ut. Kontroller svarene og velg Sjekkliste fullført. Utførelseskontrollen skal signeres. Prosjekteringskontrollen krever ikke signatur.'] },
@@ -168,7 +182,7 @@ export const sharedHelpTopics = [
     steps: [`Velg riktig firma. Åpne Firma → ${labels.integration}, velg leverandør og åpne lenken til leverandørens nøkkelside. Opprett en nøkkel på firmaets konto, lim den inn i ProffDok og velg ${labels.connect}. Ved nøkkelbytte velger du ${labels.rotateAiKey}.`, `Velg brukerne under ${labels.assign} og velg ${labels.saveAiAccess}. Bruken går på firmaets leverandørkonto.`] },
   { key: 'hjelp', title: 'Hjelp og Support', area: ['hjelp', 'support'], access: 'all',
     terms: ['hjelp', 'veiledning', 'support', 'video'],
-    steps: [`Åpne Hjelp for å søke i veiledningen eller finne videoer. Bruk ${labels.ask} for å få en forklaring på oppgaven du jobber med.`, 'Åpne Support hvis det trengs hjelp med en konkret sak eller en feilmelding. Oppgi hva du gjorde og hvilket område det gjaldt.'] },
+    steps: [`Åpne Hjelp for å søke i veiledningen eller finne videoer. Velg ${labels.use} ved siden av Hjelp for å få en forklaring på oppgaven du jobber med. Du kan også åpne ${labels.ask} fra Hjelp.`, 'Åpne Support hvis det trengs hjelp med en konkret sak eller en feilmelding. Oppgi hva du gjorde og hvilket område det gjaldt.'] },
 ];
 
 export function prependSharedHelp(sections) {

@@ -2,3 +2,8 @@
 .header-help-button svg{flex:none}
 .header-help-panel .help-topic-index{grid-template-columns:minmax(0,1fr)!important}
 .header-help-panel .help-workspace-036{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+
+[data-expo-app-shell="true"]>header>.head>button.direct-ai-entry,
+.workspace-ai-spot>button.direct-ai-entry{min-height:44px;white-space:nowrap;font-size:16px}
+.workspace-ai-spot:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
+.workspace-ai-spot>p{margin:0}

@@ -1,5 +1,5 @@
 import { prependSharedHelp } from '../../../supabase/functions/_shared/product-help.mjs';
-export const HELP_UPDATED_ON='2026-12-04';
+export const HELP_UPDATED_ON='2026-12-05';
 export const HELP_UPDATED_LABEL='Sist oppdatert: '+HELP_UPDATED_ON.split('-').reverse().join('.');
 
 // Add context to the existing topics before grouping and access filtering.
@@ -12,7 +12,7 @@ const workflow={
   'Kryss av de ansatte under Hvem kan bruke AI?, inkludert deg selv hvis du skal bruke AI. Velg Lagre brukertilgang og prøv et kort spørsmål under Hjelp → Spør AI.'
  ],
  hjelp:[
-  'For å bruke Spør AI, velg firmaet du jobber i og åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.',
+  'For å bruke Spør AI, velg firmaet du jobber i og trykk Bruk KI ved siden av Hjelp. Du kan også åpne Hjelp → Spør AI. Hvis valget mangler, be firmaadmin kontrollere AI-integrasjon og brukertilgang for det firmaet. Ansatte bruker firmaets tilkobling fra sin egen ProffDok-innlogging.',
   'Fortsett med oppfølgingsspørsmål i samme samtale. Enter sender, og Shift+Enter gir linjeskift. Etter svar tømmes feltet. Velg Ny samtale for å starte med tom historikk.',
   'I kladden for en HMS-rutine, KS-sjekkliste eller generell HR-samtalemal kan du velge Få forslag med AI. Beskriv hva du skal lage. Les forslaget og velg OK, utfør for å fylle ut kladden. Se over feltene og bruk den vanlige lagreknappen.',
   'I KS/HMS kan du også åpne Ny SJA, Ny risikovurdering eller Ny vernerunde / kontroll. Velg Få forslag med AI i kladden. Skriv kort hva som skal gjøres, velg Lag forslag, les gjennom og velg OK, utfør. Bruk Lagre utkast når teksten er klar. Risikoscore, kontrollsvar og bekreftelser fyller du ut selv.',
