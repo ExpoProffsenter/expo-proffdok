@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "title": "Vis KI-tilgang i den felles hjelpen",
+  "change": "Hjelp viser om KI-tilgangen kontrolleres, må tildeles, må settes opp eller ikke kunne kontrolleres. Ny kontroll kan startes uten å forlate saken. Miljømål BEGGE.",
+  "verification": "Automatisert nettleserkontroll i felles Hjelp med tildeling, midlertidig feil og ny kontroll fra samme skjema. Suksess og eksisterende KI-handlinger bruker samme panel og tilgangssjekk.",
+  "documentation": {
+    "help": { "required": false, "reason": "Kontrollen forklares i det aktuelle panelet. Fremgangsmåten for tildeling er den samme." },
+    "architecture": { "required": false, "reason": "Samme KI-tilgang og firmaavgrensning." },
+    "setup": { "required": false, "reason": "Ingen endring i innstillinger, rettigheter eller leverandør." },
+    "module": { "required": false, "reason": "Arbeidsflyten i tilbud og øvrige moduler er uendret." }
+  }
+}
